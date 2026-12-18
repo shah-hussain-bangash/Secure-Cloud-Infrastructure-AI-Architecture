@@ -438,15 +438,17 @@ navigation.querySelectorAll('a[href^="#"]').forEach(link=>{
     if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const target=el(link.getAttribute("href").slice(1));
     if(!target)return;
-    // Preserve native fragment navigation. Move focus to the destination rather
-    // than leaving it inside a hidden menu after selecting a mobile link.
+    // Keep fragment history while avoiding native fragment navigation resetting
+    // the destination focus after a programmatically handled click.
+    event.preventDefault();
+    const href=link.getAttribute("href");
+    if(location.hash!==href)history.pushState(null,"",href);
     if(narrowViewport.matches)setNavigation(false);
-    requestAnimationFrame(()=>{
-      const heading=target.id==="overview"?target:(target.querySelector("h2")||target);
-      heading.tabIndex=-1;
-      heading.focus({preventScroll:true});
-      target.scrollIntoView({block:"start"});
-    });
+    markNavigation();
+    const heading=target.id==="overview"?target:(target.querySelector("h2")||target);
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+    target.scrollIntoView({block:"start"});
   });
 });
 narrowViewport.addEventListener("change",syncNavigation);
