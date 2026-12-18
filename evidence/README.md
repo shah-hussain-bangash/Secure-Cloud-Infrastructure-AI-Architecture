@@ -24,5 +24,8 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Phase 12 Windows](phase12-windows-verification.md) | Owner-reported 58 tests and startup |
 | [Phase 13 connectors](phase13-local-verification.md) | 68 tests; 14 fixed connector scenarios |
 | [Phase 13 raw results](phase13-connector-results.json) | Generated fixture normalization and admission results |
+| [Phase 13 Windows](phase13-windows-verification.md) | Owner-reported 68 tests and startup |
+| [Phase 14 integrated validation](phase14-local-verification.md) | 71 tests, 16 integrated checks, 58 fixed scenarios and 330 local samples |
+| [Phase 14 raw results](phase14-release-results.json) | Integrated local timings, recovery and migration evidence |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). Browser interaction screenshots are not yet included; do not treat the static concept as an actual application screenshot. Use only fictional data when creating future screenshots.

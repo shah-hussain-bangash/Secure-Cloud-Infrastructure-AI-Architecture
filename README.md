@@ -4,7 +4,13 @@
 
 > **Scope:** Local portfolio reference, not production security software. Uses generated records and deterministic summaries. No real cloud accounts, LLM inference, authenticated independent approvals, external administration or compliance certification.
 
-[Engineering case study](docs/28-Engineering-Case-Study.md) · [Architecture](docs/03-Enterprise-Solution-Architecture.md) · [Run locally](#run-locally) · [Verification evidence](evidence/README.md) · [Readiness assessment](docs/30-Production-Readiness-Assessment.md)
+[Engineering case study](docs/28-Engineering-Case-Study.md) · [Architecture](docs/03-Enterprise-Solution-Architecture.md) · [Run locally](#run-locally) · [Verification evidence](evidence/README.md) · [Final readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md)
+
+## Final local reference validation
+
+**14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved; browser acceptance and external integrations remain outstanding.
+
+[Final architecture handoff](docs/38-Portfolio-Architecture-Handoff.md) · [Integrated verification](evidence/phase14-local-verification.md) · [Raw release results](evidence/phase14-release-results.json)
 
 ## Why this project exists
 
@@ -38,7 +44,7 @@ flowchart LR
 | Database target architecture | Portable constrained relational schema and disposable migration rehearsal; PostgreSQL runtime pending |
 | Recovery | Disposable snapshot restored and case/draft/report records matched |
 
-## Measured verification
+## Historical measured verification (Phase 7 baseline)
 
 | Evidence | Linux lab | Windows owner-reported run |
 |---|---:|---:|
@@ -59,6 +65,8 @@ Phase 12 adds 10 governed response contract tests: **58/58 tests passed**, with 
 
 Phase 13 adds 10 connector contract tests: **68/68 tests passed** and **14/14 fixed connector scenarios matched** (3 admitted fictional batches, 6 records). No live cloud connections. [Phase 13 evidence](evidence/phase13-local-verification.md).
 
+Phase 14: **71/71 tests, 16/16 integrated checks, 58/58 fixed scenarios**. 330 sequential in-process samples on 11 GET APIs; highest endpoint p95 3.634 ms. Synthetic restore and comparison 21.062 ms, all payloads matched. [Final verification](evidence/phase14-local-verification.md).
+
 These are sequential in-process timings using tiny synthetic data, not network/load or production performance. Windows evidence is transcribed from the owner's supplied terminal output. [Linux results](evidence/phase7-local-verification.md) · [Windows results](evidence/phase7-windows-verification.md).
 
 ## Run locally
@@ -68,10 +76,10 @@ Python 3.12 is required. Clone this private repository with your authorized GitH
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn securecloud.app:create_app --factory --host 127.0.0.1 --port 8917
+.\.venv\Scripts\python.exe -m uvicorn securecloud.app:create_app --factory --host 127.0.0.1 --port 8918
 ```
 
-Open http://127.0.0.1:8917/. Keep the server local; do not publish or forward the unauthenticated demo. Use fictional notes only. Stop with Ctrl+C. [Local runbook](docs/29-Local-Deployment-Runbook.md).
+Open http://127.0.0.1:8918/. Keep the server local; do not publish or forward the unauthenticated demo. Use fictional notes only. Stop with Ctrl+C. [Local runbook](docs/29-Local-Deployment-Runbook.md).
 
 ## Reproduce evidence
 
@@ -79,6 +87,7 @@ Open http://127.0.0.1:8917/. Keep the server local; do not publish or forward th
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe -m scripts.verify_local
 .\.venv\Scripts\python.exe -m scripts.rehearse_database
+.\.venv\Scripts\python.exe -m scripts.verify_release
 ```
 
 The measurement runner uses a temporary synthetic database and does not touch your existing workspace.
@@ -95,7 +104,9 @@ FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.
 - [Automated tests](tests/)
 - [Engineering case study](docs/28-Engineering-Case-Study.md)
 - [Local deployment runbook](docs/29-Local-Deployment-Runbook.md)
-- [Production readiness and gaps](docs/30-Production-Readiness-Assessment.md)
+- [Production readiness and gaps (Phase 8 baseline)](docs/30-Production-Readiness-Assessment.md)
+- [Final release-readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md)
+- [Portfolio architecture handoff](docs/38-Portfolio-Architecture-Handoff.md)
 - [Local release notes](docs/31-Local-Release-Notes.md)
 - [Evidence index](evidence/README.md)
 
@@ -116,6 +127,7 @@ FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.
 | 11 | Enterprise database architecture and portable migration rehearsal | [Database architecture](docs/34-Phase-11-Enterprise-Database-Architecture.md) |
 | 12 | Governed AI integration reference and contract evaluation | [Governed AI architecture](docs/35-Phase-12-Governed-AI-Integration.md) |
 | 13 | Multi-cloud integration architecture and connector contract | [Connector architecture](docs/36-Phase-13-Multi-Cloud-Integration-Architecture.md) |
+| 14 | Integrated local validation and release-readiness assessment | [Final validation](docs/37-Phase-14-Integrated-Release-Validation.md) |
 
 ## Related portfolio foundations
 
@@ -125,6 +137,6 @@ The following projects inform the design; actual integrations have not been esta
 - [Private GPU Inference Platform](https://github.com/shah-hussain-bangash/private-gpu-inference-platform)
 - [AI Security & Governance](https://github.com/shah-hussain-bangash/ai-security-governance)
 
-## Next engineering milestone
+## Production acceptance backlog
 
-Phase 14: integrated local operational validation and release-readiness assessment. Live authorized cloud integration remains outstanding. Real model evaluation remains outstanding. PostgreSQL engine validation and application adaptation remain outstanding. Complete browser functional testing, independent architecture review, genuine identity/tenant enforcement and authorized model/cloud evaluation before production use. Do not treat this local prototype as a production deployment. See the [readiness assessment](docs/30-Production-Readiness-Assessment.md).
+The 14-phase local reference roadmap is complete. Browser acceptance and independent design review are next. Live authorized cloud integration remains outstanding. Real model evaluation remains outstanding. PostgreSQL engine validation and application adaptation remain outstanding. Complete browser functional testing, independent architecture review, genuine identity/tenant enforcement and authorized model/cloud evaluation before production use. Do not treat this local prototype as a production deployment. See the [final readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md).
