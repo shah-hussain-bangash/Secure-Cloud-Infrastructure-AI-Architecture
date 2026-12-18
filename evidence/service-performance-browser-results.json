@@ -1,0 +1,153 @@
+{
+  "classification": "synthetic",
+  "application_commit": "89a2087271c76efd8ca5a4ae8afbef8fb06d137f",
+  "date": "2026-12-18",
+  "method": "Windows Edge headless; isolated profiles, disposable local data, measured same-origin CSS frames",
+  "scope": "Sampled programmatic interactions, export Blob equality, simulated local report failure and frame geometry. Not physical-device testing, OS download, full accessibility or production acceptance.",
+  "passed": 4,
+  "total": 4,
+  "passed_checks": 48,
+  "total_checks": 48,
+  "results": [
+    {
+      "view": "desktop",
+      "checks": {
+        "loaded_summary": true,
+        "unmeasured_services": true,
+        "exact_examples": true,
+        "navigation_focus": true,
+        "gap_filter": true,
+        "unknown_filter": true,
+        "within_target_filter": true,
+        "reset_filter": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_performance": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          1440,
+          844
+        ],
+        "client_width": 1425,
+        "scroll_width": 1425,
+        "outside_elements": [],
+        "checked_elements": 10,
+        "business_value_placeholder": "Objective or requirement",
+        "visible_section_top": 20
+      },
+      "passed": true,
+      "screenshot": "desktop.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "tablet",
+      "checks": {
+        "loaded_summary": true,
+        "unmeasured_services": true,
+        "exact_examples": true,
+        "navigation_focus": true,
+        "gap_filter": true,
+        "unknown_filter": true,
+        "within_target_filter": true,
+        "reset_filter": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_performance": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          768,
+          844
+        ],
+        "client_width": 753,
+        "scroll_width": 753,
+        "outside_elements": [],
+        "checked_elements": 10,
+        "business_value_placeholder": "Objective or requirement",
+        "visible_section_top": 20
+      },
+      "passed": true,
+      "screenshot": "tablet.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "narrow",
+      "checks": {
+        "loaded_summary": true,
+        "unmeasured_services": true,
+        "exact_examples": true,
+        "navigation_focus": true,
+        "gap_filter": true,
+        "unknown_filter": true,
+        "within_target_filter": true,
+        "reset_filter": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_performance": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          390,
+          844
+        ],
+        "client_width": 375,
+        "scroll_width": 375,
+        "outside_elements": [],
+        "checked_elements": 10,
+        "business_value_placeholder": "Objective or requirement",
+        "visible_section_top": 20
+      },
+      "passed": true,
+      "screenshot": "narrow.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "filtered-gap",
+      "checks": {
+        "loaded_summary": true,
+        "unmeasured_services": true,
+        "exact_examples": true,
+        "navigation_focus": true,
+        "gap_filter": true,
+        "unknown_filter": true,
+        "within_target_filter": true,
+        "reset_filter": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_performance": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          1440,
+          844
+        ],
+        "client_width": 1425,
+        "scroll_width": 1425,
+        "outside_elements": [],
+        "checked_elements": 10,
+        "business_value_placeholder": "Objective or requirement",
+        "visible_section_top": -393
+      },
+      "passed": true,
+      "screenshot": "filtered-gap.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    }
+  ]
+}

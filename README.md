@@ -46,7 +46,7 @@ Five business objectives, proposed KPI targets, measurement plans, review owners
 
 ### Enterprise architecture service performance & operational excellence
 
-Four fictional catalog services reconcile illustrative availability, demand/capacity ratios, acknowledgement examples and recovery tabletop references. Unknown inputs remain unknown; proposed improvements and exact threshold comparisons are read-only. **190/190 Linux tests and 24/24 in-process GET reports passed.** [Dashboard documentation](docs/70-Service-Performance-and-Operational-Excellence.md) · [Verification](evidence/service-performance-verification.md). No actual service measurements, SLA compliance, live monitoring or authorized changes. Owner-reported Windows replay passed 190/190 tests and local server startup. Sampled browser replay remains pending.
+Four fictional catalog services reconcile illustrative availability, demand/capacity ratios, acknowledgement examples and recovery tabletop references. Unknown inputs remain unknown; proposed improvements and exact threshold comparisons are read-only. **190/190 Linux tests and 24/24 in-process GET reports passed.** [Dashboard documentation](docs/70-Service-Performance-and-Operational-Excellence.md) · [Verification](evidence/service-performance-verification.md). No actual service measurements, SLA compliance, live monitoring or authorized changes. Owner-reported Windows replay passed 190/190 tests and local server startup. **48/48 sampled Windows Edge checks across four measured CSS views passed.** [Browser evidence and captures](evidence/service-performance-browser-verification.md). Physical-device testing and independent acceptance remain pending.
 
 ## Historical local portfolio handover (Phase 20)
 

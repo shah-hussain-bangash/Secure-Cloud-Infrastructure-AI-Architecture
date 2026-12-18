@@ -35,4 +35,4 @@ Open Service performance under Workspace. Filter by example availability status,
 
 ## Verification
 
-[Local verification](../evidence/service-performance-verification.md). Owner-reported Windows replay passed 190/190 tests. Sampled browser replay remains pending; no production approval or physical-device testing.
+[Local verification](../evidence/service-performance-verification.md). Owner-reported Windows replay passed 190/190 tests. Sampled Windows Edge verification passed 48/48 checks across four measured views. [Browser evidence and captures](../evidence/service-performance-browser-verification.md); no production approval or physical-device testing.
