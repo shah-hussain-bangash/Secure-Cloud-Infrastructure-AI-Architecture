@@ -1,0 +1,16 @@
+# Evidence index — SecureCloud AI
+
+The evidence below is synthetic local engineering verification. It does not demonstrate production security, customer adoption, real cloud health, or trained-model accuracy.
+
+| Evidence | Method / provenance |
+|---|---|
+| [Phase 3](phase3-local-verification.md) | 7 local tests |
+| [Phase 4](phase4-local-verification.md) | 11 local tests |
+| [Phase 5](phase5-local-verification.md) | 15 application tests and 10 deterministic contract scenarios |
+| [Phase 6](phase6-local-verification.md) | 20 local tests |
+| [Phase 7 Linux](phase7-local-verification.md) | 27 local tests and measurement runner |
+| [Linux raw JSON](phase7-measurements.json) | Actual local sequential samples and disposable recovery |
+| [Phase 7 Windows](phase7-windows-verification.md) | Portfolio owner's supplied terminal output |
+| [Windows raw JSON](phase7-windows-measurements.json) | Transcription of owner's measurement output |
+
+[Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). Browser interaction screenshots are not yet included; do not treat the static concept as an actual application screenshot. Use only fictional data when creating future screenshots.

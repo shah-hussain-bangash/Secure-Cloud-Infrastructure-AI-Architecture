@@ -35,3 +35,16 @@ All ten design deliverables are proposed for review; no implementation or test r
 - [22. Development Environment Plan](22-Development-Environment-Plan.md)
 
 Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static HTML dashboard concept](prototype/index.html).
+
+## Implemented milestones and portfolio package
+
+- [23. Local software foundation](23-Phase-3-Implementation.md)
+- [24. Core workspace](24-Phase-4-Core-Application.md)
+- [25. Advisory assistant and governance](25-Phase-5-Assistant-Governance.md)
+- [26. Multi-cloud planning](26-Phase-6-Multi-Cloud-Planning.md)
+- [27. Testing and evaluation](27-Phase-7-Testing-Evaluation.md)
+- [28. Engineering case study](28-Engineering-Case-Study.md)
+- [29. Local deployment runbook](29-Local-Deployment-Runbook.md)
+- [30. Production readiness assessment](30-Production-Readiness-Assessment.md)
+- [31. Local release notes](31-Local-Release-Notes.md)
+- [Evidence index](../evidence/README.md)
