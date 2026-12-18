@@ -28,3 +28,22 @@ The initial implementation will use synthetic data. Real integrations require ow
 
 ## Next milestone
 Complete the charter, architecture decision records, risk register, data contracts, synthetic fixtures and MVP acceptance plan before building the first integrated vertical slice.
+
+## Foundation documentation
+
+[Browse all 12 foundation documents](docs/README.md).
+
+- [01. Business Requirements](docs/01-Business-Requirements.md)
+- [02. Software Requirements Specification](docs/02-Software-Requirements-Specification.md)
+- [03. Enterprise Solution Architecture](docs/03-Enterprise-Solution-Architecture.md)
+- [04. Cloud Infrastructure Architecture](docs/04-Cloud-Infrastructure-Architecture.md)
+- [05. Cybersecurity Architecture](docs/05-Cybersecurity-Architecture.md)
+- [06. AI Architecture](docs/06-AI-Architecture.md)
+- [07. Security & Governance Framework](docs/07-Security-Governance-Framework.md)
+- [08. Database Architecture](docs/08-Database-Architecture.md)
+- [09. Physical Security Architecture](docs/09-Physical-Security-Architecture.md)
+- [10. End-User Computing Architecture](docs/10-End-User-Computing-Architecture.md)
+- [11. UI/UX Design Specification](docs/11-UI-UX-Design-Specification.md)
+- [12. Testing & Deployment Strategy](docs/12-Testing-Deployment-Strategy.md)
+
+**Status:** Draft architecture documents uploaded. Implementation and test execution remain pending.
