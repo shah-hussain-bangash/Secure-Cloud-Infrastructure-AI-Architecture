@@ -1,0 +1,12 @@
+{
+  "classification":"synthetic",
+  "dataset":"campus-data-governance-v1",
+  "as_of":"2026-12-18",
+  "catalog":[
+    {"id":"DATA-DEMO-01","name":"Generated evidence examples","owner":"Evidence owner","classification_label":"Synthetic examples","retention_days":30,"parents":[],"sample":{"total":12,"complete":12,"distinct":12},"requirement_ids":["DAT-02","DAT-04"]},
+    {"id":"DATA-DEMO-02","name":"Fictional service metadata","owner":"Service owner","classification_label":"Synthetic summaries","retention_days":90,"parents":[],"sample":{"total":10,"complete":9,"distinct":10},"requirement_ids":["PHY-02","EUC-02","DAT-04"]},
+    {"id":"DATA-DEMO-03","name":"Local review evidence examples","owner":"Governance owner","classification_label":"Synthetic review records","retention_days":90,"parents":["DATA-DEMO-01"],"sample":{"total":6,"complete":6,"distinct":5},"requirement_ids":["DAT-01","GOV-02"]},
+    {"id":"DATA-DEMO-04","name":"Advisory response examples","owner":"AI assurance owner","classification_label":"Synthetic advisory records","retention_days":30,"parents":["DATA-DEMO-01"],"sample":{"total":8,"complete":8,"distinct":8},"requirement_ids":["AI-01","AI-02","AI-03"]},
+    {"id":"DATA-DEMO-05","name":"Aggregate reporting concept","owner":"Reporting owner","classification_label":"Synthetic aggregates","retention_days":null,"parents":["DATA-DEMO-02","DATA-DEMO-03","DATA-DEMO-04"],"sample":null,"requirement_ids":["DAT-02","DAT-04"]}
+  ]
+}

@@ -59,5 +59,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Executive planning verification](executive-planning-verification.md) | 136 local tests, scenario arithmetic and approval boundaries |
 | [Executive planning Windows follow-up](executive-planning-windows-verification.md) | Owner-reported 136 tests and startup |
 | [ITSM dashboard verification](itsm-dashboard-verification.md) | 143 local tests and fictional service/review/change contracts |
+| [ITSM Windows follow-up](itsm-windows-verification.md) | Owner-reported 143 tests and startup |
+| [Data governance verification](data-governance-verification.md) | 151 local tests; fictional catalog and deterministic AI assurance |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). [Verified Windows overview screenshot](screenshots/01-overview.png) is an actual browser rendering of generated data. Five other attempted anchored views rendered blank or incomplete and were not published. The subsequent Phase 16 interaction-driven capture produced seven populated views and passed 12/12 sampled checks; comprehensive acceptance remains pending. Use only fictional data when creating future screenshots.

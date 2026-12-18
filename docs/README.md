@@ -78,4 +78,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [53. Enterprise architecture map](53-Enterprise-Architecture-Map.md)
 - [54. Executive architecture planning](54-Executive-Architecture-Planning.md)
 - [55. Enterprise service management](55-Enterprise-Service-Management.md)
+- [56. Enterprise data governance and AI assurance](56-Enterprise-Data-Governance-and-AI-Assurance.md)
 - [Evidence index](../evidence/README.md)
