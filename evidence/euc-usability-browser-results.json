@@ -1,0 +1,19 @@
+{
+  "classification": "synthetic",
+  "browser_version": "159.0.4402.55",
+  "checks": {
+    "desktop_navigation_visible": true,
+    "keyboard_skip_link": true,
+    "keyboard_desktop_destination_focus": true,
+    "mobile_initial_collapsed_and_width": true,
+    "keyboard_toggle_and_escape_focus": true,
+    "mobile_destination_focus": true,
+    "wide_viewport_restores_navigation": true,
+    "no_uncaught_page_errors": true
+  },
+  "passed": 8,
+  "total": 8,
+  "production_ready": false,
+  "full_accessibility_audit": false,
+  "scope": "Sampled keyboard and responsive interactions only."
+}

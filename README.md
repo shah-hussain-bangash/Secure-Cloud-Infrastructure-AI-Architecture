@@ -26,7 +26,7 @@ A bounded sequential local rehearsal processed 30 fictional cases, 36 draft revi
 
 ### Latest end-user computing usability enhancement
 
-Compact mobile navigation, synchronized expanded state, keyboard Escape and destination focus. **89/89 Python tests and 6/6 local quality criteria passed** in Linux. [Implementation](docs/48-End-User-Computing-Usability.md) · [Verification](evidence/euc-usability-verification.md). Actual browser acceptance is tracked separately. Earlier Phase 19 results and the recruiter PDF describe their historical 86-test snapshot.
+Compact mobile navigation, synchronized expanded state, keyboard Escape and destination focus. **89/89 Python tests and 6/6 local quality criteria passed** in Linux. [Implementation](docs/48-End-User-Computing-Usability.md) · [Verification](evidence/euc-usability-verification.md). **8/8 sampled Windows Edge keyboard and responsive interaction checks passed.** [Mobile navigation screenshot](evidence/euc-mobile-navigation.png) · [Browser results](evidence/euc-usability-browser-results.json). Earlier Phase 19 results and the recruiter PDF describe their historical 86-test snapshot.
 
 ## Historical local reference validation (Phase 14)
 

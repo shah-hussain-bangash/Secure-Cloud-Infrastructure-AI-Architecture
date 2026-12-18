@@ -15,7 +15,7 @@ No API, case workflow, authentication, data model or connected infrastructure be
 
 ## Verification
 
-The Linux suite passed 89/89 Python tests (three added static/markup contracts), and JavaScript syntax validation passed. The optional [real browser runner](../scripts/verify_accessible_navigation.py) samples desktop/compact breakpoints, keyboard interaction, focus and document width using a temporary synthetic database. Its outcome is recorded separately.
+The Linux suite passed 89/89 Python tests (three added static/markup contracts), and JavaScript syntax validation passed. The optional [real browser runner](../scripts/verify_accessible_navigation.py) samples desktop/compact breakpoints, keyboard interaction, focus and document width using a temporary synthetic database. The Windows Edge rehearsal passed all eight sampled checks; see the [raw browser result](../evidence/euc-usability-browser-results.json) and [mobile capture](../evidence/euc-mobile-navigation.png).
 
 [Verification evidence](../evidence/euc-usability-verification.md)
 
