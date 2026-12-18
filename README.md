@@ -33,6 +33,7 @@ flowchart LR
 | Governance | Draft revisions, superseded draft rejection, decision history, design control register |
 | Multi-cloud planning | Six fictional resource records and illustrative budget arithmetic |
 | Reporting | Aggregate export excluding free-text notes and rationale |
+| Database target architecture | Portable constrained relational schema and disposable migration rehearsal; PostgreSQL runtime pending |
 | Recovery | Disposable snapshot restored and case/draft/report records matched |
 
 ## Measured verification
@@ -49,6 +50,8 @@ flowchart LR
 Phase 9 adds 4 dashboard markup/API contracts: **31/31 automated Python tests passed** in the Linux lab. Browser interaction and visual verification remain pending. [Phase 9 verification](evidence/phase9-local-verification.md) · [Windows owner report](evidence/phase9-windows-verification.md).
 
 Phase 10 adds 8 identity-policy tests: **39/39 automated Python tests passed**, plus **18/18 fixed policy scenarios matched** (8 illustrative allow, 10 deny). This does not implement authentication or enforce endpoint authorization. [Phase 10 evidence](evidence/phase10-local-verification.md).
+
+Phase 11 adds 9 database contract tests: **48/48 tests passed**. Four tables and 14 fictional records migrated and restored with 6/6 checks passed. PostgreSQL runtime has not been verified; the app remains SQLite. [Phase 11 evidence](evidence/phase11-local-verification.md).
 
 These are sequential in-process timings using tiny synthetic data, not network/load or production performance. Windows evidence is transcribed from the owner's supplied terminal output. [Linux results](evidence/phase7-local-verification.md) · [Windows results](evidence/phase7-windows-verification.md).
 
@@ -69,6 +72,7 @@ Open http://127.0.0.1:8917/. Keep the server local; do not publish or forward th
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe -m scripts.verify_local
+.\.venv\Scripts\python.exe -m scripts.rehearse_database
 ```
 
 The measurement runner uses a temporary synthetic database and does not touch your existing workspace.
@@ -103,6 +107,7 @@ FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.
 | 8 | Release documentation and portfolio evidence | [Case study](docs/28-Engineering-Case-Study.md) |
 | 9 | Enterprise dashboard and workflow usability | [Dashboard design & acceptance](docs/32-Phase-9-Enterprise-Dashboard.md) |
 | 10 | Identity access architecture and policy rehearsal | [Identity architecture](docs/33-Phase-10-Identity-Access-Architecture.md) |
+| 11 | Enterprise database architecture and portable migration rehearsal | [Database architecture](docs/34-Phase-11-Enterprise-Database-Architecture.md) |
 
 ## Related portfolio foundations
 
@@ -114,4 +119,4 @@ The following projects inform the design; actual integrations have not been esta
 
 ## Next engineering milestone
 
-Phase 11: enterprise database architecture and an isolated migration rehearsal. Complete browser functional testing, independent architecture review, genuine identity/tenant enforcement and authorized model/cloud evaluation before production use. Do not treat this local prototype as a production deployment. See the [readiness assessment](docs/30-Production-Readiness-Assessment.md).
+Phase 12: governed AI integration design and isolated evaluation. PostgreSQL engine validation and application adaptation remain outstanding. Complete browser functional testing, independent architecture review, genuine identity/tenant enforcement and authorized model/cloud evaluation before production use. Do not treat this local prototype as a production deployment. See the [readiness assessment](docs/30-Production-Readiness-Assessment.md).

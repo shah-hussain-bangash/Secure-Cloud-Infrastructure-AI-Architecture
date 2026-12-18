@@ -49,4 +49,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [31. Local release notes](31-Local-Release-Notes.md)
 - [32. Enterprise dashboard and workflow usability](32-Phase-9-Enterprise-Dashboard.md)
 - [33. Identity and access governance architecture](33-Phase-10-Identity-Access-Architecture.md)
+- [34. Enterprise database architecture and migration rehearsal](34-Phase-11-Enterprise-Database-Architecture.md)
 - [Evidence index](../evidence/README.md)

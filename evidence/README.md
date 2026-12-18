@@ -15,5 +15,8 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Phase 9 dashboard](phase9-local-verification.md) | 31 local tests and static syntax checks; browser acceptance pending |
 | [Phase 9 Windows](phase9-windows-verification.md) | Owner-reported 31 tests and server startup |
 | [Phase 10 identity model](phase10-local-verification.md) | 39 local tests and 18 policy scenarios; non-enforcing |
+| [Phase 10 Windows](phase10-windows-verification.md) | Owner-reported 39 tests and HTTP 200 application endpoints |
+| [Phase 11 database](phase11-local-verification.md) | 48 tests and disposable relational migration/recovery |
+| [Phase 11 raw output](phase11-database-measurements.json) | Counts, equality digests and 6 checks; SQLite only |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). Browser interaction screenshots are not yet included; do not treat the static concept as an actual application screenshot. Use only fictional data when creating future screenshots.

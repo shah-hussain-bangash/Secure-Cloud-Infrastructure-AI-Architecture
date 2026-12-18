@@ -1,0 +1,25 @@
+{
+  "classification": "synthetic",
+  "scope": "Temporary generated SQLite source and portable PostgreSQL target DDL on SQLite only.",
+  "postgresql_runtime_verified": false,
+  "sqlite_version": "3.55.0",
+  "table_counts": {
+    "demo_case": 3,
+    "demo_history": 5,
+    "demo_draft": 4,
+    "demo_draft_decision": 2
+  },
+  "record_digests": {
+    "source": "0f17b19573f0ca97d3a2084e7cf93eaca450aac6a0196738a02d6a7fd2a39d06",
+    "target": "0f17b19573f0ca97d3a2084e7cf93eaca450aac6a0196738a02d6a7fd2a39d06",
+    "restored": "0f17b19573f0ca97d3a2084e7cf93eaca450aac6a0196738a02d6a7fd2a39d06"
+  },
+  "checks": {
+    "migration_records_equal": true,
+    "migration_integrity_ok": true,
+    "migration_foreign_keys_ok": true,
+    "backup_records_equal": true,
+    "backup_integrity_ok": true,
+    "backup_foreign_keys_ok": true
+  }
+}
