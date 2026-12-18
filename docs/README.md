@@ -80,4 +80,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [55. Enterprise service management](55-Enterprise-Service-Management.md)
 - [56. Enterprise data governance and AI assurance](56-Enterprise-Data-Governance-and-AI-Assurance.md)
 - [57. Enterprise FinOps and cloud cost governance](57-Enterprise-FinOps-and-Cloud-Cost-Governance.md)
+- [58. Consolidated architecture portfolio and demonstration](58-Consolidated-Architecture-Portfolio-and-Demo.md)
 - [Evidence index](../evidence/README.md)

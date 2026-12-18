@@ -149,6 +149,27 @@ function renderArchitectureRows(){
   });
   el("architecture-count").textContent=rows.length+" of "+architectureData.summary.total+" architecture requirements";
 }
+function renderPortfolioOverview({architecture,architectureMap,grc,itsm,finops,dataGovernance,aiGovernance,continuity}){
+  const root=el("portfolio-metrics");root.replaceChildren();
+  const cards=[
+    ["Architecture domains",architectureMap.summary.domains,"#architecture-map","Conceptual responsibilities"],
+    ["Requirement references",architecture.summary.total,"#architecture","Evidence categories, not approval"],
+    ["Fictional risks",grc.summary.risks,"#grc","Invented ratings"],
+    ["Service catalog entries",itsm.summary.services,"#itsm","Proposed ownership"],
+    ["Cloud resource examples",finops.summary.resources,"#finops","No connected accounts"],
+    ["Data catalog entries",dataGovernance.summary.catalog_entries,"#data-governance","Fictional metadata"],
+    ["Deterministic AI checks",aiGovernance.summary.passed+"/"+aiGovernance.summary.total,"#ai-governance","Not model accuracy"],
+    ["Continuity examples",continuity.services.length,"#continuity","Invented tabletop inputs"]
+  ];
+  cards.forEach(([label,value,href,note])=>{
+    const card=make("a","","portfolio-metric");card.href=href;card.append(make("small",label),make("strong",String(value)),make("span",note));root.append(card);
+  });
+  el("portfolio-status").textContent="Local fictional reports loaded. Production release has not been approved.";
+}
+function invalidatePortfolioOverview(){
+  el("portfolio-metrics").replaceChildren();
+  el("portfolio-status").textContent="Current portfolio metrics unavailable. Refresh local reports to retry.";
+}
 function renderFinops(data){
   const money=value=>new Intl.NumberFormat("en-AE",{style:"currency",currency:"AED",maximumFractionDigits:0}).format(value);
   const labels={review_example:"Review example",no_threshold_flag:"No threshold flag",unknown:"Unknown"};
@@ -407,7 +428,7 @@ async function loadWorkspace() {
     const selection=el("event-select").value;el("event-select").replaceChildren();
     inv.events.forEach(e=>{const opt=make("option",e.event_id+" · "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
     if(inv.events.some(e=>e.event_id===selection))el("event-select").value=selection;
-    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);renderArchitectureMap(architectureMap);renderExecutivePlan(executivePlan);renderItsm(itsm);renderDataGovernance(dataGovernance);renderFinops(finops);
+    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);renderArchitectureMap(architectureMap);renderExecutivePlan(executivePlan);renderItsm(itsm);renderDataGovernance(dataGovernance);renderFinops(finops);renderPortfolioOverview({architecture,architectureMap,grc,itsm,finops,dataGovernance,aiGovernance,continuity});
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
     if(!data.cases.length)el("case-list").append(make("p","No demo cases yet."));
     data.cases.forEach(c=>{
@@ -429,7 +450,7 @@ async function loadWorkspace() {
     data.history.forEach(h=>el("history-list").append(make("div",h.case_id+" · "+h.kind+" · "+h.detail+" · "+h.at,"history-item")));
   }catch(e){
     el("health").textContent="Local API unavailable";el("health").dataset.state="error";
-    el("export").disabled=true;currentReport=null;invalidateArchitecture();invalidateArchitectureMap();invalidateExecutivePlan();invalidateItsm();invalidateDataGovernance();invalidateFinops();
+    el("export").disabled=true;currentReport=null;invalidateArchitecture();invalidateArchitectureMap();invalidateExecutivePlan();invalidateItsm();invalidateDataGovernance();invalidateFinops();invalidatePortfolioOverview();
     el("workspace-error").textContent="Refresh failed. Displayed values may be stale. Use Refresh data to retry. "+e.message;
     el("workspace-error").hidden=false;say(e.message);
   }

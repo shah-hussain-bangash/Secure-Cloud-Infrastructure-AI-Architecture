@@ -234,3 +234,26 @@ button.map-node[aria-pressed="true"]{border:2px solid #087a83;background:#e4f5f4
 .data-governance-panel{border-top:4px solid #087a83}
 
 .finops-panel{border-top:4px solid #087a83}
+
+/* Consolidated executive overview, using existing reports and local navigation. */
+.portfolio-overview{border-top:4px solid #087a83;margin-top:0;margin-bottom:18px}
+.portfolio-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:14px 0 24px}
+.portfolio-metric{display:flex;flex-direction:column;min-width:0;padding:15px 13px;border:1px solid #dbe5ed;border-radius:10px;background:#f5f9fc;text-decoration:none;color:var(--ink)}
+.portfolio-metric:hover{background:#e6f5f5;border-color:#87c8cc}
+.portfolio-metric small,.portfolio-metric span{font-size:12px;color:#4c6577;overflow-wrap:anywhere}
+.portfolio-metric strong{font-size:clamp(24px,2.5vw,33px);font-weight:760;line-height:1.35;font-variant-numeric:tabular-nums}
+.portfolio-capabilities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.portfolio-capabilities article{border:1px solid #d8e4eb;border-radius:11px;padding:15px;min-width:0}
+.portfolio-capabilities h4{font-size:15px;margin:0;color:var(--ink)}
+.portfolio-capabilities p{font-size:13px;margin:5px 0 12px}
+.portfolio-capabilities article div{display:flex;flex-wrap:wrap;gap:6px}
+.portfolio-capabilities a{font-size:12px;color:#17636b;background:#eaf5f6;border-radius:6px;padding:5px 8px;text-decoration:none;overflow-wrap:anywhere}
+.portfolio-capabilities a:hover{text-decoration:underline}
+.portfolio-tour{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;list-style-position:inside;padding:0;margin:12px 0 0;counter-reset:tour;list-style:none}
+.portfolio-tour li{min-width:0;counter-increment:tour;background:#f5f8fb;border-radius:9px}
+.portfolio-tour a{display:block;padding:12px;text-decoration:none}
+.portfolio-tour a::before{content:counter(tour);display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#0c7e87;color:#fff;font-size:12px;margin-bottom:8px}
+.portfolio-tour strong{display:block;color:#193d52;font-size:14px}.portfolio-tour small{display:block;font-size:12px;color:#50677c;margin-top:3px}
+.portfolio-tour a:hover{background:#e8f4f4;border-radius:9px}
+@media(max-width:1030px){.portfolio-metrics,.portfolio-tour{grid-template-columns:repeat(2,minmax(0,1fr))}.portfolio-capabilities{grid-template-columns:1fr}}
+@media(max-width:380px){.portfolio-metrics,.portfolio-tour{grid-template-columns:1fr}}

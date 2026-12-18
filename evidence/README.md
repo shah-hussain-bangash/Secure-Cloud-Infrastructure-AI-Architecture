@@ -63,5 +63,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Data governance verification](data-governance-verification.md) | 151 local tests; fictional catalog and deterministic AI assurance |
 | [Data governance Windows follow-up](data-governance-windows-verification.md) | Owner-reported 151 tests and startup |
 | [FinOps verification](finops-verification.md) | 158 local tests; fictional cost and budget arithmetic |
+| [FinOps Windows follow-up](finops-windows-verification.md) | Owner-reported 158 tests; startup not reported |
+| [Portfolio consolidation verification](portfolio-consolidation-verification.md) | 163 local tests, 20 GET reports and overview mock DOM checks |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). [Verified Windows overview screenshot](screenshots/01-overview.png) is an actual browser rendering of generated data. Five other attempted anchored views rendered blank or incomplete and were not published. The subsequent Phase 16 interaction-driven capture produced seven populated views and passed 12/12 sampled checks; comprehensive acceptance remains pending. Use only fictional data when creating future screenshots.

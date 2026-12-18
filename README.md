@@ -6,7 +6,11 @@
 
 [Engineering case study](docs/28-Engineering-Case-Study.md) · [Architecture](docs/03-Enterprise-Solution-Architecture.md) · [Run locally](#run-locally) · [Verification evidence](evidence/README.md) · [Final readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md)
 
-## Final local portfolio handover (Phase 20)
+## Current enterprise portfolio overview
+
+**11 conceptual domains · 27 architecture requirements · 20 local report requests verified · 163/163 local Python tests passed.** Previous FinOps release: [158/158 owner-reported Windows tests](evidence/finops-windows-verification.md). The consolidated overview links existing service, GRC, cloud, AI, data and executive views without adding external integration. [Guided recruiter demonstration and capability matrix](docs/58-Consolidated-Architecture-Portfolio-and-Demo.md) · [Current verification](evidence/portfolio-consolidation-verification.md). New browser acceptance and production approval remain pending.
+
+## Historical local portfolio handover (Phase 20)
 
 **20-phase local portfolio roadmap documented. 86/86 tests on each of Linux and Windows, 16/16 integrated checks, 58/58 fixed generated scenarios, 6/6 local quality criteria, 720 sequential API samples across the two environments, 18 sampled browser checks across two verified suites and nine actual screenshots.** Hosted CI is blocked: GitHub reports that the job did not start due to an account payment or spending-limit condition. Production release is not approved.
 
@@ -65,6 +69,10 @@ Five fictional catalog entries, illustrative sample-quality checks, four retenti
 ### Enterprise FinOps and cloud cost governance
 
 Provider budget comparisons and owner allocations reconcile the six original fictional cloud resources, with invented utilization review examples and explicit unknown outcomes. **158/158 local Python tests passed**. [FinOps design](docs/57-Enterprise-FinOps-and-Cloud-Cost-Governance.md) · [Verification](evidence/finops-verification.md). Previous data governance release: [151/151 owner-reported Windows tests](evidence/data-governance-windows-verification.md). No actual bills, measured utilization, optimization, savings or budget authorization.
+
+### Consolidated architecture portfolio
+
+The updated overview provides eight source-derived metrics, grouped capability links and a four-step guided demonstration. [Recruiter walkthrough](docs/58-Consolidated-Architecture-Portfolio-and-Demo.md) · [Verification](evidence/portfolio-consolidation-verification.md). No new endpoints, external data or operations.
 
 ## Historical local reference validation (Phase 14)
 
