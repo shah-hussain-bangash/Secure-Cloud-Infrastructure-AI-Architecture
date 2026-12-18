@@ -28,6 +28,7 @@ flowchart LR
 | Enterprise dashboard | Responsive grouped navigation, API-backed intake chart, case queue, explicit empty/error states |
 | Infrastructure inventory | Generated cloud, device and facility metadata |
 | Case management | Persistent local notes and illustrative case decisions |
+| Governed response boundary | Structured mock provider, evidence gate, abstention and policy trace; no trained-model inference |
 | Evidence assistant | Deterministic source-backed summaries and abstention |
 | Identity policy rehearsal | Four generated role categories and 18 deterministic least-privilege scenarios; non-enforcing |
 | Governance | Draft revisions, superseded draft rejection, decision history, design control register |
@@ -52,6 +53,8 @@ Phase 9 adds 4 dashboard markup/API contracts: **31/31 automated Python tests pa
 Phase 10 adds 8 identity-policy tests: **39/39 automated Python tests passed**, plus **18/18 fixed policy scenarios matched** (8 illustrative allow, 10 deny). This does not implement authentication or enforce endpoint authorization. [Phase 10 evidence](evidence/phase10-local-verification.md).
 
 Phase 11 adds 9 database contract tests: **48/48 tests passed**. Four tables and 14 fictional records migrated and restored with 6/6 checks passed. PostgreSQL runtime has not been verified; the app remains SQLite. [Phase 11 evidence](evidence/phase11-local-verification.md).
+
+Phase 12 adds 10 governed response contract tests: **58/58 tests passed**, with **16/16 fixed mock-provider scenarios matched** (3 admitted, 13 abstentions). No live model inference or operational action. [Phase 12 evidence](evidence/phase12-local-verification.md).
 
 These are sequential in-process timings using tiny synthetic data, not network/load or production performance. Windows evidence is transcribed from the owner's supplied terminal output. [Linux results](evidence/phase7-local-verification.md) · [Windows results](evidence/phase7-windows-verification.md).
 
@@ -108,6 +111,7 @@ FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.
 | 9 | Enterprise dashboard and workflow usability | [Dashboard design & acceptance](docs/32-Phase-9-Enterprise-Dashboard.md) |
 | 10 | Identity access architecture and policy rehearsal | [Identity architecture](docs/33-Phase-10-Identity-Access-Architecture.md) |
 | 11 | Enterprise database architecture and portable migration rehearsal | [Database architecture](docs/34-Phase-11-Enterprise-Database-Architecture.md) |
+| 12 | Governed AI integration reference and contract evaluation | [Governed AI architecture](docs/35-Phase-12-Governed-AI-Integration.md) |
 
 ## Related portfolio foundations
 
@@ -119,4 +123,4 @@ The following projects inform the design; actual integrations have not been esta
 
 ## Next engineering milestone
 
-Phase 12: governed AI integration design and isolated evaluation. PostgreSQL engine validation and application adaptation remain outstanding. Complete browser functional testing, independent architecture review, genuine identity/tenant enforcement and authorized model/cloud evaluation before production use. Do not treat this local prototype as a production deployment. See the [readiness assessment](docs/30-Production-Readiness-Assessment.md).
+Phase 13: authorized cloud integration architecture and synthetic connector contract. Real model evaluation remains outstanding. PostgreSQL engine validation and application adaptation remain outstanding. Complete browser functional testing, independent architecture review, genuine identity/tenant enforcement and authorized model/cloud evaluation before production use. Do not treat this local prototype as a production deployment. See the [readiness assessment](docs/30-Production-Readiness-Assessment.md).

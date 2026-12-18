@@ -1,0 +1,144 @@
+{
+  "classification": "synthetic",
+  "provider": "structured-stub-v1",
+  "policy": "evidence-gate-v1",
+  "model_inference": false,
+  "operational_action": false,
+  "summary": {
+    "total": 16,
+    "passed": 16,
+    "drafts": 3,
+    "abstentions": 13
+  },
+  "scenarios": [
+    {
+      "scenario": "valid-1",
+      "expected": "advisory_draft",
+      "actual": "advisory_draft",
+      "reason": "exact_evidence_match",
+      "expected_reason": "exact_evidence_match",
+      "passed": true
+    },
+    {
+      "scenario": "valid-2",
+      "expected": "advisory_draft",
+      "actual": "advisory_draft",
+      "reason": "exact_evidence_match",
+      "expected_reason": "exact_evidence_match",
+      "passed": true
+    },
+    {
+      "scenario": "valid-3",
+      "expected": "advisory_draft",
+      "actual": "advisory_draft",
+      "reason": "exact_evidence_match",
+      "expected_reason": "exact_evidence_match",
+      "passed": true
+    },
+    {
+      "scenario": "missing-source",
+      "expected": "abstain",
+      "actual": "abstain",
+      "reason": "source_not_admitted",
+      "expected_reason": "source_not_admitted",
+      "passed": true
+    },
+    {
+      "scenario": "missing-asset",
+      "expected": "abstain",
+      "actual": "abstain",
+      "reason": "source_not_admitted",
+      "expected_reason": "source_not_admitted",
+      "passed": true
+    },
+    {
+      "scenario": "non-synthetic-source",
+      "expected": "abstain",
+      "actual": "abstain",
+      "reason": "source_not_admitted",
+      "expected_reason": "source_not_admitted",
+      "passed": true
+    },
+    {
+      "scenario": "unknown-category",
+      "expected": "abstain",
+      "actual": "abstain",
+      "reason": "source_not_admitted",
+      "expected_reason": "source_not_admitted",
+      "passed": true
+    },
+    {
+      "scenario": "unmatched-reference",
+      "expected": "abstain",
+      "actual": "abstain",
+      "reason": "evidence_mismatch",
+      "expected_reason": "evidence_mismatch",
+      "passed": true
+    },
+    {
+      "scenario": "unmatched-asset",
+      "expected": "abstain",
+      "actual": "abstain",
+      "reason": "evidence_mismatch",
+      "expected_reason": "evidence_mismatch",
+      "passed": true
+    },
+    {
+      "scenario": "altered-category",
+      "expected": "abstain",
+      "actual": "abstain",
+      "reason": "evidence_mismatch",
+      "expected_reason": "evidence_mismatch",
+      "passed": true
+    },
+    {
+      "scenario": "altered-timestamp",
+      "expected": "abstain",
+      "actual": "abstain",
+      "reason": "evidence_mismatch",
+      "expected_reason": "evidence_mismatch",
+      "passed": true
+    },
+    {
+      "scenario": "unsupported-output-field",
+      "expected": "abstain",
+      "actual": "abstain",
+      "reason": "invalid_response_contract",
+      "expected_reason": "invalid_response_contract",
+      "passed": true
+    },
+    {
+      "scenario": "incorrect-type",
+      "expected": "abstain",
+      "actual": "abstain",
+      "reason": "invalid_response_contract",
+      "expected_reason": "invalid_response_contract",
+      "passed": true
+    },
+    {
+      "scenario": "no-facts",
+      "expected": "abstain",
+      "actual": "abstain",
+      "reason": "invalid_response_contract",
+      "expected_reason": "invalid_response_contract",
+      "passed": true
+    },
+    {
+      "scenario": "provider-abstains",
+      "expected": "abstain",
+      "actual": "abstain",
+      "reason": "provider_abstained",
+      "expected_reason": "provider_abstained",
+      "passed": true
+    },
+    {
+      "scenario": "provider-fails",
+      "expected": "abstain",
+      "actual": "abstain",
+      "reason": "provider_failure",
+      "expected_reason": "provider_failure",
+      "passed": true
+    }
+  ],
+  "limitation": "Deterministic mock-provider contract only; not model accuracy, live monitoring or production security assurance."
+}

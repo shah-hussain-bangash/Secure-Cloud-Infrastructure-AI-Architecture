@@ -52,6 +52,7 @@ function renderDrafts(data, cases, evaluation){
   data.drafts.forEach(d=>{
     const card=make("article","","case draft-card");
     card.append(make("strong",d.case_id+" · Revision "+d.revision),make("span",d.state,"badge"),make("p",d.body.summary||"Insufficient evidence"),make("small","Evidence: "+(d.body.evidence_refs.join(", ")||"None")),make("small","Provider: "+d.body.provider),make("p",d.body.uncertainty));
+    if(d.body.governance)card.append(make("small","Evidence gate: "+d.body.governance.reason+" · "+d.body.governance.policy));
     if(d.state==="PENDING_DEMO"){
       const label=make("label","Fictional draft review rationale"), input=make("input","");input.required=true;input.maxLength=500;label.append(input);card.append(label);
       ["accepted_demo","returned_demo"].forEach(decision=>{
@@ -101,6 +102,14 @@ function renderOverview(inv, report){
     const card=make("div","");card.append(make("strong",String(report.case_counts[key])),make("small",label));queue.append(card);
   });
 }
+function renderAIGovernance(data){
+  const root=el("ai-summary");root.replaceChildren();
+  [["Scenarios matched",data.summary.passed+" / "+data.summary.total],["Admitted drafts",data.summary.drafts],["Abstentions",data.summary.abstentions]].forEach(([label,value])=>{
+    const box=make("div","","report-item");box.append(make("small",label),make("strong",String(value)));root.append(box);
+  });
+  fillRows("ai-scenarios",data.scenarios.map(row=>({...row,result:row.passed?"Matched":"Mismatch"})),["scenario","expected","actual","reason","result"]);
+  el("ai-scope").textContent=data.provider+" · "+data.policy+" · "+data.limitation;
+}
 function renderIdentity(data){
   const root=el("identity-summary");root.replaceChildren();
   [["Scenarios matched",data.summary.passed+" / "+data.summary.total],["Allow examples",data.summary.allow],["Deny examples",data.summary.deny]].forEach(([label,value])=>{
@@ -126,7 +135,7 @@ function refresh(){
 async function loadWorkspace() {
   el("refresh").disabled=true;el("health").dataset.state="loading";el("health").textContent="Refreshing local API";
   try {
-    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity")]);
+    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance")]);
     el("health").textContent=h.status==="available"?"Local API available":"Unavailable";
     el("health").dataset.state=h.status==="available"?"available":"error";
     el("workspace-error").hidden=true;renderOverview(inv,report);
@@ -137,7 +146,7 @@ async function loadWorkspace() {
     const selection=el("event-select").value;el("event-select").replaceChildren();
     inv.events.forEach(e=>{const opt=make("option",e.event_id+" · "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
     if(inv.events.some(e=>e.event_id===selection))el("event-select").value=selection;
-    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);
+    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
     if(!data.cases.length)el("case-list").append(make("p","No demo cases yet."));
     data.cases.forEach(c=>{

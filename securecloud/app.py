@@ -6,7 +6,8 @@ from pathlib import Path
 import sqlite3
 from typing import Literal
 from uuid import uuid4
-from .drafts import summarize, regression_suite
+from .drafts import regression_suite
+from .governed_ai import governed_summary, governance_evaluation
 from .cloud import load_cloud_fixture, summarize_cloud
 from .identity import identity_report
 
@@ -101,7 +102,7 @@ def create_app(db_path: Path | None = None):
             rationale TEXT NOT NULL, at TEXT NOT NULL,
             PRIMARY KEY(case_id, revision));
         """)
-    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.10.0")
+    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.12.0")
     @app.get("/api/health")
     def health():
         return {"status":"available","environment":"synthetic-local","identity":"not implemented"}
@@ -156,7 +157,7 @@ def create_app(db_path: Path | None = None):
                 raise HTTPException(404, "Demo case not found.")
             event = events_by_id.get(case["event_id"])
             asset = assets_by_id.get(event["asset_id"]) if event else None
-            body = summarize(event, asset)
+            body = governed_summary(event, asset)
             revision = db.execute("SELECT COALESCE(MAX(revision),0)+1 FROM demo_draft WHERE case_id=?", (case_id,)).fetchone()[0]
             db.execute("UPDATE demo_draft SET state='SUPERSEDED' WHERE case_id=? AND state='PENDING_DEMO'", (case_id,))
             state = "PENDING_DEMO" if body["outcome"] == "draft" else "INSUFFICIENT_EVIDENCE"
@@ -178,6 +179,10 @@ def create_app(db_path: Path | None = None):
                 raise HTTPException(409,"Draft is not pending review.")
             db.execute("INSERT INTO demo_draft_decision VALUES (?,?,?,?,?)", (case_id,revision,body.decision,body.rationale.strip(),utc_now()))
         return {"case_id":case_id,"revision":revision,"state":new_state,"scope":"Demo decision only; no independent identity or operational authorization."}
+
+    @app.get("/api/ai-governance")
+    def ai_governance():
+        return governance_evaluation(fixture)
 
     @app.get("/api/evaluation")
     def evaluation():
