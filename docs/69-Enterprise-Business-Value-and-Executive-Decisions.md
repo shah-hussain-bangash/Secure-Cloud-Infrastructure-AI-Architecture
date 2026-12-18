@@ -49,4 +49,4 @@ Initial costs are reused from the existing fictional executive scenarios. Operat
 4. Compare the example cost arithmetic and export the full read-only report.
 5. Open linked executive, delivery and GRC views; actual review and decision-making remain outside this module.
 
-[Verification](../evidence/business-value-verification.md). Owner-reported Windows replay passed 185/185 tests. Browser replay of the new revision remains pending.
+[Verification](../evidence/business-value-verification.md). Owner-reported Windows replay passed 185/185 tests. Sampled Windows Edge browser verification passed 48/48 checks across four measured views. [Browser evidence and screenshots](../evidence/business-value-browser-verification.md).

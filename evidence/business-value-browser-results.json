@@ -1,0 +1,149 @@
+{
+  "classification": "synthetic",
+  "application_commit": "19db921e4462998304ee4cd6e9068cb448ab3651",
+  "date": "2026-12-18",
+  "method": "Windows Edge headless, isolated profiles and disposable local data; measured same-origin CSS frames",
+  "scope": "Sampled programmatic interactions, export Blob equality, simulated local report failure and frame geometry. Not physical-device testing, OS download, full accessibility or production acceptance.",
+  "passed": 4,
+  "total": 4,
+  "passed_checks": 48,
+  "total_checks": 48,
+  "results": [
+    {
+      "view": "desktop",
+      "checks": {
+        "loaded_summary": true,
+        "unmeasured_objectives": true,
+        "fictional_scenario_totals": true,
+        "navigation_focus": true,
+        "workstream_search": true,
+        "requirement_search": true,
+        "empty_state": true,
+        "reset_search": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_value": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          1440,
+          844
+        ],
+        "client_width": 1425,
+        "scroll_width": 1425,
+        "outside_elements": [],
+        "checked_elements": 12,
+        "visible_section_top": 20
+      },
+      "passed": true,
+      "screenshot": "desktop.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "tablet",
+      "checks": {
+        "loaded_summary": true,
+        "unmeasured_objectives": true,
+        "fictional_scenario_totals": true,
+        "navigation_focus": true,
+        "workstream_search": true,
+        "requirement_search": true,
+        "empty_state": true,
+        "reset_search": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_value": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          768,
+          844
+        ],
+        "client_width": 753,
+        "scroll_width": 753,
+        "outside_elements": [],
+        "checked_elements": 12,
+        "visible_section_top": 20
+      },
+      "passed": true,
+      "screenshot": "tablet.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "narrow",
+      "checks": {
+        "loaded_summary": true,
+        "unmeasured_objectives": true,
+        "fictional_scenario_totals": true,
+        "navigation_focus": true,
+        "workstream_search": true,
+        "requirement_search": true,
+        "empty_state": true,
+        "reset_search": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_value": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          390,
+          844
+        ],
+        "client_width": 375,
+        "scroll_width": 375,
+        "outside_elements": [],
+        "checked_elements": 12,
+        "visible_section_top": 20
+      },
+      "passed": true,
+      "screenshot": "narrow.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "filtered-objective",
+      "checks": {
+        "loaded_summary": true,
+        "unmeasured_objectives": true,
+        "fictional_scenario_totals": true,
+        "navigation_focus": true,
+        "workstream_search": true,
+        "requirement_search": true,
+        "empty_state": true,
+        "reset_search": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_value": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          1440,
+          844
+        ],
+        "client_width": 1425,
+        "scroll_width": 1425,
+        "outside_elements": [],
+        "checked_elements": 12,
+        "visible_section_top": -345
+      },
+      "passed": true,
+      "screenshot": "filtered-objective.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    }
+  ]
+}
