@@ -16,6 +16,7 @@ from .data_governance import load_data_governance
 from .itsm import load_itsm_report
 from .executive_plan import load_executive_plan
 from .architecture_map import conceptual_map
+from .assessment import load_assessment_report
 from .grc import load_grc_report
 from .continuity import load_continuity_fixture, continuity_report
 from .architecture_governance import load_architecture_catalog, architecture_report
@@ -94,6 +95,7 @@ def create_app(db_path: Path | None = None):
     continuity = continuity_report(load_continuity_fixture(ROOT / "fixtures" / "continuity-demo.json"))
     grc = load_grc_report(ROOT)
     architecture_map = conceptual_map(architecture_catalog)
+    assessment = load_assessment_report(ROOT / "docs" / "architecture" / "current-acceptance-register.json", architecture_catalog)
     executive = load_executive_plan(ROOT / "fixtures" / "executive-plan-demo.json", architecture_catalog)
     itsm = load_itsm_report(ROOT, continuity, architecture_catalog)
     data_governance = load_data_governance(ROOT, architecture_catalog, governance_evaluation(fixture))
@@ -131,6 +133,10 @@ def create_app(db_path: Path | None = None):
     @app.get("/api/architecture-governance")
     def architecture_governance():
         return architecture_report(architecture_catalog)
+
+    @app.get("/api/architecture-assessment")
+    def architecture_assessment():
+        return assessment
 
     @app.get("/api/finops")
     def finops_view():

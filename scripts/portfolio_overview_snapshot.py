@@ -13,7 +13,7 @@ REPORTS = {
     "architecture":"/api/architecture-governance","lifecycle":"/api/service-lifecycle",
     "continuity":"/api/continuity","grc":"/api/grc","architectureMap":"/api/architecture-map",
     "executivePlan":"/api/executive-plan","itsm":"/api/itsm",
-    "dataGovernance":"/api/data-governance","finops":"/api/finops",
+    "dataGovernance":"/api/data-governance","finops":"/api/finops","assessment":"/api/architecture-assessment",
 }
 
 

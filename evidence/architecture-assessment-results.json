@@ -1,0 +1,56 @@
+{
+  "classification": "synthetic",
+  "scope": "In-process local GET report snapshot and mock DOM; not real browser or independent assessment",
+  "tests": {
+    "passed": 175,
+    "total": 175,
+    "platform": "Linux"
+  },
+  "get_reports": {
+    "passed": 21,
+    "total": 21
+  },
+  "assessment_summary": {
+    "requirements": 27,
+    "domains": 11,
+    "local_verified": 9,
+    "rehearsal_only": 7,
+    "proposed": 11,
+    "independent_not_assessed": 27
+  },
+  "gate_counts": [
+    {
+      "id": "G0",
+      "linked_requirements": 0,
+      "disposition": "Hypothetical only"
+    },
+    {
+      "id": "G1",
+      "linked_requirements": 3,
+      "disposition": "Independent review pending"
+    },
+    {
+      "id": "G2",
+      "linked_requirements": 15,
+      "disposition": "Prior local verification recorded"
+    },
+    {
+      "id": "G3",
+      "linked_requirements": 1,
+      "disposition": "Partial evidence; pending"
+    },
+    {
+      "id": "G4",
+      "linked_requirements": 7,
+      "disposition": "Not started"
+    },
+    {
+      "id": "G5",
+      "linked_requirements": 1,
+      "disposition": "Not approved"
+    }
+  ],
+  "independent_review": "pending",
+  "enterprise_evaluation": "not_started",
+  "production_approved": false
+}

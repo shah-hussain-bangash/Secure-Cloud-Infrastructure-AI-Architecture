@@ -1,0 +1,31 @@
+/* Mock DOM checks using the disposable local API snapshot, not browser acceptance. */
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const data=JSON.parse(fs.readFileSync(0,"utf8")).assessment;
+function node(tag,text,cls){return {tag,textContent:text,className:cls,children:[],value:"",append(...items){this.children.push(...items);},replaceChildren(){this.children=[];this.value="";}};}
+const ids=["assessment-summary","assessment-gates","assessment-rows","assessment-category","assessment-gate","assessment-search","assessment-count","assessment-scope","assessment-export"];
+const nodes=Object.fromEntries(ids.map(id=>[id,node("div","")]));
+const source=fs.readFileSync(path.join(__dirname,"../securecloud/static/app.js"),"utf8");
+const start=source.indexOf("let assessmentData=null;"),end=source.indexOf("function renderPortfolioOverview(");
+assert.ok(start>=0&&end>start);
+const context=vm.createContext({el:id=>nodes[id],make:node,architectureBadge:status=>node("span",status),showEmpty:(root,n,msg)=>root.append(node("td",msg))});
+vm.runInContext(source.slice(start,end),context);
+context.renderAssessment(data);
+assert.equal(nodes["assessment-summary"].children.length,4);
+assert.deepEqual(nodes["assessment-summary"].children.map(n=>n.children[1].textContent),["27","11","27","Not approved"]);
+assert.equal(nodes["assessment-gates"].children.length,6);
+assert.equal(nodes["assessment-rows"].children.length,27);
+assert.equal(nodes["assessment-export"].disabled,false);
+nodes["assessment-category"].value="P";context.renderAssessmentRows();
+assert.equal(nodes["assessment-rows"].children.length,11);
+nodes["assessment-gate"].value="G4";context.renderAssessmentRows();
+assert.equal(nodes["assessment-rows"].children.length,data.requirements.filter(r=>r.evidence_status==="P"&&r.review_gate==="G4").length);
+nodes["assessment-category"].value="";nodes["assessment-gate"].value="";nodes["assessment-search"].value="ENT-01";context.renderAssessmentRows();
+assert.equal(nodes["assessment-rows"].children.length,1);
+assert.match(nodes["assessment-rows"].children[0].children[0].children[0].textContent,/ENT-01/);
+nodes["assessment-search"].value="does-not-match";context.renderAssessmentRows();
+assert.equal(nodes["assessment-rows"].children[0].textContent,"No matching review requirements. Change the filters.");
+context.invalidateAssessment();
+assert.equal(nodes["assessment-rows"].children.length,0);assert.equal(nodes["assessment-gates"].children.length,0);assert.equal(nodes["assessment-export"].disabled,true);
+assert.match(nodes["assessment-scope"].textContent,/unavailable/);
+console.log("Assessment mock DOM checks passed: summary, six gates, 27 rows, combined filters, search, empty state, stale clearing.");

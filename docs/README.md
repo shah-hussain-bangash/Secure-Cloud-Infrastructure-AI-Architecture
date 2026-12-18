@@ -90,3 +90,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 
 - [61. Enterprise architecture acceptance and governance](61-Enterprise-Architecture-Acceptance-and-Governance.md)
 - [Current machine-readable acceptance register](architecture/current-acceptance-register.json)
+
+- [62. Enterprise architecture assessment dashboard](62-Enterprise-Architecture-Assessment-Dashboard.md)

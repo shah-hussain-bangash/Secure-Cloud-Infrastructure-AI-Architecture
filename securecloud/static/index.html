@@ -9,7 +9,7 @@
   <nav id="workspace-navigation" aria-label="Workspace">
     <div class="nav-group"><span>Workspace</span><a href="#overview" aria-current="location">Overview</a><a href="#domains">Infrastructure domains</a><a href="#service-lifecycle">Service lifecycle</a><a href="#itsm">Service management</a><a href="#continuity">Continuity planning</a><a href="#cloud">Multi-cloud planning</a><a href="#finops">FinOps planning</a><a href="#connectors">Cloud connector lab</a><a href="#inventory">Evidence inventory</a></div>
     <div class="nav-group"><span>Review &amp; assurance</span><a href="#cases">Case review</a><a href="#assistant">Evidence assistant</a><a href="#evaluation">Evaluation</a><a href="#ai-governance">AI governance</a><a href="#data-governance">Data governance</a></div>
-    <div class="nav-group"><span>Governance</span><a href="#executive-plan">Executive planning</a><a href="#architecture-map">Architecture map</a><a href="#architecture">Architecture governance</a><a href="#identity">Identity policy lab</a><a href="#grc">GRC dashboard</a><a href="#risks">Risk register</a><a href="#controls">Governance controls</a><a href="#reports">Reports</a><a href="#history">Demo history</a></div>
+    <div class="nav-group"><span>Governance</span><a href="#executive-plan">Executive planning</a><a href="#architecture-map">Architecture map</a><a href="#architecture">Architecture governance</a><a href="#assessment">Architecture assessment</a><a href="#identity">Identity policy lab</a><a href="#grc">GRC dashboard</a><a href="#risks">Risk register</a><a href="#controls">Governance controls</a><a href="#reports">Reports</a><a href="#history">Demo history</a></div>
   </nav>
   <div class="aside-note"><span class="workspace-dot"></span> Local synthetic workspace<br><small>No connected infrastructure</small></div>
 </aside>
@@ -26,7 +26,7 @@
     <h3>Explore capabilities</h3>
     <div class="portfolio-capabilities">
       <article><h4>Infrastructure &amp; operations</h4><p>Planning, ownership and service continuity.</p><div><a href="#cloud">Multi-cloud</a><a href="#finops">FinOps</a><a href="#service-lifecycle">Physical security &amp; EUC</a><a href="#itsm">Service management</a><a href="#continuity">Business continuity</a></div></article>
-      <article><h4>Governance &amp; assurance</h4><p>Internal risk and evidence traceability.</p><div><a href="#grc">GRC</a><a href="#identity">Identity lab</a><a href="#data-governance">Data governance</a><a href="#architecture">Architecture requirements</a><a href="#executive-plan">Executive planning</a></div></article>
+      <article><h4>Governance &amp; assurance</h4><p>Internal risk and evidence traceability.</p><div><a href="#grc">GRC</a><a href="#identity">Identity lab</a><a href="#data-governance">Data governance</a><a href="#architecture">Architecture requirements</a><a href="#assessment">Acceptance assessment</a><a href="#executive-plan">Executive planning</a></div></article>
       <article><h4>AI &amp; evidence workflow</h4><p>Advisory-only drafts and recorded demonstration decisions.</p><div><a href="#inventory">Evidence inventory</a><a href="#cases">Case review</a><a href="#assistant">Evidence assistant</a><a href="#ai-governance">AI assurance</a><a href="#reports">Aggregate reports</a></div></article>
     </div>
     <h3>Guided architecture demonstration</h3>
@@ -132,6 +132,23 @@
   <p id="architecture-count" role="status"></p>
   <h3>Delivery acceptance gates</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Architecture release gates"><table><thead><tr><th scope="col">Gate</th><th scope="col">Proposed owner</th><th scope="col">Status</th><th scope="col">Evidence or decision</th></tr></thead><tbody id="architecture-gates"></tbody></table></div>
+</section>
+<section id="assessment" class="panel assessment-panel">
+  <div class="panel-head"><div><h2>Architecture acceptance assessment</h2><p>Review the proposed owners, evidence references and outstanding acceptance decisions.</p></div><button id="assessment-export" type="button" class="secondary" disabled>Export assessment</button></div>
+  <p id="assessment-scope" role="status">Waiting for the local review register.</p>
+  <div class="assessment-decision"><strong>Production release not approved</strong><p>Independent review pending · Enterprise evaluation not started. This is a fictional, read-only review preparation workspace.</p></div>
+  <div id="assessment-summary" class="report-grid assessment-summary"></div>
+  <h3>Decision gates</h3>
+  <div id="assessment-gates" class="assessment-gates"></div>
+  <h3>Requirement review queue</h3>
+  <div class="filters assessment-filters">
+    <div><label for="assessment-category">Evidence category</label><select id="assessment-category"><option value="">All categories</option><option value="L">Local verified</option><option value="R">Rehearsal only</option><option value="P">Proposed</option></select></div>
+    <div><label for="assessment-gate">Review gate</label><select id="assessment-gate"><option value="">All gates</option></select></div>
+    <div><label for="assessment-search">Search requirements</label><input id="assessment-search" placeholder="ID, domain, owner or criterion"></div>
+  </div>
+  <p id="assessment-count" role="status"></p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Acceptance review requirements"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Evidence category</th><th scope="col">Proposed reviewer</th><th scope="col">Gate and review criterion</th><th scope="col">Existing reference / next gate</th><th scope="col">Independent outcome</th></tr></thead><tbody id="assessment-rows"></tbody></table></div>
+  <p><a href="#architecture" class="text-link">Open architecture governance register</a> · <a href="#executive-plan" class="text-link">Open executive planning</a></p>
 </section>
 <section id="service-lifecycle" class="panel">
   <h2>Physical security &amp; EUC service lifecycle</h2>

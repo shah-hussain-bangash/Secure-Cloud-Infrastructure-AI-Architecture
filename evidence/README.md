@@ -85,3 +85,8 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 - [Review handoff](../docs/61-Enterprise-Architecture-Acceptance-and-Governance.md): 27 requirements, proposed reviewers and explicit gate criteria.
 - [Reference audit](current-acceptance-reference-audit.json): 20/20 selected files present, status categories and saved layout records reconciled. No new runtime tests or independent sign-off.
+
+## Architecture acceptance assessment dashboard
+
+- [Local verification](architecture-assessment-verification.md): 175/175 tests, 21/21 in-process report GETs, mock DOM filters and stale clearing.
+- [Local measured report summary](architecture-assessment-results.json). No independent or browser acceptance.

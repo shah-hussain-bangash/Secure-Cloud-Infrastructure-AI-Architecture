@@ -307,3 +307,23 @@ button.map-node[aria-pressed="true"]{border:2px solid #087a83;background:#e4f5f4
   .portfolio-metrics,.portfolio-tour,.metrics,.queue-summary{grid-template-columns:1fr}
   .topbar-actions .status{white-space:normal}
 }
+
+/* Read-only architecture acceptance preparation */
+.assessment-panel{border-top:4px solid var(--teal)}
+.assessment-decision{border:1px solid #ead8b9;background:#fff8ec;border-radius:10px;padding:14px 16px;margin:12px 0 18px;color:#77531e}
+.assessment-decision p{margin:3px 0 0;color:#77531e;font-size:13px}
+.assessment-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+.assessment-gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 22px}
+.assessment-gate-card{min-width:0;padding:14px;border:1px solid #d8e4eb;border-radius:10px;background:#f6f9fc;overflow-wrap:anywhere}
+.assessment-gate-card h4{font-size:15px;margin:0;color:var(--ink)}
+.assessment-gate-card p{font-size:13px;margin:7px 0}
+.assessment-gate-card small{display:block;color:var(--muted);font-size:12px}
+.assessment-filters{grid-template-columns:1fr 1fr 1.4fr}
+#assessment-rows td:first-child{min-width:185px}
+#assessment-rows td:nth-child(4),#assessment-rows td:nth-child(5){min-width:220px}
+#assessment-rows td strong,#assessment-rows td small{display:block}
+#assessment-rows td small{margin:5px 0;overflow-wrap:anywhere}
+@media(max-width:1030px){.assessment-gates,.assessment-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.assessment-filters{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.assessment-gates{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:360px){.assessment-summary{grid-template-columns:minmax(0,1fr)}}
