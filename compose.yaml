@@ -1,0 +1,10 @@
+# Optional local-only demo; not validated in the development environment.
+services:
+  demo:
+    build: .
+    ports:
+      - "127.0.0.1:8915:8915"
+    volumes:
+      - demo-data:/app/.local
+volumes:
+  demo-data:

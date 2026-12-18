@@ -64,3 +64,14 @@ Complete the charter, architecture decision records, risk register, data contrac
 - [22. Development Environment Plan](docs/22-Development-Environment-Plan.md)
 
 Supporting artifacts: [synthetic dataset](docs/fixtures/campus-demo.json) · [static dashboard concept](docs/prototype/index.html) (download and open locally). These are reference artifacts, not working monitoring software.
+
+## Phase 3 — Local software engineering foundation
+
+A locally runnable synthetic demo is implemented with FastAPI, Pydantic, SQLite and a responsive browser UI. It is not live security software and has no authentication, independent approval enforcement or external connectors. Seven automated tests passed locally.
+
+- [Installation and run instructions](docs/23-Phase-3-Implementation.md)
+- [Local verification evidence](evidence/phase3-local-verification.md)
+- [Application source](securecloud/)
+- [Automated tests](tests/)
+
+Proposed Next.js, PostgreSQL and OIDC integrations remain future work. Docker and CI execution are not yet verified.

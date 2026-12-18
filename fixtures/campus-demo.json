@@ -1,0 +1,81 @@
+{
+  "dataset": "campus-demo-v1",
+  "classification": "synthetic",
+  "assets": [
+    {
+      "asset_id": "CLOUD-DEMO-01",
+      "tenant_ref": "CAMPUS-DEMO-A",
+      "kind": "cloud",
+      "owner_group": "Infrastructure",
+      "environment": "synthetic",
+      "source_ref": "fixture-cloud",
+      "observed_at": "2026-12-18T08:00:00Z"
+    },
+    {
+      "asset_id": "EUC-DEMO-01",
+      "tenant_ref": "CAMPUS-DEMO-A",
+      "kind": "endpoint",
+      "owner_group": "EUC",
+      "environment": "synthetic",
+      "source_ref": "fixture-euc",
+      "observed_at": "2026-12-18T08:05:00Z"
+    },
+    {
+      "asset_id": "FAC-DEMO-01",
+      "tenant_ref": "CAMPUS-DEMO-A",
+      "kind": "facility-feed",
+      "owner_group": "Facilities",
+      "environment": "synthetic",
+      "source_ref": "fixture-fac",
+      "observed_at": "2026-12-18T07:00:00Z"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EVT-DEMO-01",
+      "asset_id": "CLOUD-DEMO-01",
+      "source_ref": "fixture-cloud",
+      "category": "posture-review",
+      "severity_label": "informational",
+      "observed_at": "2026-12-18T08:00:00Z",
+      "classification": "synthetic"
+    },
+    {
+      "event_id": "EVT-DEMO-02",
+      "asset_id": "EUC-DEMO-01",
+      "source_ref": "fixture-euc",
+      "category": "compliance-review",
+      "severity_label": "review",
+      "observed_at": "2026-12-18T08:05:00Z",
+      "classification": "synthetic"
+    },
+    {
+      "event_id": "EVT-DEMO-03",
+      "asset_id": "FAC-DEMO-01",
+      "source_ref": "fixture-fac",
+      "category": "source-freshness",
+      "severity_label": "review",
+      "observed_at": "2026-12-18T07:00:00Z",
+      "classification": "synthetic"
+    },
+    {
+      "event_id": "EVT-DEMO-02",
+      "asset_id": "EUC-DEMO-01",
+      "source_ref": "fixture-euc",
+      "category": "compliance-review",
+      "severity_label": "review",
+      "observed_at": "2026-12-18T08:05:00Z",
+      "classification": "synthetic"
+    },
+    {
+      "event_id": "EVT-DEMO-INVALID",
+      "classification": "synthetic"
+    }
+  ],
+  "expected_intake_counts": {
+    "accepted": 3,
+    "duplicates": 1,
+    "rejected": 1
+  }
+}
+
