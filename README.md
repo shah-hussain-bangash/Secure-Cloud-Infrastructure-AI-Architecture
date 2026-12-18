@@ -20,6 +20,10 @@
 
 Both desktop captures show populated content. Narrow headless samples clip at the right edge; mobile-device verification, interactions, accessibility and production acceptance remain pending.
 
+### Responsive UI/UX refinement
+
+Tablet navigation now collapses at 850 CSS pixels; small-screen sign-in, card spacing, touch targets, flexible form controls and table containment are refined. **167/167 local Python tests passed** (including four static/runner contracts). [Responsive design and measured browser runner](docs/60-Responsive-UI-UX-Verification.md). Current measured browser outcomes are pending.
+
 ## Historical local portfolio handover (Phase 20)
 
 **20-phase local portfolio roadmap documented. 86/86 tests on each of Linux and Windows, 16/16 integrated checks, 58/58 fixed generated scenarios, 6/6 local quality criteria, 720 sequential API samples across the two environments, 18 sampled browser checks across two verified suites and nine actual screenshots.** Hosted CI is blocked: GitHub reports that the job did not start due to an account payment or spending-limit condition. Production release is not approved.

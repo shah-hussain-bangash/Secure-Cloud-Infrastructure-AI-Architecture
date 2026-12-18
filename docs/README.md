@@ -85,3 +85,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 
 - [59. Current visual verification and architecture portfolio](59-Current-Visual-Verification-and-Portfolio.md)
 - [Current printable portfolio](SecureCloud-AI-Enterprise-Portfolio-2026-12-18.pdf)
+
+- [60. Responsive UI/UX refinement and measured verification](60-Responsive-UI-UX-Verification.md)

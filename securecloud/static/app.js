@@ -360,7 +360,7 @@ function markNavigation(){
 window.addEventListener("hashchange",markNavigation);markNavigation();
 const navigationToggle=el("navigation-toggle");
 const navigation=el("workspace-navigation");
-const narrowViewport=window.matchMedia("(max-width: 700px)");
+const narrowViewport=window.matchMedia("(max-width: 850px)");
 function setNavigation(open){
   navigation.hidden=!open;
   navigationToggle.setAttribute("aria-expanded",String(open));
