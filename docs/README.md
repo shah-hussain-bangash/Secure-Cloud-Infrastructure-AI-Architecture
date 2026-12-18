@@ -100,3 +100,4 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [66. Delivery roadmap and cost assumptions](66-Delivery-Roadmap-and-Cost-Assumptions.md)
 - [67. Executive stakeholder briefing](67-Executive-Stakeholder-Briefing.md)
 - [Editable planning scenario](architecture/delivery-planning-scenario.json)
+- [68. Enterprise delivery management dashboard](68-Enterprise-Delivery-Management-Dashboard.md)

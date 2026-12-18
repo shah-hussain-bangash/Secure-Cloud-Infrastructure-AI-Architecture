@@ -8,7 +8,7 @@
 
 ## Current enterprise portfolio overview
 
-**11 conceptual domains · 27 architecture requirements · 176/176 latest local Linux and Windows tests.** The earlier consolidated release verified 20 local GET report requests and 163/163 tests. Previous FinOps release: [158/158 owner-reported Windows tests](evidence/finops-windows-verification.md). The consolidated overview links existing service, GRC, cloud, AI, data and executive views without adding external integration. [Guided recruiter demonstration and capability matrix](docs/58-Consolidated-Architecture-Portfolio-and-Demo.md) · [Current verification](evidence/portfolio-consolidation-verification.md). New browser acceptance and production approval remain pending.
+**11 conceptual domains · 27 architecture requirements · 180/180 latest local Linux tests (176/176 Windows on the prior application revision).** The earlier consolidated release verified 20 local GET report requests and 163/163 tests. Previous FinOps release: [158/158 owner-reported Windows tests](evidence/finops-windows-verification.md). The consolidated overview links existing service, GRC, cloud, AI, data and executive views without adding external integration. [Guided recruiter demonstration and capability matrix](docs/58-Consolidated-Architecture-Portfolio-and-Demo.md) · [Current verification](evidence/portfolio-consolidation-verification.md). New browser acceptance and production approval remain pending.
 
 ### Current visual portfolio — 18 December 2026
 
@@ -35,6 +35,10 @@ A read-only local assessment workspace shows six decision gates, four summary ca
 ### Enterprise solution architecture delivery package
 
 [Consolidated high/low-level reference](docs/64-Enterprise-Solution-Architecture-Delivery-Package.md) · [12 ADR reconciliation and technology selection](docs/65-Architecture-Decision-and-Technology-Selection.md) · [Six-gate implementation review roadmap and cost assumptions](docs/66-Delivery-Roadmap-and-Cost-Assumptions.md) · [Executive stakeholder briefing](docs/67-Executive-Stakeholder-Briefing.md). All 27 requirement IDs mapped exactly once and 18 source files verified. This is document-only planning; illustrative review effort and fictional cloud costs are not actual budgets. No new runtime checks, independent approval or production authorization.
+
+### Enterprise delivery management dashboard
+
+The read-only local delivery plan reconciles the six review gates, 27 requirements, 11 proposed items, 28–52 illustrative person-days and AED 750 / 770 fictional monthly cost / envelope. Includes proposed workstream owners, review ordering, exit artifacts, search and JSON export. **180/180 Linux tests and 22/22 in-process GET reports passed.** [Delivery dashboard](docs/68-Enterprise-Delivery-Management-Dashboard.md) · [Verification](evidence/delivery-dashboard-verification.md). Browser and Windows verification of this revision remain pending; no approved budget or production release.
 
 ## Historical local portfolio handover (Phase 20)
 

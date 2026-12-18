@@ -17,6 +17,7 @@ from .itsm import load_itsm_report
 from .executive_plan import load_executive_plan
 from .architecture_map import conceptual_map
 from .assessment import load_assessment_report
+from .delivery_plan import load_delivery_report
 from .grc import load_grc_report
 from .continuity import load_continuity_fixture, continuity_report
 from .architecture_governance import load_architecture_catalog, architecture_report
@@ -100,6 +101,7 @@ def create_app(db_path: Path | None = None):
     itsm = load_itsm_report(ROOT, continuity, architecture_catalog)
     data_governance = load_data_governance(ROOT, architecture_catalog, governance_evaluation(fixture))
     finops = load_finops_report(ROOT, cloud_plan)
+    delivery_plan = load_delivery_report(ROOT / "docs" / "architecture" / "delivery-planning-scenario.json", assessment, finops)
     @contextmanager
     def connect():
         db = sqlite3.connect(db_path)
@@ -133,6 +135,10 @@ def create_app(db_path: Path | None = None):
     @app.get("/api/architecture-governance")
     def architecture_governance():
         return architecture_report(architecture_catalog)
+
+    @app.get("/api/delivery-plan")
+    def delivery_plan_view():
+        return delivery_plan
 
     @app.get("/api/architecture-assessment")
     def architecture_assessment():

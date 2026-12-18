@@ -327,3 +327,6 @@ button.map-node[aria-pressed="true"]{border:2px solid #087a83;background:#e4f5f4
 @media(max-width:850px){.assessment-filters{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.assessment-gates{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:360px){.assessment-summary{grid-template-columns:minmax(0,1fr)}}
+
+.delivery-gate-card{border-top:3px solid #23799a}
+.delivery-gate-state{font-weight:600;color:#244a61}

@@ -1,0 +1,31 @@
+/* Mock DOM verification with disposable local API output; not browser acceptance. */
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const data=JSON.parse(fs.readFileSync(0,"utf8")).deliveryPlan;
+function node(tag,text,cls){return {tag,textContent:text,className:cls,children:[],value:"",append(...items){this.children.push(...items);},replaceChildren(){this.children=[];}};}
+const ids=["delivery-summary","delivery-gates","delivery-search","delivery-count","delivery-scope","delivery-order","delivery-exclusions","delivery-costs","delivery-export"];
+const nodes=Object.fromEntries(ids.map(id=>[id,node("div","")]));
+const source=fs.readFileSync(path.join(__dirname,"../securecloud/static/app.js"),"utf8");
+const start=source.indexOf("let deliveryPlanData=null;"),end=source.indexOf("let assessmentData=null;");
+assert.ok(start>=0&&end>start);
+const context=vm.createContext({el:id=>nodes[id],make:node});
+vm.runInContext(source.slice(start,end),context);
+context.renderDeliveryPlan(data);
+assert.deepEqual(nodes["delivery-summary"].children.map(n=>n.children[1].textContent),["6","27","11","28–52"]);
+assert.equal(nodes["delivery-gates"].children.length,6);
+assert.equal(nodes["delivery-export"].disabled,false);
+assert.deepEqual(nodes["delivery-costs"].children.at(-1).children.map(n=>n.textContent),["Total","750","770","20"]);
+assert.deepEqual(nodes["delivery-costs"].children[0].children.map(n=>n.textContent),["Azure","300","280","-20"]);
+assert.match(nodes["delivery-order"].textContent,/not approved/);
+nodes["delivery-search"].value="G4";context.renderDeliveryGates();
+assert.equal(nodes["delivery-gates"].children.length,1);
+assert.match(nodes["delivery-gates"].children[0].children[0].textContent,/G4/);
+nodes["delivery-search"].value="CYB-03";context.renderDeliveryGates();
+assert.equal(nodes["delivery-gates"].children.length,1);
+nodes["delivery-search"].value="does-not-match";context.renderDeliveryGates();
+assert.equal(nodes["delivery-count"].textContent,"0 of 6 work packages");
+context.invalidateDeliveryPlan();
+assert.equal(nodes["delivery-export"].disabled,true);
+for(const id of ["delivery-summary","delivery-gates","delivery-costs"])assert.equal(nodes[id].children.length,0);
+assert.match(nodes["delivery-scope"].textContent,/unavailable/);
+console.log("Delivery mock DOM checks passed: metrics, six gates, cost reconciliation, search, empty state and stale clearing.");
