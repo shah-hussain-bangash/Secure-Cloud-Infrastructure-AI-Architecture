@@ -47,3 +47,20 @@ Complete the charter, architecture decision records, risk register, data contrac
 - [12. Testing & Deployment Strategy](docs/12-Testing-Deployment-Strategy.md)
 
 **Status:** Draft architecture documents uploaded. Implementation and test execution remain pending.
+
+## Phase 2 — Detailed engineering design
+
+[Browse the ten Phase 2 design documents](docs/README.md#phase-2--detailed-engineering-design).
+
+- [13. High-Level Design (HLD)](docs/13-High-Level-Design.md)
+- [14. Low-Level Design (LLD)](docs/14-Low-Level-Design.md)
+- [15. API Specification](docs/15-API-Specification.md)
+- [16. Architecture Decision Records (ADRs)](docs/16-Architecture-Decision-Records.md)
+- [17. Data Contracts & Synthetic Dataset](docs/17-Data-Contracts.md)
+- [18. Risk & Control Register](docs/18-Risk-Control-Register.md)
+- [19. Product Backlog](docs/19-Product-Backlog.md)
+- [20. Sprint Planning](docs/20-Sprint-Planning.md)
+- [21. Dashboard Prototype](docs/21-Dashboard-Prototype.md)
+- [22. Development Environment Plan](docs/22-Development-Environment-Plan.md)
+
+Supporting artifacts: [synthetic dataset](docs/fixtures/campus-demo.json) · [static dashboard concept](docs/prototype/index.html) (download and open locally). These are reference artifacts, not working monitoring software.

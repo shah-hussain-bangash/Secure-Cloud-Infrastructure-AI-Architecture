@@ -18,3 +18,20 @@ The twelve proposed foundation documents below expand the [19-page project bluep
 ## Review order
 
 Business requirements → software requirements → enterprise architecture → domain architecture and governance → data and UX → testing and delivery.
+
+## Phase 2 — Detailed engineering design
+
+All ten design deliverables are proposed for review; no implementation or test results are claimed.
+
+- [13. High-Level Design (HLD)](13-High-Level-Design.md)
+- [14. Low-Level Design (LLD)](14-Low-Level-Design.md)
+- [15. API Specification](15-API-Specification.md)
+- [16. Architecture Decision Records (ADRs)](16-Architecture-Decision-Records.md)
+- [17. Data Contracts & Synthetic Dataset](17-Data-Contracts.md)
+- [18. Risk & Control Register](18-Risk-Control-Register.md)
+- [19. Product Backlog](19-Product-Backlog.md)
+- [20. Sprint Planning](20-Sprint-Planning.md)
+- [21. Dashboard Prototype](21-Dashboard-Prototype.md)
+- [22. Development Environment Plan](22-Development-Environment-Plan.md)
+
+Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static HTML dashboard concept](prototype/index.html).
