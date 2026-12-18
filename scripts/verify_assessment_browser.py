@@ -50,9 +50,13 @@ async function run(){
     check("loaded_summary",Array.from(d.querySelectorAll("#assessment-summary strong")).map(x=>x.textContent).join("|")==="27|11|27|Not approved");
     check("six_gates",d.querySelectorAll(".assessment-gate-card").length===6);
     check("all_rows_unassessed",rows().length===27&&rows().every(x=>x.lastElementChild.textContent==="Not assessed"));
+    frame.focus();
     if(config.width===390)el("navigation-toggle").click();
-    d.querySelector('nav a[href="#assessment"]').click();
-    await until(()=>w.location.hash==="#assessment"&&d.activeElement===el("assessment").querySelector("h2"));
+    const link=d.querySelector('nav a[href="#assessment"]');
+    link.focus({preventScroll:true});
+    link.click();
+    try{await until(()=>w.location.hash==="#assessment"&&d.activeElement===el("assessment").querySelector("h2"));}
+    catch(error){details.navigation={hash:w.location.hash,active_tag:d.activeElement?.tagName,active_text:d.activeElement?.textContent?.slice(0,100),document_has_focus:d.hasFocus(),section_top:Math.round(el("assessment").getBoundingClientRect().top)};throw error;}
     check("navigation_focus",config.width!==390||el("workspace-navigation").hidden);
     set("assessment-category","P");
     check("proposed_filter",rows().length===11&&el("assessment-count").textContent.startsWith("11 of 27"));
