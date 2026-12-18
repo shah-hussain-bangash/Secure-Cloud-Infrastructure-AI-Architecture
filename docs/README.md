@@ -77,4 +77,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [52. Enterprise governance, risk and compliance dashboard](52-Enterprise-Governance-Risk-and-Compliance.md)
 - [53. Enterprise architecture map](53-Enterprise-Architecture-Map.md)
 - [54. Executive architecture planning](54-Executive-Architecture-Planning.md)
+- [55. Enterprise service management](55-Enterprise-Service-Management.md)
 - [Evidence index](../evidence/README.md)

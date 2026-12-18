@@ -7,7 +7,7 @@
   <div class="workspace-label"><span class="workspace-dot"></span> Campus demo A</div>
   <button id="navigation-toggle" class="navigation-toggle" type="button" aria-controls="workspace-navigation" aria-expanded="true" hidden>Hide navigation</button>
   <nav id="workspace-navigation" aria-label="Workspace">
-    <div class="nav-group"><span>Workspace</span><a href="#overview" aria-current="location">Overview</a><a href="#domains">Infrastructure domains</a><a href="#service-lifecycle">Service lifecycle</a><a href="#continuity">Continuity planning</a><a href="#cloud">Multi-cloud planning</a><a href="#connectors">Cloud connector lab</a><a href="#inventory">Evidence inventory</a></div>
+    <div class="nav-group"><span>Workspace</span><a href="#overview" aria-current="location">Overview</a><a href="#domains">Infrastructure domains</a><a href="#service-lifecycle">Service lifecycle</a><a href="#itsm">Service management</a><a href="#continuity">Continuity planning</a><a href="#cloud">Multi-cloud planning</a><a href="#connectors">Cloud connector lab</a><a href="#inventory">Evidence inventory</a></div>
     <div class="nav-group"><span>Review &amp; assurance</span><a href="#cases">Case review</a><a href="#assistant">Evidence assistant</a><a href="#evaluation">Evaluation</a><a href="#ai-governance">AI governance</a></div>
     <div class="nav-group"><span>Governance</span><a href="#executive-plan">Executive planning</a><a href="#architecture-map">Architecture map</a><a href="#architecture">Architecture governance</a><a href="#identity">Identity policy lab</a><a href="#grc">GRC dashboard</a><a href="#risks">Risk register</a><a href="#controls">Governance controls</a><a href="#reports">Reports</a><a href="#history">Demo history</a></div>
   </nav>
@@ -99,6 +99,18 @@
   <div class="table-wrap" tabindex="0" role="region" aria-label="Lifecycle evidence by domain"><table><thead><tr><th scope="col">Domain</th><th scope="col">Records</th><th scope="col">Fresh</th><th scope="col">Stale</th><th scope="col">Unavailable</th><th scope="col">Unknown</th><th scope="col">Not applicable</th><th scope="col">Suggested reviews</th></tr></thead><tbody id="lifecycle-domains"></tbody></table></div>
   <h3>Fictional service records</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Fictional service lifecycle records"><table><thead><tr><th scope="col">Record</th><th scope="col">Domain</th><th scope="col">Owner group</th><th scope="col">Lifecycle</th><th scope="col">Declared evidence</th><th scope="col">Freshness</th><th scope="col">Owner review</th></tr></thead><tbody id="lifecycle-records"></tbody></table></div>
+</section>
+<section id="itsm" class="panel itsm-panel">
+  <div class="panel-head"><div><h2>Enterprise service management</h2><p>Illustrative service ownership, acknowledgement targets and service review records.</p></div></div>
+  <p id="itsm-scope" role="status">Waiting for fictional service management data.</p>
+  <div id="itsm-summary" class="report-grid"></div>
+  <h3>Service catalog and illustrative service levels</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Fictional service catalog"><table><thead><tr><th scope="col">Service</th><th scope="col">Proposed owner</th><th scope="col">Acknowledgement target (min)</th><th scope="col">Support window</th></tr></thead><tbody id="itsm-services"></tbody></table></div>
+  <h3>Illustrative service review and incident records</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Fictional service review records"><table><thead><tr><th scope="col">Record</th><th scope="col">Service</th><th scope="col">Type</th><th scope="col">Example elapsed / target (min)</th><th scope="col">Outcome</th><th scope="col">Review state</th></tr></thead><tbody id="itsm-reviews"></tbody></table></div>
+  <h3>Change and release governance</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Fictional change planning"><table><thead><tr><th scope="col">Proposed package</th><th scope="col">Service</th><th scope="col">Gate evidence</th><th scope="col">Decision</th></tr></thead><tbody id="itsm-changes"></tbody></table></div>
+  <p><a class="text-link" href="#continuity">Review continuity planning</a> · <a class="text-link" href="#architecture">Review acceptance gates</a></p>
 </section>
 <section id="continuity" class="panel continuity-panel">
   <div class="panel-head"><div><h2>Business continuity &amp; disaster recovery</h2><p>Fictional business impact, dependency and recovery planning. No actual recovery exercise.</p></div></div>

@@ -57,5 +57,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Architecture map verification](architecture-map-verification.md) | 129 local tests and mock DOM map interactions; no new browser acceptance |
 | [Architecture map Windows follow-up](architecture-map-windows-verification.md) | Owner-reported 129 tests, startup and successful local API requests |
 | [Executive planning verification](executive-planning-verification.md) | 136 local tests, scenario arithmetic and approval boundaries |
+| [Executive planning Windows follow-up](executive-planning-windows-verification.md) | Owner-reported 136 tests and startup |
+| [ITSM dashboard verification](itsm-dashboard-verification.md) | 143 local tests and fictional service/review/change contracts |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). [Verified Windows overview screenshot](screenshots/01-overview.png) is an actual browser rendering of generated data. Five other attempted anchored views rendered blank or incomplete and were not published. The subsequent Phase 16 interaction-driven capture produced seven populated views and passed 12/12 sampled checks; comprehensive acceptance remains pending. Use only fictional data when creating future screenshots.

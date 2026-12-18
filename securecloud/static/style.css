@@ -228,3 +228,5 @@ button.map-node[aria-pressed="true"]{border:2px solid #087a83;background:#e4f5f4
 .executive-bar span{display:block;height:100%;background:#087a83;border-radius:8px}
 .executive-scenario[data-over="true"] .executive-bar span{background:#ad5b23}
 @media(max-width:920px){.executive-scenarios{grid-template-columns:1fr}.executive-scenario p{min-height:0}}
+
+.itsm-panel{border-top:4px solid #087a83}

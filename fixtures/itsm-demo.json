@@ -1,0 +1,24 @@
+{
+  "classification":"synthetic",
+  "dataset":"campus-itsm-rehearsal-v1",
+  "as_of":"2026-12-18",
+  "services":[
+    {"service_id":"DEMO-DATA","example_ack_minutes":60,"support_window":"Illustrative business hours"},
+    {"service_id":"DEMO-APP","example_ack_minutes":30,"support_window":"Illustrative business hours"},
+    {"service_id":"DEMO-EUC","example_ack_minutes":120,"support_window":"Illustrative business hours"},
+    {"service_id":"DEMO-FAC","example_ack_minutes":60,"support_window":"Illustrative business hours"}
+  ],
+  "reviews":[
+    {"id":"ITSM-DEMO-01","service_id":"DEMO-APP","topic":"Workspace assistance request","kind":"Service request","example_elapsed_minutes":20,"state":"Recorded example"},
+    {"id":"ITSM-DEMO-02","service_id":"DEMO-DATA","topic":"Evidence freshness inquiry","kind":"Service review","example_elapsed_minutes":90,"state":"Owner review proposed"},
+    {"id":"ITSM-DEMO-03","service_id":"DEMO-EUC","topic":"Device ownership clarification","kind":"Service request","example_elapsed_minutes":120,"state":"Recorded example"},
+    {"id":"ITSM-DEMO-04","service_id":"DEMO-FAC","topic":"Facilities metadata review","kind":"Service review","example_elapsed_minutes":75,"state":"Owner review proposed"},
+    {"id":"ITSM-DEMO-05","service_id":"DEMO-APP","topic":"Fictional application availability report","kind":"Incident record example","example_elapsed_minutes":15,"state":"Recorded example"},
+    {"id":"ITSM-DEMO-06","service_id":"DEMO-EUC","topic":"Support outcome not recorded","kind":"Service review","example_elapsed_minutes":null,"state":"Outcome unknown"}
+  ],
+  "changes":[
+    {"id":"CHANGE-DEMO-01","service_id":"DEMO-APP","topic":"Workspace usability review package","gate_id":"G3","decision":"Proposed only"},
+    {"id":"CHANGE-DEMO-02","service_id":"DEMO-DATA","topic":"Data lifecycle design review package","gate_id":"G4","decision":"Awaiting owner review"},
+    {"id":"CHANGE-DEMO-03","service_id":"DEMO-FAC","topic":"Release acceptance evidence package","gate_id":"G5","decision":"Not approved"}
+  ]
+}

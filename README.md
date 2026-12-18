@@ -54,6 +54,10 @@ A conceptual responsibility map groups 11 domains and all 27 architecture requir
 
 Five proposed workstreams in three planning windows, three overlapping fictional cost scenarios and preserved requirement/gate evidence links. **136/136 local Python tests passed**. [Executive planning design](docs/54-Executive-Architecture-Planning.md) · [Verification](evidence/executive-planning-verification.md). Prior architecture map release: [129/129 owner-reported Windows tests](evidence/architecture-map-windows-verification.md). Invented amounts are not quotes, benefits, budget or release approval.
 
+### Enterprise service management dashboard
+
+Four fictional service catalog entries, six illustrative acknowledgement/review records, three unapproved change packages and preserved continuity ownership and architecture gate references. **143/143 local Python tests passed**. [Service management design](docs/55-Enterprise-Service-Management.md) · [Verification](evidence/itsm-dashboard-verification.md). Prior executive release: [136/136 owner-reported Windows tests](evidence/executive-planning-windows-verification.md). No live ticketing, measured SLA, incident response or change authorization.
+
 ## Historical local reference validation (Phase 14)
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.

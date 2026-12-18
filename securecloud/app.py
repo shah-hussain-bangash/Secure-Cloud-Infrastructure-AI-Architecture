@@ -11,6 +11,7 @@ from .governed_ai import governed_summary, governance_evaluation
 from .cloud import load_cloud_fixture, summarize_cloud
 from .cloud_connectors import load_connector_fixture, connector_report
 from .identity import identity_report
+from .itsm import load_itsm_report
 from .executive_plan import load_executive_plan
 from .architecture_map import conceptual_map
 from .grc import load_grc_report
@@ -92,6 +93,7 @@ def create_app(db_path: Path | None = None):
     grc = load_grc_report(ROOT)
     architecture_map = conceptual_map(architecture_catalog)
     executive = load_executive_plan(ROOT / "fixtures" / "executive-plan-demo.json", architecture_catalog)
+    itsm = load_itsm_report(ROOT, continuity, architecture_catalog)
     @contextmanager
     def connect():
         db = sqlite3.connect(db_path)
@@ -125,6 +127,10 @@ def create_app(db_path: Path | None = None):
     @app.get("/api/architecture-governance")
     def architecture_governance():
         return architecture_report(architecture_catalog)
+
+    @app.get("/api/itsm")
+    def itsm_view():
+        return itsm
 
     @app.get("/api/executive-plan")
     def executive_plan_view():
