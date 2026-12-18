@@ -9,6 +9,7 @@ from uuid import uuid4
 from .drafts import regression_suite
 from .governed_ai import governed_summary, governance_evaluation
 from .cloud import load_cloud_fixture, summarize_cloud
+from .cloud_connectors import load_connector_fixture, connector_report
 from .identity import identity_report
 
 from fastapi import FastAPI, HTTPException
@@ -76,6 +77,7 @@ def create_app(db_path: Path | None = None):
     event_ids = set(events_by_id)
     workspace = json.loads((ROOT / "fixtures" / "workspace-demo.json").read_text(encoding="utf-8"))
     cloud_plan = load_cloud_fixture(ROOT / "fixtures" / "cloud-demo.json")
+    connector_fixture = load_connector_fixture(ROOT / "fixtures" / "cloud-connector-demo.json")
     @contextmanager
     def connect():
         db = sqlite3.connect(db_path)
@@ -102,7 +104,7 @@ def create_app(db_path: Path | None = None):
             rationale TEXT NOT NULL, at TEXT NOT NULL,
             PRIMARY KEY(case_id, revision));
         """)
-    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.12.0")
+    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.13.0")
     @app.get("/api/health")
     def health():
         return {"status":"available","environment":"synthetic-local","identity":"not implemented"}
@@ -117,6 +119,10 @@ def create_app(db_path: Path | None = None):
     def workspace_view():
         """Only the fixed synthetic scope; no external source or controls."""
         return workspace
+    @app.get("/api/cloud-connectors")
+    def cloud_connectors():
+        return connector_report(connector_fixture, cloud_plan)
+
     @app.get("/api/cloud")
     def cloud():
         return {**cloud_plan, "summary": summarize_cloud(cloud_plan)}

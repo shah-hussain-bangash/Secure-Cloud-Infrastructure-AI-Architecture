@@ -1,0 +1,37 @@
+{
+  "classification": "synthetic",
+  "reference_at": "2026-12-18T09:00:00Z",
+  "scope": "CAMPUS-DEMO-A",
+  "batches": [
+    {
+      "provider": "Azure",
+      "classification": "synthetic",
+      "scope": "CAMPUS-DEMO-A",
+      "observed_at": "2026-12-18T08:40:00Z",
+      "records": [
+        {"demo_group": "AZ-DEMO-APP", "demo_service": "Application hosting", "demo_owner": "App services"},
+        {"demo_group": "AZ-DEMO-DATA", "demo_service": "Relational storage", "demo_owner": "Data services"}
+      ]
+    },
+    {
+      "provider": "AWS",
+      "classification": "synthetic",
+      "scope": "CAMPUS-DEMO-A",
+      "observed_at": "2026-12-18T08:45:00Z",
+      "records": [
+        {"demo_label": "AWS-DEMO-APP", "demo_category": "Application hosting", "demo_team": "App services"},
+        {"demo_label": "AWS-DEMO-DATA", "demo_category": "Object storage", "demo_team": "Data services"}
+      ]
+    },
+    {
+      "provider": "GCP",
+      "classification": "synthetic",
+      "scope": "CAMPUS-DEMO-A",
+      "observed_at": "2026-12-18T08:50:00Z",
+      "records": [
+        {"demo_item": "GCP-DEMO-APP", "demo_type": "Application hosting", "demo_custodian": "App services"},
+        {"demo_item": "GCP-DEMO-OBS", "demo_type": "Observability", "demo_custodian": "Platform services"}
+      ]
+    }
+  ]
+}

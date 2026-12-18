@@ -51,4 +51,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [33. Identity and access governance architecture](33-Phase-10-Identity-Access-Architecture.md)
 - [34. Enterprise database architecture and migration rehearsal](34-Phase-11-Enterprise-Database-Architecture.md)
 - [35. Governed AI integration reference and evaluation](35-Phase-12-Governed-AI-Integration.md)
+- [36. Enterprise multi-cloud integration architecture](36-Phase-13-Multi-Cloud-Integration-Architecture.md)
 - [Evidence index](../evidence/README.md)

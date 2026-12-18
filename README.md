@@ -32,6 +32,7 @@ flowchart LR
 | Evidence assistant | Deterministic source-backed summaries and abstention |
 | Identity policy rehearsal | Four generated role categories and 18 deterministic least-privilege scenarios; non-enforcing |
 | Governance | Draft revisions, superseded draft rejection, decision history, design control register |
+| Cloud connector contract | Three fictional providers, normalized metadata, freshness and reconciliation; no live cloud accounts |
 | Multi-cloud planning | Six fictional resource records and illustrative budget arithmetic |
 | Reporting | Aggregate export excluding free-text notes and rationale |
 | Database target architecture | Portable constrained relational schema and disposable migration rehearsal; PostgreSQL runtime pending |
@@ -55,6 +56,8 @@ Phase 10 adds 8 identity-policy tests: **39/39 automated Python tests passed**, 
 Phase 11 adds 9 database contract tests: **48/48 tests passed**. Four tables and 14 fictional records migrated and restored with 6/6 checks passed. PostgreSQL runtime has not been verified; the app remains SQLite. [Phase 11 evidence](evidence/phase11-local-verification.md).
 
 Phase 12 adds 10 governed response contract tests: **58/58 tests passed**, with **16/16 fixed mock-provider scenarios matched** (3 admitted, 13 abstentions). No live model inference or operational action. [Phase 12 evidence](evidence/phase12-local-verification.md).
+
+Phase 13 adds 10 connector contract tests: **68/68 tests passed** and **14/14 fixed connector scenarios matched** (3 admitted fictional batches, 6 records). No live cloud connections. [Phase 13 evidence](evidence/phase13-local-verification.md).
 
 These are sequential in-process timings using tiny synthetic data, not network/load or production performance. Windows evidence is transcribed from the owner's supplied terminal output. [Linux results](evidence/phase7-local-verification.md) · [Windows results](evidence/phase7-windows-verification.md).
 
@@ -112,6 +115,7 @@ FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.
 | 10 | Identity access architecture and policy rehearsal | [Identity architecture](docs/33-Phase-10-Identity-Access-Architecture.md) |
 | 11 | Enterprise database architecture and portable migration rehearsal | [Database architecture](docs/34-Phase-11-Enterprise-Database-Architecture.md) |
 | 12 | Governed AI integration reference and contract evaluation | [Governed AI architecture](docs/35-Phase-12-Governed-AI-Integration.md) |
+| 13 | Multi-cloud integration architecture and connector contract | [Connector architecture](docs/36-Phase-13-Multi-Cloud-Integration-Architecture.md) |
 
 ## Related portfolio foundations
 
@@ -123,4 +127,4 @@ The following projects inform the design; actual integrations have not been esta
 
 ## Next engineering milestone
 
-Phase 13: authorized cloud integration architecture and synthetic connector contract. Real model evaluation remains outstanding. PostgreSQL engine validation and application adaptation remain outstanding. Complete browser functional testing, independent architecture review, genuine identity/tenant enforcement and authorized model/cloud evaluation before production use. Do not treat this local prototype as a production deployment. See the [readiness assessment](docs/30-Production-Readiness-Assessment.md).
+Phase 14: integrated local operational validation and release-readiness assessment. Live authorized cloud integration remains outstanding. Real model evaluation remains outstanding. PostgreSQL engine validation and application adaptation remain outstanding. Complete browser functional testing, independent architecture review, genuine identity/tenant enforcement and authorized model/cloud evaluation before production use. Do not treat this local prototype as a production deployment. See the [readiness assessment](docs/30-Production-Readiness-Assessment.md).

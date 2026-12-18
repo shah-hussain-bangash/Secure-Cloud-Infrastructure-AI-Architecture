@@ -1,0 +1,194 @@
+{
+  "classification": "synthetic",
+  "policy": "synthetic-connector-v1",
+  "reference_at": "2026-12-18T09:00:00Z",
+  "live_connections": 0,
+  "operational_actions": 0,
+  "summary": {
+    "provider_count": 3,
+    "admitted_batches": 3,
+    "records": 6,
+    "scenarios": 14,
+    "passed": 14
+  },
+  "connectors": [
+    {
+      "provider": "Azure",
+      "status": "admitted_example",
+      "reason": "matched_planning_fixture",
+      "record_count": 2,
+      "live_connection": false
+    },
+    {
+      "provider": "AWS",
+      "status": "admitted_example",
+      "reason": "matched_planning_fixture",
+      "record_count": 2,
+      "live_connection": false
+    },
+    {
+      "provider": "GCP",
+      "status": "admitted_example",
+      "reason": "matched_planning_fixture",
+      "record_count": 2,
+      "live_connection": false
+    }
+  ],
+  "inventory": [
+    {
+      "id": "AZ-DEMO-APP",
+      "provider": "Azure",
+      "kind": "Application hosting",
+      "owner": "App services",
+      "scope": "CAMPUS-DEMO-A",
+      "observed_at": "2026-12-18T08:40:00Z",
+      "classification": "synthetic"
+    },
+    {
+      "id": "AZ-DEMO-DATA",
+      "provider": "Azure",
+      "kind": "Relational storage",
+      "owner": "Data services",
+      "scope": "CAMPUS-DEMO-A",
+      "observed_at": "2026-12-18T08:40:00Z",
+      "classification": "synthetic"
+    },
+    {
+      "id": "AWS-DEMO-APP",
+      "provider": "AWS",
+      "kind": "Application hosting",
+      "owner": "App services",
+      "scope": "CAMPUS-DEMO-A",
+      "observed_at": "2026-12-18T08:45:00Z",
+      "classification": "synthetic"
+    },
+    {
+      "id": "AWS-DEMO-DATA",
+      "provider": "AWS",
+      "kind": "Object storage",
+      "owner": "Data services",
+      "scope": "CAMPUS-DEMO-A",
+      "observed_at": "2026-12-18T08:45:00Z",
+      "classification": "synthetic"
+    },
+    {
+      "id": "GCP-DEMO-APP",
+      "provider": "GCP",
+      "kind": "Application hosting",
+      "owner": "App services",
+      "scope": "CAMPUS-DEMO-A",
+      "observed_at": "2026-12-18T08:50:00Z",
+      "classification": "synthetic"
+    },
+    {
+      "id": "GCP-DEMO-OBS",
+      "provider": "GCP",
+      "kind": "Observability",
+      "owner": "Platform services",
+      "scope": "CAMPUS-DEMO-A",
+      "observed_at": "2026-12-18T08:50:00Z",
+      "classification": "synthetic"
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario": "Azure generated batch",
+      "expected": "admitted_example",
+      "actual": "admitted_example",
+      "reason": "matched_planning_fixture",
+      "passed": true
+    },
+    {
+      "scenario": "AWS generated batch",
+      "expected": "admitted_example",
+      "actual": "admitted_example",
+      "reason": "matched_planning_fixture",
+      "passed": true
+    },
+    {
+      "scenario": "GCP generated batch",
+      "expected": "admitted_example",
+      "actual": "admitted_example",
+      "reason": "matched_planning_fixture",
+      "passed": true
+    },
+    {
+      "scenario": "Missing batch",
+      "expected": "unavailable_example",
+      "actual": "unavailable_example",
+      "reason": "missing_fixture",
+      "passed": true
+    },
+    {
+      "scenario": "Stale fixture",
+      "expected": "stale_example",
+      "actual": "stale_example",
+      "reason": "outside_fixture_freshness_window",
+      "passed": true
+    },
+    {
+      "scenario": "Future fixture",
+      "expected": "rejected_example",
+      "actual": "rejected_example",
+      "reason": "future_timestamp",
+      "passed": true
+    },
+    {
+      "scenario": "Wrong scope",
+      "expected": "rejected_example",
+      "actual": "rejected_example",
+      "reason": "invalid_batch",
+      "passed": true
+    },
+    {
+      "scenario": "Wrong provider",
+      "expected": "rejected_example",
+      "actual": "rejected_example",
+      "reason": "provider_mismatch",
+      "passed": true
+    },
+    {
+      "scenario": "Duplicate record",
+      "expected": "rejected_example",
+      "actual": "rejected_example",
+      "reason": "duplicate_record",
+      "passed": true
+    },
+    {
+      "scenario": "Unmatched reference",
+      "expected": "rejected_example",
+      "actual": "rejected_example",
+      "reason": "unmatched_planning_reference",
+      "passed": true
+    },
+    {
+      "scenario": "Missing owner",
+      "expected": "rejected_example",
+      "actual": "rejected_example",
+      "reason": "invalid_record_shape",
+      "passed": true
+    },
+    {
+      "scenario": "Unknown field",
+      "expected": "rejected_example",
+      "actual": "rejected_example",
+      "reason": "invalid_record_shape",
+      "passed": true
+    },
+    {
+      "scenario": "Partial batch",
+      "expected": "rejected_example",
+      "actual": "rejected_example",
+      "reason": "incomplete_fixture",
+      "passed": true
+    },
+    {
+      "scenario": "Non-synthetic classification",
+      "expected": "rejected_example",
+      "actual": "rejected_example",
+      "reason": "invalid_batch",
+      "passed": true
+    }
+  ],
+  "limitation": "Generated connector contracts only. Freshness uses a fixed fictional clock; no actual cloud health, compliance or connectivity."
+}
