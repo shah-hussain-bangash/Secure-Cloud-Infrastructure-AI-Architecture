@@ -54,4 +54,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [36. Enterprise multi-cloud integration architecture](36-Phase-13-Multi-Cloud-Integration-Architecture.md)
 - [37. Integrated release validation](37-Phase-14-Integrated-Release-Validation.md)
 - [38. Portfolio architecture handoff](38-Portfolio-Architecture-Handoff.md)
+- [39. Recruiter demo and visual evidence](39-Recruiter-Demo-and-Visual-Evidence.md)
 - [Evidence index](../evidence/README.md)

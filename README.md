@@ -12,6 +12,8 @@
 
 [Final architecture handoff](docs/38-Portfolio-Architecture-Handoff.md) · [Integrated verification](evidence/phase14-local-verification.md) · [Raw Linux release results](evidence/phase14-release-results.json) · [Windows owner-reported verification](evidence/phase14-windows-verification.md)
 
+[Five-minute recruiter demonstration and screenshot capture](docs/39-Recruiter-Demo-and-Visual-Evidence.md)
+
 ## Why this project exists
 
 Enterprise security, cloud, endpoint and facility teams often hold evidence separately. This reference project demonstrates a coherent workflow for reviewing authorized metadata, preserving decisions and reporting limitations without turning an AI system into an infrastructure administrator.
