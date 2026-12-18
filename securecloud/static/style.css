@@ -123,3 +123,20 @@ footer{color:var(--muted);font-size:12px;margin:24px 0 0}
 @media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page-lead{align-items:flex-start;flex-direction:column}}
 @media(max-width:700px){.layout{display:block}.sidebar{position:static;height:auto;overflow:visible;padding:18px}.workspace-label{margin:16px 0 10px}.nav-group{margin:0 0 8px}.nav-group>span{padding:4px 0}.nav-group a{display:inline-block;font-size:12px;padding:7px 9px}.aside-note{display:none}main{padding:17px}.topbar,.panel-head{align-items:flex-start;flex-wrap:wrap}.metrics article,.panel{padding:15px}.domain-grid,.filters{grid-template-columns:1fr}.workflow{grid-template-columns:repeat(2,minmax(0,1fr))}.queue-summary{gap:6px}.queue-summary>div{padding:10px}.topbar-actions{gap:8px}}
 @media(max-width:370px){.workflow,.report-grid{grid-template-columns:1fr}.metrics article{padding:12px}.queue-summary{grid-template-columns:1fr}}
+.architecture-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+.architecture-domains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.architecture-domain{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}
+.architecture-domain strong{font-size:13px;display:block;margin-bottom:9px}
+.architecture-bar{display:flex;height:8px;background:#eaf0f4;border-radius:5px;overflow:hidden}
+.architecture-bar span{display:block;height:100%}
+.architecture-bar .local_verified{background:#14777a}
+.architecture-bar .rehearsal_only{background:#839db7}
+.architecture-bar .proposed{background:#bf9851}
+.architecture-domain small{font-size:11px;color:var(--muted);display:block;margin-top:8px}
+.architecture-filters{grid-template-columns:1fr 1fr 1.2fr}
+#architecture-count{font-size:12px}
+#architecture-rows td:first-child{min-width:220px}
+#architecture-rows td strong{display:block;font-size:12px;margin-bottom:3px}
+#architecture-rows td:last-child{min-width:220px}
+@media(max-width:850px){.architecture-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.architecture-domains,.architecture-filters{grid-template-columns:1fr}}

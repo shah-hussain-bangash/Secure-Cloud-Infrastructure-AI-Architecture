@@ -11,6 +11,7 @@ from .governed_ai import governed_summary, governance_evaluation
 from .cloud import load_cloud_fixture, summarize_cloud
 from .cloud_connectors import load_connector_fixture, connector_report
 from .identity import identity_report
+from .architecture_governance import load_architecture_catalog, architecture_report
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -78,6 +79,7 @@ def create_app(db_path: Path | None = None):
     workspace = json.loads((ROOT / "fixtures" / "workspace-demo.json").read_text(encoding="utf-8"))
     cloud_plan = load_cloud_fixture(ROOT / "fixtures" / "cloud-demo.json")
     connector_fixture = load_connector_fixture(ROOT / "fixtures" / "cloud-connector-demo.json")
+    architecture_catalog = load_architecture_catalog(ROOT / "fixtures" / "architecture-governance.json")
     @contextmanager
     def connect():
         db = sqlite3.connect(db_path)
@@ -104,10 +106,14 @@ def create_app(db_path: Path | None = None):
             rationale TEXT NOT NULL, at TEXT NOT NULL,
             PRIMARY KEY(case_id, revision));
         """)
-    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.13.0")
+    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.18.0")
     @app.get("/api/health")
     def health():
         return {"status":"available","environment":"synthetic-local","identity":"not implemented"}
+    @app.get("/api/architecture-governance")
+    def architecture_governance():
+        return architecture_report(architecture_catalog)
+
     @app.get("/api/identity")
     def identity():
         """Read-only report of fixed policy rehearsals, not an authorization endpoint."""

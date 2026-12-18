@@ -12,6 +12,10 @@
 
 [Final architecture handoff](docs/38-Portfolio-Architecture-Handoff.md) · [Integrated verification](evidence/phase14-local-verification.md) · [Raw Linux release results](evidence/phase14-release-results.json) · [Windows owner-reported verification](evidence/phase14-windows-verification.md)
 
+## Architecture governance dashboard (Phase 18)
+
+**80/80 Python tests passed**. The new read-only dashboard shows 27 requirements across 11 architecture domains, proposed owners, 9 local-verified / 7 rehearsal-only / 11 proposed evidence statuses, six delivery gates and a complete fixed-register JSON export. Production release remains not approved. [Implementation](docs/41-Phase-18-Architecture-Governance-Dashboard.md) · [Verification](evidence/phase18-local-verification.md).
+
 ## Enterprise architecture portfolio (Phase 17)
 
 [Architecture review package](docs/40-Phase-17-Enterprise-Architecture-Portfolio.md) · [Enterprise and domain views](docs/architecture/enterprise-views.md) · [27 requirements and evidence links](docs/architecture/requirements-traceability.md) · [Technology decisions](docs/architecture/technology-decisions.md) · [Delivery gates and operating model](docs/architecture/delivery-operating-model.md)
@@ -145,6 +149,7 @@ FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.
 | 15 | Actual Windows overview screenshot and recruiter walkthrough | [Walkthrough](docs/39-Recruiter-Demo-and-Visual-Evidence.md) |
 | 16 | Sampled browser interaction acceptance and screenshot gallery | [Browser results](evidence/browser-acceptance-verification.md) |
 | 17 | Enterprise architect review package and traceability | [Architecture portfolio](docs/40-Phase-17-Enterprise-Architecture-Portfolio.md) |
+| 18 | Read-only architecture governance register and dashboard | [Implementation](docs/41-Phase-18-Architecture-Governance-Dashboard.md) |
 
 ## Related portfolio foundations
 

@@ -1,0 +1,266 @@
+{
+  "classification": "synthetic",
+  "source": "Phase 17 architecture requirements and delivery gates",
+  "requirements": [
+    {
+      "id": "ENT-01",
+      "domain": "Enterprise",
+      "requirement": "Evidence, ownership and case workflow",
+      "status": "local_verified",
+      "owner": "Enterprise architecture",
+      "evidence_or_gate": "Integrated validation (evidence/phase14-local-verification.md)"
+    },
+    {
+      "id": "ENT-02",
+      "domain": "Enterprise",
+      "requirement": "Domain boundaries approved by service owners",
+      "status": "proposed",
+      "owner": "Enterprise architecture",
+      "evidence_or_gate": "Independent architecture review and named owners"
+    },
+    {
+      "id": "CYB-01",
+      "domain": "Cyber governance",
+      "requirement": "Link generated risks and control references",
+      "status": "local_verified",
+      "owner": "Security governance",
+      "evidence_or_gate": "Core workspace (docs/24-Phase-4-Core-Application.md)"
+    },
+    {
+      "id": "CYB-02",
+      "domain": "Cyber governance",
+      "requirement": "Distinct case review and draft decision",
+      "status": "local_verified",
+      "owner": "Security governance",
+      "evidence_or_gate": "Browser verification (evidence/browser-acceptance-verification.md)"
+    },
+    {
+      "id": "CYB-03",
+      "domain": "Cyber governance",
+      "requirement": "Enforced access and independent authenticated review",
+      "status": "proposed",
+      "owner": "Security governance",
+      "evidence_or_gate": "Organization-approved identity and authorization acceptance"
+    },
+    {
+      "id": "PHY-01",
+      "domain": "Physical security",
+      "requirement": "Illustrate service freshness metadata without personal records",
+      "status": "rehearsal_only",
+      "owner": "Facilities",
+      "evidence_or_gate": "Core workspace (docs/24-Phase-4-Core-Application.md)"
+    },
+    {
+      "id": "PHY-02",
+      "domain": "Physical security",
+      "requirement": "Owner-approved facilities reporting scope",
+      "status": "proposed",
+      "owner": "Facilities",
+      "evidence_or_gate": "Facilities and privacy review; no video or personal access history by default"
+    },
+    {
+      "id": "EUC-01",
+      "domain": "EUC",
+      "requirement": "Illustrate device ownership and evidence categories",
+      "status": "rehearsal_only",
+      "owner": "End-user computing",
+      "evidence_or_gate": "Core workspace (docs/24-Phase-4-Core-Application.md)"
+    },
+    {
+      "id": "EUC-02",
+      "domain": "EUC",
+      "requirement": "Approved aggregate lifecycle and compliance summaries",
+      "status": "proposed",
+      "owner": "End-user computing",
+      "evidence_or_gate": "EUC owner-approved evidence catalog and representative acceptance"
+    },
+    {
+      "id": "CLD-01",
+      "domain": "Cloud",
+      "requirement": "Multi-cloud planning and hypothetical budget arithmetic",
+      "status": "local_verified",
+      "owner": "Cloud service owners",
+      "evidence_or_gate": "Phase 6 (docs/26-Phase-6-Multi-Cloud-Planning.md)"
+    },
+    {
+      "id": "CLD-02",
+      "domain": "Cloud",
+      "requirement": "Provider-neutral generated record contracts",
+      "status": "rehearsal_only",
+      "owner": "Cloud service owners",
+      "evidence_or_gate": "Phase 13 (evidence/phase13-local-verification.md)"
+    },
+    {
+      "id": "CLD-03",
+      "domain": "Cloud",
+      "requirement": "Real owner-approved inventory coverage",
+      "status": "proposed",
+      "owner": "Cloud service owners",
+      "evidence_or_gate": "Separately authorized evaluation; no live cloud connections established"
+    },
+    {
+      "id": "AI-01",
+      "domain": "AI",
+      "requirement": "Deterministic evidence-linked drafts",
+      "status": "rehearsal_only",
+      "owner": "AI governance",
+      "evidence_or_gate": "Phase 12 (evidence/phase12-local-verification.md)"
+    },
+    {
+      "id": "AI-02",
+      "domain": "AI",
+      "requirement": "Mock-provider output acceptance or abstention",
+      "status": "rehearsal_only",
+      "owner": "AI governance",
+      "evidence_or_gate": "Fixed scenarios (evidence/phase12-governance-results.json)"
+    },
+    {
+      "id": "AI-03",
+      "domain": "AI",
+      "requirement": "Independently measured approved-model quality",
+      "status": "proposed",
+      "owner": "AI governance",
+      "evidence_or_gate": "Approved evaluation dataset, rubric and human review"
+    },
+    {
+      "id": "IAM-01",
+      "domain": "Identity",
+      "requirement": "Illustrate role permissions and separation of duties",
+      "status": "rehearsal_only",
+      "owner": "Identity owner",
+      "evidence_or_gate": "Phase 10 (evidence/phase10-local-verification.md)"
+    },
+    {
+      "id": "IAM-02",
+      "domain": "Identity",
+      "requirement": "Actual federated identity, lifecycle and tenant boundaries",
+      "status": "proposed",
+      "owner": "Identity owner",
+      "evidence_or_gate": "Independent runtime authorization acceptance"
+    },
+    {
+      "id": "DAT-01",
+      "domain": "Data",
+      "requirement": "Persistent local history and draft revisions",
+      "status": "local_verified",
+      "owner": "Data owner",
+      "evidence_or_gate": "Phase 5 (docs/25-Phase-5-Assistant-Governance.md) \u00b7 Phase 14 (evidence/phase14-local-verification.md)"
+    },
+    {
+      "id": "DAT-02",
+      "domain": "Data",
+      "requirement": "Minimized aggregate export",
+      "status": "local_verified",
+      "owner": "Data owner",
+      "evidence_or_gate": "Browser verification (evidence/browser-acceptance-verification.md)"
+    },
+    {
+      "id": "DAT-03",
+      "domain": "Data",
+      "requirement": "Portable relational migration and disposable restore",
+      "status": "rehearsal_only",
+      "owner": "Data owner",
+      "evidence_or_gate": "Phase 11 (evidence/phase11-local-verification.md)"
+    },
+    {
+      "id": "DAT-04",
+      "domain": "Data",
+      "requirement": "Approved production data lifecycle and relational runtime",
+      "status": "proposed",
+      "owner": "Data owner",
+      "evidence_or_gate": "Data-owner sign-off and actual engine/runtime acceptance"
+    },
+    {
+      "id": "UX-01",
+      "domain": "UX",
+      "requirement": "Sample desktop task flows and mobile document-width check",
+      "status": "local_verified",
+      "owner": "Product owner",
+      "evidence_or_gate": "Phase 16 (evidence/browser-acceptance-verification.md)"
+    },
+    {
+      "id": "UX-02",
+      "domain": "UX",
+      "requirement": "Comprehensive accessibility and cross-browser acceptance",
+      "status": "proposed",
+      "owner": "Product owner",
+      "evidence_or_gate": "Defined browser/device matrix and representative user evaluation"
+    },
+    {
+      "id": "OPS-01",
+      "domain": "Operations",
+      "requirement": "Disposable local recovery and payload comparison",
+      "status": "local_verified",
+      "owner": "Service owner",
+      "evidence_or_gate": "Raw integrated results (evidence/phase14-release-results.json)"
+    },
+    {
+      "id": "OPS-02",
+      "domain": "Operations",
+      "requirement": "Production service objectives, support and recovery",
+      "status": "proposed",
+      "owner": "Service owner",
+      "evidence_or_gate": "Authorized representative workload, service and recovery acceptance"
+    },
+    {
+      "id": "GOV-01",
+      "domain": "Governance",
+      "requirement": "Explicit limitations and traceable design decisions",
+      "status": "local_verified",
+      "owner": "Governance lead",
+      "evidence_or_gate": "Phase 14 acceptance decision (docs/37-Phase-14-Integrated-Release-Validation.md)"
+    },
+    {
+      "id": "GOV-02",
+      "domain": "Governance",
+      "requirement": "Privacy, independent security review and release approval",
+      "status": "proposed",
+      "owner": "Governance lead",
+      "evidence_or_gate": "Organization-specific assessment and accountable approvals"
+    }
+  ],
+  "gates": [
+    {
+      "id": "G0",
+      "title": "Business case",
+      "owner": "Sponsor",
+      "evidence": "Hypothetical brief only",
+      "status": "proposed"
+    },
+    {
+      "id": "G1",
+      "title": "Architecture review",
+      "owner": "Enterprise architecture",
+      "evidence": "Draft package; independent review pending",
+      "status": "proposed"
+    },
+    {
+      "id": "G2",
+      "title": "Local synthetic reference",
+      "owner": "Delivery owner",
+      "evidence": "Prior local workflow and recovery verification",
+      "status": "local_verified"
+    },
+    {
+      "id": "G3",
+      "title": "Experience review",
+      "owner": "Product owner",
+      "evidence": "Sampled Edge checks; comprehensive review pending",
+      "status": "rehearsal_only"
+    },
+    {
+      "id": "G4",
+      "title": "Isolated enterprise evaluation",
+      "owner": "Service owner",
+      "evidence": "Not started",
+      "status": "proposed"
+    },
+    {
+      "id": "G5",
+      "title": "Production release decision",
+      "owner": "Sponsor",
+      "evidence": "Not approved",
+      "status": "not_approved"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
   <nav aria-label="Workspace">
     <div class="nav-group"><span>Workspace</span><a href="#overview" aria-current="location">Overview</a><a href="#domains">Infrastructure domains</a><a href="#cloud">Multi-cloud planning</a><a href="#connectors">Cloud connector lab</a><a href="#inventory">Evidence inventory</a></div>
     <div class="nav-group"><span>Review &amp; assurance</span><a href="#cases">Case review</a><a href="#assistant">Evidence assistant</a><a href="#evaluation">Evaluation</a><a href="#ai-governance">AI governance</a></div>
-    <div class="nav-group"><span>Governance</span><a href="#identity">Identity policy lab</a><a href="#risks">Risk register</a><a href="#controls">Governance controls</a><a href="#reports">Reports</a><a href="#history">Demo history</a></div>
+    <div class="nav-group"><span>Governance</span><a href="#architecture">Architecture governance</a><a href="#identity">Identity policy lab</a><a href="#risks">Risk register</a><a href="#controls">Governance controls</a><a href="#reports">Reports</a><a href="#history">Demo history</a></div>
   </nav>
   <div class="aside-note"><span class="workspace-dot"></span> Local synthetic workspace<br><small>No connected infrastructure</small></div>
 </aside>
@@ -55,6 +55,19 @@
   <p id="ai-scope" role="status"></p>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Governed response contract evaluation"><table><thead><tr><th scope="col">Scenario</th><th scope="col">Expected</th><th scope="col">Actual</th><th scope="col">Decision reason</th><th scope="col">Contract</th></tr></thead><tbody id="ai-scenarios"></tbody></table></div>
 </section>
+<section id="architecture" class="panel">
+  <div class="panel-head"><div><h2>Architecture governance</h2><p>Phase 17 requirements and proposed ownership. Evidence categories are not compliance scores or production approvals.</p></div><button id="architecture-export" type="button" class="secondary" disabled>Export architecture register</button></div>
+  <div class="report-grid architecture-summary" id="architecture-summary"></div>
+  <p id="architecture-scope" role="status">Waiting for local architecture register.</p>
+  <h3>Requirements by domain</h3>
+  <div id="architecture-domains" class="architecture-domains"></div>
+  <h3>Requirements &amp; evidence</h3>
+  <div class="filters architecture-filters"><div><label for="architecture-domain">Domain</label><select id="architecture-domain"><option value="">All domains</option></select></div><div><label for="architecture-status">Evidence status</label><select id="architecture-status"><option value="">All evidence statuses</option><option value="local_verified">Local verified</option><option value="rehearsal_only">Rehearsal only</option><option value="proposed">Proposed</option></select></div><div><label for="architecture-search">Search requirements</label><input id="architecture-search" placeholder="ID, requirement or owner"></div></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Architecture requirements"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Domain</th><th scope="col">Proposed owner</th><th scope="col">Evidence status</th><th scope="col">Evidence or next gate</th></tr></thead><tbody id="architecture-rows"></tbody></table></div>
+  <p id="architecture-count" role="status"></p>
+  <h3>Delivery acceptance gates</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Architecture release gates"><table><thead><tr><th scope="col">Gate</th><th scope="col">Proposed owner</th><th scope="col">Status</th><th scope="col">Evidence or decision</th></tr></thead><tbody id="architecture-gates"></tbody></table></div>
+</section>
 <section id="identity" class="panel">
   <h2>Identity &amp; access policy lab</h2>
   <p>Rehearse least privilege and separation of duties with generated roles. This does not authenticate users or restrict access to application endpoints.</p>
@@ -68,4 +81,4 @@
 <section id="risks" class="panel"><h2>Risk register</h2><p>Draft fictional examples; no real risk assessment has been performed.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Risk register table"><table><thead><tr><th scope="col">Risk</th><th scope="col">Title</th><th scope="col">Owner</th><th scope="col">Impact</th><th scope="col">Status</th><th scope="col">Control</th></tr></thead><tbody id="risk-rows"></tbody></table></div></section>
 <section id="controls" class="panel"><h2>Governance controls</h2><p>Design references and evidence status, not compliance certification.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Governance control table"><table><thead><tr><th scope="col">Reference</th><th scope="col">Control objective</th><th scope="col">Owner</th><th scope="col">Evidence status</th></tr></thead><tbody id="control-rows"></tbody></table></div></section>
 <section id="reports" class="panel"><div class="panel-head"><div><h2>Local governance report</h2><p>Aggregate counts only; no analyst notes or review rationale in the export.</p></div><button id="export" type="button" disabled>Export JSON</button></div><div id="report-summary" class="report-grid"></div><p id="report-status" role="status"></p></section>
-<section id="history" class="panel"><h2>Demo history</h2><p>Persistent local records</p><div id="history-list"></div></section><footer>SecureCloud AI · Phase 13 · Local architecture reference</footer></main></div></body></html>
+<section id="history" class="panel"><h2>Demo history</h2><p>Persistent local records</p><div id="history-list"></div></section><footer>SecureCloud AI · Phase 18 · Local architecture reference</footer></main></div></body></html>

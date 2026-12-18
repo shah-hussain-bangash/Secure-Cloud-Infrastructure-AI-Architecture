@@ -129,6 +129,58 @@ function renderIdentity(data){
   fillRows("identity-decisions",data.decisions.map(d=>({...d,result:d.passed?"Matched":"Mismatch"})),["scenario","actor","decision","reason","result"]);
   el("identity-scope").textContent=data.policy_version+" · "+data.scope;
 }
+let architectureData=null;
+const architectureLabels={local_verified:"Local verified",rehearsal_only:"Rehearsal only",proposed:"Proposed",not_approved:"Not approved"};
+function architectureBadge(status){
+  const badge=make("span",architectureLabels[status],"badge");
+  badge.dataset.tone=status==="local_verified"?"complete":status==="not_approved"?"returned":status==="proposed"?"review":"neutral";
+  return badge;
+}
+function renderArchitectureRows(){
+  if(!architectureData)return;
+  const domain=el("architecture-domain").value,status=el("architecture-status").value,q=el("architecture-search").value.trim().toLowerCase();
+  const rows=architectureData.requirements.filter(r=>(!domain||r.domain===domain)&&(!status||r.status===status)&&(!q||[r.id,r.requirement,r.owner].some(v=>v.toLowerCase().includes(q))));
+  const root=el("architecture-rows");root.replaceChildren();
+  if(!rows.length)showEmpty(root,5,"No matching architecture requirements. Change the filters.");
+  rows.forEach(r=>{
+    const tr=make("tr",""), req=make("td",""), state=make("td","");
+    req.append(make("strong",r.id),make("span",r.requirement));state.append(architectureBadge(r.status));
+    tr.append(req,make("td",r.domain),make("td",r.owner),state,make("td",r.evidence_or_gate));root.append(tr);
+  });
+  el("architecture-count").textContent=rows.length+" of "+architectureData.summary.total+" architecture requirements";
+}
+function renderArchitecture(data){
+  architectureData=data;
+  const summary=el("architecture-summary");summary.replaceChildren();
+  [["Requirements",data.summary.total],["Local verified",data.summary.local_verified],["Rehearsal only",data.summary.rehearsal_only],["Proposed",data.summary.proposed]].forEach(([label,value])=>{
+    const item=make("div","","report-item");item.append(make("small",label),make("strong",String(value)));summary.append(item);
+  });
+  const domainSelect=el("architecture-domain"), previous=domainSelect.value;
+  domainSelect.replaceChildren();const all=make("option","All domains");all.value="";domainSelect.append(all);
+  const domains=el("architecture-domains");domains.replaceChildren();
+  data.domains.forEach(d=>{
+    const option=make("option",d.domain);option.value=d.domain;domainSelect.append(option);
+    const card=make("article","","architecture-domain"),bar=make("div","","architecture-bar");
+    bar.setAttribute("aria-hidden","true");
+    ["local_verified","rehearsal_only","proposed"].forEach(k=>{const segment=make("span","",k);segment.style.width=(d.total?100*d[k]/d.total:0)+"%";bar.append(segment);});
+    card.append(make("strong",d.domain+" — "+d.total+" requirements"),bar,make("small",d.local_verified+" local verified · "+d.rehearsal_only+" rehearsal · "+d.proposed+" proposed"));domains.append(card);
+  });
+  if(data.domains.some(d=>d.domain===previous))domainSelect.value=previous;
+  renderArchitectureRows();
+  const gates=el("architecture-gates");gates.replaceChildren();
+  data.gates.forEach(g=>{
+    const tr=make("tr",""), state=make("td","");state.append(architectureBadge(g.status));
+    tr.append(make("td",g.id+" · "+g.title),make("td",g.owner),state,make("td",g.evidence));gates.append(tr);
+  });
+  el("architecture-scope").textContent=data.scope+" Production release: not approved.";
+  el("architecture-export").disabled=false;
+}
+function invalidateArchitecture(){
+  architectureData=null;el("architecture-export").disabled=true;
+  for(const id of ["architecture-summary","architecture-domains","architecture-rows","architecture-gates"])el(id).replaceChildren();
+  el("architecture-count").textContent="";
+  el("architecture-scope").textContent="Architecture register unavailable. Refresh local data.";
+}
 function markNavigation(){
   const active=location.hash||"#overview";
   document.querySelectorAll("nav a").forEach(link=>{
@@ -145,7 +197,7 @@ function refresh(){
 async function loadWorkspace() {
   el("refresh").disabled=true;el("health").dataset.state="loading";el("health").textContent="Refreshing local API";
   try {
-    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors")]);
+    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance")]);
     el("health").textContent=h.status==="available"?"Local API available":"Unavailable";
     el("health").dataset.state=h.status==="available"?"available":"error";
     el("workspace-error").hidden=true;renderOverview(inv,report);
@@ -156,7 +208,7 @@ async function loadWorkspace() {
     const selection=el("event-select").value;el("event-select").replaceChildren();
     inv.events.forEach(e=>{const opt=make("option",e.event_id+" · "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
     if(inv.events.some(e=>e.event_id===selection))el("event-select").value=selection;
-    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);
+    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
     if(!data.cases.length)el("case-list").append(make("p","No demo cases yet."));
     data.cases.forEach(c=>{
@@ -178,7 +230,7 @@ async function loadWorkspace() {
     data.history.forEach(h=>el("history-list").append(make("div",h.case_id+" · "+h.kind+" · "+h.detail+" · "+h.at,"history-item")));
   }catch(e){
     el("health").textContent="Local API unavailable";el("health").dataset.state="error";
-    el("export").disabled=true;currentReport=null;
+    el("export").disabled=true;currentReport=null;invalidateArchitecture();
     el("workspace-error").textContent="Refresh failed. Displayed values may be stale. Use Refresh data to retry. "+e.message;
     el("workspace-error").hidden=false;say(e.message);
   }
@@ -192,6 +244,14 @@ el("draft-form").addEventListener("submit",async e=>{
  e.preventDefault();const b=el("draft-create");b.disabled=true;
  try{await api("/api/cases/"+encodeURIComponent(el("draft-case").value)+"/drafts",{});draftMessage("Versioned synthetic draft created.");await refresh();}
  catch(err){draftMessage(err.message);b.disabled=false;}
+});
+el("architecture-domain").addEventListener("change",renderArchitectureRows);
+el("architecture-status").addEventListener("change",renderArchitectureRows);
+el("architecture-search").addEventListener("input",renderArchitectureRows);
+el("architecture-export").addEventListener("click",()=>{
+  if(!architectureData)return;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(architectureData,null,2)],{type:"application/json"}));
+  const a=make("a","");a.href=url;a.download="securecloud-architecture-register.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 el("cloud-provider").addEventListener("change",renderCloudRows);
 el("cloud-search").addEventListener("input",renderCloudRows);
