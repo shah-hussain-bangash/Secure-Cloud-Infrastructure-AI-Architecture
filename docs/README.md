@@ -102,3 +102,4 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [Editable planning scenario](architecture/delivery-planning-scenario.json)
 - [68. Enterprise delivery management dashboard](68-Enterprise-Delivery-Management-Dashboard.md)
 - [69. Enterprise business value and executive decision dashboard](69-Enterprise-Business-Value-and-Executive-Decisions.md)
+- [70. Service performance and operational excellence dashboard](70-Service-Performance-and-Operational-Excellence.md)

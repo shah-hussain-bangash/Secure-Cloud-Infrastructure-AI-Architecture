@@ -8,7 +8,7 @@
 
 ## Current enterprise portfolio overview
 
-**11 conceptual domains · 27 architecture requirements · 185/185 latest local Linux and owner-reported Windows tests.** The earlier consolidated release verified 20 local GET report requests and 163/163 tests. Previous FinOps release: [158/158 owner-reported Windows tests](evidence/finops-windows-verification.md). The consolidated overview links existing service, GRC, cloud, AI, data and executive views without adding external integration. [Guided recruiter demonstration and capability matrix](docs/58-Consolidated-Architecture-Portfolio-and-Demo.md) · [Current verification](evidence/portfolio-consolidation-verification.md). New browser acceptance and production approval remain pending.
+**11 conceptual domains · 27 architecture requirements · 190/190 latest local Linux tests (185/185 owner-reported Windows on the prior application revision).** The earlier consolidated release verified 20 local GET report requests and 163/163 tests. Previous FinOps release: [158/158 owner-reported Windows tests](evidence/finops-windows-verification.md). The consolidated overview links existing service, GRC, cloud, AI, data and executive views without adding external integration. [Guided recruiter demonstration and capability matrix](docs/58-Consolidated-Architecture-Portfolio-and-Demo.md) · [Current verification](evidence/portfolio-consolidation-verification.md). New browser acceptance and production approval remain pending.
 
 ### Current visual portfolio — 18 December 2026
 
@@ -43,6 +43,10 @@ The read-only local delivery plan reconciles the six review gates, 27 requiremen
 ### Enterprise architecture business value & executive decisions
 
 Five business objectives, proposed KPI targets, measurement plans, review owners, requirement/gate references and fictional risk associations. Three one-year examples reconcile executive workstream costs with separately invented operating costs and gross benefits to show TCO, net value and simple ROI arithmetic. **185/185 Linux tests and 23/23 in-process report GETs passed.** [Dashboard documentation](docs/69-Enterprise-Business-Value-and-Executive-Decisions.md) · [Local evidence](evidence/business-value-verification.md). No actual performance measurements, approved service levels, investment recommendations or budget authorization; Owner-reported Windows replay passed 185/185 tests and local server startup; **48/48 sampled Windows Edge checks across four measured CSS views passed.** [Browser evidence and screenshots](evidence/business-value-browser-verification.md). Physical-device and independent acceptance remain pending.
+
+### Enterprise architecture service performance & operational excellence
+
+Four fictional catalog services reconcile illustrative availability, demand/capacity ratios, acknowledgement examples and recovery tabletop references. Unknown inputs remain unknown; proposed improvements and exact threshold comparisons are read-only. **190/190 Linux tests and 24/24 in-process GET reports passed.** [Dashboard documentation](docs/70-Service-Performance-and-Operational-Excellence.md) · [Verification](evidence/service-performance-verification.md). No actual service measurements, SLA compliance, live monitoring or authorized changes. Windows and browser replay of this revision remain pending.
 
 ## Historical local portfolio handover (Phase 20)
 

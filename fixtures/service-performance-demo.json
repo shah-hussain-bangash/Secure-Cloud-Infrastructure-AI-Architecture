@@ -1,0 +1,14 @@
+{
+  "classification": "hypothetical_service_performance_only",
+  "capacity_review_threshold_pct": 85,
+  "services": [
+    {"service_id":"DEMO-DATA","availability_target_bps":9950,"availability_example":{"eligible_minutes":10000,"unavailable_minutes":50},"capacity_example":{"demand_units":80,"capacity_units":100},"proposed_improvement":"Review evidence completeness and ownership with the service owner."},
+    {"service_id":"DEMO-APP","availability_target_bps":9900,"availability_example":{"eligible_minutes":10000,"unavailable_minutes":180},"capacity_example":{"demand_units":95,"capacity_units":100},"proposed_improvement":"Define representative workload and service acceptance criteria."},
+    {"service_id":"DEMO-EUC","availability_target_bps":9800,"availability_example":null,"capacity_example":null,"proposed_improvement":"Agree a representative measurement boundary and evidence collection plan."},
+    {"service_id":"DEMO-FAC","availability_target_bps":9920,"availability_example":{"eligible_minutes":10000,"unavailable_minutes":100},"capacity_example":{"demand_units":60,"capacity_units":80},"proposed_improvement":"Review fictional availability gap and facilities evidence review scope."}
+  ],
+  "live_monitoring": false,
+  "actual_measurement_available": false,
+  "service_targets_approved": false,
+  "production_approved": false
+}

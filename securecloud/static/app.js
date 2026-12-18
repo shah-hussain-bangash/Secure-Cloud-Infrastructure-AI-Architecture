@@ -149,6 +149,37 @@ function renderArchitectureRows(){
   });
   el("architecture-count").textContent=rows.length+" of "+architectureData.summary.total+" architecture requirements";
 }
+let servicePerformanceData=null;
+function renderPerformanceServices(){
+  if(!servicePerformanceData)return;
+  const root=el("performance-services"),filter=el("performance-filter").value;
+  const rows=servicePerformanceData.services.filter(r=>!filter||r.availability_state===filter);
+  root.replaceChildren();
+  const labels={within_example_target:"Within example target",below_example_target:"Below example target",unknown:"Unknown",review_example:"Example review threshold met",below_example_threshold:"Below example threshold",targets_met_example:"Tabletop targets met",target_gap_example:"Tabletop target gap",not_rehearsed:"Not rehearsed"};
+  rows.forEach(r=>{
+    const card=make("article","","assessment-gate-card value-objective-card"),a=r.acknowledgement_example_counts;
+    const fmt=v=>v===null?"Unknown":v+"%";
+    card.append(make("h4",r.service),make("small","Proposed owner: "+r.proposed_owner),make("p","Availability example / target"),make("strong",fmt(r.example_availability_pct)+" / "+r.availability_target_pct+"%"),make("small",labels[r.availability_state]+" · Not measured"),
+      make("p","Demand / capacity example: "+fmt(r.example_demand_to_capacity_pct)),make("small",labels[r.capacity_state]),
+      make("p","Acknowledgement target: "+r.acknowledgement_target_minutes+" min (example)"),make("small",a.within_example_target+" within · "+a.above_example_target+" above · "+a.unknown+" unknown"),
+      make("p",labels[r.recovery_tabletop_outcome]+" · RTO "+r.rto_target_minutes+" / RPO "+r.rpo_target_minutes+" min (proposed)"),make("small","Proposed improvement: "+r.proposed_improvement));
+    root.append(card);
+  });
+  el("performance-count").textContent=rows.length+" of "+servicePerformanceData.summary.services+" services";
+}
+function renderServicePerformance(data){
+  servicePerformanceData=data;const root=el("performance-summary"),s=data.summary;root.replaceChildren();
+  [["Service examples",s.services],["Availability gaps (example)",s.availability_gap_example],["Capacity review examples",s.capacity_review_examples],["Actual measurements",s.actual_measurements]].forEach(([label,value])=>{const card=make("div","","report-item");card.append(make("small",label),make("strong",String(value)));root.append(card);});
+  el("performance-scope").textContent=data.scope;
+  el("performance-calculation").textContent=data.calculation_scope+" Example capacity threshold: "+data.capacity_review_threshold_pct+"%.";
+  el("performance-export").disabled=false;renderPerformanceServices();
+}
+function invalidateServicePerformance(){
+  servicePerformanceData=null;el("performance-export").disabled=true;
+  for(const id of ["performance-summary","performance-services"])el(id).replaceChildren();
+  for(const id of ["performance-count","performance-calculation"])el(id).textContent="";
+  el("performance-scope").textContent="Service performance report unavailable. Refresh local data to retry.";
+}
 let businessValueData=null;
 function renderValueObjectives(){
   if(!businessValueData)return;
@@ -532,7 +563,7 @@ function refresh(){
 async function loadWorkspace() {
   el("refresh").disabled=true;el("health").dataset.state="loading";el("health").textContent="Refreshing local API";
   try {
-    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle, continuity, grc, architectureMap, executivePlan, itsm, dataGovernance, finops, assessment, deliveryPlan, businessValue]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle"),api("/api/continuity"),api("/api/grc"),api("/api/architecture-map"),api("/api/executive-plan"),api("/api/itsm"),api("/api/data-governance"),api("/api/finops"),api("/api/architecture-assessment"),api("/api/delivery-plan"),api("/api/business-value")]);
+    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle, continuity, grc, architectureMap, executivePlan, itsm, dataGovernance, finops, assessment, deliveryPlan, businessValue, performance]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle"),api("/api/continuity"),api("/api/grc"),api("/api/architecture-map"),api("/api/executive-plan"),api("/api/itsm"),api("/api/data-governance"),api("/api/finops"),api("/api/architecture-assessment"),api("/api/delivery-plan"),api("/api/business-value"),api("/api/service-performance")]);
     el("health").textContent=h.status==="available"?"Local API available":"Unavailable";
     el("health").dataset.state=h.status==="available"?"available":"error";
     el("workspace-error").hidden=true;renderOverview(inv,report);
@@ -543,7 +574,7 @@ async function loadWorkspace() {
     const selection=el("event-select").value;el("event-select").replaceChildren();
     inv.events.forEach(e=>{const opt=make("option",e.event_id+" · "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
     if(inv.events.some(e=>e.event_id===selection))el("event-select").value=selection;
-    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);renderArchitectureMap(architectureMap);renderExecutivePlan(executivePlan);renderItsm(itsm);renderDataGovernance(dataGovernance);renderFinops(finops);renderAssessment(assessment);renderDeliveryPlan(deliveryPlan);renderBusinessValue(businessValue);renderPortfolioOverview({architecture,architectureMap,grc,itsm,finops,dataGovernance,aiGovernance,continuity});
+    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);renderArchitectureMap(architectureMap);renderExecutivePlan(executivePlan);renderItsm(itsm);renderDataGovernance(dataGovernance);renderFinops(finops);renderAssessment(assessment);renderDeliveryPlan(deliveryPlan);renderBusinessValue(businessValue);renderServicePerformance(performance);renderPortfolioOverview({architecture,architectureMap,grc,itsm,finops,dataGovernance,aiGovernance,continuity});
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
     if(!data.cases.length)el("case-list").append(make("p","No demo cases yet."));
     data.cases.forEach(c=>{
@@ -565,7 +596,7 @@ async function loadWorkspace() {
     data.history.forEach(h=>el("history-list").append(make("div",h.case_id+" · "+h.kind+" · "+h.detail+" · "+h.at,"history-item")));
   }catch(e){
     el("health").textContent="Local API unavailable";el("health").dataset.state="error";
-    el("export").disabled=true;currentReport=null;invalidateArchitecture();invalidateArchitectureMap();invalidateExecutivePlan();invalidateItsm();invalidateDataGovernance();invalidateFinops();invalidateAssessment();invalidateDeliveryPlan();invalidateBusinessValue();invalidatePortfolioOverview();
+    el("export").disabled=true;currentReport=null;invalidateArchitecture();invalidateArchitectureMap();invalidateExecutivePlan();invalidateItsm();invalidateDataGovernance();invalidateFinops();invalidateAssessment();invalidateDeliveryPlan();invalidateBusinessValue();invalidateServicePerformance();invalidatePortfolioOverview();
     el("workspace-error").textContent="Refresh failed. Displayed values may be stale. Use Refresh data to retry. "+e.message;
     el("workspace-error").hidden=false;say(e.message);
   }
@@ -579,6 +610,12 @@ el("draft-form").addEventListener("submit",async e=>{
  e.preventDefault();const b=el("draft-create");b.disabled=true;
  try{await api("/api/cases/"+encodeURIComponent(el("draft-case").value)+"/drafts",{});draftMessage("Versioned synthetic draft created.");await refresh();}
  catch(err){draftMessage(err.message);b.disabled=false;}
+});
+el("performance-filter").addEventListener("change",renderPerformanceServices);
+el("performance-export").addEventListener("click",()=>{
+  if(!servicePerformanceData)return;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(servicePerformanceData,null,2)],{type:"application/json"}));
+  const a=make("a","");a.href=url;a.download="securecloud-hypothetical-service-performance.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 el("value-search").addEventListener("input",renderValueObjectives);
 el("value-export").addEventListener("click",()=>{
