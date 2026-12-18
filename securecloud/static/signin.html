@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SecureCloud AI | Demo sign-in</title>
+  <link rel="stylesheet" href="/style.css"><script src="/signin.js" defer></script>
+</head>
+<body class="signin-page">
+<main class="signin-shell">
+  <section class="signin-visual" aria-labelledby="signin-heading">
+    <a class="signin-brand" href="/"><span class="brand-mark" aria-hidden="true">S</span><span>SecureCloud <em>AI</em><small>Infrastructure &amp; architecture</small></span></a>
+    <div class="signin-hero-copy">
+      <h1 id="signin-heading">Secure infrastructure.<br>Confident architecture.</h1>
+      <p>Cloud planning, cybersecurity governance and service continuity in one local architecture workspace.</p>
+    </div>
+    <p class="signin-visual-caption">Synthetic enterprise architecture workspace</p>
+  </section>
+  <section class="signin-form-column" aria-labelledby="welcome-heading">
+    <div class="signin-form-card">
+      <p class="signin-eyebrow">SecureCloud AI</p>
+      <h2 id="welcome-heading">Welcome back</h2>
+      <p>Enter the fictional demo credentials to open the workspace.</p>
+      <form id="demo-signin" autocomplete="off">
+        <label for="demo-user">Username</label>
+        <input id="demo-user" type="text" autocomplete="off" required spellcheck="false" placeholder="demo.architect">
+        <label for="demo-password">Demo password</label>
+        <div class="password-wrap"><input id="demo-password" type="password" autocomplete="off" required placeholder="Enter demo password"><button id="toggle-password" type="button" class="secondary" aria-pressed="false">Show</button></div>
+        <p id="signin-feedback" role="status" aria-live="polite"></p>
+        <button class="signin-submit" type="submit">Enter demo workspace <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="demo-credentials">
+        <h3>Fictional demo credentials</h3>
+        <dl><dt>Username</dt><dd>demo.architect</dd><dt>Password</dt><dd>SecureCloud-Demo-2026</dd></dl>
+        <button id="fill-demo" class="secondary" type="button">Use demo credentials</button>
+      </div>
+      <p class="signin-disclaimer">Local visual demonstration only. No real authentication, access restriction, account creation or password transmission. Never enter a real password.</p>
+      <a class="text-link" href="/">Open workspace directly</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

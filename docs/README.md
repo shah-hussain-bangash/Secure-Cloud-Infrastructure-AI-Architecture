@@ -73,4 +73,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [48. End-user computing usability enhancement](48-End-User-Computing-Usability.md)
 - [49. Physical security and EUC service lifecycle rehearsal](49-Physical-Security-EUC-Service-Lifecycle.md)
 - [50. Enterprise service lifecycle dashboard](50-Enterprise-Service-Lifecycle-Dashboard.md)
+- [51. Business continuity and enterprise experience](51-Business-Continuity-and-Enterprise-Experience.md)
 - [Evidence index](../evidence/README.md)

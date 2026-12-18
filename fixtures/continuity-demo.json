@@ -1,0 +1,66 @@
+{
+  "classification": "synthetic",
+  "dataset": "campus-continuity-tabletop-v1",
+  "as_of": "2026-12-18",
+  "services": [
+    {
+      "id": "DEMO-DATA",
+      "service": "Evidence data workspace",
+      "owner": "Data services",
+      "impact": "High",
+      "rto_minutes": 60,
+      "rpo_minutes": 240,
+      "dependencies": [],
+      "exercise": {
+        "elapsed_minutes": 45,
+        "loss_minutes": 120
+      },
+      "backup_evidence": "Plan documented (example)"
+    },
+    {
+      "id": "DEMO-APP",
+      "service": "Architecture workspace",
+      "owner": "Application services",
+      "impact": "High",
+      "rto_minutes": 90,
+      "rpo_minutes": 240,
+      "dependencies": [
+        "DEMO-DATA"
+      ],
+      "exercise": {
+        "elapsed_minutes": 105,
+        "loss_minutes": 120
+      },
+      "backup_evidence": "Review due (example)"
+    },
+    {
+      "id": "DEMO-EUC",
+      "service": "End-user computing support",
+      "owner": "EUC services",
+      "impact": "Medium",
+      "rto_minutes": 240,
+      "rpo_minutes": 480,
+      "dependencies": [
+        "DEMO-APP"
+      ],
+      "exercise": null,
+      "backup_evidence": "Not supplied"
+    },
+    {
+      "id": "DEMO-FAC",
+      "service": "Facilities evidence review",
+      "owner": "Facilities services",
+      "impact": "High",
+      "rto_minutes": 120,
+      "rpo_minutes": 240,
+      "dependencies": [
+        "DEMO-DATA"
+      ],
+      "exercise": {
+        "elapsed_minutes": 90,
+        "loss_minutes": 300
+      },
+      "backup_evidence": "Plan documented (example)"
+    }
+  ]
+}

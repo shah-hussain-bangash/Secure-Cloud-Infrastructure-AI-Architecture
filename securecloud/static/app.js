@@ -149,6 +149,15 @@ function renderArchitectureRows(){
   });
   el("architecture-count").textContent=rows.length+" of "+architectureData.summary.total+" architecture requirements";
 }
+function renderContinuity(data){
+  const labels={targets_met_example:"Targets met (example)",target_gap_example:"Target gap (example)",not_rehearsed:"Not rehearsed"};
+  const summary=el("continuity-summary");summary.replaceChildren();
+  [["Targets met (example)",data.summary.targets_met_example],["Target gaps (example)",data.summary.target_gap_example],["Not rehearsed",data.summary.not_rehearsed]].forEach(([label,count])=>{const card=make("div","","report-item");card.append(make("small",label),make("strong",String(count)));summary.append(card);});
+  el("continuity-scope").textContent=data.scope+" Reference date: "+data.as_of;
+  const names=Object.fromEntries(data.services.map(s=>[s.id,s.service]));
+  const rows=data.services.map(s=>({service:s.service,owner:s.owner,impact:s.impact,dependencies:s.dependencies.map(d=>names[d]).join(", ")||"None in example",rto:s.rto_minutes,rpo:s.rpo_minutes,example:s.exercise?s.exercise.elapsed_minutes+" / "+s.exercise.loss_minutes:"Not supplied",backup:s.backup_evidence,outcome:labels[s.outcome],review:s.dependency_review_suggested?"Suggested":"Not suggested"}));
+  fillRows("continuity-rows",rows,["service","owner","impact","dependencies","rto","rpo","example","backup","outcome","review"]);
+}
 function renderServiceLifecycle(data){
   const domains={end_user_computing:"End-user computing",facilities:"Facilities / physical security"};
   const labels={fresh:"Fresh",stale:"Stale",unavailable:"Unavailable",unknown:"Unknown",not_applicable:"Not applicable",active:"Active",retired:"Retired",recorded:"Recorded",review_due:"Review due"};
@@ -262,7 +271,7 @@ function refresh(){
 async function loadWorkspace() {
   el("refresh").disabled=true;el("health").dataset.state="loading";el("health").textContent="Refreshing local API";
   try {
-    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle")]);
+    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle, continuity]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle"),api("/api/continuity")]);
     el("health").textContent=h.status==="available"?"Local API available":"Unavailable";
     el("health").dataset.state=h.status==="available"?"available":"error";
     el("workspace-error").hidden=true;renderOverview(inv,report);
@@ -273,7 +282,7 @@ async function loadWorkspace() {
     const selection=el("event-select").value;el("event-select").replaceChildren();
     inv.events.forEach(e=>{const opt=make("option",e.event_id+" · "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
     if(inv.events.some(e=>e.event_id===selection))el("event-select").value=selection;
-    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);
+    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
     if(!data.cases.length)el("case-list").append(make("p","No demo cases yet."));
     data.cases.forEach(c=>{

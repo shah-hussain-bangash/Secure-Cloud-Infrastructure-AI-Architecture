@@ -36,6 +36,10 @@ A standalone offline fictional lifecycle report separates source freshness, avai
 
 The existing lifecycle rehearsal is now visible in the local workspace through a new read-only `GET /api/service-lifecycle` report. Five facilities and five EUC records, five freshness categories, and six suggested owner reviews; **108/108 local Python tests passed**, including six new API and static UI contracts. [Dashboard design](docs/50-Enterprise-Service-Lifecycle-Dashboard.md) · [Verification](evidence/service-lifecycle-dashboard-verification.md). No new browser or hosted CI verification; no live monitoring or production approval.
 
+### Business continuity and enterprise experience
+
+A fictional continuity planning workspace adds four service impact profiles, dependency review, RTO/RPO targets, stated backup evidence and invented tabletop outcomes. Refined typography, responsive enterprise design, two original generated local WebP images and a dedicated [demo sign-in](securecloud/static/signin.html) are included. **115/115 local Python tests passed**; Node syntax and mock DOM sign-in checks passed. Previous lifecycle release: owner-reported 108/108 Windows tests. [Design and demo credentials](docs/51-Business-Continuity-and-Enterprise-Experience.md) · [Verification](evidence/continuity-enterprise-experience-verification.md). No real authentication, browser acceptance, actual recovery or production approval.
+
 ## Historical local reference validation (Phase 14)
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.

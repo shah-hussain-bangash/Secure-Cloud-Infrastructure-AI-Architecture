@@ -11,6 +11,7 @@ from .governed_ai import governed_summary, governance_evaluation
 from .cloud import load_cloud_fixture, summarize_cloud
 from .cloud_connectors import load_connector_fixture, connector_report
 from .identity import identity_report
+from .continuity import load_continuity_fixture, continuity_report
 from .architecture_governance import load_architecture_catalog, architecture_report
 from scripts.rehearse_service_lifecycle import summarize as summarize_service_lifecycle
 
@@ -83,6 +84,7 @@ def create_app(db_path: Path | None = None):
     architecture_catalog = load_architecture_catalog(ROOT / "fixtures" / "architecture-governance.json")
     service_lifecycle = summarize_service_lifecycle(json.loads(
         (ROOT / "fixtures" / "service-lifecycle-demo.json").read_text(encoding="utf-8")))
+    continuity = continuity_report(load_continuity_fixture(ROOT / "fixtures" / "continuity-demo.json"))
     @contextmanager
     def connect():
         db = sqlite3.connect(db_path)
@@ -116,6 +118,10 @@ def create_app(db_path: Path | None = None):
     @app.get("/api/architecture-governance")
     def architecture_governance():
         return architecture_report(architecture_catalog)
+
+    @app.get("/api/continuity")
+    def continuity_view():
+        return continuity
 
     @app.get("/api/service-lifecycle")
     def service_lifecycle_view():
