@@ -10,7 +10,7 @@
 
 **20-phase local portfolio roadmap documented. 86/86 tests on each of Linux and Windows, 16/16 integrated checks, 58/58 fixed generated scenarios, 6/6 local quality criteria, 720 sequential API samples across the two environments, 18 sampled browser checks across two verified suites and nine actual screenshots.** Hosted CI is blocked: GitHub reports that the job did not start due to an account payment or spending-limit condition. Production release is not approved.
 
-[Final enterprise portfolio handover](docs/43-Phase-20-Enterprise-Portfolio-Handover.md) · [Recruiter and interview case study](docs/44-Interview-Architecture-Case-Study.md) · [Confirmed hosted CI diagnosis](evidence/phase20-hosted-ci-diagnosis.md)
+[Final enterprise portfolio handover](docs/43-Phase-20-Enterprise-Portfolio-Handover.md) · [Recruiter and interview case study](docs/44-Interview-Architecture-Case-Study.md) · [Target-role evidence map](docs/44-Interview-Architecture-Case-Study.md#target-role-competency-and-evidence-map) · [Confirmed hosted CI diagnosis](evidence/phase20-hosted-ci-diagnosis.md)
 
 ### Recruiter-ready PDF
 
@@ -18,7 +18,7 @@
 
 ### Independent architecture review preparation
 
-[Review package](docs/45-Independent-Architecture-Review-Package.md) · [Reviewer record template](docs/46-Independent-Architecture-Review-Record.md) · [Saved-evidence consistency check](evidence/portfolio-review-consistency.md). **17/17 stored-evidence consistency checks passed**; independent review itself remains pending. The check reconciles prior records and PNG headers, not new application or production tests.
+[Review package](docs/45-Independent-Architecture-Review-Package.md) · [Reviewer record template](docs/46-Independent-Architecture-Review-Record.md) · [Saved-evidence consistency check](evidence/portfolio-review-consistency.md). **17/17 stored-evidence consistency checks passed**; independent review itself remains pending. [Review acceptance task #1](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/issues/1) is open and awaiting reviewer appointment. The check reconciles prior records and PNG headers, not new application or production tests.
 
 ### Synthetic governance workload rehearsal
 
