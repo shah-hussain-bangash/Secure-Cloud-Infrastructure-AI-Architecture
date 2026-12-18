@@ -12,6 +12,12 @@
 
 [Final architecture handoff](docs/38-Portfolio-Architecture-Handoff.md) · [Integrated verification](evidence/phase14-local-verification.md) · [Raw Linux release results](evidence/phase14-release-results.json) · [Windows owner-reported verification](evidence/phase14-windows-verification.md)
 
+## Quality assurance and release governance (Phase 19)
+
+**86/86 automated tests, 16/16 integrated checks, 58/58 fixed scenarios, 360 sequential local API samples across 12 endpoints and 6/6 local quality criteria passed.** All 12 read API payloads matched after disposable SQLite recovery. The new CI workflow is configured for synthetic-only verification; hosted execution is not yet established. Production release remains not approved.
+
+[Quality gate documentation](docs/42-Phase-19-Quality-Assurance-and-Release-Governance.md) · [Raw results](evidence/phase19-quality-results.json) · [Executed local evidence](evidence/phase19-local-verification.md) · [CI workflow](.github/workflows/phase19-reference-quality.yml)
+
 ## Architecture governance dashboard (Phase 18)
 
 **80/80 Python tests passed; 6/6 sampled Phase 18 Edge checks passed**. The new read-only dashboard shows 27 requirements across 11 architecture domains, proposed owners, 9 local-verified / 7 rehearsal-only / 11 proposed evidence statuses, six delivery gates and a complete fixed-register JSON export. Production release remains not approved. [Implementation](docs/41-Phase-18-Architecture-Governance-Dashboard.md) · [Verification](evidence/phase18-local-verification.md) · [Actual architecture dashboard screenshot](evidence/screenshots/09-architecture-governance.png).
@@ -150,6 +156,7 @@ FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.
 | 16 | Sampled browser interaction acceptance and screenshot gallery | [Browser results](evidence/browser-acceptance-verification.md) |
 | 17 | Enterprise architect review package and traceability | [Architecture portfolio](docs/40-Phase-17-Enterprise-Architecture-Portfolio.md) |
 | 18 | Read-only architecture governance register and dashboard | [Implementation](docs/41-Phase-18-Architecture-Governance-Dashboard.md) |
+| 19 | Repeatable local quality gate and CI workflow | [Quality governance](docs/42-Phase-19-Quality-Assurance-and-Release-Governance.md) |
 
 ## Related portfolio foundations
 

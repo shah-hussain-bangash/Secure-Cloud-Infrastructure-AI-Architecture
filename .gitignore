@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 .env
 .coverage
+quality-results.json
+portfolio-captures/

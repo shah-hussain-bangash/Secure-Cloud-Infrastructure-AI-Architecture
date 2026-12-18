@@ -63,4 +63,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
   - [Technology decisions](architecture/technology-decisions.md)
   - [Delivery and operating model](architecture/delivery-operating-model.md)
 - [41. Architecture governance dashboard (Phase 18)](41-Phase-18-Architecture-Governance-Dashboard.md)
+- [42. Quality assurance and release governance (Phase 19)](42-Phase-19-Quality-Assurance-and-Release-Governance.md)
 - [Evidence index](../evidence/README.md)

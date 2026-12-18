@@ -20,7 +20,7 @@ from scripts.rehearse_database import rehearse
 API_PATHS = (
     "/api/health", "/api/inventory", "/api/workspace", "/api/cloud",
     "/api/cloud-connectors", "/api/cases", "/api/drafts", "/api/report",
-    "/api/evaluation", "/api/identity", "/api/ai-governance",
+    "/api/evaluation", "/api/identity", "/api/ai-governance", "/api/architecture-governance",
 )
 SAMPLES = 30
 

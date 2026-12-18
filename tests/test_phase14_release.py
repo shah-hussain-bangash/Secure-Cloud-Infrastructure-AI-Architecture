@@ -18,7 +18,7 @@ class IntegratedReleaseTests(unittest.TestCase):
     def test_all_local_api_contracts(self):
         with TemporaryDirectory() as tmp:
             with TestClient(create_app(Path(tmp) / "release.sqlite3")) as client:
-                self.assertEqual(len(API_PATHS), 11)
+                self.assertEqual(len(API_PATHS), 12)
                 for path in API_PATHS:
                     with self.subTest(path=path):
                         self.assertEqual(client.get(path).status_code, 200)
