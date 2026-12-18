@@ -104,3 +104,7 @@ The local application now shows fictional Azure/AWS/GCP inventory, example healt
 - [Verification evidence](evidence/phase7-local-verification.md)
 - [Raw measurements](evidence/phase7-measurements.json)
 - [Reproducible measurement runner](scripts/verify_local.py)
+
+### Windows reproducibility evidence
+
+The portfolio owner supplied a separate Windows run with 27/27 tests, 10/10 deterministic scenarios, 210 timing samples and a matching disposable database restore. [Windows verification report](evidence/phase7-windows-verification.md) · [Raw measurements](evidence/phase7-windows-measurements.json). User-reported terminal output, distinct from the Linux lab run.

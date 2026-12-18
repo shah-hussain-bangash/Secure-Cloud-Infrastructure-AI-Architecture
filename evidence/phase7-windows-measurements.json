@@ -1,0 +1,68 @@
+{
+  "scope": "Disposable generated records, in-process TestClient, sequential requests; no network load or user database.",
+  "python": "3.12.10",
+  "platform": "Windows",
+  "architecture": "AMD64",
+  "fastapi": "0.141.1",
+  "sqlite": "3.49.1",
+  "performance": {
+    "method": "30 sequential warm samples per endpoint; wall-clock milliseconds, nearest-rank p95",
+    "results": [
+      {
+        "endpoint": "/api/health",
+        "samples": 30,
+        "median_ms": 1.152,
+        "p95_ms": 1.464
+      },
+      {
+        "endpoint": "/api/inventory",
+        "samples": 30,
+        "median_ms": 1.193,
+        "p95_ms": 1.47
+      },
+      {
+        "endpoint": "/api/workspace",
+        "samples": 30,
+        "median_ms": 1.202,
+        "p95_ms": 1.477
+      },
+      {
+        "endpoint": "/api/cloud",
+        "samples": 30,
+        "median_ms": 1.266,
+        "p95_ms": 1.511
+      },
+      {
+        "endpoint": "/api/report",
+        "samples": 30,
+        "median_ms": 1.432,
+        "p95_ms": 1.693
+      },
+      {
+        "endpoint": "/api/drafts",
+        "samples": 30,
+        "median_ms": 1.396,
+        "p95_ms": 1.499
+      },
+      {
+        "endpoint": "/api/evaluation",
+        "samples": 30,
+        "median_ms": 1.227,
+        "p95_ms": 1.49
+      }
+    ]
+  },
+  "recovery": {
+    "backup_ms": 11.695,
+    "restore_and_check_ms": 23.192,
+    "snapshot_bytes": 36864,
+    "snapshot_matches": true,
+    "integrity": "ok",
+    "scope": "Synthetic records at snapshot boundary only; no post-snapshot loss scenario and no production RTO/RPO assurance."
+  },
+  "deterministic_contract": {
+    "passed": 10,
+    "total": 10,
+    "scope": "Not an AI accuracy, model quality, or production security evaluation."
+  }
+}
