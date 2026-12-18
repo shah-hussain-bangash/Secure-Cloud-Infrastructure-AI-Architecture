@@ -10,7 +10,7 @@
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved; browser acceptance and external integrations remain outstanding.
 
-[Final architecture handoff](docs/38-Portfolio-Architecture-Handoff.md) · [Integrated verification](evidence/phase14-local-verification.md) · [Raw release results](evidence/phase14-release-results.json)
+[Final architecture handoff](docs/38-Portfolio-Architecture-Handoff.md) · [Integrated verification](evidence/phase14-local-verification.md) · [Raw Linux release results](evidence/phase14-release-results.json) · [Windows owner-reported verification](evidence/phase14-windows-verification.md)
 
 ## Why this project exists
 
@@ -65,7 +65,7 @@ Phase 12 adds 10 governed response contract tests: **58/58 tests passed**, with 
 
 Phase 13 adds 10 connector contract tests: **68/68 tests passed** and **14/14 fixed connector scenarios matched** (3 admitted fictional batches, 6 records). No live cloud connections. [Phase 13 evidence](evidence/phase13-local-verification.md).
 
-Phase 14: **71/71 tests, 16/16 integrated checks, 58/58 fixed scenarios**. 330 sequential in-process samples on 11 GET APIs; highest endpoint p95 3.634 ms. Synthetic restore and comparison 21.062 ms, all payloads matched. [Final verification](evidence/phase14-local-verification.md).
+Phase 14: **71/71 tests, 16/16 integrated checks, 58/58 fixed scenarios**. 330 sequential in-process samples on 11 GET APIs; highest endpoint p95 3.634 ms. Synthetic restore and comparison 21.062 ms, all payloads matched. The owner also reported 71/71 Windows tests passed, 16/16 integrated checks, 58/58 fixed scenarios and 330 samples with highest endpoint p95 2.444 ms; restored payloads matched. [Final verification](evidence/phase14-local-verification.md).
 
 These are sequential in-process timings using tiny synthetic data, not network/load or production performance. Windows evidence is transcribed from the owner's supplied terminal output. [Linux results](evidence/phase7-local-verification.md) · [Windows results](evidence/phase7-windows-verification.md).
 
