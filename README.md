@@ -25,6 +25,7 @@ flowchart LR
 
 | Capability | Current evidence |
 |---|---|
+| Enterprise dashboard | Responsive grouped navigation, API-backed intake chart, case queue, explicit empty/error states |
 | Infrastructure inventory | Generated cloud, device and facility metadata |
 | Case management | Persistent local notes and illustrative case decisions |
 | Evidence assistant | Deterministic source-backed summaries and abstention |
@@ -43,6 +44,8 @@ flowchart LR
 | Highest measured endpoint p95 | 2.404 ms | 1.693 ms |
 | Restore and comparison | 10.455 ms | 23.192 ms |
 | Snapshot record equality | Matched | Matched |
+
+Phase 9 adds 4 dashboard markup/API contracts: **31/31 automated Python tests passed** in the Linux lab. Browser interaction and visual verification remain pending. [Phase 9 verification](evidence/phase9-local-verification.md).
 
 These are sequential in-process timings using tiny synthetic data, not network/load or production performance. Windows evidence is transcribed from the owner's supplied terminal output. [Linux results](evidence/phase7-local-verification.md) · [Windows results](evidence/phase7-windows-verification.md).
 
@@ -95,6 +98,7 @@ FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.
 | 6 | Synthetic multi-cloud planning | [Implementation](docs/26-Phase-6-Multi-Cloud-Planning.md) |
 | 7 | Measured local quality and recovery | [Evaluation](docs/27-Phase-7-Testing-Evaluation.md) |
 | 8 | Release documentation and portfolio evidence | [Case study](docs/28-Engineering-Case-Study.md) |
+| 9 | Enterprise dashboard and workflow usability | [Dashboard design & acceptance](docs/32-Phase-9-Enterprise-Dashboard.md) |
 
 ## Related portfolio foundations
 
@@ -106,4 +110,4 @@ The following projects inform the design; actual integrations have not been esta
 
 ## Next engineering milestone
 
-Browser functional testing and independent architecture review, followed by authenticated identity/tenant separation and authorized model/cloud evaluation. Do not treat this local prototype as a production deployment. See the [readiness assessment](docs/30-Production-Readiness-Assessment.md).
+Complete browser functional testing and independent architecture review, then progress to Phase 10: authenticated identity/tenant separation and authorized model/cloud evaluation. Do not treat this local prototype as a production deployment. See the [readiness assessment](docs/30-Production-Readiness-Assessment.md).

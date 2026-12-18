@@ -12,5 +12,6 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Linux raw JSON](phase7-measurements.json) | Actual local sequential samples and disposable recovery |
 | [Phase 7 Windows](phase7-windows-verification.md) | Portfolio owner's supplied terminal output |
 | [Windows raw JSON](phase7-windows-measurements.json) | Transcription of owner's measurement output |
+| [Phase 9 dashboard](phase9-local-verification.md) | 31 local tests and static syntax checks; browser acceptance pending |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). Browser interaction screenshots are not yet included; do not treat the static concept as an actual application screenshot. Use only fictional data when creating future screenshots.

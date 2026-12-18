@@ -1,6 +1,6 @@
 "use strict";
 const el = id => document.getElementById(id);
-const make = (tag, text, cls) => { const n=document.createElement(tag); n.textContent=text; if(cls)n.className=cls; return n; };
+const make = (tag, text, cls) => { const n=document.createElement(tag); n.textContent=text; if(cls)n.className=cls; if(cls==="badge"){const tones={"Review due":"review","Stale example":"review","IN_REVIEW":"review","PENDING_DEMO":"review","APPROVED_DEMO":"complete","ACCEPTED_DEMO":"complete","RETURNED_DEMO":"returned"};n.dataset.tone=tones[text]||"neutral";} return n; };
 async function api(path, body) {
   const r = await fetch(path, body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {});
   if(!r.ok) throw new Error("Local request failed ("+r.status+")");
@@ -8,19 +8,24 @@ async function api(path, body) {
 }
 const say = text => {el("feedback").textContent=text;};
 let currentEvents = [], currentReport = null;
+function showEmpty(tbody, count, message){
+  const tr=make("tr",""), td=make("td",message,"empty-cell");td.colSpan=count;tr.append(td);tbody.append(tr);
+}
 function fillRows(id, records, keys) {
   const tbody=el(id); tbody.replaceChildren();
+  if(!records.length)showEmpty(tbody,keys.length,"No matching records.");
   records.forEach(record=>{const tr=make("tr","");keys.forEach(k=>tr.append(make("td",record[k])));tbody.append(tr);});
 }
 function renderEvents(){
   const query=el("evidence-search").value.trim().toLowerCase(), category=el("category-filter").value;
   const rows=currentEvents.filter(e=>(!category||e.category===category)&&(!query||[e.event_id,e.asset_id,e.category].some(v=>v.toLowerCase().includes(query))));
   el("events").replaceChildren();
+  if(!rows.length)showEmpty(el("events"),5,"No matching evidence. Change the filters.");
   rows.forEach(e=>{
     const tr=make("tr","");
     [e.event_id,e.asset_id,e.category,e.observed_at].forEach(v=>tr.append(make("td",v)));
     const td=make("td",""), b=make("button","Select evidence","secondary");b.type="button";
-    b.addEventListener("click",()=>{el("event-select").value=e.event_id;el("note").focus();});td.append(b);tr.append(td);el("events").append(tr);
+    b.addEventListener("click",()=>{el("event-select").value=e.event_id;location.hash="cases";el("note").focus();});td.append(b);tr.append(td);el("events").append(tr);
   });
   el("event-count").textContent=rows.length+" of "+currentEvents.length+" generated events";
 }
@@ -80,10 +85,42 @@ function renderCloud(data){
   fillRows("cloud-recovery",data.recovery_plans,["service","owner","target_rto_minutes","target_rpo_hours","evidence_status"]);
   fillRows("cloud-principles",data.principles,["topic","responsibility","status"]);
 }
-async function refresh() {
+function renderOverview(inv, report){
+  const counts=inv.intake_counts;
+  const segments=[["accepted","Accepted",counts.accepted],["duplicate","Duplicates",counts.duplicates],["rejected","Rejected",counts.rejected]];
+  const total=segments.reduce((sum, item)=>sum+item[2],0);
+  el("intake-total").textContent=total+" records";
+  const legend=el("intake-legend");legend.replaceChildren();
+  segments.forEach(([key,label,value])=>{
+    el("intake-bar").querySelector("."+key).style.width=(total?value/total*100:0)+"%";
+    const row=make("li",""), swatch=make("i","",key);swatch.setAttribute("aria-hidden","true");
+    row.append(swatch,make("span",label+": "+value));legend.append(row);
+  });
+  const queue=el("queue-summary");queue.replaceChildren();
+  [["In review","IN_REVIEW"],["Demo approved","APPROVED_DEMO"],["Demo returned","RETURNED_DEMO"]].forEach(([label,key])=>{
+    const card=make("div","");card.append(make("strong",String(report.case_counts[key])),make("small",label));queue.append(card);
+  });
+}
+function markNavigation(){
+  const active=location.hash||"#overview";
+  document.querySelectorAll("nav a").forEach(link=>{
+    if(link.getAttribute("href")===active)link.setAttribute("aria-current","location");
+    else link.removeAttribute("aria-current");
+  });
+}
+window.addEventListener("hashchange",markNavigation);markNavigation();
+let refreshQueue=Promise.resolve();
+function refresh(){
+  refreshQueue=refreshQueue.then(loadWorkspace).finally(()=>{el("refresh").disabled=false;});
+  return refreshQueue;
+}
+async function loadWorkspace() {
+  el("refresh").disabled=true;el("health").dataset.state="loading";el("health").textContent="Refreshing local API";
   try {
     const [h, inv, data, workspace, report, drafts, evaluation, cloud]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud")]);
     el("health").textContent=h.status==="available"?"Local API available":"Unavailable";
+    el("health").dataset.state=h.status==="available"?"available":"error";
+    el("workspace-error").hidden=true;renderOverview(inv,report);
     el("assets-count").textContent=inv.assets.length;
     el("events-count").textContent=inv.intake_counts.accepted;
     el("duplicates-count").textContent=inv.intake_counts.duplicates;
@@ -111,7 +148,12 @@ async function refresh() {
     });
     if(!data.history.length)el("history-list").append(make("p","No demo history yet."));
     data.history.forEach(h=>el("history-list").append(make("div",h.case_id+" · "+h.kind+" · "+h.detail+" · "+h.at,"history-item")));
-  }catch(e){el("health").textContent="Local API unavailable";el("export").disabled=true;currentReport=null;say(e.message);}
+  }catch(e){
+    el("health").textContent="Local API unavailable";el("health").dataset.state="error";
+    el("export").disabled=true;currentReport=null;
+    el("workspace-error").textContent="Refresh failed. Displayed values may be stale. Use Refresh data to retry. "+e.message;
+    el("workspace-error").hidden=false;say(e.message);
+  }
 }
 el("case-form").addEventListener("submit",async e=>{
   e.preventDefault();const submit=e.currentTarget.querySelector("button");submit.disabled=true;

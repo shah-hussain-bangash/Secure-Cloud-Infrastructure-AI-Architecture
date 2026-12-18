@@ -47,4 +47,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [29. Local deployment runbook](29-Local-Deployment-Runbook.md)
 - [30. Production readiness assessment](30-Production-Readiness-Assessment.md)
 - [31. Local release notes](31-Local-Release-Notes.md)
+- [32. Enterprise dashboard and workflow usability](32-Phase-9-Enterprise-Dashboard.md)
 - [Evidence index](../evidence/README.md)
