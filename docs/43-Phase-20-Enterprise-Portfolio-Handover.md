@@ -99,3 +99,5 @@ Open `http://127.0.0.1:8918/` on the same machine. Use fictional notes only. The
 The 20-phase local delivery roadmap is documented. Treat Phase 20 as the local portfolio closeout, with the hosted CI blocker and production acceptance deliberately open. Prioritize honest demonstration, independent review and measured outcomes over adding more unverified feature claims.
 
 The [four-page recruiter portfolio PDF](SecureCloud-AI-Enterprise-Architecture-Portfolio.pdf) summarizes this verified local reference release with actual screenshots and explicit boundaries.
+
+For independent review preparation, use the [review package](45-Independent-Architecture-Review-Package.md), [review record template](46-Independent-Architecture-Review-Record.md) and [executed saved-evidence consistency check](../evidence/portfolio-review-consistency.md). Independent sign-off remains pending.

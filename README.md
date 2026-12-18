@@ -16,6 +16,10 @@
 
 [SecureCloud-AI-Enterprise-Architecture-Portfolio.pdf](docs/SecureCloud-AI-Enterprise-Architecture-Portfolio.pdf) — four-page portfolio brief with actual screenshots, architecture view, tested results and release limitations. This supplements the 20-phase local roadmap without claiming additional implementation or production readiness.
 
+### Independent architecture review preparation
+
+[Review package](docs/45-Independent-Architecture-Review-Package.md) · [Reviewer record template](docs/46-Independent-Architecture-Review-Record.md) · [Saved-evidence consistency check](evidence/portfolio-review-consistency.md). **17/17 stored-evidence consistency checks passed**; independent review itself remains pending. The check reconciles prior records and PNG headers, not new application or production tests.
+
 ## Historical local reference validation (Phase 14)
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.

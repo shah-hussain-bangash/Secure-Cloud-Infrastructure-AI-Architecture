@@ -1,0 +1,60 @@
+{
+  "classification": "synthetic",
+  "review_type": "saved_evidence_consistency_only",
+  "recorded_utc": "2026-12-18T07:34:13.694088+00:00",
+  "checks": {
+    "linux_test_totals": true,
+    "linux_integrated_and_scenario_totals": true,
+    "linux_measurement_counts": true,
+    "linux_recovery_and_scope": true,
+    "windows_test_totals": true,
+    "windows_integrated_and_scenario_totals": true,
+    "windows_measurement_counts": true,
+    "windows_recovery_and_scope": true,
+    "same_measured_endpoint_set": true,
+    "phase16_browser_totals": true,
+    "phase18_browser_totals": true,
+    "requirements_totals": true,
+    "requirements_matrix_matches": true,
+    "delivery_gates_unapproved": true,
+    "gallery_reference_count": true,
+    "gallery_png_headers_present": true,
+    "phase16_screenshots_indexed": true
+  },
+  "passed": 17,
+  "total": 17,
+  "details": {
+    "Linux": {
+      "tests": 86,
+      "checks": 16,
+      "samples": 360,
+      "endpoints": 12
+    },
+    "Windows": {
+      "tests": 86,
+      "checks": 16,
+      "samples": 360,
+      "endpoints": 12
+    },
+    "browser_check_totals": {
+      "phase16": 12,
+      "phase18": 6
+    },
+    "requirements": {
+      "total": 27,
+      "status_counts": {
+        "local_verified": 9,
+        "proposed": 11,
+        "rehearsal_only": 7
+      },
+      "gate_count": 6
+    },
+    "gallery": {
+      "referenced": 9,
+      "valid_png_headers": 9
+    }
+  },
+  "independent_review_completed": false,
+  "production_ready": false,
+  "scope": "Checks stored totals, labels, agreement and image headers; does not authenticate historical evidence or execute application tests."
+}

@@ -67,4 +67,6 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [43. Final enterprise portfolio handover (Phase 20)](43-Phase-20-Enterprise-Portfolio-Handover.md)
 - [44. Recruiter and architecture interview case study](44-Interview-Architecture-Case-Study.md)
 - [Recruiter-ready portfolio PDF](SecureCloud-AI-Enterprise-Architecture-Portfolio.pdf)
+- [45. Independent architecture review package](45-Independent-Architecture-Review-Package.md)
+- [46. Independent reviewer record template](46-Independent-Architecture-Review-Record.md)
 - [Evidence index](../evidence/README.md)
