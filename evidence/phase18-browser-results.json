@@ -1,0 +1,16 @@
+{
+  "classification": "synthetic",
+  "browser_version": "159.0.4402.55",
+  "checks": {
+    "register_and_gates": true,
+    "combined_filters": true,
+    "search_empty_state": true,
+    "export_full_catalog_with_scope": true,
+    "mobile_document_width": true,
+    "no_uncaught_page_errors": true
+  },
+  "passed": 6,
+  "total": 6,
+  "production_ready": false,
+  "scope": "Sampled UI interactions only; not production acceptance."
+}

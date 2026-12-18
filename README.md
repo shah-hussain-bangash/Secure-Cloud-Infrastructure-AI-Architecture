@@ -14,7 +14,7 @@
 
 ## Architecture governance dashboard (Phase 18)
 
-**80/80 Python tests passed**. The new read-only dashboard shows 27 requirements across 11 architecture domains, proposed owners, 9 local-verified / 7 rehearsal-only / 11 proposed evidence statuses, six delivery gates and a complete fixed-register JSON export. Production release remains not approved. [Implementation](docs/41-Phase-18-Architecture-Governance-Dashboard.md) · [Verification](evidence/phase18-local-verification.md).
+**80/80 Python tests passed; 6/6 sampled Phase 18 Edge checks passed**. The new read-only dashboard shows 27 requirements across 11 architecture domains, proposed owners, 9 local-verified / 7 rehearsal-only / 11 proposed evidence statuses, six delivery gates and a complete fixed-register JSON export. Production release remains not approved. [Implementation](docs/41-Phase-18-Architecture-Governance-Dashboard.md) · [Verification](evidence/phase18-local-verification.md) · [Actual architecture dashboard screenshot](evidence/screenshots/09-architecture-governance.png).
 
 ## Enterprise architecture portfolio (Phase 17)
 

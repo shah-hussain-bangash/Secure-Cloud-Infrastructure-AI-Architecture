@@ -32,6 +32,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Phase 16 browser interactions](browser-acceptance-verification.md) | Actual Windows Edge run: 12/12 sampled checks, seven new screenshots |
 | [Raw browser results](browser-acceptance-results.json) | Recorded interaction verdicts and screenshot names |
 | [Actual screenshot gallery](screenshots/README.md) | Eight inspected Windows browser renders, desktop and mobile |
-| [Phase 18 local verification](phase18-local-verification.md) | 80 Python tests; read-only requirements and gate register |
+| [Phase 18 local verification](phase18-local-verification.md) | 80 Python tests; read-only requirements and gate register; 6 sampled Windows Edge checks |
+| [Phase 18 raw browser result](phase18-browser-results.json) | Actual isolated Edge interaction rehearsal |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). [Verified Windows overview screenshot](screenshots/01-overview.png) is an actual browser rendering of generated data. Five other attempted anchored views rendered blank or incomplete and were not published. The subsequent Phase 16 interaction-driven capture produced seven populated views and passed 12/12 sampled checks; comprehensive acceptance remains pending. Use only fictional data when creating future screenshots.

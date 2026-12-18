@@ -12,9 +12,15 @@ Actual Windows Microsoft Edge renders using generated records in isolated local 
 | Non-enforcing role and policy rehearsal | [06 — Identity policy](06-identity-policy.png) |
 | Aggregate report and local history | [07 — Governance report](07-governance-report.png) |
 | Mobile navigation and overview, first viewport | [08 — Mobile overview](08-mobile-overview.png) |
+| Architecture governance (Phase 18) | [09 — Requirements by domain](09-architecture-governance.png) |
 
 ![Generated infrastructure domains and multi-cloud planning](02-infrastructure.png)
 
 ![Generated governance report and illustrative review history](07-governance-report.png)
 
 [Browser interaction verification](../browser-acceptance-verification.md) · [Raw results](../browser-acceptance-results.json)
+
+
+![Actual Phase 18 architecture governance register](09-architecture-governance.png)
+
+[Phase 18 browser results](../phase18-browser-results.json)
