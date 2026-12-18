@@ -8,6 +8,7 @@ from typing import Literal
 from uuid import uuid4
 from .drafts import summarize, regression_suite
 from .cloud import load_cloud_fixture, summarize_cloud
+from .identity import identity_report
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -100,10 +101,14 @@ def create_app(db_path: Path | None = None):
             rationale TEXT NOT NULL, at TEXT NOT NULL,
             PRIMARY KEY(case_id, revision));
         """)
-    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.6.0")
+    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.10.0")
     @app.get("/api/health")
     def health():
         return {"status":"available","environment":"synthetic-local","identity":"not implemented"}
+    @app.get("/api/identity")
+    def identity():
+        """Read-only report of fixed policy rehearsals, not an authorization endpoint."""
+        return identity_report()
     @app.get("/api/inventory")
     def inventory():
         return fixture

@@ -48,4 +48,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [30. Production readiness assessment](30-Production-Readiness-Assessment.md)
 - [31. Local release notes](31-Local-Release-Notes.md)
 - [32. Enterprise dashboard and workflow usability](32-Phase-9-Enterprise-Dashboard.md)
+- [33. Identity and access governance architecture](33-Phase-10-Identity-Access-Architecture.md)
 - [Evidence index](../evidence/README.md)

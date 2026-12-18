@@ -13,5 +13,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Phase 7 Windows](phase7-windows-verification.md) | Portfolio owner's supplied terminal output |
 | [Windows raw JSON](phase7-windows-measurements.json) | Transcription of owner's measurement output |
 | [Phase 9 dashboard](phase9-local-verification.md) | 31 local tests and static syntax checks; browser acceptance pending |
+| [Phase 9 Windows](phase9-windows-verification.md) | Owner-reported 31 tests and server startup |
+| [Phase 10 identity model](phase10-local-verification.md) | 39 local tests and 18 policy scenarios; non-enforcing |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). Browser interaction screenshots are not yet included; do not treat the static concept as an actual application screenshot. Use only fictional data when creating future screenshots.

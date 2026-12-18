@@ -29,6 +29,7 @@ flowchart LR
 | Infrastructure inventory | Generated cloud, device and facility metadata |
 | Case management | Persistent local notes and illustrative case decisions |
 | Evidence assistant | Deterministic source-backed summaries and abstention |
+| Identity policy rehearsal | Four generated role categories and 18 deterministic least-privilege scenarios; non-enforcing |
 | Governance | Draft revisions, superseded draft rejection, decision history, design control register |
 | Multi-cloud planning | Six fictional resource records and illustrative budget arithmetic |
 | Reporting | Aggregate export excluding free-text notes and rationale |
@@ -45,7 +46,9 @@ flowchart LR
 | Restore and comparison | 10.455 ms | 23.192 ms |
 | Snapshot record equality | Matched | Matched |
 
-Phase 9 adds 4 dashboard markup/API contracts: **31/31 automated Python tests passed** in the Linux lab. Browser interaction and visual verification remain pending. [Phase 9 verification](evidence/phase9-local-verification.md).
+Phase 9 adds 4 dashboard markup/API contracts: **31/31 automated Python tests passed** in the Linux lab. Browser interaction and visual verification remain pending. [Phase 9 verification](evidence/phase9-local-verification.md) · [Windows owner report](evidence/phase9-windows-verification.md).
+
+Phase 10 adds 8 identity-policy tests: **39/39 automated Python tests passed**, plus **18/18 fixed policy scenarios matched** (8 illustrative allow, 10 deny). This does not implement authentication or enforce endpoint authorization. [Phase 10 evidence](evidence/phase10-local-verification.md).
 
 These are sequential in-process timings using tiny synthetic data, not network/load or production performance. Windows evidence is transcribed from the owner's supplied terminal output. [Linux results](evidence/phase7-local-verification.md) · [Windows results](evidence/phase7-windows-verification.md).
 
@@ -99,6 +102,7 @@ FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.
 | 7 | Measured local quality and recovery | [Evaluation](docs/27-Phase-7-Testing-Evaluation.md) |
 | 8 | Release documentation and portfolio evidence | [Case study](docs/28-Engineering-Case-Study.md) |
 | 9 | Enterprise dashboard and workflow usability | [Dashboard design & acceptance](docs/32-Phase-9-Enterprise-Dashboard.md) |
+| 10 | Identity access architecture and policy rehearsal | [Identity architecture](docs/33-Phase-10-Identity-Access-Architecture.md) |
 
 ## Related portfolio foundations
 
@@ -110,4 +114,4 @@ The following projects inform the design; actual integrations have not been esta
 
 ## Next engineering milestone
 
-Complete browser functional testing and independent architecture review, then progress to Phase 10: authenticated identity/tenant separation and authorized model/cloud evaluation. Do not treat this local prototype as a production deployment. See the [readiness assessment](docs/30-Production-Readiness-Assessment.md).
+Phase 11: enterprise database architecture and an isolated migration rehearsal. Complete browser functional testing, independent architecture review, genuine identity/tenant enforcement and authorized model/cloud evaluation before production use. Do not treat this local prototype as a production deployment. See the [readiness assessment](docs/30-Production-Readiness-Assessment.md).
