@@ -1,0 +1,299 @@
+{
+  "classification": "synthetic",
+  "test_date": "2026-12-18",
+  "app_revision": "ba1a074fa054d1be82fcbb7b2e7ff2e412b7d1f4",
+  "environment": "Windows Edge, isolated local fictional database and temporary profiles",
+  "attempts": [
+    {
+      "revision": "e78067d09dde194990b31165add767918aeb0e81",
+      "scope": "Sampled event handling, export Blob equality, injected local report failure and geometry; not real-device, download-to-disk, accessibility or production acceptance.",
+      "classification": "synthetic",
+      "method": "Installed Chromium, disposable same-origin CSS frames, programmatic DOM events",
+      "results": [
+        {
+          "view": "desktop",
+          "checks": {
+            "loaded_summary": true,
+            "six_gates": true,
+            "all_rows_unassessed": true
+          },
+          "details": {
+            "error": "Error: Timed out waiting for local page state"
+          },
+          "passed": false,
+          "screenshot": "desktop.png",
+          "png_dimensions": [
+            1600,
+            950
+          ]
+        },
+        {
+          "view": "narrow",
+          "checks": {
+            "loaded_summary": true,
+            "six_gates": true,
+            "all_rows_unassessed": true,
+            "navigation_focus": true,
+            "proposed_filter": true,
+            "combined_gate_filter": true,
+            "search": true,
+            "empty_state": true,
+            "export_blob_exact": true,
+            "failed_refresh_clears_assessment": true,
+            "refresh_recovers": true,
+            "measured_layout": true
+          },
+          "details": {
+            "viewport": [
+              390,
+              844
+            ],
+            "client_width": 375,
+            "scroll_width": 375,
+            "outside_elements": [],
+            "checked_elements": 14,
+            "visible_section_top": 20
+          },
+          "passed": true,
+          "screenshot": "narrow.png",
+          "png_dimensions": [
+            1600,
+            950
+          ]
+        },
+        {
+          "view": "proposed-queue",
+          "checks": {
+            "loaded_summary": true,
+            "six_gates": true,
+            "all_rows_unassessed": true
+          },
+          "details": {
+            "error": "Error: Timed out waiting for local page state"
+          },
+          "passed": false,
+          "screenshot": "proposed-queue.png",
+          "png_dimensions": [
+            1600,
+            950
+          ]
+        }
+      ],
+      "passed": 1,
+      "total": 3
+    },
+    {
+      "revision": "3c2a56faa60b4a58f1fbe5699dfade677c492ecb",
+      "scope": "Sampled event handling, export Blob equality, injected local report failure and geometry; not real-device, download-to-disk, accessibility or production acceptance.",
+      "classification": "synthetic",
+      "method": "Installed Chromium, disposable same-origin CSS frames, programmatic DOM events",
+      "results": [
+        {
+          "view": "desktop",
+          "checks": {
+            "loaded_summary": true,
+            "six_gates": true,
+            "all_rows_unassessed": true
+          },
+          "details": {
+            "navigation": {
+              "hash": "#assessment",
+              "active_tag": "BODY",
+              "active_text": "\nSkip to workspace\n\n\n  SSecureCloud AIInfrastructure & governance\n   Campus demo A\n  Hide navigation",
+              "document_has_focus": true,
+              "section_top": 20
+            },
+            "error": "Error: Timed out waiting for local page state"
+          },
+          "passed": false,
+          "screenshot": "desktop.png",
+          "png_dimensions": [
+            1600,
+            950
+          ]
+        },
+        {
+          "view": "narrow",
+          "checks": {
+            "loaded_summary": true,
+            "six_gates": true,
+            "all_rows_unassessed": true
+          },
+          "details": {
+            "navigation": {
+              "hash": "#assessment",
+              "active_tag": "BODY",
+              "active_text": "\nSkip to workspace\n\n\n  SSecureCloud AIInfrastructure & governance\n   Campus demo A\n  Show navigation",
+              "document_has_focus": true,
+              "section_top": 20
+            },
+            "error": "Error: Timed out waiting for local page state"
+          },
+          "passed": false,
+          "screenshot": "narrow.png",
+          "png_dimensions": [
+            1600,
+            950
+          ]
+        },
+        {
+          "view": "proposed-queue",
+          "checks": {
+            "loaded_summary": true,
+            "six_gates": true,
+            "all_rows_unassessed": true
+          },
+          "details": {
+            "navigation": {
+              "hash": "#assessment",
+              "active_tag": "BODY",
+              "active_text": "\nSkip to workspace\n\n\n  SSecureCloud AIInfrastructure & governance\n   Campus demo A\n  Hide navigation",
+              "document_has_focus": true,
+              "section_top": 20
+            },
+            "error": "Error: Timed out waiting for local page state"
+          },
+          "passed": false,
+          "screenshot": "proposed-queue.png",
+          "png_dimensions": [
+            1600,
+            950
+          ]
+        }
+      ],
+      "passed": 0,
+      "total": 3
+    },
+    {
+      "revision": "ba1a074fa054d1be82fcbb7b2e7ff2e412b7d1f4",
+      "scope": "Sampled event handling, export Blob equality, injected local report failure and geometry; not real-device, download-to-disk, accessibility or production acceptance.",
+      "classification": "synthetic",
+      "method": "Installed Chromium, disposable same-origin CSS frames, programmatic DOM events",
+      "results": [
+        {
+          "view": "desktop",
+          "checks": {
+            "loaded_summary": true,
+            "six_gates": true,
+            "all_rows_unassessed": true,
+            "navigation_focus": true,
+            "proposed_filter": true,
+            "combined_gate_filter": true,
+            "search": true,
+            "empty_state": true,
+            "export_blob_exact": true,
+            "failed_refresh_clears_assessment": true,
+            "refresh_recovers": true,
+            "measured_layout": true
+          },
+          "details": {
+            "viewport": [
+              1440,
+              844
+            ],
+            "client_width": 1425,
+            "scroll_width": 1425,
+            "outside_elements": [],
+            "checked_elements": 14,
+            "visible_section_top": 20
+          },
+          "passed": true,
+          "screenshot": "desktop.png",
+          "png_dimensions": [
+            1600,
+            950
+          ]
+        },
+        {
+          "view": "narrow",
+          "checks": {
+            "loaded_summary": true,
+            "six_gates": true,
+            "all_rows_unassessed": true,
+            "navigation_focus": true,
+            "proposed_filter": true,
+            "combined_gate_filter": true,
+            "search": true,
+            "empty_state": true,
+            "export_blob_exact": true,
+            "failed_refresh_clears_assessment": true,
+            "refresh_recovers": true,
+            "measured_layout": true
+          },
+          "details": {
+            "viewport": [
+              390,
+              844
+            ],
+            "client_width": 375,
+            "scroll_width": 375,
+            "outside_elements": [],
+            "checked_elements": 14,
+            "visible_section_top": 20
+          },
+          "passed": true,
+          "screenshot": "narrow.png",
+          "png_dimensions": [
+            1600,
+            950
+          ]
+        },
+        {
+          "view": "proposed-queue",
+          "checks": {
+            "loaded_summary": true,
+            "six_gates": true,
+            "all_rows_unassessed": true,
+            "navigation_focus": true,
+            "proposed_filter": true,
+            "combined_gate_filter": true,
+            "search": true,
+            "empty_state": true,
+            "export_blob_exact": true,
+            "failed_refresh_clears_assessment": true,
+            "refresh_recovers": true,
+            "measured_layout": true
+          },
+          "details": {
+            "viewport": [
+              1440,
+              844
+            ],
+            "client_width": 1425,
+            "scroll_width": 1425,
+            "outside_elements": [],
+            "checked_elements": 14,
+            "visible_section_top": -735
+          },
+          "passed": true,
+          "screenshot": "proposed-queue.png",
+          "png_dimensions": [
+            1600,
+            950
+          ]
+        }
+      ],
+      "passed": 3,
+      "total": 3
+    }
+  ],
+  "final_checks": {
+    "passed": 36,
+    "total": 36,
+    "views": 3
+  },
+  "regression": {
+    "linux": {
+      "passed": 176,
+      "total": 176,
+      "duration_seconds": 3.133
+    },
+    "windows": {
+      "passed": 176,
+      "total": 176,
+      "duration_seconds": 8.65
+    }
+  },
+  "production_approved": false,
+  "independent_review": "pending"
+}

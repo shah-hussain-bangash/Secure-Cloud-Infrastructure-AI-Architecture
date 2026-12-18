@@ -22,3 +22,7 @@ The six decision dispositions preserve the prior handoff: hypothetical business 
 - `python -m scripts.portfolio_overview_snapshot | node scripts/verify_assessment.js` (Node required)
 
 Real browser interaction, physical-device and accessibility assessment, hosted CI, and independent architecture sign-off remain separate pending gates.
+
+## Later sampled browser verification
+
+The subsequent [browser acceptance and executive report](63-Assessment-Browser-Acceptance-and-Executive-Reporting.md) documents an internal-navigation focus finding, its fix, 176/176 Linux and Windows tests, 36/36 sampled final Edge checks, and three actual screenshot crops. Physical-device, comprehensive accessibility and independent acceptance remain pending.

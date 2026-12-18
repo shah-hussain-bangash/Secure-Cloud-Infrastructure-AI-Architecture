@@ -90,3 +90,8 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 - [Local verification](architecture-assessment-verification.md): 175/175 tests, 21/21 in-process report GETs, mock DOM filters and stale clearing.
 - [Local measured report summary](architecture-assessment-results.json). No independent or browser acceptance.
+
+## Assessment browser acceptance and navigation fix
+
+- [Windows and Linux verification](assessment-browser-verification.md): 176/176 each; final 36/36 browser checks after recorded failed attempts.
+- [Full raw three-run record](assessment-browser-results.json) · [Screenshots](screenshots/README.md#assessment-dashboard-browser-evidence). Sampled programmatic browser behavior only.

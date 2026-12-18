@@ -44,3 +44,15 @@ Inspected crops from measured Windows Edge iframe captures, 390 Ã— 844 and 768 Ã
 ![Workspace at measured 768px](responsive/overview-768.jpg)
 
 [Results and limitations](../responsive-ui-verification.md).
+
+## Assessment dashboard browser evidence
+
+Inspected frame crops from the final measured desktop Edge rehearsal. The outline indicates destination focus after internal navigation. Vertical scrolling is expected.
+
+![Assessment dashboard at measured 1440px](assessment/desktop.jpg)
+
+![Assessment dashboard at measured 390px](assessment/narrow.jpg)
+
+![Proposed requirement queue at measured 1440px](assessment/proposed-queue.jpg)
+
+[Verification and scope](../assessment-browser-verification.md).
