@@ -12,7 +12,7 @@ Date: 18 December 2026. Executed with disposable synthetic data, Python 3.12 on 
 
 The five new unittest methods cover scope, source references, arithmetic, 12 rejected changes and the GET-only dashboard contract. The existing Starlette TestClient deprecation warning appeared; no dependency change was made.
 
-The positive and negative ROI examples are arithmetic on invented inputs only; all KPI observed values remain null and all targets and budgets unapproved. Prior Windows and browser verification applies to the earlier application revision. Windows and browser replay of the new application remain pending. No independent or production acceptance.
+The positive and negative ROI examples are arithmetic on invented inputs only; all KPI observed values remain null and all targets and budgets unapproved. The owner supplied Windows terminal output on 18 December 2026 showing a fast-forward pull to application commit `338bd95`, **185/185 tests passed in 6.679 seconds**, and successful Uvicorn startup on loopback port 8918. This is owner-reported terminal evidence, not independent Windows execution. Prior sampled browser verification applies to the earlier application revision; browser replay of the new application remains pending. No independent or production acceptance.
 
 ## Reproduce
 

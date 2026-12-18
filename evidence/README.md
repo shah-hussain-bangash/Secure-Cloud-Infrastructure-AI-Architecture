@@ -107,4 +107,4 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 ## Enterprise business value dashboard
 
-- [Local verification](business-value-verification.md): 185/185 Linux tests, 23/23 in-process GET reports and mock DOM checks. No new Windows, browser, real KPI or independent acceptance evidence.
+- [Local verification](business-value-verification.md): 185/185 Linux tests, 23/23 in-process GET reports and mock DOM checks. Owner-reported Windows replay: 185/185 tests; sampled browser, real KPI and independent acceptance remain pending.
