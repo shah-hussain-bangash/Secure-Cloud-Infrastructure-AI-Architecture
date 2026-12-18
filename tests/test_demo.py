@@ -35,8 +35,41 @@ class DemoTests(unittest.TestCase):
             snapshot=restarted.get("/api/cases").json()
             self.assertEqual(snapshot["cases"][0]["state"],"APPROVED_DEMO")
             self.assertEqual(len(snapshot["history"]),2)
+    def test_workspace_references(self):
+        data = self.client.get("/api/workspace").json()
+        self.assertEqual(data["classification"],"synthetic")
+        self.assertEqual(len(data["asset_profiles"]),3)
+        fixture = self.client.get("/api/inventory").json()
+        self.assertEqual({x["asset_id"] for x in data["asset_profiles"]},{x["asset_id"] for x in fixture["assets"]})
+        self.assertTrue({x["evidence_ref"] for x in data["asset_profiles"]} <= {x["event_id"] for x in fixture["events"]})
+    def test_risk_control_links(self):
+        data = self.client.get("/api/workspace").json()
+        self.assertEqual(len(data["controls"]),8)
+        self.assertTrue(all(r["control"] in {c["id"] for c in data["controls"]} for r in data["risks"]))
+    def test_empty_report(self):
+        report = self.client.get("/api/report").json()
+        self.assertEqual(report["asset_count"],3)
+        self.assertEqual(report["classification"],"synthetic")
+        self.assertEqual(sum(report["domains"].values()),3)
+        self.assertEqual(sum(report["case_counts"].values()),0)
+        self.assertEqual(report["history_count"],0)
+    def test_report_aggregate_excludes_notes(self):
+        result = self.client.post("/api/cases",json={"event_id":"EVT-DEMO-02","note":"Fictional sensitive text for omission"})
+        cid = result.json()["id"]
+        self.assertEqual(self.client.get("/api/report").json()["case_counts"]["IN_REVIEW"],1)
+        self.client.post(f"/api/cases/{cid}/demo-review",json={"decision":"returned","rationale":"Fictional private rationale"})
+        report = self.client.get("/api/report")
+        self.assertEqual(report.json()["case_counts"]["RETURNED_DEMO"],1)
+        self.assertEqual(report.json()["history_count"],2)
+        self.assertNotIn("Fictional sensitive text",report.text)
+        self.assertNotIn("Fictional private rationale",report.text)
     def test_portal_served(self):
-        self.assertIn("SecureCloud AI",self.client.get("/").text)
+        html = self.client.get("/").text
+        self.assertIn("SecureCloud AI",html)
+        for section in ["domains","risks","controls","reports"]:
+            self.assertIn(f'id="{section}"',html)
+        self.assertEqual(self.client.get("/app.js").status_code,200)
+        self.assertEqual(self.client.get("/style.css").status_code,200)
 
 if __name__ == "__main__":
     unittest.main()

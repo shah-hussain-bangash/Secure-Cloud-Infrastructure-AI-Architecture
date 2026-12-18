@@ -1,0 +1,24 @@
+{
+  "classification": "synthetic",
+  "asset_profiles": [
+    {"asset_id":"CLOUD-DEMO-01","domain":"Cloud infrastructure","name":"Campus demo resource group","status":"Review due","summary":"Illustrative configuration-review record","evidence_ref":"EVT-DEMO-01"},
+    {"asset_id":"EUC-DEMO-01","domain":"End-user computing","name":"Campus demo workstation","status":"Review due","summary":"Illustrative device-compliance record","evidence_ref":"EVT-DEMO-02"},
+    {"asset_id":"FAC-DEMO-01","domain":"Facilities","name":"Campus demo metadata feed","status":"Stale example","summary":"Illustrative feed-freshness record; no location or access history","evidence_ref":"EVT-DEMO-03"}
+  ],
+  "risks": [
+    {"id":"R-01","title":"Access scope needs review","owner":"Identity owner","impact":"High (illustrative)","status":"Open","control":"GOV-02"},
+    {"id":"R-02","title":"Data minimization review","owner":"Privacy owner","impact":"High (illustrative)","status":"Open","control":"GOV-06"},
+    {"id":"R-03","title":"Stale evidence","owner":"Source owner","impact":"Medium (illustrative)","status":"Open","control":"GOV-04"},
+    {"id":"R-04","title":"AI assurance evidence pending","owner":"AI lead","impact":"High (illustrative)","status":"Open","control":"GOV-05"}
+  ],
+  "controls":[
+    {"id":"GOV-01","title":"Source scope and authorization","owner":"Data owner","status":"Design only"},
+    {"id":"GOV-02","title":"Identity scope review","owner":"Identity owner","status":"Not implemented"},
+    {"id":"GOV-03","title":"Independent review","owner":"Governance owner","status":"Illustrative workflow only"},
+    {"id":"GOV-04","title":"Evidence provenance","owner":"Source owner","status":"Synthetic fixture"},
+    {"id":"GOV-05","title":"AI assurance","owner":"AI lead","status":"Not implemented"},
+    {"id":"GOV-06","title":"Data lifecycle review","owner":"Privacy owner","status":"Design only"},
+    {"id":"GOV-07","title":"Release governance","owner":"Service owner","status":"Design only"},
+    {"id":"GOV-08","title":"Audit evidence","owner":"Auditor","status":"Demo history only"}
+  ]
+}

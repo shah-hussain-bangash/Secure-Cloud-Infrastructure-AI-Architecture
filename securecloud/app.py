@@ -64,6 +64,7 @@ def create_app(db_path: Path | None = None):
     db_path.parent.mkdir(parents=True, exist_ok=True)
     fixture = load_fixture()
     event_ids = {e["event_id"] for e in fixture["events"]}
+    workspace = json.loads((ROOT / "fixtures" / "workspace-demo.json").read_text(encoding="utf-8"))
     @contextmanager
     def connect():
         db = sqlite3.connect(db_path)
@@ -82,13 +83,34 @@ def create_app(db_path: Path | None = None):
             id INTEGER PRIMARY KEY AUTOINCREMENT, case_id TEXT NOT NULL,
             kind TEXT NOT NULL, detail TEXT NOT NULL, at TEXT NOT NULL);
         """)
-    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.3.0")
+    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.4.0")
     @app.get("/api/health")
     def health():
         return {"status":"available","environment":"synthetic-local","identity":"not implemented"}
     @app.get("/api/inventory")
     def inventory():
         return fixture
+    @app.get("/api/workspace")
+    def workspace_view():
+        """Only the fixed synthetic scope; no external source or controls."""
+        return workspace
+    @app.get("/api/report")
+    def report():
+        """Aggregate local demo records; deliberately omit free-text notes and rationale."""
+        with connect() as db:
+            rows = db.execute("SELECT state, COUNT(*) AS total FROM demo_case GROUP BY state").fetchall()
+            history_count = db.execute("SELECT COUNT(*) FROM demo_history").fetchone()[0]
+        totals = {"IN_REVIEW": 0, "APPROVED_DEMO": 0, "RETURNED_DEMO": 0}
+        totals.update({r["state"]: r["total"] for r in rows})
+        return {"classification": "synthetic", "environment": "local-demo",
+                "dataset": fixture["dataset"], "asset_count": len(fixture["assets"]),
+                "domains": {kind: sum(a["kind"] == kind for a in fixture["assets"])
+                            for kind in sorted({a["kind"] for a in fixture["assets"]})},
+                "intake_counts": fixture["intake_counts"],
+                "case_counts": totals, "history_count": history_count,
+                "illustrative_risk_count": len(workspace["risks"]),
+                "control_reference_count": len(workspace["controls"]),
+                "scope_note": "Generated inventory and local demo decisions; no assurance or monitoring claim."}
     @app.get("/api/cases")
     def cases():
         with connect() as db:

@@ -75,3 +75,9 @@ A locally runnable synthetic demo is implemented with FastAPI, Pydantic, SQLite 
 - [Automated tests](tests/)
 
 Proposed Next.js, PostgreSQL and OIDC integrations remain future work. Docker and CI execution are not yet verified.
+
+## Phase 4 — Core application workspace
+
+The local dashboard now includes synthetic infrastructure profiles, searchable evidence, risk and governance reference tables, and a local aggregate report export. All 11 automated checks passed. [Phase 4 implementation](docs/24-Phase-4-Core-Application.md) · [Verification evidence](evidence/phase4-local-verification.md).
+
+No external connections or real security controls are implemented. Browser visual verification remains pending.
