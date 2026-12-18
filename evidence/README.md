@@ -53,5 +53,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [WebP compatibility follow-up](continuity-webp-compatibility.md) | Owner-reported MIME assertion failure; correction and 116 local tests; Windows retest pending |
 | [WebP Windows follow-up](continuity-webp-windows-verification.md) | Owner-reported 116 tests and startup |
 | [GRC dashboard verification](grc-dashboard-verification.md) | 124 local tests, synthetic risk and internal traceability contracts |
+| [GRC Windows follow-up](grc-windows-verification.md) | Owner-reported 124 tests and startup |
+| [Architecture map verification](architecture-map-verification.md) | 129 local tests and mock DOM map interactions; no new browser acceptance |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). [Verified Windows overview screenshot](screenshots/01-overview.png) is an actual browser rendering of generated data. Five other attempted anchored views rendered blank or incomplete and were not published. The subsequent Phase 16 interaction-driven capture produced seven populated views and passed 12/12 sampled checks; comprehensive acceptance remains pending. Use only fictional data when creating future screenshots.

@@ -9,7 +9,7 @@
   <nav id="workspace-navigation" aria-label="Workspace">
     <div class="nav-group"><span>Workspace</span><a href="#overview" aria-current="location">Overview</a><a href="#domains">Infrastructure domains</a><a href="#service-lifecycle">Service lifecycle</a><a href="#continuity">Continuity planning</a><a href="#cloud">Multi-cloud planning</a><a href="#connectors">Cloud connector lab</a><a href="#inventory">Evidence inventory</a></div>
     <div class="nav-group"><span>Review &amp; assurance</span><a href="#cases">Case review</a><a href="#assistant">Evidence assistant</a><a href="#evaluation">Evaluation</a><a href="#ai-governance">AI governance</a></div>
-    <div class="nav-group"><span>Governance</span><a href="#architecture">Architecture governance</a><a href="#identity">Identity policy lab</a><a href="#grc">GRC dashboard</a><a href="#risks">Risk register</a><a href="#controls">Governance controls</a><a href="#reports">Reports</a><a href="#history">Demo history</a></div>
+    <div class="nav-group"><span>Governance</span><a href="#architecture-map">Architecture map</a><a href="#architecture">Architecture governance</a><a href="#identity">Identity policy lab</a><a href="#grc">GRC dashboard</a><a href="#risks">Risk register</a><a href="#controls">Governance controls</a><a href="#reports">Reports</a><a href="#history">Demo history</a></div>
   </nav>
   <div class="aside-note"><span class="workspace-dot"></span> Local synthetic workspace<br><small>No connected infrastructure</small></div>
 </aside>
@@ -55,6 +55,17 @@
   <div class="report-grid" id="ai-summary"></div>
   <p id="ai-scope" role="status"></p>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Governed response contract evaluation"><table><thead><tr><th scope="col">Scenario</th><th scope="col">Expected</th><th scope="col">Actual</th><th scope="col">Decision reason</th><th scope="col">Contract</th></tr></thead><tbody id="ai-scenarios"></tbody></table></div>
+</section>
+<section id="architecture-map" class="panel map-panel">
+  <div class="panel-head"><div><h2>Enterprise architecture map</h2><p>Explore the conceptual service, governance and delivery responsibilities of SecureCloud AI.</p></div></div>
+  <p id="map-scope" role="status">Waiting for the fictional architecture catalog.</p>
+  <div id="map-summary" class="report-grid"></div>
+  <p class="map-instructions">Select a domain to inspect the associated architecture requirements and evidence status.</p>
+  <div id="map-groups" class="map-groups" aria-label="Conceptual architecture domains"></div>
+  <div class="map-detail">
+    <div class="panel-head"><div><h3 id="map-detail-title">Domain details</h3><p id="map-detail-status" role="status">Select a domain.</p></div><div class="map-detail-links"><a id="map-related-link" class="text-link" href="#cloud">Open related workspace</a><a id="map-detail-link" class="text-link" href="#architecture">Open requirement register</a></div></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Selected domain requirements"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Owner</th><th scope="col">Evidence status</th><th scope="col">Evidence or gate</th></tr></thead><tbody id="map-detail-rows"></tbody></table></div>
+  </div>
 </section>
 <section id="architecture" class="panel">
   <div class="panel-head"><div><h2>Architecture governance</h2><p>Phase 17 requirements and proposed ownership. Evidence categories are not compliance scores or production approvals.</p></div><button id="architecture-export" type="button" class="secondary" disabled>Export architecture register</button></div>

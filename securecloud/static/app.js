@@ -149,6 +149,41 @@ function renderArchitectureRows(){
   });
   el("architecture-count").textContent=rows.length+" of "+architectureData.summary.total+" architecture requirements";
 }
+let mapSelected="Cloud";
+function renderArchitectureMap(data){
+  const summary=el("map-summary");summary.replaceChildren();
+  [["Responsibility groups",data.summary.groups],["Architecture domains",data.summary.domains],["Documented requirements",data.summary.total]].forEach(([label,count])=>{const item=make("div","","report-item");item.append(make("small",label),make("strong",String(count)));summary.append(item);});
+  el("map-scope").textContent=data.scope;
+  const root=el("map-groups");root.replaceChildren();
+  const all=data.groups.flatMap(group=>group.domains);
+  const statusLabels={local_verified:"Local verified",rehearsal_only:"Rehearsal only",proposed:"Proposed"};
+  const destinations={"Cloud":"#cloud","Physical security":"#service-lifecycle","EUC":"#service-lifecycle","Cyber governance":"#grc","Identity":"#identity","AI":"#ai-governance","Data":"#inventory","Governance":"#grc","Enterprise":"#architecture","Operations":"#continuity","UX":"#overview"};
+  function select(node){
+    mapSelected=node.domain;
+    root.querySelectorAll("button[data-domain]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.domain===node.domain)));
+    el("map-detail-title").textContent=node.title;
+    el("map-related-link").href=destinations[node.domain]||"#architecture";
+    el("map-detail-status").textContent=node.counts.total+" requirements · "+node.counts.local_verified+" local verified · "+node.counts.rehearsal_only+" rehearsal only · "+node.counts.proposed+" proposed";
+    fillRows("map-detail-rows",node.requirements.map(r=>({requirement:r.id+" · "+r.description,owner:r.owner,status:statusLabels[r.status],evidence:r.evidence_or_gate})),["requirement","owner","status","evidence"]);
+  }
+  data.groups.forEach(group=>{
+    const layer=make("div","","map-layer"), grid=make("div","","map-node-grid");
+    layer.append(make("h3",group.title),grid);
+    group.domains.forEach(node=>{
+      const b=make("button","","map-node");b.type="button";b.dataset.domain=node.domain;b.setAttribute("aria-pressed","false");
+      b.append(make("strong",node.title),make("small",node.counts.total+" requirements"),make("span",node.counts.local_verified+" verified · "+node.counts.rehearsal_only+" rehearsal · "+node.counts.proposed+" proposed","map-node-status"));
+      b.addEventListener("click",()=>select(node));grid.append(b);
+    });root.append(layer);
+  });
+  select(all.find(node=>node.domain===mapSelected)||all[0]);
+}
+function invalidateArchitectureMap(){
+  for(const id of ["map-summary","map-groups","map-detail-rows"])el(id).replaceChildren();
+  el("map-scope").textContent="Architecture map unavailable. Refresh local data to retry.";
+  el("map-detail-title").textContent="Domain details";
+  el("map-related-link").href="#architecture";
+  el("map-detail-status").textContent="No current domain data.";
+}
 function renderGrc(data){
   const labels={low:"Low",moderate:"Moderate",high:"High",very_high:"Very high"};
   const statuses={local_verified:"Local verified",rehearsal_only:"Rehearsal only",proposed:"Proposed"};
@@ -288,7 +323,7 @@ function refresh(){
 async function loadWorkspace() {
   el("refresh").disabled=true;el("health").dataset.state="loading";el("health").textContent="Refreshing local API";
   try {
-    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle, continuity, grc]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle"),api("/api/continuity"),api("/api/grc")]);
+    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle, continuity, grc, architectureMap]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle"),api("/api/continuity"),api("/api/grc"),api("/api/architecture-map")]);
     el("health").textContent=h.status==="available"?"Local API available":"Unavailable";
     el("health").dataset.state=h.status==="available"?"available":"error";
     el("workspace-error").hidden=true;renderOverview(inv,report);
@@ -299,7 +334,7 @@ async function loadWorkspace() {
     const selection=el("event-select").value;el("event-select").replaceChildren();
     inv.events.forEach(e=>{const opt=make("option",e.event_id+" · "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
     if(inv.events.some(e=>e.event_id===selection))el("event-select").value=selection;
-    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);
+    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);renderArchitectureMap(architectureMap);
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
     if(!data.cases.length)el("case-list").append(make("p","No demo cases yet."));
     data.cases.forEach(c=>{
@@ -321,7 +356,7 @@ async function loadWorkspace() {
     data.history.forEach(h=>el("history-list").append(make("div",h.case_id+" · "+h.kind+" · "+h.detail+" · "+h.at,"history-item")));
   }catch(e){
     el("health").textContent="Local API unavailable";el("health").dataset.state="error";
-    el("export").disabled=true;currentReport=null;invalidateArchitecture();
+    el("export").disabled=true;currentReport=null;invalidateArchitecture();invalidateArchitectureMap();
     el("workspace-error").textContent="Refresh failed. Displayed values may be stale. Use Refresh data to retry. "+e.message;
     el("workspace-error").hidden=false;say(e.message);
   }

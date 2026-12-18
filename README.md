@@ -46,6 +46,10 @@ A fictional continuity planning workspace adds four service impact profiles, dep
 
 Executive view of eight fictional risks, a 25-cell illustrative heatmap, eight internal control links and 17 architecture requirement references. **124/124 local Python tests passed**, including eight new GRC checks. [Design and scope](docs/52-Enterprise-Governance-Risk-and-Compliance.md) · [Verification](evidence/grc-dashboard-verification.md). Prior WebP release: [116/116 owner-reported Windows tests](evidence/continuity-webp-windows-verification.md). This is internal traceability, not a real risk assessment, external-standard compliance mapping or production approval.
 
+### Enterprise architecture map
+
+A conceptual responsibility map groups 11 domains and all 27 architecture requirements into three layers, with selectable evidence detail and related-workspace navigation. **129/129 local Python tests passed**; mock DOM selection and refresh checks passed. [Architecture map design](docs/53-Enterprise-Architecture-Map.md) · [Verification](evidence/architecture-map-verification.md). Prior GRC release: [124/124 owner-reported Windows tests](evidence/grc-windows-verification.md). The map is not actual network connectivity, deployment or production assurance.
+
 ## Historical local reference validation (Phase 14)
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.
