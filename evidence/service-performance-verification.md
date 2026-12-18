@@ -12,7 +12,7 @@
 
 Five new unittest methods check scope, numeric examples, inclusive threshold and exact comparison before rounding, cross-report references, rejection of 12 invalid inputs and the GET-only portal contract. The existing Starlette TestClient deprecation warning was observed; dependencies were unchanged.
 
-Also shortened the prior business-value search placeholder to reduce narrow-screen truncation; browser visual confirmation remains pending. Prior Windows and browser evidence applies to earlier application revisions. No actual service availability, utilization, SLA compliance, production readiness or independent approval is established.
+Also shortened the prior business-value search placeholder to reduce narrow-screen truncation; browser visual confirmation remains pending. The owner supplied Windows terminal output on 18 December 2026 showing a fast-forward pull to application commit `b6360d0`, **190/190 tests passed in 6.899 seconds**, and successful Uvicorn startup on loopback port 8918. This is owner-reported terminal evidence, not independently executed Windows testing. Prior sampled browser evidence applies to earlier application revisions; current browser verification remains pending. No actual service availability, utilization, SLA compliance, production readiness or independent approval is established.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v

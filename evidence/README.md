@@ -112,4 +112,4 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 ## Service performance dashboard
 
-- [Local verification](service-performance-verification.md): 190/190 Linux tests, 24/24 in-process GET reports and mock DOM checks. Current Windows and browser replay pending; no real service performance or production acceptance.
+- [Local verification](service-performance-verification.md): 190/190 Linux tests, 24/24 in-process GET reports and mock DOM checks. Owner-reported Windows replay passed 190/190 tests; current sampled browser replay pending; no real service performance or production acceptance.

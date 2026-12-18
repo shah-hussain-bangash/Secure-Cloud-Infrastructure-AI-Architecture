@@ -35,4 +35,4 @@ Open Service performance under Workspace. Filter by example availability status,
 
 ## Verification
 
-[Local verification](../evidence/service-performance-verification.md). Windows and sampled browser replay remain pending; no production approval or physical-device testing.
+[Local verification](../evidence/service-performance-verification.md). Owner-reported Windows replay passed 190/190 tests. Sampled browser replay remains pending; no production approval or physical-device testing.
