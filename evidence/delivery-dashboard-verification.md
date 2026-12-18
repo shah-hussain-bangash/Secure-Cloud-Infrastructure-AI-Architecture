@@ -16,7 +16,7 @@ The new Python contracts verify the reconciliation, hypothetical scope, review o
 
 The portfolio owner provided terminal output on 18 December 2026 showing a fast-forward pull to application commit `656f6b3`, **180/180 tests passed in 6.390 seconds**, and successful Uvicorn startup on loopback port 8918. This records the supplied output, not an independently executed Windows or browser test. No browser interactions or visual results were included.
 
-Prior sampled Edge evidence applies to the earlier application baseline. Browser rendering and physical-device checks of this revision remain pending. Mock DOM checks are not browser acceptance. No independent or production approval or real budget authorization.
+Prior sampled Edge evidence applies to the earlier application baseline. Subsequent sampled Windows Edge rendering and DOM behavior checks passed 48/48 across four measured views; see [browser verification](delivery-browser-verification.md). Physical-device checks remain pending. Mock DOM checks are not browser acceptance. No independent or production approval or real budget authorization.
 
 ## Reproduce locally
 

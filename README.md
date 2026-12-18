@@ -38,7 +38,7 @@ A read-only local assessment workspace shows six decision gates, four summary ca
 
 ### Enterprise delivery management dashboard
 
-The read-only local delivery plan reconciles the six review gates, 27 requirements, 11 proposed items, 28–52 illustrative person-days and AED 750 / 770 fictional monthly cost / envelope. Includes proposed workstream owners, review ordering, exit artifacts, search and JSON export. **180/180 Linux tests and 22/22 in-process GET reports passed.** [Delivery dashboard](docs/68-Enterprise-Delivery-Management-Dashboard.md) · [Verification](evidence/delivery-dashboard-verification.md). Owner-reported Windows replay: 180/180 tests passed, successful local server startup. Browser verification of this revision remains pending; no approved budget or production release.
+The read-only local delivery plan reconciles the six review gates, 27 requirements, 11 proposed items, 28–52 illustrative person-days and AED 750 / 770 fictional monthly cost / envelope. Includes proposed workstream owners, review ordering, exit artifacts, search and JSON export. **180/180 Linux tests and 22/22 in-process GET reports passed.** [Delivery dashboard](docs/68-Enterprise-Delivery-Management-Dashboard.md) · [Verification](evidence/delivery-dashboard-verification.md). Owner-reported Windows replay: 180/180 tests passed, successful local server startup. **48/48 sampled Windows Edge checks (4/4 measured CSS frames) passed.** [Browser evidence and screenshots](evidence/delivery-browser-verification.md). No independent review, real-device acceptance, approved budget or production release.
 
 ## Historical local portfolio handover (Phase 20)
 

@@ -50,5 +50,5 @@ Open the local portal, choose Delivery management in Governance, inspect six car
 ## Verification and outstanding work
 
 - [Local verification record](../evidence/delivery-dashboard-verification.md).
-- Next: measured browser and Windows replay of this version.
+- Windows replay: owner-reported 180/180 tests. Sampled browser verification: 48/48 checks across four measured Edge views. [Evidence and captures](../evidence/delivery-browser-verification.md).
 - Independent review, representative enterprise evaluation and production release decisions remain outside the demonstrated scope.

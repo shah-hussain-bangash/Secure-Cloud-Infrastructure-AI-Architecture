@@ -1,0 +1,149 @@
+{
+  "classification": "synthetic",
+  "application_commit": "d66322af6a87e5101cf91eb0253e372966b59c7e",
+  "date": "2026-12-18",
+  "method": "Separate Windows Edge headless browser profiles; measured same-origin CSS frames; disposable local SQLite data",
+  "scope": "Programmatic DOM events and inspection of export Blob, simulated local report unavailability and frame geometry, not physical-device testing, OS downloads, full accessibility or independent production acceptance.",
+  "passed": 4,
+  "total": 4,
+  "passed_checks": 48,
+  "total_checks": 48,
+  "results": [
+    {
+      "view": "desktop",
+      "checks": {
+        "loaded_summary": true,
+        "six_gates": true,
+        "fictional_cost_totals": true,
+        "navigation_focus": true,
+        "gate_search": true,
+        "requirement_search": true,
+        "empty_state": true,
+        "reset_search": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_plan": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          1440,
+          844
+        ],
+        "client_width": 1425,
+        "scroll_width": 1425,
+        "outside_elements": [],
+        "checked_elements": 14,
+        "visible_section_top": 20
+      },
+      "passed": true,
+      "screenshot": "desktop.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "tablet",
+      "checks": {
+        "loaded_summary": true,
+        "six_gates": true,
+        "fictional_cost_totals": true,
+        "navigation_focus": true,
+        "gate_search": true,
+        "requirement_search": true,
+        "empty_state": true,
+        "reset_search": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_plan": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          768,
+          844
+        ],
+        "client_width": 753,
+        "scroll_width": 753,
+        "outside_elements": [],
+        "checked_elements": 14,
+        "visible_section_top": 20
+      },
+      "passed": true,
+      "screenshot": "tablet.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "narrow",
+      "checks": {
+        "loaded_summary": true,
+        "six_gates": true,
+        "fictional_cost_totals": true,
+        "navigation_focus": true,
+        "gate_search": true,
+        "requirement_search": true,
+        "empty_state": true,
+        "reset_search": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_plan": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          390,
+          844
+        ],
+        "client_width": 375,
+        "scroll_width": 375,
+        "outside_elements": [],
+        "checked_elements": 14,
+        "visible_section_top": 20
+      },
+      "passed": true,
+      "screenshot": "narrow.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "filtered-gate",
+      "checks": {
+        "loaded_summary": true,
+        "six_gates": true,
+        "fictional_cost_totals": true,
+        "navigation_focus": true,
+        "gate_search": true,
+        "requirement_search": true,
+        "empty_state": true,
+        "reset_search": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_plan": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          1440,
+          844
+        ],
+        "client_width": 1425,
+        "scroll_width": 1425,
+        "outside_elements": [],
+        "checked_elements": 14,
+        "visible_section_top": -437
+      },
+      "passed": true,
+      "screenshot": "filtered-gate.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    }
+  ]
+}

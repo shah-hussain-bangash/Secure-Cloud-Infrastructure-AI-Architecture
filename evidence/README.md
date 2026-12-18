@@ -102,4 +102,5 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 ## Enterprise delivery management dashboard
 
-- [Local verification](delivery-dashboard-verification.md): 180/180 Linux tests, 22/22 in-process GET reports, delivery mock DOM checks. No new Windows, browser, independent or production acceptance.
+- [Local verification](delivery-dashboard-verification.md): 180/180 Linux tests, 22/22 in-process GET reports, delivery mock DOM checks. Owner-reported Windows 180/180 tests and subsequent 48/48 sampled Windows Edge checks. No independent or production acceptance.
+- [Delivery browser verification](delivery-browser-verification.md) · [Raw measurements](delivery-browser-results.json) · [Actual screenshots](delivery-browser-verification.md#actual-screenshots).
