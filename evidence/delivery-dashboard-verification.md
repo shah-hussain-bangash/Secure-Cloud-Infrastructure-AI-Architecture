@@ -12,7 +12,11 @@ Date: 18 December 2026. Disposable local synthetic environment, Linux, Python 3.
 
 The new Python contracts verify the reconciliation, hypothetical scope, review ordering, GET-only route, HTML bindings and rejection of 11 altered planning examples. The Starlette TestClient deprecation warning was observed; no dependency change was made.
 
-The prior 176-test Windows and sampled Edge evidence applies to the prior application baseline. Browser rendering, physical-device checks and Windows replay of this new revision have not been performed. Mock DOM checks are not browser acceptance. No independent or production approval or real budget authorization.
+## Owner-reported Windows replay
+
+The portfolio owner provided terminal output on 18 December 2026 showing a fast-forward pull to application commit `656f6b3`, **180/180 tests passed in 6.390 seconds**, and successful Uvicorn startup on loopback port 8918. This records the supplied output, not an independently executed Windows or browser test. No browser interactions or visual results were included.
+
+Prior sampled Edge evidence applies to the earlier application baseline. Browser rendering and physical-device checks of this revision remain pending. Mock DOM checks are not browser acceptance. No independent or production approval or real budget authorization.
 
 ## Reproduce locally
 
