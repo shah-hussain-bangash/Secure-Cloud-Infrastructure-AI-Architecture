@@ -149,6 +149,28 @@ function renderArchitectureRows(){
   });
   el("architecture-count").textContent=rows.length+" of "+architectureData.summary.total+" architecture requirements";
 }
+function renderFinops(data){
+  const money=value=>new Intl.NumberFormat("en-AE",{style:"currency",currency:"AED",maximumFractionDigits:0}).format(value);
+  const labels={review_example:"Review example",no_threshold_flag:"No threshold flag",unknown:"Unknown"};
+  const s=data.summary,root=el("finops-summary");root.replaceChildren();
+  [["Monthly example cost",money(s.monthly_example_aed)],["Monthly example budget",money(s.monthly_example_budget_aed)],["Budget minus cost",money(s.difference_aed)],["Above-budget providers",s.above_example_budget_count],["Review examples",s.review_counts.review_example],["Unknown utilization",s.review_counts.unknown]].forEach(([label,value])=>{const card=make("div","","report-item");card.append(make("small",label),make("strong",String(value)));root.append(card);});
+  el("finops-scope").textContent=data.scope+" Reference date: "+data.as_of;
+  const cards=el("finops-providers");cards.replaceChildren();
+  data.providers.forEach(p=>{
+    const card=make("article","","executive-scenario"),bar=make("div","","executive-bar"),segment=make("span","");
+    segment.style.width=Math.min(100,100*p.monthly_example_aed/p.monthly_example_budget_aed)+"%";bar.setAttribute("aria-hidden","true");bar.append(segment);
+    if(p.difference_aed<0)card.dataset.over="true";
+    card.append(make("h4",p.provider),make("strong",money(p.monthly_example_aed)),bar,make("p",money(p.monthly_example_budget_aed)+" example budget"),make("small",p.difference_aed<0?money(-p.difference_aed)+" above example budget":money(p.difference_aed)+" below or equal to example budget"));cards.append(card);
+  });
+  fillRows("finops-owners",data.owners,["owner","monthly_example_aed"]);
+  el("finops-threshold").textContent="Invented threshold: below "+data.illustrative_threshold_pct+"% creates a review example. Not evidence of waste or a resource change recommendation.";
+  fillRows("finops-resources",data.resources.map(r=>({...r,example_utilization_pct:r.example_utilization_pct===null?"Not supplied":r.example_utilization_pct,review:labels[r.review_status]})),["resource_id","provider","owner","monthly_example_aed","example_utilization_pct","review"]);
+}
+function invalidateFinops(){
+  for(const id of ["finops-summary","finops-providers","finops-owners","finops-resources"])el(id).replaceChildren();
+  el("finops-scope").textContent="FinOps report unavailable. Refresh local data to retry.";
+  el("finops-threshold").textContent="";
+}
 function renderDataGovernance(data){
   const statuses={local_verified:"Local verified",rehearsal_only:"Rehearsal only",proposed:"Proposed"};
   const quality={counts_match_example:"Counts match (example)",review_example:"Review example",unknown:"Unknown"};
@@ -374,7 +396,7 @@ function refresh(){
 async function loadWorkspace() {
   el("refresh").disabled=true;el("health").dataset.state="loading";el("health").textContent="Refreshing local API";
   try {
-    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle, continuity, grc, architectureMap, executivePlan, itsm, dataGovernance]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle"),api("/api/continuity"),api("/api/grc"),api("/api/architecture-map"),api("/api/executive-plan"),api("/api/itsm"),api("/api/data-governance")]);
+    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle, continuity, grc, architectureMap, executivePlan, itsm, dataGovernance, finops]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle"),api("/api/continuity"),api("/api/grc"),api("/api/architecture-map"),api("/api/executive-plan"),api("/api/itsm"),api("/api/data-governance"),api("/api/finops")]);
     el("health").textContent=h.status==="available"?"Local API available":"Unavailable";
     el("health").dataset.state=h.status==="available"?"available":"error";
     el("workspace-error").hidden=true;renderOverview(inv,report);
@@ -385,7 +407,7 @@ async function loadWorkspace() {
     const selection=el("event-select").value;el("event-select").replaceChildren();
     inv.events.forEach(e=>{const opt=make("option",e.event_id+" · "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
     if(inv.events.some(e=>e.event_id===selection))el("event-select").value=selection;
-    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);renderArchitectureMap(architectureMap);renderExecutivePlan(executivePlan);renderItsm(itsm);renderDataGovernance(dataGovernance);
+    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);renderArchitectureMap(architectureMap);renderExecutivePlan(executivePlan);renderItsm(itsm);renderDataGovernance(dataGovernance);renderFinops(finops);
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
     if(!data.cases.length)el("case-list").append(make("p","No demo cases yet."));
     data.cases.forEach(c=>{
@@ -407,7 +429,7 @@ async function loadWorkspace() {
     data.history.forEach(h=>el("history-list").append(make("div",h.case_id+" · "+h.kind+" · "+h.detail+" · "+h.at,"history-item")));
   }catch(e){
     el("health").textContent="Local API unavailable";el("health").dataset.state="error";
-    el("export").disabled=true;currentReport=null;invalidateArchitecture();invalidateArchitectureMap();invalidateExecutivePlan();invalidateItsm();invalidateDataGovernance();
+    el("export").disabled=true;currentReport=null;invalidateArchitecture();invalidateArchitectureMap();invalidateExecutivePlan();invalidateItsm();invalidateDataGovernance();invalidateFinops();
     el("workspace-error").textContent="Refresh failed. Displayed values may be stale. Use Refresh data to retry. "+e.message;
     el("workspace-error").hidden=false;say(e.message);
   }

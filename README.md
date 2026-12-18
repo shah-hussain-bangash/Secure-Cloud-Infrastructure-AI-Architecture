@@ -62,6 +62,10 @@ Four fictional service catalog entries, six illustrative acknowledgement/review 
 
 Five fictional catalog entries, illustrative sample-quality checks, four retention proposals, five conceptual lineage associations and the existing 16/16 deterministic AI contract checks. **151/151 local Python tests passed**. [Data governance design](docs/56-Enterprise-Data-Governance-and-AI-Assurance.md) · [Verification](evidence/data-governance-verification.md). Prior ITSM release: [143/143 owner-reported Windows tests](evidence/itsm-windows-verification.md). No real data profiling, retention enforcement, lineage discovery or trained-model quality claim.
 
+### Enterprise FinOps and cloud cost governance
+
+Provider budget comparisons and owner allocations reconcile the six original fictional cloud resources, with invented utilization review examples and explicit unknown outcomes. **158/158 local Python tests passed**. [FinOps design](docs/57-Enterprise-FinOps-and-Cloud-Cost-Governance.md) · [Verification](evidence/finops-verification.md). Previous data governance release: [151/151 owner-reported Windows tests](evidence/data-governance-windows-verification.md). No actual bills, measured utilization, optimization, savings or budget authorization.
+
 ## Historical local reference validation (Phase 14)
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.

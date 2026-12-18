@@ -1,0 +1,20 @@
+{
+  "classification":"synthetic",
+  "dataset":"campus-finops-planning-v1",
+  "currency":"AED",
+  "as_of":"2026-12-18",
+  "provider_envelopes":[
+    {"provider":"Azure","monthly_example_budget_aed":280},
+    {"provider":"AWS","monthly_example_budget_aed":240},
+    {"provider":"GCP","monthly_example_budget_aed":250}
+  ],
+  "resource_review_examples":[
+    {"resource_id":"AZ-DEMO-APP","example_utilization_pct":55},
+    {"resource_id":"AZ-DEMO-DATA","example_utilization_pct":18},
+    {"resource_id":"AWS-DEMO-APP","example_utilization_pct":65},
+    {"resource_id":"AWS-DEMO-DATA","example_utilization_pct":null},
+    {"resource_id":"GCP-DEMO-APP","example_utilization_pct":42},
+    {"resource_id":"GCP-DEMO-OBS","example_utilization_pct":15}
+  ],
+  "illustrative_low_utilization_pct":20
+}
