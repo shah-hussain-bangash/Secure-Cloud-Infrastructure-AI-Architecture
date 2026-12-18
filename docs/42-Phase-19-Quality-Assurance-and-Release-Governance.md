@@ -41,11 +41,12 @@ To retain a fresh report use `--output quality-results.json` (the destination mu
 
 ## Continuous integration workflow
 
-[Reference-quality workflow](../.github/workflows/phase19-reference-quality.yml) runs dependency setup from the pinned requirements, syntax validation, quality gate and JSON artifact retention for 14 days. It is configured for pull requests, pushes to main and manual dispatch. It has read-only repository permissions and performs no deployments. Hosted execution status must be verified from GitHub Actions independently; configuration alone is not a successful hosted run.
+[Reference-quality workflow](../.github/workflows/phase19-reference-quality.yml) runs dependency setup from the pinned requirements, syntax validation, quality gate and JSON artifact retention for 14 days. It is configured for pull requests, pushes to main and manual dispatch. It has read-only repository permissions and performs no deployments. Hosted execution was checked: the initial push-triggered run reported failure, without accessible diagnostic logs or step details. See [observed hosted status](../evidence/phase19-hosted-ci-status.md). Hosted acceptance remains open. The local Linux and Windows runs passed independently.
 
 ## Operational readiness
 
 The reference quality gate is not a production release process. The proposed next-stage acceptance owners and gates remain documented in the [operating model](architecture/delivery-operating-model.md). Independent security/privacy review, representative user evaluation, identity enforcement, approved model evaluation and actual platform/runtime validation are outstanding.
 
 - [Executed local verification](../evidence/phase19-local-verification.md)
-- [Raw quality report](../evidence/phase19-quality-results.json)
+- [Raw Linux quality report](../evidence/phase19-quality-results.json)
+- [Raw Windows quality report](../evidence/phase19-windows-quality-results.json)

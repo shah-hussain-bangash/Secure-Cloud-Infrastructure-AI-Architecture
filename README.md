@@ -14,9 +14,9 @@
 
 ## Quality assurance and release governance (Phase 19)
 
-**86/86 automated tests, 16/16 integrated checks, 58/58 fixed scenarios, 360 sequential local API samples across 12 endpoints and 6/6 local quality criteria passed.** All 12 read API payloads matched after disposable SQLite recovery. The new CI workflow is configured for synthetic-only verification; hosted execution is not yet established. Production release remains not approved.
+**86/86 automated tests, 16/16 integrated checks, 58/58 fixed scenarios, 360 sequential local API samples across 12 endpoints and 6/6 local quality criteria passed.** All 12 read API payloads matched after disposable SQLite recovery. Both Linux and Windows local gates passed with 360 samples per platform. The hosted CI run reported failure without accessible diagnostics; hosted acceptance remains open. Production release remains not approved.
 
-[Quality gate documentation](docs/42-Phase-19-Quality-Assurance-and-Release-Governance.md) · [Raw results](evidence/phase19-quality-results.json) · [Executed local evidence](evidence/phase19-local-verification.md) · [CI workflow](.github/workflows/phase19-reference-quality.yml)
+[Quality gate documentation](docs/42-Phase-19-Quality-Assurance-and-Release-Governance.md) · [Raw results](evidence/phase19-quality-results.json) · [Executed local evidence](evidence/phase19-local-verification.md) · [Windows raw results](evidence/phase19-windows-quality-results.json) · [Hosted CI status](evidence/phase19-hosted-ci-status.md) · [CI workflow](.github/workflows/phase19-reference-quality.yml)
 
 ## Architecture governance dashboard (Phase 18)
 
