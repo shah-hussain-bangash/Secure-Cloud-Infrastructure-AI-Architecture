@@ -14,7 +14,7 @@ Enterprise infrastructure, security, facilities and end-user computing teams may
 | Cloud architecture | Azure/AWS/GCP planning and generated connector normalization | No cloud accounts connected |
 | Governed AI | Strict structured mock-response contract, abstention, revision-bound illustrative review | No LLM or independent identity |
 | Data architecture | SQLite persistence, portable target SQL and migration/recovery rehearsal | PostgreSQL runtime and adapter pending |
-| Experience architecture | Responsive local dashboard and reporting | Browser functional/visual acceptance pending |
+| Experience architecture | Responsive local dashboard and reporting | Phase 16 sampled Edge acceptance complete; broader acceptance pending |
 
 **Engineering decisions:** start with deterministic contracts and generated evidence, keep external operational actions out of scope, separate case and draft decisions, preserve revisions, export aggregates without notes/rationale, and verify recovery on a disposable database. These decisions make the reference reproducible and honest about its constraints.
 
@@ -36,4 +36,4 @@ Relevant roles: Infrastructure Solution Architect, Cybersecurity Solution Archit
 
 ## Next investment
 
-Prioritize browser acceptance and independent review, then a separately authorized isolated staging project with real identity controls, PostgreSQL persistence, approved model evaluation and carefully scoped cloud integration. Capture actual measurements only after each acceptance gate is met.
+Phase 16 completed sampled browser checks. Phase 17 provides the [architecture review package](40-Phase-17-Enterprise-Architecture-Portfolio.md). Prioritize independent review and comprehensive acceptance, then a separately authorized isolated staging project with real identity controls, PostgreSQL persistence, approved model evaluation and carefully scoped cloud integration. Capture actual measurements only after each acceptance gate is met.

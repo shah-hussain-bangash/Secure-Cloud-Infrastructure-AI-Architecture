@@ -12,6 +12,12 @@
 
 [Final architecture handoff](docs/38-Portfolio-Architecture-Handoff.md) · [Integrated verification](evidence/phase14-local-verification.md) · [Raw Linux release results](evidence/phase14-release-results.json) · [Windows owner-reported verification](evidence/phase14-windows-verification.md)
 
+## Enterprise architecture portfolio (Phase 17)
+
+[Architecture review package](docs/40-Phase-17-Enterprise-Architecture-Portfolio.md) · [Enterprise and domain views](docs/architecture/enterprise-views.md) · [27 requirements and evidence links](docs/architecture/requirements-traceability.md) · [Technology decisions](docs/architecture/technology-decisions.md) · [Delivery gates and operating model](docs/architecture/delivery-operating-model.md)
+
+Four conceptual architecture views, eight architecture decisions and a requirements matrix distinguish locally verified behavior, synthetic rehearsals and proposed enterprise capabilities. This documentation-only milestone does not add production integrations or acceptance.
+
 ## Actual application screenshots
 
 ![Actual Windows screenshot of the populated synthetic SecureCloud AI overview](evidence/screenshots/01-overview.png)
@@ -138,6 +144,7 @@ FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.
 | 14 | Integrated local validation and release-readiness assessment | [Final validation](docs/37-Phase-14-Integrated-Release-Validation.md) |
 | 15 | Actual Windows overview screenshot and recruiter walkthrough | [Walkthrough](docs/39-Recruiter-Demo-and-Visual-Evidence.md) |
 | 16 | Sampled browser interaction acceptance and screenshot gallery | [Browser results](evidence/browser-acceptance-verification.md) |
+| 17 | Enterprise architect review package and traceability | [Architecture portfolio](docs/40-Phase-17-Enterprise-Architecture-Portfolio.md) |
 
 ## Related portfolio foundations
 
