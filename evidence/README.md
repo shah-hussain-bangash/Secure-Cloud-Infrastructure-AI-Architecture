@@ -80,3 +80,8 @@ The evidence below is synthetic local engineering verification. It does not demo
 - [Verification record](responsive-ui-verification.md): 167/167 tests in both Linux and Windows, 8/8 measured Edge layout frames.
 - [Raw measurements](responsive-frame-results.json): actual iframe dimensions, document scroll widths, sampled bounds and loaded state.
 - [Three inspected responsive screenshots](screenshots/README.md#responsive-uiux-refinement). Historical narrow clipping captures remain preserved.
+
+## Current architecture acceptance preparation
+
+- [Review handoff](../docs/61-Enterprise-Architecture-Acceptance-and-Governance.md): 27 requirements, proposed reviewers and explicit gate criteria.
+- [Reference audit](current-acceptance-reference-audit.json): 20/20 selected files present, status categories and saved layout records reconciled. No new runtime tests or independent sign-off.

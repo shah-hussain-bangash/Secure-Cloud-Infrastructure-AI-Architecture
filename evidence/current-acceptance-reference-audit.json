@@ -1,0 +1,136 @@
+{
+  "classification": "repository_source_consistency",
+  "review_date": "2026-12-18",
+  "source_revision": "625e408cfb627f270265519e0dea643273a8d684",
+  "method": "GitHub file existence and blob SHA checks on pinned revision; parsed requirement table and stored frame results; no application rerun",
+  "requirements": {
+    "total": 27,
+    "unique_ids": 27,
+    "domains": 11,
+    "counts": {
+      "L": 9,
+      "P": 11,
+      "R": 7
+    },
+    "independent_outcomes_assessed": 0
+  },
+  "selected_files": {
+    "found": 20,
+    "total": 20,
+    "records": [
+      {
+        "path": "evidence/phase14-local-verification.md",
+        "blob_sha": "8f70cd051a20201c60fbf10648aeacf7fba3d33b",
+        "exists": true
+      },
+      {
+        "path": "docs/24-Phase-4-Core-Application.md",
+        "blob_sha": "61f4cb1df15e8d74ff95e732525053de128c1bd7",
+        "exists": true
+      },
+      {
+        "path": "evidence/browser-acceptance-verification.md",
+        "blob_sha": "251f6aacacc5d40146a0c18465aea0c1dbcc30ec",
+        "exists": true
+      },
+      {
+        "path": "docs/26-Phase-6-Multi-Cloud-Planning.md",
+        "blob_sha": "5230b0e68016182921b5c6708f494f6e5ec88cc9",
+        "exists": true
+      },
+      {
+        "path": "evidence/phase13-local-verification.md",
+        "blob_sha": "271d7d844198fc91a8bdb6acb612fe9f7a2e1f41",
+        "exists": true
+      },
+      {
+        "path": "evidence/phase12-local-verification.md",
+        "blob_sha": "ff20d7ec00d23a6545bd21595af92705a5f218dc",
+        "exists": true
+      },
+      {
+        "path": "evidence/phase12-governance-results.json",
+        "blob_sha": "865a89a78c2bea92842045e4d90d179733aa660d",
+        "exists": true
+      },
+      {
+        "path": "evidence/phase10-local-verification.md",
+        "blob_sha": "135ab88d4c594828a736b71c6ed0fbc6f04a59c8",
+        "exists": true
+      },
+      {
+        "path": "docs/25-Phase-5-Assistant-Governance.md",
+        "blob_sha": "0c6d639dce7d318340cf291e23445c9bed7989cd",
+        "exists": true
+      },
+      {
+        "path": "evidence/phase11-local-verification.md",
+        "blob_sha": "87ad12a20b2586d66d855e25aa3246c657c5bf9d",
+        "exists": true
+      },
+      {
+        "path": "evidence/phase14-release-results.json",
+        "blob_sha": "71991cfff8de43e3a84af70893aa59a5f58e3dd0",
+        "exists": true
+      },
+      {
+        "path": "docs/37-Phase-14-Integrated-Release-Validation.md",
+        "blob_sha": "3ff69ffba81f47807ec56bc0d024a86ea42f37d2",
+        "exists": true
+      },
+      {
+        "path": "evidence/responsive-ui-verification.md",
+        "blob_sha": "5ab8fa5c8c641c2cf11275d4006598119eaf816c",
+        "exists": true
+      },
+      {
+        "path": "evidence/responsive-frame-results.json",
+        "blob_sha": "977e7c70e0b669f233708efbe1c07e55f8c85791",
+        "exists": true
+      },
+      {
+        "path": "evidence/portfolio-consolidation-verification.md",
+        "blob_sha": "43fd86e3b58e372b825d81889fd6908f2f979791",
+        "exists": true
+      },
+      {
+        "path": "evidence/phase20-hosted-ci-diagnosis.md",
+        "blob_sha": "c566ef2bcdbee15fe6368bb53b6f1b2be6bc2f9a",
+        "exists": true
+      },
+      {
+        "path": "docs/45-Independent-Architecture-Review-Package.md",
+        "blob_sha": "fed0fc3175e3ae02f3a1c1fdac8bc3a76fccc42e",
+        "exists": true
+      },
+      {
+        "path": "docs/46-Independent-Architecture-Review-Record.md",
+        "blob_sha": "02445f3325f6fc70f3c0bc69419a605b942b6d55",
+        "exists": true
+      },
+      {
+        "path": "docs/architecture/delivery-operating-model.md",
+        "blob_sha": "228ded56919eaf0b745fd400c0f237f3584478f8",
+        "exists": true
+      },
+      {
+        "path": "docs/58-Consolidated-Architecture-Portfolio-and-Demo.md",
+        "blob_sha": "bd72e3b773f032aadcf5f20f1edbc3f2b622fb58",
+        "exists": true
+      }
+    ]
+  },
+  "prior_saved_layout_records": {
+    "consistent_passes": 8,
+    "total": 8,
+    "scope": "previous recorded CSS geometry only"
+  },
+  "independent_review": {
+    "issue": 1,
+    "state_observed": "open",
+    "comments_observed": 0,
+    "approval": "not recorded"
+  },
+  "enterprise_evaluation": "not_started",
+  "production_approved": false
+}

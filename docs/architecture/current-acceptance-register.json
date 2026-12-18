@@ -1,0 +1,400 @@
+{
+  "classification": "local_reference_review_preparation",
+  "source_revision": "625e408cfb627f270265519e0dea643273a8d684",
+  "source_matrix": "docs/architecture/requirements-traceability.md",
+  "evidence_labels": {
+    "L": "local synthetic verified",
+    "R": "generated contract or rehearsal",
+    "P": "proposed"
+  },
+  "review_owner_assignments": "proposed only; no appointments",
+  "requirements": [
+    {
+      "id": "ENT-01",
+      "domain": "Enterprise",
+      "requirement": "Evidence, ownership and case workflow",
+      "evidence_status": "L",
+      "evidence_refs": [
+        "evidence/phase14-local-verification.md",
+        "evidence/portfolio-consolidation-verification.md"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "Architecture lead",
+      "review_gate": "G2",
+      "review_criterion": "Reproduce fictional inventory-to-case demonstration; record observed results and scope.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "ENT-02",
+      "domain": "Enterprise",
+      "requirement": "Domain boundaries approved by service owners",
+      "evidence_status": "P",
+      "evidence_refs": [],
+      "source_next_gate": "Independent architecture review and named owners",
+      "proposed_review_owner": "Sponsor / architecture lead",
+      "review_gate": "G1",
+      "review_criterion": "Document approved domain boundaries and named accountable service owners in signed review record.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "CYB-01",
+      "domain": "Cyber governance",
+      "requirement": "Link generated risks and control references",
+      "evidence_status": "L",
+      "evidence_refs": [
+        "docs/24-Phase-4-Core-Application.md"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "Governance lead",
+      "review_gate": "G2",
+      "review_criterion": "Reconcile generated risk-to-control references; confirm evidence is fictional and not control certification.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "CYB-02",
+      "domain": "Cyber governance",
+      "requirement": "Distinct case review and draft decision",
+      "evidence_status": "L",
+      "evidence_refs": [
+        "evidence/browser-acceptance-verification.md"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "Governance lead",
+      "review_gate": "G2",
+      "review_criterion": "Confirm distinct illustrative case and draft decisions and preserved local history.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "CYB-03",
+      "domain": "Cyber governance",
+      "requirement": "Enforced access and independent authenticated review",
+      "evidence_status": "P",
+      "evidence_refs": [],
+      "source_next_gate": "Organization-approved identity and authorization acceptance",
+      "proposed_review_owner": "Identity and governance owners",
+      "review_gate": "G4",
+      "review_criterion": "Independent authorized non-production acceptance of actual access restrictions and reviewer accountability.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "PHY-01",
+      "domain": "Physical security",
+      "requirement": "Illustrate service freshness metadata without personal records",
+      "evidence_status": "R",
+      "evidence_refs": [
+        "docs/24-Phase-4-Core-Application.md"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "Facilities owner",
+      "review_gate": "G2",
+      "review_criterion": "Review generated freshness fields and confirm exclusion of personal records.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "PHY-02",
+      "domain": "Physical security",
+      "requirement": "Owner-approved facilities reporting scope",
+      "evidence_status": "P",
+      "evidence_refs": [],
+      "source_next_gate": "Facilities and privacy review; no video or personal access history by default",
+      "proposed_review_owner": "Facilities and privacy owners",
+      "review_gate": "G1",
+      "review_criterion": "Approve reporting scope, allowed metadata, retention and explicit exclusions.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "EUC-01",
+      "domain": "EUC",
+      "requirement": "Illustrate device ownership and evidence categories",
+      "evidence_status": "R",
+      "evidence_refs": [
+        "docs/24-Phase-4-Core-Application.md"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "EUC owner",
+      "review_gate": "G2",
+      "review_criterion": "Review fictional device ownership and categories; record dataset limitations.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "EUC-02",
+      "domain": "EUC",
+      "requirement": "Approved aggregate lifecycle and compliance summaries",
+      "evidence_status": "P",
+      "evidence_refs": [],
+      "source_next_gate": "EUC owner-approved evidence catalog and representative acceptance",
+      "proposed_review_owner": "EUC owner",
+      "review_gate": "G4",
+      "review_criterion": "Approve representative aggregate lifecycle evidence and documented acceptance outcomes.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "CLD-01",
+      "domain": "Cloud",
+      "requirement": "Multi-cloud planning and hypothetical budget arithmetic",
+      "evidence_status": "L",
+      "evidence_refs": [
+        "docs/26-Phase-6-Multi-Cloud-Planning.md"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "Cloud architecture / FinOps",
+      "review_gate": "G2",
+      "review_criterion": "Reconcile example provider costs and planning assumptions; do not infer actual spend.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "CLD-02",
+      "domain": "Cloud",
+      "requirement": "Provider-neutral generated record contracts",
+      "evidence_status": "R",
+      "evidence_refs": [
+        "evidence/phase13-local-verification.md"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "Cloud architecture lead",
+      "review_gate": "G2",
+      "review_criterion": "Review synthetic normalized contract results and known limitations.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "CLD-03",
+      "domain": "Cloud",
+      "requirement": "Real owner-approved inventory coverage",
+      "evidence_status": "P",
+      "evidence_refs": [],
+      "source_next_gate": "Separately authorized evaluation; no live cloud connections established",
+      "proposed_review_owner": "Cloud service owner",
+      "review_gate": "G4",
+      "review_criterion": "Approve inventory coverage scope and independently reviewed non-production evidence.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "AI-01",
+      "domain": "AI",
+      "requirement": "Deterministic evidence-linked drafts",
+      "evidence_status": "R",
+      "evidence_refs": [
+        "evidence/phase12-local-verification.md"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "AI governance owner",
+      "review_gate": "G2",
+      "review_criterion": "Review deterministic source references and absence of actual model inference.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "AI-02",
+      "domain": "AI",
+      "requirement": "Mock-provider output acceptance or abstention",
+      "evidence_status": "R",
+      "evidence_refs": [
+        "evidence/phase12-governance-results.json"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "AI governance owner",
+      "review_gate": "G2",
+      "review_criterion": "Review fixed contract scenarios and abstention boundary; no accuracy metric.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "AI-03",
+      "domain": "AI",
+      "requirement": "Independently measured approved-model quality",
+      "evidence_status": "P",
+      "evidence_refs": [],
+      "source_next_gate": "Approved evaluation dataset, rubric and human review",
+      "proposed_review_owner": "AI governance and product owners",
+      "review_gate": "G4",
+      "review_criterion": "Approve representative evaluation rubric, dataset and independent quality results before considering release.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "IAM-01",
+      "domain": "Identity",
+      "requirement": "Illustrate role permissions and separation of duties",
+      "evidence_status": "R",
+      "evidence_refs": [
+        "evidence/phase10-local-verification.md"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "Identity owner",
+      "review_gate": "G2",
+      "review_criterion": "Review fictional role categories and separation-of-duties scenarios as non-enforcing.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "IAM-02",
+      "domain": "Identity",
+      "requirement": "Actual federated identity, lifecycle and tenant boundaries",
+      "evidence_status": "P",
+      "evidence_refs": [],
+      "source_next_gate": "Independent runtime authorization acceptance",
+      "proposed_review_owner": "Identity owner",
+      "review_gate": "G4",
+      "review_criterion": "Obtain independently reviewed evidence of approved identity lifecycle and tenant boundaries in a separate evaluation.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "DAT-01",
+      "domain": "Data",
+      "requirement": "Persistent local history and draft revisions",
+      "evidence_status": "L",
+      "evidence_refs": [
+        "docs/25-Phase-5-Assistant-Governance.md",
+        "evidence/phase14-local-verification.md"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "Data owner",
+      "review_gate": "G2",
+      "review_criterion": "Reconcile local generated history and draft revision records.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "DAT-02",
+      "domain": "Data",
+      "requirement": "Minimized aggregate export",
+      "evidence_status": "L",
+      "evidence_refs": [
+        "evidence/browser-acceptance-verification.md"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "Data / privacy owner",
+      "review_gate": "G2",
+      "review_criterion": "Confirm aggregate export excludes fictional notes and rationale.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "DAT-03",
+      "domain": "Data",
+      "requirement": "Portable relational migration and disposable restore",
+      "evidence_status": "R",
+      "evidence_refs": [
+        "evidence/phase11-local-verification.md"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "Data and service owners",
+      "review_gate": "G2",
+      "review_criterion": "Review portable DDL and disposable SQLite rehearsal; do not claim PostgreSQL execution.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "DAT-04",
+      "domain": "Data",
+      "requirement": "Approved production data lifecycle and relational runtime",
+      "evidence_status": "P",
+      "evidence_refs": [],
+      "source_next_gate": "Data-owner sign-off and actual engine/runtime acceptance",
+      "proposed_review_owner": "Data / privacy owner",
+      "review_gate": "G4",
+      "review_criterion": "Approve data lifecycle and obtain actual intended engine/runtime acceptance record.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "UX-01",
+      "domain": "UX",
+      "requirement": "Sample desktop task flows and mobile document-width check",
+      "evidence_status": "L",
+      "evidence_refs": [
+        "evidence/browser-acceptance-verification.md",
+        "evidence/responsive-ui-verification.md",
+        "evidence/responsive-frame-results.json"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "Product owner",
+      "review_gate": "G2",
+      "review_criterion": "Review prior sampled tasks and current eight measured geometry frames as separate evidence.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "UX-02",
+      "domain": "UX",
+      "requirement": "Comprehensive accessibility and cross-browser acceptance",
+      "evidence_status": "P",
+      "evidence_refs": [],
+      "source_next_gate": "Defined browser/device matrix and representative user evaluation",
+      "proposed_review_owner": "Product / accessibility owner",
+      "review_gate": "G3",
+      "review_criterion": "Agree representative device/browser/task matrix and accessibility assessment; record actual findings.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "OPS-01",
+      "domain": "Operations",
+      "requirement": "Disposable local recovery and payload comparison",
+      "evidence_status": "L",
+      "evidence_refs": [
+        "evidence/phase14-release-results.json"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "Service owner",
+      "review_gate": "G2",
+      "review_criterion": "Review disposable recovery equality checks and stated limitations.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "OPS-02",
+      "domain": "Operations",
+      "requirement": "Production service objectives, support and recovery",
+      "evidence_status": "P",
+      "evidence_refs": [],
+      "source_next_gate": "Authorized representative workload, service and recovery acceptance",
+      "proposed_review_owner": "Service / operations owner",
+      "review_gate": "G4",
+      "review_criterion": "Agree objectives and obtain separately authorized representative service and recovery evidence.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "GOV-01",
+      "domain": "Governance",
+      "requirement": "Explicit limitations and traceable design decisions",
+      "evidence_status": "L",
+      "evidence_refs": [
+        "docs/37-Phase-14-Integrated-Release-Validation.md"
+      ],
+      "source_next_gate": null,
+      "proposed_review_owner": "Architecture / governance lead",
+      "review_gate": "G1",
+      "review_criterion": "Review recorded design limitations and decision traceability; preserve unresolved gaps.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    },
+    {
+      "id": "GOV-02",
+      "domain": "Governance",
+      "requirement": "Privacy, independent security review and release approval",
+      "evidence_status": "P",
+      "evidence_refs": [],
+      "source_next_gate": "Organization-specific assessment and accountable approvals",
+      "proposed_review_owner": "Sponsor / governance owner",
+      "review_gate": "G5",
+      "review_criterion": "Obtain organization-specific independent review and documented accountable release decision.",
+      "independent_outcome": "not_assessed",
+      "production_approved": false
+    }
+  ]
+}

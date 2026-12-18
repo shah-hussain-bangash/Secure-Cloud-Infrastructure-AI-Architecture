@@ -87,3 +87,6 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [Current printable portfolio](SecureCloud-AI-Enterprise-Portfolio-2026-12-18.pdf)
 
 - [60. Responsive UI/UX refinement and measured verification](60-Responsive-UI-UX-Verification.md)
+
+- [61. Enterprise architecture acceptance and governance](61-Enterprise-Architecture-Acceptance-and-Governance.md)
+- [Current machine-readable acceptance register](architecture/current-acceptance-register.json)
