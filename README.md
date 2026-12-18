@@ -12,6 +12,10 @@
 
 [Final enterprise portfolio handover](docs/43-Phase-20-Enterprise-Portfolio-Handover.md) · [Recruiter and interview case study](docs/44-Interview-Architecture-Case-Study.md) · [Confirmed hosted CI diagnosis](evidence/phase20-hosted-ci-diagnosis.md)
 
+### Recruiter-ready PDF
+
+[SecureCloud-AI-Enterprise-Architecture-Portfolio.pdf](docs/SecureCloud-AI-Enterprise-Architecture-Portfolio.pdf) — four-page portfolio brief with actual screenshots, architecture view, tested results and release limitations. This supplements the 20-phase local roadmap without claiming additional implementation or production readiness.
+
 ## Historical local reference validation (Phase 14)
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.

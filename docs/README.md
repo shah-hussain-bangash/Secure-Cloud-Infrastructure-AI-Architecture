@@ -66,4 +66,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [42. Quality assurance and release governance (Phase 19)](42-Phase-19-Quality-Assurance-and-Release-Governance.md)
 - [43. Final enterprise portfolio handover (Phase 20)](43-Phase-20-Enterprise-Portfolio-Handover.md)
 - [44. Recruiter and architecture interview case study](44-Interview-Architecture-Case-Study.md)
+- [Recruiter-ready portfolio PDF](SecureCloud-AI-Enterprise-Architecture-Portfolio.pdf)
 - [Evidence index](../evidence/README.md)
