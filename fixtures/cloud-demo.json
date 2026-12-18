@@ -1,0 +1,25 @@
+{
+  "classification":"synthetic",
+  "scenario":"fictional multi-cloud planning inventory",
+  "currency":"AED",
+  "cost_basis":"Arbitrary planning inputs, not vendor quotes or measured bills.",
+  "resources":[
+    {"id":"AZ-DEMO-APP","provider":"Azure","kind":"Application hosting","owner":"App services","environment":"sandbox example","health":"Available example","monthly_aed":180},
+    {"id":"AZ-DEMO-DATA","provider":"Azure","kind":"Relational storage","owner":"Data services","environment":"sandbox example","health":"Review due example","monthly_aed":120},
+    {"id":"AWS-DEMO-APP","provider":"AWS","kind":"Application hosting","owner":"App services","environment":"sandbox example","health":"Available example","monthly_aed":160},
+    {"id":"AWS-DEMO-DATA","provider":"AWS","kind":"Object storage","owner":"Data services","environment":"sandbox example","health":"Unknown example","monthly_aed":60},
+    {"id":"GCP-DEMO-APP","provider":"GCP","kind":"Application hosting","owner":"App services","environment":"sandbox example","health":"Available example","monthly_aed":150},
+    {"id":"GCP-DEMO-OBS","provider":"GCP","kind":"Observability","owner":"Platform services","environment":"sandbox example","health":"Review due example","monthly_aed":80}
+  ],
+  "recovery_plans":[
+    {"service":"Application workspace","owner":"App services","target_rto_minutes":30,"target_rpo_hours":24,"evidence_status":"Planned, not rehearsed"},
+    {"service":"Evidence store","owner":"Data services","target_rto_minutes":60,"target_rpo_hours":24,"evidence_status":"Planned, not rehearsed"},
+    {"service":"Report export","owner":"Platform services","target_rto_minutes":60,"target_rpo_hours":24,"evidence_status":"Planned, not rehearsed"}
+  ],
+  "principles":[
+    {"topic":"Environment separation","responsibility":"Architecture owner","status":"Design reference"},
+    {"topic":"Source authorization","responsibility":"Data owner","status":"No live connector"},
+    {"topic":"Cost review","responsibility":"Service owner","status":"Illustrative budget only"},
+    {"topic":"Recovery evidence","responsibility":"Operations owner","status":"Rehearsal pending"}
+  ]
+}

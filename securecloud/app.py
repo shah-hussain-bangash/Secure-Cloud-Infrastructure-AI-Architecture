@@ -7,6 +7,7 @@ import sqlite3
 from typing import Literal
 from uuid import uuid4
 from .drafts import summarize, regression_suite
+from .cloud import load_cloud_fixture, summarize_cloud
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -72,6 +73,7 @@ def create_app(db_path: Path | None = None):
     assets_by_id = {a["asset_id"]: a for a in fixture["assets"]}
     event_ids = set(events_by_id)
     workspace = json.loads((ROOT / "fixtures" / "workspace-demo.json").read_text(encoding="utf-8"))
+    cloud_plan = load_cloud_fixture(ROOT / "fixtures" / "cloud-demo.json")
     @contextmanager
     def connect():
         db = sqlite3.connect(db_path)
@@ -98,7 +100,7 @@ def create_app(db_path: Path | None = None):
             rationale TEXT NOT NULL, at TEXT NOT NULL,
             PRIMARY KEY(case_id, revision));
         """)
-    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.5.0")
+    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.6.0")
     @app.get("/api/health")
     def health():
         return {"status":"available","environment":"synthetic-local","identity":"not implemented"}
@@ -109,6 +111,10 @@ def create_app(db_path: Path | None = None):
     def workspace_view():
         """Only the fixed synthetic scope; no external source or controls."""
         return workspace
+    @app.get("/api/cloud")
+    def cloud():
+        return {**cloud_plan, "summary": summarize_cloud(cloud_plan)}
+
     @app.get("/api/report")
     def report():
         """Aggregate local demo records; deliberately omit free-text notes and rationale."""
@@ -125,6 +131,7 @@ def create_app(db_path: Path | None = None):
                 "case_counts": totals, "history_count": history_count,
                 "illustrative_risk_count": len(workspace["risks"]),
                 "control_reference_count": len(workspace["controls"]),
+                "cloud_planning": summarize_cloud(cloud_plan),
                 "scope_note": "Generated inventory and local demo decisions; no assurance or monitoring claim."}
     @app.get("/api/drafts")
     def drafts():

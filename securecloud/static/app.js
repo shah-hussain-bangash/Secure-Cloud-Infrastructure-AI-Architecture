@@ -65,9 +65,24 @@ function renderDrafts(data, cases, evaluation){
   el("evaluation-limitation").textContent=evaluation.limitation;
   fillRows("evaluation-rows",evaluation.scenarios.map(s=>({...s,result:s.passed?"Passed":"Failed"})),["scenario","expected","actual","result"]);
 }
+let cloudData=null;
+function renderCloudRows(){
+  if(!cloudData)return;
+  const provider=el("cloud-provider").value, q=el("cloud-search").value.trim().toLowerCase();
+  const rows=cloudData.resources.filter(r=>(!provider||r.provider===provider)&&(!q||[r.id,r.kind].some(v=>v.toLowerCase().includes(q))));
+  fillRows("cloud-resources",rows,["id","provider","kind","owner","health","monthly_aed"]);
+  el("cloud-count").textContent=rows.length+" of "+cloudData.resources.length+" generated resources";
+}
+function renderCloud(data){
+  cloudData=data;const wrap=el("cloud-metrics");wrap.replaceChildren();
+  [["Fictional resources",data.summary.resource_count],["Planning AED/month",data.summary.monthly_aed],["Live connections",data.summary.live_connections],...data.summary.providers.map(p=>[p.provider+" · planning AED/month",p.monthly_aed])].forEach(([label,value])=>{const card=make("div","","report-item");card.append(make("small",label),make("strong",String(value)));wrap.append(card);});
+  renderCloudRows();
+  fillRows("cloud-recovery",data.recovery_plans,["service","owner","target_rto_minutes","target_rpo_hours","evidence_status"]);
+  fillRows("cloud-principles",data.principles,["topic","responsibility","status"]);
+}
 async function refresh() {
   try {
-    const [h, inv, data, workspace, report, drafts, evaluation]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation")]);
+    const [h, inv, data, workspace, report, drafts, evaluation, cloud]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud")]);
     el("health").textContent=h.status==="available"?"Local API available":"Unavailable";
     el("assets-count").textContent=inv.assets.length;
     el("events-count").textContent=inv.intake_counts.accepted;
@@ -76,7 +91,7 @@ async function refresh() {
     const selection=el("event-select").value;el("event-select").replaceChildren();
     inv.events.forEach(e=>{const opt=make("option",e.event_id+" · "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
     if(inv.events.some(e=>e.event_id===selection))el("event-select").value=selection;
-    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);
+    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
     if(!data.cases.length)el("case-list").append(make("p","No demo cases yet."));
     data.cases.forEach(c=>{
@@ -108,6 +123,8 @@ el("draft-form").addEventListener("submit",async e=>{
  try{await api("/api/cases/"+encodeURIComponent(el("draft-case").value)+"/drafts",{});draftMessage("Versioned synthetic draft created.");await refresh();}
  catch(err){draftMessage(err.message);b.disabled=false;}
 });
+el("cloud-provider").addEventListener("change",renderCloudRows);
+el("cloud-search").addEventListener("input",renderCloudRows);
 el("category-filter").addEventListener("change",renderEvents);
 el("evidence-search").addEventListener("input",renderEvents);
 el("export").addEventListener("click",()=>{

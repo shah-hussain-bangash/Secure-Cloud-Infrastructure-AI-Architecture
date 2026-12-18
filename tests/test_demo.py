@@ -94,10 +94,44 @@ class DemoTests(unittest.TestCase):
         self.client.post(f"/api/cases/{case}/drafts/1/review",json={"decision":"returned_demo","rationale":"Example"})
         self.assertEqual(self.client.get("/api/cases").json()["cases"][0]["state"],"IN_REVIEW")
         self.assertNotIn("Example",self.client.get("/api/report").text)
+    def test_cloud_planning_totals(self):
+        data = self.client.get("/api/cloud").json()
+        self.assertEqual(data["classification"],"synthetic")
+        self.assertEqual(data["summary"]["resource_count"],6)
+        self.assertEqual(data["summary"]["monthly_aed"],750)
+        self.assertEqual({r["provider"]:r["monthly_aed"] for r in data["summary"]["providers"]},{"Azure":300,"AWS":220,"GCP":230})
+        self.assertEqual(sum(data["summary"]["health_counts"].values()),6)
+    def test_cloud_no_live_connection_or_recovery_claim(self):
+        data = self.client.get("/api/cloud").json()
+        self.assertEqual(data["summary"]["live_connections"],0)
+        self.assertEqual(data["summary"]["recovery_rehearsal"],"not performed")
+        self.assertEqual(len(data["recovery_plans"]),3)
+        self.assertTrue(all(r["evidence_status"]=="Planned, not rehearsed" for r in data["recovery_plans"]))
+        self.assertIn("Arbitrary",data["cost_basis"])
+    def test_cloud_report_summary(self):
+        report=self.client.get("/api/report").json()
+        self.assertEqual(report["cloud_planning"],self.client.get("/api/cloud").json()["summary"])
+    def test_cloud_cost_validation(self):
+        from pydantic import ValidationError
+        from securecloud.cloud import Resource
+        row=self.client.get("/api/cloud").json()["resources"][0]
+        with self.assertRaises(ValidationError):
+            Resource.model_validate({**row,"monthly_aed":-1})
+        with self.assertRaises(ValidationError):
+            Resource.model_validate({**row,"provider":"unknown"})
+    def test_cloud_duplicate_rejection(self):
+        import json
+        from securecloud.cloud import load_cloud_fixture
+        data=self.client.get("/api/cloud").json()
+        data["resources"].append(data["resources"][0])
+        path=Path(self.tmp.name)/"duplicate.json"
+        path.write_text(json.dumps(data),encoding="utf-8")
+        with self.assertRaises(ValueError):
+            load_cloud_fixture(path)
     def test_portal_served(self):
         html = self.client.get("/").text
         self.assertIn("SecureCloud AI",html)
-        for section in ["domains","risks","controls","reports","assistant","evaluation"]:
+        for section in ["domains","risks","controls","reports","assistant","evaluation","cloud"]:
             self.assertIn(f'id="{section}"',html)
         self.assertEqual(self.client.get("/app.js").status_code,200)
         self.assertEqual(self.client.get("/style.css").status_code,200)

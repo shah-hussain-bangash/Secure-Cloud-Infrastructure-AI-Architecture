@@ -88,3 +88,10 @@ A deterministic synthetic evidence assistant creates versioned summaries from ex
 
 - [Phase 5 implementation](docs/25-Phase-5-Assistant-Governance.md)
 - [Local verification](evidence/phase5-local-verification.md)
+
+## Phase 6 — Synthetic multi-cloud planning
+
+The local application now shows fictional Azure/AWS/GCP inventory, example health, arbitrary budget inputs, governance references, and unrehearsed recovery targets. 20/20 application tests passed. No live cloud connections or provider pricing claims.
+
+- [Phase 6 architecture and implementation](docs/26-Phase-6-Multi-Cloud-Planning.md)
+- [Local verification](evidence/phase6-local-verification.md)
