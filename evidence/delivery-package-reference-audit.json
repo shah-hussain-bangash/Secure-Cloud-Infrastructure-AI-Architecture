@@ -1,0 +1,140 @@
+{
+  "classification": "repository_source_consistency",
+  "source_revision": "8f69e4a9800b21d58109d42ad9658c95550cd5ba",
+  "review_date": "2026-12-18",
+  "scope": "Document-only consolidation; previous runtime evidence not re-executed",
+  "sources": {
+    "found": 18,
+    "total": 18,
+    "records": [
+      {
+        "path": "docs/13-High-Level-Design.md",
+        "blob_sha": "08e6caaf222e7bbdc8425a0f2618981b3781b400",
+        "exists": true
+      },
+      {
+        "path": "docs/14-Low-Level-Design.md",
+        "blob_sha": "27f109f398b3388e47c82078c126e25ff13bba08",
+        "exists": true
+      },
+      {
+        "path": "docs/16-Architecture-Decision-Records.md",
+        "blob_sha": "59976f877ff3de5a40e1d4eed61297ef7e863acb",
+        "exists": true
+      },
+      {
+        "path": "docs/24-Phase-4-Core-Application.md",
+        "blob_sha": "61f4cb1df15e8d74ff95e732525053de128c1bd7",
+        "exists": true
+      },
+      {
+        "path": "docs/34-Phase-11-Enterprise-Database-Architecture.md",
+        "blob_sha": "e54d72014b4d181bb6989477c057af09c20611de",
+        "exists": true
+      },
+      {
+        "path": "docs/35-Phase-12-Governed-AI-Integration.md",
+        "blob_sha": "326d9d163c8653742f9f946e46db638041ca0861",
+        "exists": true
+      },
+      {
+        "path": "docs/46-Independent-Architecture-Review-Record.md",
+        "blob_sha": "02445f3325f6fc70f3c0bc69419a605b942b6d55",
+        "exists": true
+      },
+      {
+        "path": "docs/57-Enterprise-FinOps-and-Cloud-Cost-Governance.md",
+        "blob_sha": "c9a24031b78e221ed8017863e5787b3def50162e",
+        "exists": true
+      },
+      {
+        "path": "docs/62-Enterprise-Architecture-Assessment-Dashboard.md",
+        "blob_sha": "7263154b63e9333200122a13aabb82d4c1ce23bc",
+        "exists": true
+      },
+      {
+        "path": "docs/63-Assessment-Browser-Acceptance-and-Executive-Reporting.md",
+        "blob_sha": "bac63e45cb8cd0262b44906a76e3b7f6b53b2b33",
+        "exists": true
+      },
+      {
+        "path": "docs/architecture/current-acceptance-register.json",
+        "blob_sha": "7ec7ac4c30e4f27169e9fe61f6d8dadcdbf60140",
+        "exists": true
+      },
+      {
+        "path": "docs/architecture/delivery-operating-model.md",
+        "blob_sha": "228ded56919eaf0b745fd400c0f237f3584478f8",
+        "exists": true
+      },
+      {
+        "path": "docs/architecture/enterprise-views.md",
+        "blob_sha": "5e016ec014e022260c71f67385561c85b9f8667c",
+        "exists": true
+      },
+      {
+        "path": "docs/architecture/technology-decisions.md",
+        "blob_sha": "c17fa305638e8c48d75a8629981b7861d9d67f81",
+        "exists": true
+      },
+      {
+        "path": "evidence/architecture-assessment-results.json",
+        "blob_sha": "73ac47e640b6d8ee09d18443457eb7dce3792d2b",
+        "exists": true
+      },
+      {
+        "path": "evidence/assessment-browser-results.json",
+        "blob_sha": "1ca352b98649a6ef6297de5a711516a112eae713",
+        "exists": true
+      },
+      {
+        "path": "evidence/finops-verification.md",
+        "blob_sha": "aef36a1ba2121ddc37445b6955497df7f5da27e6",
+        "exists": true
+      },
+      {
+        "path": "evidence/screenshots/assessment/desktop.jpg",
+        "blob_sha": "14896911d3e8941ab751d27be9abfb8b0ac28f7c",
+        "exists": true
+      }
+    ]
+  },
+  "roadmap": {
+    "requirements": 27,
+    "unique": 27,
+    "exact_id_match": true,
+    "gate_count": 6,
+    "proposed": 11
+  },
+  "example_calculations": {
+    "person_days": {
+      "low": 28,
+      "high": 52
+    },
+    "cloud_cost_aed": 750,
+    "cloud_envelope_aed": 770,
+    "envelope_minus_cost_aed": 20
+  },
+  "prior_evidence": {
+    "regression": {
+      "linux": {
+        "passed": 176,
+        "total": 176,
+        "duration_seconds": 3.133
+      },
+      "windows": {
+        "passed": 176,
+        "total": 176,
+        "duration_seconds": 8.65
+      }
+    },
+    "browser_checks": {
+      "passed": 36,
+      "total": 36,
+      "views": 3
+    }
+  },
+  "independent_review": "pending",
+  "enterprise_evaluation": "not_started",
+  "production_approved": false
+}

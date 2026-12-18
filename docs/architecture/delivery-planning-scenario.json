@@ -1,0 +1,138 @@
+{
+  "classification": "hypothetical_planning_only",
+  "source_revision": "8f69e4a9800b21d58109d42ad9658c95550cd5ba",
+  "effort_unit": "person-days",
+  "scope": "Illustrative review-workshop scenario, not a staffing forecast, implementation quote, timeline or approved budget. Actual enterprise evaluation requires separately negotiated scope.",
+  "work_packages": [
+    {
+      "gate": "G0",
+      "workstream": "Business case",
+      "proposed_owner": "Sponsor",
+      "status": "Hypothetical only",
+      "exit_artifact": "Written scope, purpose, owner, budget envelope and decision authority",
+      "requirement_ids": [],
+      "proposed_requirements": 0,
+      "example_low_days": 3,
+      "example_high_days": 5
+    },
+    {
+      "gate": "G1",
+      "workstream": "Architecture and ownership",
+      "proposed_owner": "Architecture lead / domain owners",
+      "status": "Independent review pending",
+      "exit_artifact": "Review rubric, approved boundaries, privacy exclusions and named owners",
+      "requirement_ids": [
+        "ENT-02",
+        "PHY-02",
+        "GOV-01"
+      ],
+      "proposed_requirements": 2,
+      "example_low_days": 5,
+      "example_high_days": 8
+    },
+    {
+      "gate": "G2",
+      "workstream": "Local reference review",
+      "proposed_owner": "Delivery lead",
+      "status": "Prior local verification recorded",
+      "exit_artifact": "Independent replay of synthetic demo and evidence; document discrepancies",
+      "requirement_ids": [
+        "ENT-01",
+        "CYB-01",
+        "CYB-02",
+        "PHY-01",
+        "EUC-01",
+        "CLD-01",
+        "CLD-02",
+        "AI-01",
+        "AI-02",
+        "IAM-01",
+        "DAT-01",
+        "DAT-02",
+        "DAT-03",
+        "UX-01",
+        "OPS-01"
+      ],
+      "proposed_requirements": 0,
+      "example_low_days": 2,
+      "example_high_days": 4
+    },
+    {
+      "gate": "G3",
+      "workstream": "Experience review",
+      "proposed_owner": "Product owner",
+      "status": "Partial evidence; pending",
+      "exit_artifact": "Representative browser/device/task matrix and accessibility findings",
+      "requirement_ids": [
+        "UX-02"
+      ],
+      "proposed_requirements": 1,
+      "example_low_days": 5,
+      "example_high_days": 10
+    },
+    {
+      "gate": "G4",
+      "workstream": "Separately authorized evaluation",
+      "proposed_owner": "Sponsor / service owners",
+      "status": "Not started",
+      "exit_artifact": "Written non-production scope, approved representative evidence and independent evaluation findings",
+      "requirement_ids": [
+        "CYB-03",
+        "EUC-02",
+        "CLD-03",
+        "AI-03",
+        "IAM-02",
+        "DAT-04",
+        "OPS-02"
+      ],
+      "proposed_requirements": 7,
+      "example_low_days": 10,
+      "example_high_days": 20
+    },
+    {
+      "gate": "G5",
+      "workstream": "Release decision",
+      "proposed_owner": "Sponsor / governance owner",
+      "status": "Not approved",
+      "exit_artifact": "Documented residual risks, service ownership and accountable decision",
+      "requirement_ids": [
+        "GOV-02"
+      ],
+      "proposed_requirements": 1,
+      "example_low_days": 3,
+      "example_high_days": 5
+    }
+  ],
+  "illustrative_effort_total": {
+    "low": 28,
+    "high": 52
+  },
+  "existing_fictional_cloud_costs": {
+    "currency": "AED",
+    "period": "monthly",
+    "providers": [
+      {
+        "provider": "Azure",
+        "example_cost": 300,
+        "example_envelope": 280
+      },
+      {
+        "provider": "AWS",
+        "example_cost": 220,
+        "example_envelope": 240
+      },
+      {
+        "provider": "GCP",
+        "example_cost": 230,
+        "example_envelope": 250
+      }
+    ],
+    "total_cost": 750,
+    "total_envelope": 770,
+    "envelope_minus_cost": 20,
+    "source": "docs/57-Enterprise-FinOps-and-Cloud-Cost-Governance.md",
+    "excludes": "Labor, implementation, actual cloud prices, licenses, hosting and support"
+  },
+  "actual_budget_approved": false,
+  "production_approved": false
+}

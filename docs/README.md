@@ -94,3 +94,9 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [62. Enterprise architecture assessment dashboard](62-Enterprise-Architecture-Assessment-Dashboard.md)
 
 - [63. Assessment browser acceptance and executive reporting](63-Assessment-Browser-Acceptance-and-Executive-Reporting.md)
+
+- [64. Enterprise solution architecture delivery package](64-Enterprise-Solution-Architecture-Delivery-Package.md)
+- [65. Architecture decision and technology selection reconciliation](65-Architecture-Decision-and-Technology-Selection.md)
+- [66. Delivery roadmap and cost assumptions](66-Delivery-Roadmap-and-Cost-Assumptions.md)
+- [67. Executive stakeholder briefing](67-Executive-Stakeholder-Briefing.md)
+- [Editable planning scenario](architecture/delivery-planning-scenario.json)
