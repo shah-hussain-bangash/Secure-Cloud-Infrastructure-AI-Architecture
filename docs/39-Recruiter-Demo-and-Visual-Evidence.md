@@ -23,7 +23,13 @@ git pull --ff-only
 .\.venv\Scripts\python.exe -m scripts.capture_portfolio
 ```
 
-The script creates a separate temporary synthetic database, uses a temporary loopback-only server and a fresh browser profile per screenshot. It does not open the existing workspace database or browser profile. Output is in a new `portfolio-captures` timestamped folder. Inspect the actual screenshots before publication, checking generated data, loading/error states and layout. Headless screenshots alone do not verify keyboard, interaction or mobile acceptance.
+The script creates a separate temporary synthetic database, uses a temporary loopback-only server and a fresh browser profile per screenshot. It does not open the existing workspace database or browser profile. The current runner captures the overview only. The first Windows run produced five incomplete/blank anchored screenshots; these are excluded from the portfolio. Output is in a new `portfolio-captures` timestamped folder. Inspect the actual screenshots before publication, checking generated data, loading/error states and layout. Headless screenshots alone do not verify keyboard, interaction or mobile acceptance.
+
+## Verified visual evidence
+
+[Actual Windows dashboard overview](../evidence/screenshots/01-overview.png) — headless Microsoft Edge capture of a fresh generated workspace, inspected for visible data and layout. This is not a mockup or a screenshot of production infrastructure.
+
+For subsequent views, open the local dashboard in an ordinary browser using fictional data only. Click Infrastructure domains, Cloud connector lab, Evidence assistant, AI governance and Identity policy lab from the left navigation. Wait for the visible counts/tables, then capture each visible section using Windows Snipping Tool. Do not submit screenshots containing private information. Review the images before adding them to the repository.
 
 ## Scope statement
 

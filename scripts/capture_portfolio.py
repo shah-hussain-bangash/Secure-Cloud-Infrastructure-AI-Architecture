@@ -20,14 +20,9 @@ import uvicorn
 from securecloud.app import create_app
 from scripts.verify_release import run_workflow, require
 
-VIEWS = (
-    ("01-overview", ""),
-    ("02-infrastructure", "#domains"),
-    ("03-cloud-connectors", "#connectors"),
-    ("04-advisory-review", "#assistant"),
-    ("05-ai-governance", "#ai-governance"),
-    ("06-identity-policy", "#identity"),
-)
+# Fragment navigation produced blank screenshots in the tested Windows headless
+# renderer. Only the visually verified overview is captured automatically.
+VIEWS = (("01-overview", ""),)
 
 
 def browser_executable():

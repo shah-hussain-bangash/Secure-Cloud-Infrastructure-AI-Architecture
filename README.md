@@ -12,6 +12,12 @@
 
 [Final architecture handoff](docs/38-Portfolio-Architecture-Handoff.md) · [Integrated verification](evidence/phase14-local-verification.md) · [Raw Linux release results](evidence/phase14-release-results.json) · [Windows owner-reported verification](evidence/phase14-windows-verification.md)
 
+## Application screenshot
+
+![Actual Windows screenshot of the populated synthetic SecureCloud AI overview](evidence/screenshots/01-overview.png)
+
+Actual browser rendering of the isolated synthetic workspace, not live infrastructure. Additional section screenshots and browser interaction acceptance remain pending.
+
 [Five-minute recruiter demonstration and screenshot capture](docs/39-Recruiter-Demo-and-Visual-Evidence.md)
 
 ## Why this project exists

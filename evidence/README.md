@@ -30,4 +30,4 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Phase 14 Windows verification](phase14-windows-verification.md) | Owner-reported 71 tests, 16 checks and 330 samples |
 | [Phase 14 Windows raw results](phase14-windows-results.json) | Owner-supplied runner output, transcribed |
 
-[Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). Browser interaction screenshots are not yet included; do not treat the static concept as an actual application screenshot. Use only fictional data when creating future screenshots.
+[Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). [Verified Windows overview screenshot](screenshots/01-overview.png) is an actual browser rendering of generated data. Five other attempted anchored views rendered blank or incomplete and were not published. Browser interaction acceptance remains pending. Use only fictional data when creating future screenshots.
