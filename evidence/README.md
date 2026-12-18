@@ -55,5 +55,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [GRC dashboard verification](grc-dashboard-verification.md) | 124 local tests, synthetic risk and internal traceability contracts |
 | [GRC Windows follow-up](grc-windows-verification.md) | Owner-reported 124 tests and startup |
 | [Architecture map verification](architecture-map-verification.md) | 129 local tests and mock DOM map interactions; no new browser acceptance |
+| [Architecture map Windows follow-up](architecture-map-windows-verification.md) | Owner-reported 129 tests, startup and successful local API requests |
+| [Executive planning verification](executive-planning-verification.md) | 136 local tests, scenario arithmetic and approval boundaries |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). [Verified Windows overview screenshot](screenshots/01-overview.png) is an actual browser rendering of generated data. Five other attempted anchored views rendered blank or incomplete and were not published. The subsequent Phase 16 interaction-driven capture produced seven populated views and passed 12/12 sampled checks; comprehensive acceptance remains pending. Use only fictional data when creating future screenshots.

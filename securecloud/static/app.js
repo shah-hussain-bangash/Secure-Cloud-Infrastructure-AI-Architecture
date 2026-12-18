@@ -149,6 +149,26 @@ function renderArchitectureRows(){
   });
   el("architecture-count").textContent=rows.length+" of "+architectureData.summary.total+" architecture requirements";
 }
+function renderExecutivePlan(data){
+  const money=value=>new Intl.NumberFormat("en-AE",{style:"currency",currency:"AED",maximumFractionDigits:0}).format(value);
+  const statuses={local_verified:"Local verified",rehearsal_only:"Rehearsal only",proposed:"Proposed",not_approved:"Not approved"};
+  const summary=el("executive-summary");summary.replaceChildren();
+  [["Illustrative envelope",money(data.illustrative_envelope)],["All workstreams",money(data.summary.all_workstreams_cost_aed)],["Proposed decisions",data.summary.proposed_decisions]].forEach(([label,value])=>{const card=make("div","","report-item");card.append(make("small",label),make("strong",String(value)));summary.append(card);});
+  el("executive-scope").textContent=data.scope+" Reference date: "+data.as_of;
+  const scenarios=el("executive-scenarios");scenarios.replaceChildren();
+  data.scenarios.forEach(s=>{
+    const card=make("article","","executive-scenario"), ratio=s.illustrative_cost_aed/data.illustrative_envelope;
+    const bar=make("div","","executive-bar"), segment=make("span","");segment.style.width=Math.min(100,ratio*100)+"%";bar.setAttribute("aria-hidden","true");bar.append(segment);
+    card.append(make("h4",s.name),make("strong",money(s.illustrative_cost_aed)),bar,make("p",s.envelope_difference_aed>=0?money(s.envelope_difference_aed)+" below or equal to example envelope":money(-s.envelope_difference_aed)+" above example envelope"),make("small",s.workstream_ids.length+" proposed workstreams · Not approved"));
+    if(ratio>1)card.dataset.over="true";scenarios.append(card);
+  });
+  const links=items=>items.map(i=>i.id+" ("+statuses[i.status]+")").join("; ");
+  fillRows("executive-rows",data.workstreams.map(w=>({title:w.id+" · "+w.title,window:w.window,owner:w.owner,cost:money(w.cost_aed),decision:w.decision+" (proposed only)",requirements:links(w.requirement_evidence),gates:links(w.gate_evidence)})),["title","window","owner","cost","decision","requirements","gates"]);
+}
+function invalidateExecutivePlan(){
+  for(const id of ["executive-summary","executive-scenarios","executive-rows"])el(id).replaceChildren();
+  el("executive-scope").textContent="Executive planning report unavailable. Refresh local data to retry.";
+}
 let mapSelected="Cloud";
 function renderArchitectureMap(data){
   const summary=el("map-summary");summary.replaceChildren();
@@ -323,7 +343,7 @@ function refresh(){
 async function loadWorkspace() {
   el("refresh").disabled=true;el("health").dataset.state="loading";el("health").textContent="Refreshing local API";
   try {
-    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle, continuity, grc, architectureMap]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle"),api("/api/continuity"),api("/api/grc"),api("/api/architecture-map")]);
+    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle, continuity, grc, architectureMap, executivePlan]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle"),api("/api/continuity"),api("/api/grc"),api("/api/architecture-map"),api("/api/executive-plan")]);
     el("health").textContent=h.status==="available"?"Local API available":"Unavailable";
     el("health").dataset.state=h.status==="available"?"available":"error";
     el("workspace-error").hidden=true;renderOverview(inv,report);
@@ -334,7 +354,7 @@ async function loadWorkspace() {
     const selection=el("event-select").value;el("event-select").replaceChildren();
     inv.events.forEach(e=>{const opt=make("option",e.event_id+" · "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
     if(inv.events.some(e=>e.event_id===selection))el("event-select").value=selection;
-    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);renderArchitectureMap(architectureMap);
+    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);renderArchitectureMap(architectureMap);renderExecutivePlan(executivePlan);
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
     if(!data.cases.length)el("case-list").append(make("p","No demo cases yet."));
     data.cases.forEach(c=>{
@@ -356,7 +376,7 @@ async function loadWorkspace() {
     data.history.forEach(h=>el("history-list").append(make("div",h.case_id+" · "+h.kind+" · "+h.detail+" · "+h.at,"history-item")));
   }catch(e){
     el("health").textContent="Local API unavailable";el("health").dataset.state="error";
-    el("export").disabled=true;currentReport=null;invalidateArchitecture();invalidateArchitectureMap();
+    el("export").disabled=true;currentReport=null;invalidateArchitecture();invalidateArchitectureMap();invalidateExecutivePlan();
     el("workspace-error").textContent="Refresh failed. Displayed values may be stale. Use Refresh data to retry. "+e.message;
     el("workspace-error").hidden=false;say(e.message);
   }

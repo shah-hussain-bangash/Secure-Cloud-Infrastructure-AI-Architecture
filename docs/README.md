@@ -76,4 +76,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [51. Business continuity and enterprise experience](51-Business-Continuity-and-Enterprise-Experience.md)
 - [52. Enterprise governance, risk and compliance dashboard](52-Enterprise-Governance-Risk-and-Compliance.md)
 - [53. Enterprise architecture map](53-Enterprise-Architecture-Map.md)
+- [54. Executive architecture planning](54-Executive-Architecture-Planning.md)
 - [Evidence index](../evidence/README.md)

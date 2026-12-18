@@ -1,0 +1,19 @@
+{
+  "classification":"synthetic",
+  "dataset":"campus-executive-planning-v1",
+  "as_of":"2026-12-18",
+  "currency":"AED",
+  "illustrative_envelope":120000,
+  "workstreams":[
+    {"id":"PLAN-DEMO-01","title":"Sponsor and owner scope agreement","owner":"Architecture sponsor","window":"Foundation","cost_aed":20000,"requirement_ids":["ENT-02","GOV-02"],"gate_ids":["G0","G1"],"decision":"Confirm scope and ownership"},
+    {"id":"PLAN-DEMO-02","title":"Privacy and evidence acceptance","owner":"Governance owner","window":"Foundation","cost_aed":25000,"requirement_ids":["DAT-04","PHY-02","EUC-02"],"gate_ids":["G1"],"decision":"Agree permitted evidence and lifecycle"},
+    {"id":"PLAN-DEMO-03","title":"Identity and cloud design evaluation","owner":"Platform owner","window":"Evaluation","cost_aed":35000,"requirement_ids":["IAM-02","CLD-03"],"gate_ids":["G1","G4"],"decision":"Agree isolated evaluation scope"},
+    {"id":"PLAN-DEMO-04","title":"AI quality and experience review","owner":"Product assurance owner","window":"Evaluation","cost_aed":30000,"requirement_ids":["AI-03","UX-02"],"gate_ids":["G3","G4"],"decision":"Define acceptance criteria and review evidence"},
+    {"id":"PLAN-DEMO-05","title":"Support and release decision package","owner":"Service owner","window":"Acceptance review","cost_aed":25000,"requirement_ids":["OPS-02","GOV-02"],"gate_ids":["G4","G5"],"decision":"Review service objectives and release criteria"}
+  ],
+  "scenarios":[
+    {"id":"SCENARIO-DEMO-01","name":"Foundation scope","workstream_ids":["PLAN-DEMO-01","PLAN-DEMO-02"]},
+    {"id":"SCENARIO-DEMO-02","name":"Foundation and evaluation","workstream_ids":["PLAN-DEMO-01","PLAN-DEMO-02","PLAN-DEMO-03","PLAN-DEMO-04"]},
+    {"id":"SCENARIO-DEMO-03","name":"Full planning package","workstream_ids":["PLAN-DEMO-01","PLAN-DEMO-02","PLAN-DEMO-03","PLAN-DEMO-04","PLAN-DEMO-05"]}
+  ]
+}

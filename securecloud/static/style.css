@@ -215,3 +215,16 @@ button.map-node[aria-pressed="true"]{border:2px solid #087a83;background:#e4f5f4
 
 .map-detail-links{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
 @media(max-width:620px){.map-detail-links{align-items:flex-start}}
+
+/* Executive planning cards display fixed illustrative arithmetic, not approvals. */
+.executive-panel{border-top:4px solid #087a83}
+.executive-scenarios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.executive-scenario{min-width:0;border:1px solid #d4e2eb;border-radius:12px;padding:17px;background:#f9fbfd}
+.executive-scenario h4{margin:0 0 7px;font-size:15px}
+.executive-scenario>strong{display:block;font-size:24px;letter-spacing:-.035em}
+.executive-scenario p{min-height:44px;font-size:13px}
+.executive-scenario small{color:#50677c;font-size:12px}
+.executive-bar{height:9px;background:#dce7ee;border-radius:8px;margin:13px 0 8px;overflow:hidden}
+.executive-bar span{display:block;height:100%;background:#087a83;border-radius:8px}
+.executive-scenario[data-over="true"] .executive-bar span{background:#ad5b23}
+@media(max-width:920px){.executive-scenarios{grid-template-columns:1fr}.executive-scenario p{min-height:0}}
