@@ -95,3 +95,12 @@ The local application now shows fictional Azure/AWS/GCP inventory, example healt
 
 - [Phase 6 architecture and implementation](docs/26-Phase-6-Multi-Cloud-Planning.md)
 - [Local verification](evidence/phase6-local-verification.md)
+
+## Phase 7 — Local verification and evaluation
+
+27/27 application tests, 10/10 deterministic contract scenarios, 210 sequential in-process timing samples, and a successful disposable SQLite snapshot restore. These results apply only to the synthetic lab, not production security, load or AI accuracy.
+
+- [Testing & evaluation](docs/27-Phase-7-Testing-Evaluation.md)
+- [Verification evidence](evidence/phase7-local-verification.md)
+- [Raw measurements](evidence/phase7-measurements.json)
+- [Reproducible measurement runner](scripts/verify_local.py)
