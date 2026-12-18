@@ -46,5 +46,6 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [EUC quality raw results](euc-usability-quality-results.json) | Executed Linux local quality gate |
 | [EUC browser results](euc-usability-browser-results.json) | Actual Windows Edge sampled interaction report, 8/8 |
 | [EUC mobile capture](euc-mobile-navigation.png) | Supplemental inspected browser screenshot; generated workspace |
+| [Service lifecycle rehearsal](service-lifecycle-rehearsal.json) | Ten fictional records, six suggested owner reviews; 13 new tests and 102 total local tests passed |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). [Verified Windows overview screenshot](screenshots/01-overview.png) is an actual browser rendering of generated data. Five other attempted anchored views rendered blank or incomplete and were not published. The subsequent Phase 16 interaction-driven capture produced seven populated views and passed 12/12 sampled checks; comprehensive acceptance remains pending. Use only fictional data when creating future screenshots.

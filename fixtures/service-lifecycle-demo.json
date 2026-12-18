@@ -1,0 +1,98 @@
+{
+  "classification": "synthetic",
+  "dataset": "campus-service-lifecycle-rehearsal-v1",
+  "as_of": "2026-12-18T12:00:00+00:00",
+  "freshness_hours": 24,
+  "records": [
+    {
+      "asset_id": "EUC-DEMO-LIFE-01",
+      "domain": "end_user_computing",
+      "owner_group": "EUC service owner",
+      "lifecycle": "active",
+      "declared_evidence": "recorded",
+      "source_availability": "available",
+      "observed_at": "2026-12-18T08:00:00+00:00"
+    },
+    {
+      "asset_id": "EUC-DEMO-LIFE-02",
+      "domain": "end_user_computing",
+      "owner_group": "EUC service owner",
+      "lifecycle": "active",
+      "declared_evidence": "review_due",
+      "source_availability": "available",
+      "observed_at": "2026-12-16T08:00:00+00:00"
+    },
+    {
+      "asset_id": "EUC-DEMO-LIFE-03",
+      "domain": "end_user_computing",
+      "owner_group": "EUC service owner",
+      "lifecycle": "active",
+      "declared_evidence": "unknown",
+      "source_availability": "unavailable",
+      "observed_at": null
+    },
+    {
+      "asset_id": "EUC-DEMO-LIFE-04",
+      "domain": "end_user_computing",
+      "owner_group": "EUC service owner",
+      "lifecycle": "retired",
+      "declared_evidence": "unknown",
+      "source_availability": "available",
+      "observed_at": "2026-12-10T08:00:00+00:00"
+    },
+    {
+      "asset_id": "EUC-DEMO-LIFE-05",
+      "domain": "end_user_computing",
+      "owner_group": "EUC service owner",
+      "lifecycle": "unknown",
+      "declared_evidence": "recorded",
+      "source_availability": "available",
+      "observed_at": "2026-12-18T13:00:00+00:00"
+    },
+    {
+      "asset_id": "FAC-DEMO-LIFE-01",
+      "domain": "facilities",
+      "owner_group": "Facilities service owner",
+      "lifecycle": "active",
+      "declared_evidence": "recorded",
+      "source_availability": "available",
+      "observed_at": "2026-12-17T12:00:00+00:00"
+    },
+    {
+      "asset_id": "FAC-DEMO-LIFE-02",
+      "domain": "facilities",
+      "owner_group": "Facilities service owner",
+      "lifecycle": "active",
+      "declared_evidence": "review_due",
+      "source_availability": "available",
+      "observed_at": "2026-12-17T11:59:00+00:00"
+    },
+    {
+      "asset_id": "FAC-DEMO-LIFE-03",
+      "domain": "facilities",
+      "owner_group": "Facilities service owner",
+      "lifecycle": "active",
+      "declared_evidence": "recorded",
+      "source_availability": "unavailable",
+      "observed_at": "2026-12-18T08:00:00+00:00"
+    },
+    {
+      "asset_id": "FAC-DEMO-LIFE-04",
+      "domain": "facilities",
+      "owner_group": "Facilities service owner",
+      "lifecycle": "retired",
+      "declared_evidence": "unknown",
+      "source_availability": "unavailable",
+      "observed_at": null
+    },
+    {
+      "asset_id": "FAC-DEMO-LIFE-05",
+      "domain": "facilities",
+      "owner_group": "Facilities service owner",
+      "lifecycle": "active",
+      "declared_evidence": "unknown",
+      "source_availability": "available",
+      "observed_at": null
+    }
+  ]
+}

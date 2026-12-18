@@ -28,6 +28,10 @@ A bounded sequential local rehearsal processed 30 fictional cases, 36 draft revi
 
 Compact mobile navigation, synchronized expanded state, keyboard Escape and destination focus. **89/89 Python tests and 6/6 local quality criteria passed** in Linux. [Implementation](docs/48-End-User-Computing-Usability.md) · [Verification](evidence/euc-usability-verification.md). **8/8 sampled Windows Edge keyboard and responsive interaction checks passed.** [Mobile navigation screenshot](evidence/euc-mobile-navigation.png) · [Browser results](evidence/euc-usability-browser-results.json). Earlier Phase 19 results and the recruiter PDF describe their historical 86-test snapshot.
 
+### Physical security and EUC service lifecycle rehearsal
+
+A standalone offline fictional lifecycle report separates source freshness, availability and retirement from declared evidence status. Ten generated records, six suggested owner reviews, **13/13 new unit tests; 102/102 total local tests passed**. [Design and verification](docs/49-Physical-Security-EUC-Service-Lifecycle.md) · [Raw report](evidence/service-lifecycle-rehearsal.json). No API change, live connection, service monitoring or production acceptance.
+
 ## Historical local reference validation (Phase 14)
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.

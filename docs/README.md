@@ -71,4 +71,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [46. Independent reviewer record template](46-Independent-Architecture-Review-Record.md)
 - [47. Synthetic governance workload rehearsal](47-Synthetic-Governance-Workload-Pilot.md)
 - [48. End-user computing usability enhancement](48-End-User-Computing-Usability.md)
+- [49. Physical security and EUC service lifecycle rehearsal](49-Physical-Security-EUC-Service-Lifecycle.md)
 - [Evidence index](../evidence/README.md)

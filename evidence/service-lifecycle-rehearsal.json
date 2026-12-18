@@ -1,0 +1,150 @@
+{
+  "classification": "synthetic",
+  "dataset": "campus-service-lifecycle-rehearsal-v1",
+  "as_of": "2026-12-18T12:00:00+00:00",
+  "illustrative_freshness_hours": 24,
+  "scope": "Fictional evidence bookkeeping only. No operational monitoring, compliance determination or incident classification.",
+  "production_approved": false,
+  "overall": {
+    "records": 10,
+    "freshness_counts": {
+      "fresh": 2,
+      "stale": 2,
+      "unavailable": 2,
+      "unknown": 2,
+      "not_applicable": 2
+    },
+    "lifecycle_counts": {
+      "active": 7,
+      "retired": 2,
+      "unknown": 1
+    },
+    "owner_review_suggested": 6
+  },
+  "by_domain": {
+    "end_user_computing": {
+      "records": 5,
+      "freshness_counts": {
+        "fresh": 1,
+        "stale": 1,
+        "unavailable": 1,
+        "unknown": 1,
+        "not_applicable": 1
+      },
+      "lifecycle_counts": {
+        "active": 3,
+        "retired": 1,
+        "unknown": 1
+      },
+      "owner_review_suggested": 3
+    },
+    "facilities": {
+      "records": 5,
+      "freshness_counts": {
+        "fresh": 1,
+        "stale": 1,
+        "unavailable": 1,
+        "unknown": 1,
+        "not_applicable": 1
+      },
+      "lifecycle_counts": {
+        "active": 4,
+        "retired": 1,
+        "unknown": 0
+      },
+      "owner_review_suggested": 3
+    }
+  },
+  "records": [
+    {
+      "asset_id": "EUC-DEMO-LIFE-01",
+      "domain": "end_user_computing",
+      "owner_group": "EUC service owner",
+      "lifecycle": "active",
+      "declared_evidence": "recorded",
+      "freshness": "fresh",
+      "owner_review_suggested": false
+    },
+    {
+      "asset_id": "EUC-DEMO-LIFE-02",
+      "domain": "end_user_computing",
+      "owner_group": "EUC service owner",
+      "lifecycle": "active",
+      "declared_evidence": "review_due",
+      "freshness": "stale",
+      "owner_review_suggested": true
+    },
+    {
+      "asset_id": "EUC-DEMO-LIFE-03",
+      "domain": "end_user_computing",
+      "owner_group": "EUC service owner",
+      "lifecycle": "active",
+      "declared_evidence": "unknown",
+      "freshness": "unavailable",
+      "owner_review_suggested": true
+    },
+    {
+      "asset_id": "EUC-DEMO-LIFE-04",
+      "domain": "end_user_computing",
+      "owner_group": "EUC service owner",
+      "lifecycle": "retired",
+      "declared_evidence": "unknown",
+      "freshness": "not_applicable",
+      "owner_review_suggested": false
+    },
+    {
+      "asset_id": "EUC-DEMO-LIFE-05",
+      "domain": "end_user_computing",
+      "owner_group": "EUC service owner",
+      "lifecycle": "unknown",
+      "declared_evidence": "recorded",
+      "freshness": "unknown",
+      "owner_review_suggested": true
+    },
+    {
+      "asset_id": "FAC-DEMO-LIFE-01",
+      "domain": "facilities",
+      "owner_group": "Facilities service owner",
+      "lifecycle": "active",
+      "declared_evidence": "recorded",
+      "freshness": "fresh",
+      "owner_review_suggested": false
+    },
+    {
+      "asset_id": "FAC-DEMO-LIFE-02",
+      "domain": "facilities",
+      "owner_group": "Facilities service owner",
+      "lifecycle": "active",
+      "declared_evidence": "review_due",
+      "freshness": "stale",
+      "owner_review_suggested": true
+    },
+    {
+      "asset_id": "FAC-DEMO-LIFE-03",
+      "domain": "facilities",
+      "owner_group": "Facilities service owner",
+      "lifecycle": "active",
+      "declared_evidence": "recorded",
+      "freshness": "unavailable",
+      "owner_review_suggested": true
+    },
+    {
+      "asset_id": "FAC-DEMO-LIFE-04",
+      "domain": "facilities",
+      "owner_group": "Facilities service owner",
+      "lifecycle": "retired",
+      "declared_evidence": "unknown",
+      "freshness": "not_applicable",
+      "owner_review_suggested": false
+    },
+    {
+      "asset_id": "FAC-DEMO-LIFE-05",
+      "domain": "facilities",
+      "owner_group": "Facilities service owner",
+      "lifecycle": "active",
+      "declared_evidence": "unknown",
+      "freshness": "unknown",
+      "owner_review_suggested": true
+    }
+  ]
+}
