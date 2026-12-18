@@ -1,0 +1,155 @@
+{
+  "classification": "synthetic",
+  "method": "Measured same-origin iframe CSS viewports in installed desktop Chromium",
+  "scope": "Layout geometry and loaded state only; no mobile device emulation, interaction or accessibility audit.",
+  "results": [
+    {
+      "page": "signin",
+      "requested_width": 320,
+      "inner_width": 320,
+      "inner_height": 844,
+      "client_width": 305,
+      "scroll_width": 305,
+      "outside_elements": [],
+      "checked_elements": 10,
+      "metrics": null,
+      "nav_state_ok": null,
+      "passed": true,
+      "screenshot": "signin-320.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "page": "signin",
+      "requested_width": 390,
+      "inner_width": 390,
+      "inner_height": 844,
+      "client_width": 375,
+      "scroll_width": 375,
+      "outside_elements": [],
+      "checked_elements": 10,
+      "metrics": null,
+      "nav_state_ok": null,
+      "passed": true,
+      "screenshot": "signin-390.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "page": "signin",
+      "requested_width": 768,
+      "inner_width": 768,
+      "inner_height": 844,
+      "client_width": 753,
+      "scroll_width": 753,
+      "outside_elements": [],
+      "checked_elements": 10,
+      "metrics": null,
+      "nav_state_ok": null,
+      "passed": true,
+      "screenshot": "signin-768.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "page": "signin",
+      "requested_width": 1440,
+      "inner_width": 1440,
+      "inner_height": 844,
+      "client_width": 1440,
+      "scroll_width": 1440,
+      "outside_elements": [],
+      "checked_elements": 10,
+      "metrics": null,
+      "nav_state_ok": null,
+      "passed": true,
+      "screenshot": "signin-1440.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "page": "overview",
+      "requested_width": 320,
+      "inner_width": 320,
+      "inner_height": 844,
+      "client_width": 305,
+      "scroll_width": 305,
+      "outside_elements": [],
+      "checked_elements": 49,
+      "metrics": 8,
+      "nav_state_ok": true,
+      "passed": true,
+      "screenshot": "overview-320.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "page": "overview",
+      "requested_width": 390,
+      "inner_width": 390,
+      "inner_height": 844,
+      "client_width": 375,
+      "scroll_width": 375,
+      "outside_elements": [],
+      "checked_elements": 49,
+      "metrics": 8,
+      "nav_state_ok": true,
+      "passed": true,
+      "screenshot": "overview-390.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "page": "overview",
+      "requested_width": 768,
+      "inner_width": 768,
+      "inner_height": 844,
+      "client_width": 753,
+      "scroll_width": 753,
+      "outside_elements": [],
+      "checked_elements": 49,
+      "metrics": 8,
+      "nav_state_ok": true,
+      "passed": true,
+      "screenshot": "overview-768.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "page": "overview",
+      "requested_width": 1440,
+      "inner_width": 1440,
+      "inner_height": 844,
+      "client_width": 1425,
+      "scroll_width": 1425,
+      "outside_elements": [],
+      "checked_elements": 49,
+      "metrics": 8,
+      "nav_state_ok": true,
+      "passed": true,
+      "screenshot": "overview-1440.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    }
+  ],
+  "passed": 8,
+  "total": 8,
+  "application_commit": "9edd1455321cba9de9a50b40c9edfd33ce9dab51",
+  "browser": "Windows Edge"
+}

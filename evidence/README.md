@@ -74,3 +74,9 @@ The evidence below is synthetic local engineering verification. It does not demo
 - [Current Windows Edge capture findings](current-visual-verification.md): two populated desktop frames; two narrow frames exhibit clipping.
 - [Capture manifest](current-visual-capture-manifest.json): dimensions, provenance and visual observations.
 - [Capture runner](../scripts/capture_current_portfolio.py). No new interaction or mobile acceptance.
+
+## Responsive UI/UX refinement
+
+- [Verification record](responsive-ui-verification.md): 167/167 tests in both Linux and Windows, 8/8 measured Edge layout frames.
+- [Raw measurements](responsive-frame-results.json): actual iframe dimensions, document scroll widths, sampled bounds and loaded state.
+- [Three inspected responsive screenshots](screenshots/README.md#responsive-uiux-refinement). Historical narrow clipping captures remain preserved.

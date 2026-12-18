@@ -32,3 +32,15 @@ Actual Windows Microsoft Edge renders using generated records in isolated local 
 ![Current desktop overview](current/overview-desktop.jpg)
 
 [Narrow sign-in diagnostic](current/signin-narrow.jpg) · [Narrow overview diagnostic](current/overview-narrow.jpg). Both have right-edge clipping; no mobile acceptance. [Findings](../current-visual-verification.md).
+
+## Responsive UI/UX refinement
+
+Inspected crops from measured Windows Edge iframe captures, 390 × 844 and 768 × 844 CSS pixels. Original screenshot dimensions 1600 × 950; the centered iframe was cropped without resizing and JPEG-encoded. Scrollbars indicate normal vertical scrolling.
+
+| Sign-in at 390px | Workspace at 390px |
+|---|---|
+| ![Fictional sign-in at measured 390px](responsive/signin-390.jpg) | ![Workspace at measured 390px](responsive/overview-390.jpg) |
+
+![Workspace at measured 768px](responsive/overview-768.jpg)
+
+[Results and limitations](../responsive-ui-verification.md).

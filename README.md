@@ -22,7 +22,7 @@ Both desktop captures show populated content. Narrow headless samples clip at th
 
 ### Responsive UI/UX refinement
 
-Tablet navigation now collapses at 850 CSS pixels; small-screen sign-in, card spacing, touch targets, flexible form controls and table containment are refined. **167/167 local Python tests passed** (including four static/runner contracts). [Responsive design and measured browser runner](docs/60-Responsive-UI-UX-Verification.md). Current measured browser outcomes are pending.
+Tablet navigation now collapses at 850 CSS pixels; small-screen sign-in, card spacing, touch targets, flexible form controls and table containment are refined. **167/167 local Python tests passed** (including four static/runner contracts). [Responsive design and measured browser runner](docs/60-Responsive-UI-UX-Verification.md). **167/167 Windows tests passed** and **8/8 measured Edge frame checks passed** at 320, 390, 768 and 1440 CSS pixels. [Responsive screenshots](evidence/screenshots/README.md#responsive-uiux-refinement) · [Measured results](evidence/responsive-frame-results.json) · [Verification scope](evidence/responsive-ui-verification.md). These are desktop-browser CSS viewports, not physical-device or full accessibility acceptance.
 
 ## Historical local portfolio handover (Phase 20)
 
