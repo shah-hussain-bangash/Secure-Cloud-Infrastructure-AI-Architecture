@@ -12,7 +12,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Linux raw JSON](phase7-measurements.json) | Actual local sequential samples and disposable recovery |
 | [Phase 7 Windows](phase7-windows-verification.md) | Portfolio owner's supplied terminal output |
 | [Windows raw JSON](phase7-windows-measurements.json) | Transcription of owner's measurement output |
-| [Phase 9 dashboard](phase9-local-verification.md) | 31 local tests and static syntax checks; browser acceptance pending |
+| [Phase 9 dashboard](phase9-local-verification.md) | 31 local tests and static syntax checks; browser acceptance was pending at the time |
 | [Phase 9 Windows](phase9-windows-verification.md) | Owner-reported 31 tests and server startup |
 | [Phase 10 identity model](phase10-local-verification.md) | 39 local tests and 18 policy scenarios; non-enforcing |
 | [Phase 10 Windows](phase10-windows-verification.md) | Owner-reported 39 tests and HTTP 200 application endpoints |
@@ -29,5 +29,8 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Phase 14 raw results](phase14-release-results.json) | Integrated local timings, recovery and migration evidence |
 | [Phase 14 Windows verification](phase14-windows-verification.md) | Owner-reported 71 tests, 16 checks and 330 samples |
 | [Phase 14 Windows raw results](phase14-windows-results.json) | Owner-supplied runner output, transcribed |
+| [Phase 16 browser interactions](browser-acceptance-verification.md) | Actual Windows Edge run: 12/12 sampled checks, seven new screenshots |
+| [Raw browser results](browser-acceptance-results.json) | Recorded interaction verdicts and screenshot names |
+| [Actual screenshot gallery](screenshots/README.md) | Eight inspected Windows browser renders, desktop and mobile |
 
-[Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). [Verified Windows overview screenshot](screenshots/01-overview.png) is an actual browser rendering of generated data. Five other attempted anchored views rendered blank or incomplete and were not published. Browser interaction acceptance remains pending. Use only fictional data when creating future screenshots.
+[Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). [Verified Windows overview screenshot](screenshots/01-overview.png) is an actual browser rendering of generated data. Five other attempted anchored views rendered blank or incomplete and were not published. The subsequent Phase 16 interaction-driven capture produced seven populated views and passed 12/12 sampled checks; comprehensive acceptance remains pending. Use only fictional data when creating future screenshots.

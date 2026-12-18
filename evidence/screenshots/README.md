@@ -1,0 +1,20 @@
+# SecureCloud AI — actual application gallery
+
+Actual Windows Microsoft Edge renders using generated records in isolated local workspaces, not concept art or live infrastructure.
+
+| View | Screenshot |
+|---|---|
+| Overview | [01 — Enterprise overview](01-overview.png) |
+| Infrastructure and cloud planning | [02 — Infrastructure domains](02-infrastructure.png) |
+| Connector contract and inventory | [03 — Cloud connector lab](03-cloud-connectors.png) |
+| Versioned evidence draft awaiting illustrative review | [04 — Advisory review](04-advisory-review.png) |
+| Structured mock-provider contract | [05 — AI governance](05-ai-governance.png) |
+| Non-enforcing role and policy rehearsal | [06 — Identity policy](06-identity-policy.png) |
+| Aggregate report and local history | [07 — Governance report](07-governance-report.png) |
+| Mobile navigation and overview, first viewport | [08 — Mobile overview](08-mobile-overview.png) |
+
+![Generated infrastructure domains and multi-cloud planning](02-infrastructure.png)
+
+![Generated governance report and illustrative review history](07-governance-report.png)
+
+[Browser interaction verification](../browser-acceptance-verification.md) · [Raw results](../browser-acceptance-results.json)

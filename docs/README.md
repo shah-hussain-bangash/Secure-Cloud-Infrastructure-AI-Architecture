@@ -55,4 +55,6 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [37. Integrated release validation](37-Phase-14-Integrated-Release-Validation.md)
 - [38. Portfolio architecture handoff](38-Portfolio-Architecture-Handoff.md)
 - [39. Recruiter demo and visual evidence](39-Recruiter-Demo-and-Visual-Evidence.md)
+- [Phase 16 browser acceptance](../evidence/browser-acceptance-verification.md)
+- [Actual screenshot gallery](../evidence/screenshots/README.md)
 - [Evidence index](../evidence/README.md)

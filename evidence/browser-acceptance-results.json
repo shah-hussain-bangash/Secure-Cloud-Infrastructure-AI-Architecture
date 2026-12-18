@@ -1,0 +1,33 @@
+{
+  "classification": "synthetic",
+  "method": "Actual browser interaction with generated data in a temporary loopback-only workspace",
+  "browser": "msedge.exe",
+  "browser_version": "159.0.4402.55",
+  "checks": {
+    "overview_loaded": true,
+    "cloud_filter_and_empty_state": true,
+    "cloud_connector_tables": true,
+    "evidence_filter_and_empty_state": true,
+    "evidence_selection_and_focus": true,
+    "case_created_in_browser": true,
+    "draft_review_separate_from_case": true,
+    "separate_case_review": true,
+    "governance_tables": true,
+    "aggregate_download": true,
+    "mobile_no_document_overflow": true,
+    "no_uncaught_page_errors": true
+  },
+  "passed": 12,
+  "total": 12,
+  "screenshots": [
+    "02-infrastructure.png",
+    "03-cloud-connectors.png",
+    "04-advisory-review.png",
+    "05-ai-governance.png",
+    "06-identity-policy.png",
+    "07-governance-report.png",
+    "08-mobile-overview.png"
+  ],
+  "production_ready": false,
+  "limitation": "Sampled browser interactions only; not a full accessibility, security or production acceptance audit."
+}

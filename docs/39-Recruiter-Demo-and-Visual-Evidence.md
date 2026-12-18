@@ -11,25 +11,19 @@ Show the architecture, functioning reference application and verified engineerin
 | 1:30–2:30 | Evidence inventory and case workspace | Select generated evidence, create fictional case and review a versioned advisory draft |
 | 2:30–3:15 | AI governance | Strict mock-provider fact matching, 16 fixed scenarios, abstention and scope |
 | 3:15–4:00 | Identity policy lab | Four fictional roles, 18 policy scenarios; no actual authentication or access enforcement |
-| 4:00–5:00 | Reports and GitHub evidence | 71 tests, 16 integrated checks, 58 fixed scenarios, 660 sequential API samples across Linux and owner-reported Windows |
-
-## Prepare screenshots
-
-On an authorized Windows PC with the existing project environment and an installed Microsoft Edge or Chrome browser:
-
-```powershell
-cd "$HOME\Secure-Cloud-Infrastructure-AI-Architecture"
-git pull --ff-only
-.\.venv\Scripts\python.exe -m scripts.capture_portfolio
-```
-
-The script creates a separate temporary synthetic database, uses a temporary loopback-only server and a fresh browser profile per screenshot. It does not open the existing workspace database or browser profile. The current runner captures the overview only. The first Windows run produced five incomplete/blank anchored screenshots; these are excluded from the portfolio. Output is in a new `portfolio-captures` timestamped folder. Inspect the actual screenshots before publication, checking generated data, loading/error states and layout. Headless screenshots alone do not verify keyboard, interaction or mobile acceptance.
+| 4:00–5:00 | Reports and GitHub evidence | 71 tests, 16 integrated checks, 58 fixed scenarios, 660 sequential API samples across Linux and owner-reported Windows; 12 sampled browser checks |
 
 ## Verified visual evidence
 
-[Actual Windows dashboard overview](../evidence/screenshots/01-overview.png) — headless Microsoft Edge capture of a fresh generated workspace, inspected for visible data and layout. This is not a mockup or a screenshot of production infrastructure.
+[Eight actual application screenshots](../evidence/screenshots/README.md) — Windows Microsoft Edge captures of generated workspaces, inspected for populated data and layout. The first anchor-only trial yielded incomplete images, which were excluded; the interaction-driven runner subsequently captured seven useful additional views.
 
-For subsequent views, open the local dashboard in an ordinary browser using fictional data only. Click Infrastructure domains, Cloud connector lab, Evidence assistant, AI governance and Identity policy lab from the left navigation. Wait for the visible counts/tables, then capture each visible section using Windows Snipping Tool. Do not submit screenshots containing private information. Review the images before adding them to the repository.
+[12/12 sampled browser interaction checks](../evidence/browser-acceptance-verification.md) · [Raw results](../evidence/browser-acceptance-results.json)
+
+## Optional reproduction
+
+The [browser verification runner](../scripts/verify_browser.py) uses Playwright 1.62.0 (optional dependency) and an installed local browser. It starts a temporary loopback-only server and disposable synthetic database, uses a fresh browser context and blocks external page requests. It records the results and screenshots in a new timestamped folder under `portfolio-captures`. The verification run used a temporary dependency installation, leaving the application's environment unchanged.
+
+Use fictional data only. Inspect captured images before sharing. The 390×844 mobile check verifies document overflow only; comprehensive accessibility and cross-browser validation remain pending.
 
 ## Scope statement
 

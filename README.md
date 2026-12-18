@@ -8,17 +8,17 @@
 
 ## Final local reference validation
 
-**14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved; browser acceptance and external integrations remain outstanding.
+**14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.
 
 [Final architecture handoff](docs/38-Portfolio-Architecture-Handoff.md) · [Integrated verification](evidence/phase14-local-verification.md) · [Raw Linux release results](evidence/phase14-release-results.json) · [Windows owner-reported verification](evidence/phase14-windows-verification.md)
 
-## Application screenshot
+## Actual application screenshots
 
 ![Actual Windows screenshot of the populated synthetic SecureCloud AI overview](evidence/screenshots/01-overview.png)
 
-Actual browser rendering of the isolated synthetic workspace, not live infrastructure. Additional section screenshots and browser interaction acceptance remain pending.
+Actual browser rendering of the isolated synthetic workspace, not live infrastructure. Eight inspected Windows browser screenshots now cover desktop and mobile views. A sampled Edge browser rehearsal passed all 12 interaction checks.
 
-[Five-minute recruiter demonstration and screenshot capture](docs/39-Recruiter-Demo-and-Visual-Evidence.md)
+[Full screenshot gallery (8 views)](evidence/screenshots/README.md) · [Browser verification](evidence/browser-acceptance-verification.md) · [Raw browser results](evidence/browser-acceptance-results.json) · [Five-minute recruiter demonstration](docs/39-Recruiter-Demo-and-Visual-Evidence.md)
 
 ## Why this project exists
 
@@ -63,7 +63,7 @@ flowchart LR
 | Restore and comparison | 10.455 ms | 23.192 ms |
 | Snapshot record equality | Matched | Matched |
 
-Phase 9 adds 4 dashboard markup/API contracts: **31/31 automated Python tests passed** in the Linux lab. Browser interaction and visual verification remain pending. [Phase 9 verification](evidence/phase9-local-verification.md) · [Windows owner report](evidence/phase9-windows-verification.md).
+Phase 9 adds 4 dashboard markup/API contracts: **31/31 automated Python tests passed** in the Linux lab. Browser interaction and visual verification were pending at that milestone; see the later Phase 16 evidence above. [Phase 9 verification](evidence/phase9-local-verification.md) · [Windows owner report](evidence/phase9-windows-verification.md).
 
 Phase 10 adds 8 identity-policy tests: **39/39 automated Python tests passed**, plus **18/18 fixed policy scenarios matched** (8 illustrative allow, 10 deny). This does not implement authentication or enforce endpoint authorization. [Phase 10 evidence](evidence/phase10-local-verification.md).
 
@@ -136,6 +136,8 @@ FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.
 | 12 | Governed AI integration reference and contract evaluation | [Governed AI architecture](docs/35-Phase-12-Governed-AI-Integration.md) |
 | 13 | Multi-cloud integration architecture and connector contract | [Connector architecture](docs/36-Phase-13-Multi-Cloud-Integration-Architecture.md) |
 | 14 | Integrated local validation and release-readiness assessment | [Final validation](docs/37-Phase-14-Integrated-Release-Validation.md) |
+| 15 | Actual Windows overview screenshot and recruiter walkthrough | [Walkthrough](docs/39-Recruiter-Demo-and-Visual-Evidence.md) |
+| 16 | Sampled browser interaction acceptance and screenshot gallery | [Browser results](evidence/browser-acceptance-verification.md) |
 
 ## Related portfolio foundations
 
@@ -147,4 +149,4 @@ The following projects inform the design; actual integrations have not been esta
 
 ## Production acceptance backlog
 
-The 14-phase local reference roadmap is complete. Browser acceptance and independent design review are next. Live authorized cloud integration remains outstanding. Real model evaluation remains outstanding. PostgreSQL engine validation and application adaptation remain outstanding. Complete browser functional testing, independent architecture review, genuine identity/tenant enforcement and authorized model/cloud evaluation before production use. Do not treat this local prototype as a production deployment. See the [final readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md).
+The 14-phase local reference roadmap is complete. Sampled Windows Edge browser interaction verification is complete. Comprehensive browser, accessibility and independent design review remain outstanding. Live authorized cloud integration remains outstanding. Real model evaluation remains outstanding. PostgreSQL engine validation and application adaptation remain outstanding. Complete broader browser functional testing, independent architecture review, genuine identity/tenant enforcement and authorized model/cloud evaluation before production use. Do not treat this local prototype as a production deployment. See the [final readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md).
