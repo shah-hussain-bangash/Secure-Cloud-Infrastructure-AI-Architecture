@@ -13,7 +13,7 @@ from scripts.portfolio_overview_snapshot import REPORTS,snapshot
 class PortfolioOverviewTests(unittest.TestCase):
     def test_all_dashboard_get_reports(self):
         result=snapshot()
-        self.assertEqual(len(result),22)
+        self.assertEqual(len(result),23)
         self.assertEqual(set(result),set(REPORTS))
         self.assertEqual(result["health"]["status"],"available")
 

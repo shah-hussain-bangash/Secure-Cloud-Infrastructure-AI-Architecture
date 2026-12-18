@@ -1,0 +1,19 @@
+{
+  "classification": "hypothetical_business_value_only",
+  "horizon_months": 12,
+  "objectives": [
+    {"workstream_id":"PLAN-DEMO-01","objective":"Clarify service accountability","metric":"Documented ownership coverage","unit":"percent","direction":"higher","example_baseline":60,"proposed_target":100,"measurement_plan":"Count in-scope services with named, accepted owners divided by in-scope services."},
+    {"workstream_id":"PLAN-DEMO-02","objective":"Improve evidence handling consistency","metric":"Evidence records meeting agreed completeness criteria","unit":"percent","direction":"higher","example_baseline":70,"proposed_target":95,"measurement_plan":"Sample authorized evidence records against a separately agreed completeness rubric."},
+    {"workstream_id":"PLAN-DEMO-03","objective":"Reduce infrastructure design review cycle","metric":"Median review turnaround","unit":"days","direction":"lower","example_baseline":10,"proposed_target":6,"measurement_plan":"Record elapsed days from complete design submission to documented review decision."},
+    {"workstream_id":"PLAN-DEMO-04","objective":"Improve AI and end-user acceptance evidence","metric":"Representative tasks meeting agreed criteria","unit":"percent","direction":"higher","example_baseline":75,"proposed_target":90,"measurement_plan":"Evaluate a pre-agreed representative task set with independent reviewers."},
+    {"workstream_id":"PLAN-DEMO-05","objective":"Define measurable service reliability objectives","metric":"Service availability objective","unit":"percent","direction":"higher","example_baseline":95,"proposed_target":99,"measurement_plan":"Agree service boundary, measurement interval and exclusions before any uptime measurement."}
+  ],
+  "scenarios": [
+    {"scenario_id":"SCENARIO-DEMO-01","example_annual_gross_benefit_aed":35000,"example_annual_operating_cost_aed":8000},
+    {"scenario_id":"SCENARIO-DEMO-02","example_annual_gross_benefit_aed":155000,"example_annual_operating_cost_aed":20000},
+    {"scenario_id":"SCENARIO-DEMO-03","example_annual_gross_benefit_aed":150000,"example_annual_operating_cost_aed":30000}
+  ],
+  "actual_measurement_available": false,
+  "budget_approved": false,
+  "production_approved": false
+}

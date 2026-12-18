@@ -330,3 +330,7 @@ button.map-node[aria-pressed="true"]{border:2px solid #087a83;background:#e4f5f4
 
 .delivery-gate-card{border-top:3px solid #23799a}
 .delivery-gate-state{font-weight:600;color:#244a61}
+
+.value-objective-card{border-top:3px solid #23799a}
+.value-objective-card strong{font-size:20px;color:#15506b;display:block;margin:8px 0}
+.value-objective-card small+small{margin-top:6px}

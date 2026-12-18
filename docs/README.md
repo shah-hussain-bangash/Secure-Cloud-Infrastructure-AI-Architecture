@@ -101,3 +101,4 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [67. Executive stakeholder briefing](67-Executive-Stakeholder-Briefing.md)
 - [Editable planning scenario](architecture/delivery-planning-scenario.json)
 - [68. Enterprise delivery management dashboard](68-Enterprise-Delivery-Management-Dashboard.md)
+- [69. Enterprise business value and executive decision dashboard](69-Enterprise-Business-Value-and-Executive-Decisions.md)
