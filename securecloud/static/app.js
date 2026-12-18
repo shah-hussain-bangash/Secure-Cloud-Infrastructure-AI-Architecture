@@ -36,9 +36,38 @@ function renderWorkspace(workspace, inventory, report){
   [["In review",report.case_counts.IN_REVIEW],["Demo approved",report.case_counts.APPROVED_DEMO],["Demo returned",report.case_counts.RETURNED_DEMO],["Risk examples",report.illustrative_risk_count],["Control references",report.control_reference_count],["History records",report.history_count]].forEach(([label,v])=>{const box=make("div","","report-item");box.append(make("small",label),make("strong",String(v)));el("report-summary").append(box);});
   currentReport=report;el("export").disabled=false;
 }
+function draftMessage(text){el("draft-feedback").textContent=text;}
+function renderDrafts(data, cases, evaluation){
+  const existing=el("draft-case").value;el("draft-case").replaceChildren();
+  cases.forEach(c=>{const o=make("option",c.id+" · "+c.event_id);o.value=c.id;el("draft-case").append(o);});
+  if(cases.some(c=>c.id===existing))el("draft-case").value=existing;
+  el("draft-create").disabled=!cases.length;
+  el("draft-list").replaceChildren();el("draft-decisions").replaceChildren();
+  if(!data.drafts.length)el("draft-list").append(make("p","No evidence drafts yet."));
+  data.drafts.forEach(d=>{
+    const card=make("article","","case draft-card");
+    card.append(make("strong",d.case_id+" · Revision "+d.revision),make("span",d.state,"badge"),make("p",d.body.summary||"Insufficient evidence"),make("small","Evidence: "+(d.body.evidence_refs.join(", ")||"None")),make("small","Provider: "+d.body.provider),make("p",d.body.uncertainty));
+    if(d.state==="PENDING_DEMO"){
+      const label=make("label","Fictional draft review rationale"), input=make("input","");input.required=true;input.maxLength=500;label.append(input);card.append(label);
+      ["accepted_demo","returned_demo"].forEach(decision=>{
+        const b=make("button",decision==="accepted_demo"?"Accept demo draft":"Return demo draft","secondary");b.type="button";
+        b.addEventListener("click",async()=>{
+          if(!input.value.trim()){draftMessage("Enter a fictional rationale.");input.focus();return;}
+          b.disabled=true;try{await api("/api/cases/"+encodeURIComponent(d.case_id)+"/drafts/"+d.revision+"/review",{decision,rationale:input.value});draftMessage("Illustrative draft decision recorded.");await refresh();}catch(e){draftMessage(e.message);b.disabled=false;}
+        });card.append(b);
+      });
+    }
+    el("draft-list").append(card);
+  });
+  if(!data.decisions.length)el("draft-decisions").append(make("p","No draft decisions yet."));
+  data.decisions.forEach(d=>el("draft-decisions").append(make("div",d.case_id+" · Revision "+d.revision+" · "+d.decision+" · "+d.rationale+" · "+d.at,"history-item")));
+  el("evaluation-count").textContent=evaluation.passed+" / "+evaluation.total+" deterministic scenarios passed";
+  el("evaluation-limitation").textContent=evaluation.limitation;
+  fillRows("evaluation-rows",evaluation.scenarios.map(s=>({...s,result:s.passed?"Passed":"Failed"})),["scenario","expected","actual","result"]);
+}
 async function refresh() {
   try {
-    const [h, inv, data, workspace, report]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report")]);
+    const [h, inv, data, workspace, report, drafts, evaluation]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation")]);
     el("health").textContent=h.status==="available"?"Local API available":"Unavailable";
     el("assets-count").textContent=inv.assets.length;
     el("events-count").textContent=inv.intake_counts.accepted;
@@ -47,7 +76,7 @@ async function refresh() {
     const selection=el("event-select").value;el("event-select").replaceChildren();
     inv.events.forEach(e=>{const opt=make("option",e.event_id+" · "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
     if(inv.events.some(e=>e.event_id===selection))el("event-select").value=selection;
-    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);
+    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
     if(!data.cases.length)el("case-list").append(make("p","No demo cases yet."));
     data.cases.forEach(c=>{
@@ -73,6 +102,11 @@ el("case-form").addEventListener("submit",async e=>{
   e.preventDefault();const submit=e.currentTarget.querySelector("button");submit.disabled=true;
   try{await api("/api/cases",{event_id:el("event-select").value,note:el("note").value});el("note").value="";say("Synthetic case created.");await refresh();}
   catch(e){say(e.message);}finally{submit.disabled=false;}
+});
+el("draft-form").addEventListener("submit",async e=>{
+ e.preventDefault();const b=el("draft-create");b.disabled=true;
+ try{await api("/api/cases/"+encodeURIComponent(el("draft-case").value)+"/drafts",{});draftMessage("Versioned synthetic draft created.");await refresh();}
+ catch(err){draftMessage(err.message);b.disabled=false;}
 });
 el("category-filter").addEventListener("change",renderEvents);
 el("evidence-search").addEventListener("input",renderEvents);

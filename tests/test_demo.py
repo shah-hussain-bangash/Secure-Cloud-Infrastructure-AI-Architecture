@@ -63,10 +63,41 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(report.json()["history_count"],2)
         self.assertNotIn("Fictional sensitive text",report.text)
         self.assertNotIn("Fictional private rationale",report.text)
+    def test_evaluation_regression(self):
+        data = self.client.get("/api/evaluation").json()
+        self.assertEqual(data["total"],10)
+        self.assertEqual(data["passed"],10)
+        self.assertEqual(data["evaluation"],"deterministic contract regression")
+    def test_case_draft_and_exact_revision(self):
+        case = self.client.post("/api/cases",json={"event_id":"EVT-DEMO-02","note":"Fictional note not in summary"}).json()["id"]
+        a = self.client.post(f"/api/cases/{case}/drafts",json={})
+        self.assertEqual(a.status_code,201)
+        self.assertEqual(a.json()["body"]["evidence_refs"],["EVT-DEMO-02"])
+        self.assertNotIn("Fictional note",a.json()["body"]["summary"])
+        b = self.client.post(f"/api/cases/{case}/drafts",json={})
+        self.assertEqual(b.json()["revision"],2)
+        self.assertEqual(self.client.post(f"/api/cases/{case}/drafts/1/review",json={"decision":"accepted_demo","rationale":"Example"}).status_code,409)
+        result=self.client.post(f"/api/cases/{case}/drafts/2/review",json={"decision":"accepted_demo","rationale":"Example only"})
+        self.assertEqual(result.json()["state"],"ACCEPTED_DEMO")
+        self.assertEqual(self.client.post(f"/api/cases/{case}/drafts/2/review",json={"decision":"returned_demo","rationale":"Repeat"}).status_code,409)
+        with TestClient(create_app(self.path)) as restarted:
+            data=restarted.get("/api/drafts").json()
+            self.assertEqual([x["state"] for x in data["drafts"]],["ACCEPTED_DEMO","SUPERSEDED"])
+            self.assertEqual(len(data["decisions"]),1)
+            self.assertEqual(data["decisions"][0]["revision"],2)
+    def test_unknown_case_draft(self):
+        self.assertEqual(self.client.post("/api/cases/unknown/drafts",json={}).status_code,404)
+    def test_draft_review_does_not_change_case_state(self):
+        case=self.client.post("/api/cases",json={"event_id":"EVT-DEMO-01","note":"Demo"}).json()["id"]
+        self.client.post(f"/api/cases/{case}/drafts",json={})
+        self.assertEqual(self.client.post(f"/api/cases/{case}/drafts/1/review",json={"decision":"returned_demo","rationale":" "}).status_code,422)
+        self.client.post(f"/api/cases/{case}/drafts/1/review",json={"decision":"returned_demo","rationale":"Example"})
+        self.assertEqual(self.client.get("/api/cases").json()["cases"][0]["state"],"IN_REVIEW")
+        self.assertNotIn("Example",self.client.get("/api/report").text)
     def test_portal_served(self):
         html = self.client.get("/").text
         self.assertIn("SecureCloud AI",html)
-        for section in ["domains","risks","controls","reports"]:
+        for section in ["domains","risks","controls","reports","assistant","evaluation"]:
             self.assertIn(f'id="{section}"',html)
         self.assertEqual(self.client.get("/app.js").status_code,200)
         self.assertEqual(self.client.get("/style.css").status_code,200)

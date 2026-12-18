@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 from typing import Literal
 from uuid import uuid4
+from .drafts import summarize, regression_suite
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -27,6 +28,10 @@ class Event(BaseModel):
 class CaseInput(BaseModel):
     event_id: str
     note: str = Field(min_length=1, max_length=500)
+
+class DraftReviewInput(BaseModel):
+    decision: Literal["accepted_demo", "returned_demo"]
+    rationale: str = Field(min_length=1, max_length=500)
 
 class ReviewInput(BaseModel):
     decision: Literal["approved", "returned"]
@@ -63,7 +68,9 @@ def create_app(db_path: Path | None = None):
     db_path = Path(db_path or ROOT / ".local" / "demo.sqlite3")
     db_path.parent.mkdir(parents=True, exist_ok=True)
     fixture = load_fixture()
-    event_ids = {e["event_id"] for e in fixture["events"]}
+    events_by_id = {e["event_id"]: e for e in fixture["events"]}
+    assets_by_id = {a["asset_id"]: a for a in fixture["assets"]}
+    event_ids = set(events_by_id)
     workspace = json.loads((ROOT / "fixtures" / "workspace-demo.json").read_text(encoding="utf-8"))
     @contextmanager
     def connect():
@@ -82,8 +89,16 @@ def create_app(db_path: Path | None = None):
         CREATE TABLE IF NOT EXISTS demo_history(
             id INTEGER PRIMARY KEY AUTOINCREMENT, case_id TEXT NOT NULL,
             kind TEXT NOT NULL, detail TEXT NOT NULL, at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS demo_draft(
+            case_id TEXT NOT NULL, revision INTEGER NOT NULL, body TEXT NOT NULL,
+            state TEXT NOT NULL, created_at TEXT NOT NULL,
+            PRIMARY KEY(case_id, revision));
+        CREATE TABLE IF NOT EXISTS demo_draft_decision(
+            case_id TEXT NOT NULL, revision INTEGER NOT NULL, decision TEXT NOT NULL,
+            rationale TEXT NOT NULL, at TEXT NOT NULL,
+            PRIMARY KEY(case_id, revision));
         """)
-    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.4.0")
+    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.5.0")
     @app.get("/api/health")
     def health():
         return {"status":"available","environment":"synthetic-local","identity":"not implemented"}
@@ -111,6 +126,51 @@ def create_app(db_path: Path | None = None):
                 "illustrative_risk_count": len(workspace["risks"]),
                 "control_reference_count": len(workspace["controls"]),
                 "scope_note": "Generated inventory and local demo decisions; no assurance or monitoring claim."}
+    @app.get("/api/drafts")
+    def drafts():
+        with connect() as db:
+            rows = db.execute("SELECT * FROM demo_draft ORDER BY case_id, revision DESC").fetchall()
+            decisions = db.execute("SELECT * FROM demo_draft_decision ORDER BY at DESC").fetchall()
+        return {"classification": "synthetic",
+                "drafts": [{**dict(r), "body": json.loads(r["body"])} for r in rows],
+                "decisions": [dict(r) for r in decisions]}
+
+    @app.post("/api/cases/{case_id}/drafts", status_code=201)
+    def create_draft(case_id: str):
+        with connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            case = db.execute("SELECT event_id FROM demo_case WHERE id=?", (case_id,)).fetchone()
+            if not case:
+                raise HTTPException(404, "Demo case not found.")
+            event = events_by_id.get(case["event_id"])
+            asset = assets_by_id.get(event["asset_id"]) if event else None
+            body = summarize(event, asset)
+            revision = db.execute("SELECT COALESCE(MAX(revision),0)+1 FROM demo_draft WHERE case_id=?", (case_id,)).fetchone()[0]
+            db.execute("UPDATE demo_draft SET state='SUPERSEDED' WHERE case_id=? AND state='PENDING_DEMO'", (case_id,))
+            state = "PENDING_DEMO" if body["outcome"] == "draft" else "INSUFFICIENT_EVIDENCE"
+            db.execute("INSERT INTO demo_draft VALUES (?,?,?,?,?)", (case_id,revision,json.dumps(body),state,utc_now()))
+        return {"case_id":case_id,"revision":revision,"state":state,"body":body}
+
+    @app.post("/api/cases/{case_id}/drafts/{revision}/review")
+    def review_draft(case_id: str, revision: int, body: DraftReviewInput):
+        if not body.rationale.strip():
+            raise HTTPException(422,"Fictional rationale required.")
+        with connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            latest = db.execute("SELECT MAX(revision) FROM demo_draft WHERE case_id=?", (case_id,)).fetchone()[0]
+            if latest != revision:
+                raise HTTPException(409,"Only the latest pending demo draft can be reviewed.")
+            new_state = "ACCEPTED_DEMO" if body.decision == "accepted_demo" else "RETURNED_DEMO"
+            changed = db.execute("UPDATE demo_draft SET state=? WHERE case_id=? AND revision=? AND state='PENDING_DEMO'", (new_state,case_id,revision)).rowcount
+            if not changed:
+                raise HTTPException(409,"Draft is not pending review.")
+            db.execute("INSERT INTO demo_draft_decision VALUES (?,?,?,?,?)", (case_id,revision,body.decision,body.rationale.strip(),utc_now()))
+        return {"case_id":case_id,"revision":revision,"state":new_state,"scope":"Demo decision only; no independent identity or operational authorization."}
+
+    @app.get("/api/evaluation")
+    def evaluation():
+        return regression_suite(fixture)
+
     @app.get("/api/cases")
     def cases():
         with connect() as db:

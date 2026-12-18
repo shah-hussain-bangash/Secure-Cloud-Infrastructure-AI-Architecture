@@ -81,3 +81,10 @@ Proposed Next.js, PostgreSQL and OIDC integrations remain future work. Docker an
 The local dashboard now includes synthetic infrastructure profiles, searchable evidence, risk and governance reference tables, and a local aggregate report export. All 11 automated checks passed. [Phase 4 implementation](docs/24-Phase-4-Core-Application.md) · [Verification evidence](evidence/phase4-local-verification.md).
 
 No external connections or real security controls are implemented. Browser visual verification remains pending.
+
+## Phase 5 — Advisory assistant and governance foundation
+
+A deterministic synthetic evidence assistant creates versioned summaries from existing generated records. Local illustrative review decisions are tied to the latest pending revision. 15/15 application tests and 10/10 deterministic contract scenarios passed. No LLM inference or authenticated independent review is implemented.
+
+- [Phase 5 implementation](docs/25-Phase-5-Assistant-Governance.md)
+- [Local verification](evidence/phase5-local-verification.md)
