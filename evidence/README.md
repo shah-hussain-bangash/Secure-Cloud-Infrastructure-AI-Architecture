@@ -50,5 +50,6 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Service lifecycle dashboard verification](service-lifecycle-dashboard-verification.md) | 108 local tests and JavaScript syntax check; read-only API and static UI contracts |
 | [Service lifecycle Windows follow-up](service-lifecycle-dashboard-windows-verification.md) | Owner-reported 108 tests and startup |
 | [Continuity and enterprise experience](continuity-enterprise-experience-verification.md) | 115 tests, Node syntax and mock DOM sign-in; browser acceptance pending |
+| [WebP compatibility follow-up](continuity-webp-compatibility.md) | Owner-reported MIME assertion failure; correction and 116 local tests; Windows retest pending |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). [Verified Windows overview screenshot](screenshots/01-overview.png) is an actual browser rendering of generated data. Five other attempted anchored views rendered blank or incomplete and were not published. The subsequent Phase 16 interaction-driven capture produced seven populated views and passed 12/12 sampled checks; comprehensive acceptance remains pending. Use only fictional data when creating future screenshots.

@@ -1,6 +1,7 @@
 """Fixed tabletop and visual demo contract tests."""
 import copy
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -85,3 +86,14 @@ class ContinuityTests(unittest.TestCase):
             response = self.client.get(f"/images/{image}.webp")
             self.assertEqual(response.status_code, 200)
             self.assertTrue(response.headers["content-type"].startswith("image/webp"))
+
+    def test_webp_content_type_independent_of_platform_guess(self):
+        # Windows registries can yield an unrelated or generic MIME type.
+        with patch("mimetypes.guess_type", return_value=("application/octet-stream", None)):
+            for image in ("datacenter", "operations-center"):
+                with self.subTest(image=image):
+                    response = self.client.get(f"/images/{image}.webp")
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.headers["content-type"], "image/webp")
+                    self.assertEqual(response.content[:4], b"RIFF")
+                    self.assertEqual(response.content[8:12], b"WEBP")

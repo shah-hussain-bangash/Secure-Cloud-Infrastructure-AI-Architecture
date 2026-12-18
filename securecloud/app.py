@@ -16,6 +16,7 @@ from .architecture_governance import load_architecture_catalog, architecture_rep
 from scripts.rehearse_service_lifecycle import summarize as summarize_service_lifecycle
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -247,5 +248,14 @@ def create_app(db_path: Path | None = None):
             db.execute("INSERT INTO demo_history(case_id,kind,detail,at) VALUES (?,?,?,?)",
                        (case_id,"demo_review",body.rationale.strip(),utc_now()))
         return {"id":case_id,"state":state,"note":"Illustrative review, not independent authorization."}
+    # Explicit media types for the two bundled assets avoid platform MIME registry differences.
+    @app.get("/images/datacenter.webp", include_in_schema=False)
+    def datacenter_image():
+        return FileResponse(ROOT / "securecloud/static/images/datacenter.webp", media_type="image/webp")
+
+    @app.get("/images/operations-center.webp", include_in_schema=False)
+    def operations_center_image():
+        return FileResponse(ROOT / "securecloud/static/images/operations-center.webp", media_type="image/webp")
+
     app.mount("/",StaticFiles(directory=ROOT / "securecloud" / "static",html=True),name="portal")
     return app

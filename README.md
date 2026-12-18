@@ -40,6 +40,8 @@ The existing lifecycle rehearsal is now visible in the local workspace through a
 
 A fictional continuity planning workspace adds four service impact profiles, dependency review, RTO/RPO targets, stated backup evidence and invented tabletop outcomes. Refined typography, responsive enterprise design, two original generated local WebP images and a dedicated [demo sign-in](securecloud/static/signin.html) are included. **115/115 local Python tests passed**; Node syntax and mock DOM sign-in checks passed. Previous lifecycle release: owner-reported 108/108 Windows tests. [Design and demo credentials](docs/51-Business-Continuity-and-Enterprise-Experience.md) · [Verification](evidence/continuity-enterprise-experience-verification.md). No real authentication, browser acceptance, actual recovery or production approval.
 
+**Windows compatibility follow-up:** owner reported one WebP Content-Type failure on the prior release. Explicit media types and a regression check were added; **116/116 local Linux tests pass**. [Compatibility evidence](evidence/continuity-webp-compatibility.md). Windows retest pending.
+
 ## Historical local reference validation (Phase 14)
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.
