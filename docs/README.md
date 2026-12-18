@@ -72,4 +72,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [47. Synthetic governance workload rehearsal](47-Synthetic-Governance-Workload-Pilot.md)
 - [48. End-user computing usability enhancement](48-End-User-Computing-Usability.md)
 - [49. Physical security and EUC service lifecycle rehearsal](49-Physical-Security-EUC-Service-Lifecycle.md)
+- [50. Enterprise service lifecycle dashboard](50-Enterprise-Service-Lifecycle-Dashboard.md)
 - [Evidence index](../evidence/README.md)

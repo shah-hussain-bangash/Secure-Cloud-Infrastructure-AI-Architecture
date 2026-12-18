@@ -32,6 +32,10 @@ Compact mobile navigation, synchronized expanded state, keyboard Escape and dest
 
 A standalone offline fictional lifecycle report separates source freshness, availability and retirement from declared evidence status. Ten generated records, six suggested owner reviews, **13/13 new unit tests; 102/102 total local tests passed**. [Design and verification](docs/49-Physical-Security-EUC-Service-Lifecycle.md) · [Raw report](evidence/service-lifecycle-rehearsal.json). No API change, live connection, service monitoring or production acceptance.
 
+### Enterprise service lifecycle dashboard
+
+The existing lifecycle rehearsal is now visible in the local workspace through a new read-only `GET /api/service-lifecycle` report. Five facilities and five EUC records, five freshness categories, and six suggested owner reviews; **108/108 local Python tests passed**, including six new API and static UI contracts. [Dashboard design](docs/50-Enterprise-Service-Lifecycle-Dashboard.md) · [Verification](evidence/service-lifecycle-dashboard-verification.md). No new browser or hosted CI verification; no live monitoring or production approval.
+
 ## Historical local reference validation (Phase 14)
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.

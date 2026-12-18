@@ -7,7 +7,7 @@
   <div class="workspace-label"><span class="workspace-dot"></span> Campus demo A</div>
   <button id="navigation-toggle" class="navigation-toggle" type="button" aria-controls="workspace-navigation" aria-expanded="true" hidden>Hide navigation</button>
   <nav id="workspace-navigation" aria-label="Workspace">
-    <div class="nav-group"><span>Workspace</span><a href="#overview" aria-current="location">Overview</a><a href="#domains">Infrastructure domains</a><a href="#cloud">Multi-cloud planning</a><a href="#connectors">Cloud connector lab</a><a href="#inventory">Evidence inventory</a></div>
+    <div class="nav-group"><span>Workspace</span><a href="#overview" aria-current="location">Overview</a><a href="#domains">Infrastructure domains</a><a href="#service-lifecycle">Service lifecycle</a><a href="#cloud">Multi-cloud planning</a><a href="#connectors">Cloud connector lab</a><a href="#inventory">Evidence inventory</a></div>
     <div class="nav-group"><span>Review &amp; assurance</span><a href="#cases">Case review</a><a href="#assistant">Evidence assistant</a><a href="#evaluation">Evaluation</a><a href="#ai-governance">AI governance</a></div>
     <div class="nav-group"><span>Governance</span><a href="#architecture">Architecture governance</a><a href="#identity">Identity policy lab</a><a href="#risks">Risk register</a><a href="#controls">Governance controls</a><a href="#reports">Reports</a><a href="#history">Demo history</a></div>
   </nav>
@@ -68,6 +68,16 @@
   <p id="architecture-count" role="status"></p>
   <h3>Delivery acceptance gates</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Architecture release gates"><table><thead><tr><th scope="col">Gate</th><th scope="col">Proposed owner</th><th scope="col">Status</th><th scope="col">Evidence or decision</th></tr></thead><tbody id="architecture-gates"></tbody></table></div>
+</section>
+<section id="service-lifecycle" class="panel">
+  <h2>Physical security &amp; EUC service lifecycle</h2>
+  <p>Fixed fictional evidence records. Freshness describes record age, not service health, compliance or operational monitoring.</p>
+  <p id="lifecycle-scope" role="status">Waiting for local fictional lifecycle report.</p>
+  <div id="lifecycle-summary" class="report-grid"></div>
+  <h3>Evidence status by domain</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Lifecycle evidence by domain"><table><thead><tr><th scope="col">Domain</th><th scope="col">Records</th><th scope="col">Fresh</th><th scope="col">Stale</th><th scope="col">Unavailable</th><th scope="col">Unknown</th><th scope="col">Not applicable</th><th scope="col">Suggested reviews</th></tr></thead><tbody id="lifecycle-domains"></tbody></table></div>
+  <h3>Fictional service records</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Fictional service lifecycle records"><table><thead><tr><th scope="col">Record</th><th scope="col">Domain</th><th scope="col">Owner group</th><th scope="col">Lifecycle</th><th scope="col">Declared evidence</th><th scope="col">Freshness</th><th scope="col">Owner review</th></tr></thead><tbody id="lifecycle-records"></tbody></table></div>
 </section>
 <section id="identity" class="panel">
   <h2>Identity &amp; access policy lab</h2>

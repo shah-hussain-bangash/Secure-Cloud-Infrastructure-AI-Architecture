@@ -12,6 +12,7 @@ from .cloud import load_cloud_fixture, summarize_cloud
 from .cloud_connectors import load_connector_fixture, connector_report
 from .identity import identity_report
 from .architecture_governance import load_architecture_catalog, architecture_report
+from scripts.rehearse_service_lifecycle import summarize as summarize_service_lifecycle
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -80,6 +81,8 @@ def create_app(db_path: Path | None = None):
     cloud_plan = load_cloud_fixture(ROOT / "fixtures" / "cloud-demo.json")
     connector_fixture = load_connector_fixture(ROOT / "fixtures" / "cloud-connector-demo.json")
     architecture_catalog = load_architecture_catalog(ROOT / "fixtures" / "architecture-governance.json")
+    service_lifecycle = summarize_service_lifecycle(json.loads(
+        (ROOT / "fixtures" / "service-lifecycle-demo.json").read_text(encoding="utf-8")))
     @contextmanager
     def connect():
         db = sqlite3.connect(db_path)
@@ -113,6 +116,11 @@ def create_app(db_path: Path | None = None):
     @app.get("/api/architecture-governance")
     def architecture_governance():
         return architecture_report(architecture_catalog)
+
+    @app.get("/api/service-lifecycle")
+    def service_lifecycle_view():
+        """Read-only fixed fictional lifecycle evidence report."""
+        return service_lifecycle
 
     @app.get("/api/identity")
     def identity():
