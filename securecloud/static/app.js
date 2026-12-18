@@ -149,6 +149,23 @@ function renderArchitectureRows(){
   });
   el("architecture-count").textContent=rows.length+" of "+architectureData.summary.total+" architecture requirements";
 }
+function renderGrc(data){
+  const labels={low:"Low",moderate:"Moderate",high:"High",very_high:"Very high"};
+  const statuses={local_verified:"Local verified",rehearsal_only:"Rehearsal only",proposed:"Proposed"};
+  const summary=el("grc-summary");summary.replaceChildren();
+  const s=data.summary;
+  [["Fictional risks",s.risks],["High / very high examples",s.band_counts.high+s.band_counts.very_high],["Internal control links",s.linked_controls],["Architecture references",s.linked_requirements],["Proposed references",s.linked_requirement_status_counts.proposed]].forEach(([label,count])=>{const card=make("div","","report-item");card.append(make("small",label),make("strong",String(count)));summary.append(card);});
+  el("grc-scope").textContent=data.scope+" Reference date: "+data.as_of;
+  const root=el("grc-heatmap");root.replaceChildren();
+  for(let impact=5;impact>=1;impact--){
+    const tr=make("tr","");const heading=make("th",String(impact));heading.scope="row";tr.append(heading);
+    data.heatmap.filter(c=>c.impact===impact).forEach(c=>{
+      const td=make("td","","grc-cell "+c.band);td.append(make("strong",String(c.count)),make("small",labels[c.band]));td.setAttribute("aria-label",c.count+" fictional risks; "+labels[c.band]);tr.append(td);
+    });root.append(tr);
+  }
+  const rows=data.risks.map(r=>({risk:r.id+" · "+r.title,domain:r.domain,rating:r.score+" · "+labels[r.band],control:r.control+" · "+r.control_title,owner:r.control_owner,status:r.control_status,links:r.architecture_links.map(l=>l.id+" ("+statuses[l.status]+")").join("; "),review:r.review}));
+  fillRows("grc-rows",rows,["risk","domain","rating","control","owner","status","links","review"]);
+}
 function renderContinuity(data){
   const labels={targets_met_example:"Targets met (example)",target_gap_example:"Target gap (example)",not_rehearsed:"Not rehearsed"};
   const summary=el("continuity-summary");summary.replaceChildren();
@@ -271,7 +288,7 @@ function refresh(){
 async function loadWorkspace() {
   el("refresh").disabled=true;el("health").dataset.state="loading";el("health").textContent="Refreshing local API";
   try {
-    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle, continuity]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle"),api("/api/continuity")]);
+    const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle, continuity, grc]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle"),api("/api/continuity"),api("/api/grc")]);
     el("health").textContent=h.status==="available"?"Local API available":"Unavailable";
     el("health").dataset.state=h.status==="available"?"available":"error";
     el("workspace-error").hidden=true;renderOverview(inv,report);
@@ -282,7 +299,7 @@ async function loadWorkspace() {
     const selection=el("event-select").value;el("event-select").replaceChildren();
     inv.events.forEach(e=>{const opt=make("option",e.event_id+" · "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
     if(inv.events.some(e=>e.event_id===selection))el("event-select").value=selection;
-    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);
+    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
     if(!data.cases.length)el("case-list").append(make("p","No demo cases yet."));
     data.cases.forEach(c=>{

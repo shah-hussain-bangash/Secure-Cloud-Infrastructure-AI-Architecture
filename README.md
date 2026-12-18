@@ -42,6 +42,10 @@ A fictional continuity planning workspace adds four service impact profiles, dep
 
 **Windows compatibility follow-up:** owner reported one WebP Content-Type failure on the prior release. Explicit media types and a regression check were added; **116/116 local Linux tests pass**. [Compatibility evidence](evidence/continuity-webp-compatibility.md). Windows retest pending.
 
+### Enterprise governance, risk and compliance dashboard
+
+Executive view of eight fictional risks, a 25-cell illustrative heatmap, eight internal control links and 17 architecture requirement references. **124/124 local Python tests passed**, including eight new GRC checks. [Design and scope](docs/52-Enterprise-Governance-Risk-and-Compliance.md) · [Verification](evidence/grc-dashboard-verification.md). Prior WebP release: [116/116 owner-reported Windows tests](evidence/continuity-webp-windows-verification.md). This is internal traceability, not a real risk assessment, external-standard compliance mapping or production approval.
+
 ## Historical local reference validation (Phase 14)
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.

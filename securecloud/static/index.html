@@ -9,7 +9,7 @@
   <nav id="workspace-navigation" aria-label="Workspace">
     <div class="nav-group"><span>Workspace</span><a href="#overview" aria-current="location">Overview</a><a href="#domains">Infrastructure domains</a><a href="#service-lifecycle">Service lifecycle</a><a href="#continuity">Continuity planning</a><a href="#cloud">Multi-cloud planning</a><a href="#connectors">Cloud connector lab</a><a href="#inventory">Evidence inventory</a></div>
     <div class="nav-group"><span>Review &amp; assurance</span><a href="#cases">Case review</a><a href="#assistant">Evidence assistant</a><a href="#evaluation">Evaluation</a><a href="#ai-governance">AI governance</a></div>
-    <div class="nav-group"><span>Governance</span><a href="#architecture">Architecture governance</a><a href="#identity">Identity policy lab</a><a href="#risks">Risk register</a><a href="#controls">Governance controls</a><a href="#reports">Reports</a><a href="#history">Demo history</a></div>
+    <div class="nav-group"><span>Governance</span><a href="#architecture">Architecture governance</a><a href="#identity">Identity policy lab</a><a href="#grc">GRC dashboard</a><a href="#risks">Risk register</a><a href="#controls">Governance controls</a><a href="#reports">Reports</a><a href="#history">Demo history</a></div>
   </nav>
   <div class="aside-note"><span class="workspace-dot"></span> Local synthetic workspace<br><small>No connected infrastructure</small></div>
 </aside>
@@ -95,6 +95,17 @@
   <h3>Policy rehearsal decision trace</h3>
   <p id="identity-scope" role="status"></p>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Synthetic policy decisions"><table><thead><tr><th scope="col">Scenario</th><th scope="col">Actor</th><th scope="col">Decision</th><th scope="col">Reason</th><th scope="col">Contract</th></tr></thead><tbody id="identity-decisions"></tbody></table></div>
+</section>
+<section id="grc" class="panel grc-panel">
+  <div class="panel-head"><div><h2>Enterprise governance, risk &amp; compliance</h2><p>Local internal control mapping and fictional risk ratings. No claim of compliance or actual exposure.</p></div></div>
+  <p id="grc-scope" role="status">Waiting for local fictional GRC report.</p>
+  <div class="report-grid" id="grc-summary"></div>
+  <h3>Illustrative risk heatmap</h3>
+  <p>Rows show impact, columns likelihood. Each cell shows the number of fictional risks and rating band.</p>
+  <div class="table-wrap grc-heatmap-wrap" tabindex="0" role="region" aria-label="Illustrative risk heatmap"><table class="grc-heatmap"><thead><tr><th scope="col">Impact / likelihood</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead><tbody id="grc-heatmap"></tbody></table></div>
+  <p class="grc-legend">Low: 1–4 · Moderate: 5–9 · High: 10–16 · Very high: 17–25. Score = illustrative likelihood × impact.</p>
+  <h3>Risk and internal evidence traceability</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Fictional risk and control traceability"><table><thead><tr><th scope="col">Risk</th><th scope="col">Domain</th><th scope="col">Score / band</th><th scope="col">Workspace control</th><th scope="col">Control owner</th><th scope="col">Control status</th><th scope="col">Architecture reference status</th><th scope="col">Example review</th></tr></thead><tbody id="grc-rows"></tbody></table></div>
 </section>
 <section id="risks" class="panel"><h2>Risk register</h2><p>Draft fictional examples; no real risk assessment has been performed.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Risk register table"><table><thead><tr><th scope="col">Risk</th><th scope="col">Title</th><th scope="col">Owner</th><th scope="col">Impact</th><th scope="col">Status</th><th scope="col">Control</th></tr></thead><tbody id="risk-rows"></tbody></table></div></section>
 <section id="controls" class="panel"><h2>Governance controls</h2><p>Design references and evidence status, not compliance certification.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Governance control table"><table><thead><tr><th scope="col">Reference</th><th scope="col">Control objective</th><th scope="col">Owner</th><th scope="col">Evidence status</th></tr></thead><tbody id="control-rows"></tbody></table></div></section>

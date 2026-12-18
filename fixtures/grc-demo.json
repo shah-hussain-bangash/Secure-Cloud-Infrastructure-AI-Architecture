@@ -1,0 +1,15 @@
+{
+  "classification": "synthetic",
+  "dataset": "campus-grc-rehearsal-v1",
+  "as_of": "2026-12-18",
+  "risks": [
+    {"id":"GRC-DEMO-01","title":"Source authorization review","domain":"Cloud","likelihood":3,"impact":4,"control":"GOV-01","requirements":["CLD-02","CLD-03"],"review":"Illustrative owner scope decision"},
+    {"id":"GRC-DEMO-02","title":"Identity scope review","domain":"Cybersecurity","likelihood":4,"impact":5,"control":"GOV-02","requirements":["IAM-01","IAM-02"],"review":"Illustrative identity design review"},
+    {"id":"GRC-DEMO-03","title":"Independent decision review","domain":"Governance","likelihood":2,"impact":4,"control":"GOV-03","requirements":["CYB-02","CYB-03"],"review":"Illustrative separation-of-duties review"},
+    {"id":"GRC-DEMO-04","title":"Facilities evidence freshness","domain":"Physical security","likelihood":3,"impact":3,"control":"GOV-04","requirements":["PHY-01","PHY-02"],"review":"Illustrative evidence owner review"},
+    {"id":"GRC-DEMO-05","title":"AI assurance evidence","domain":"AI","likelihood":4,"impact":4,"control":"GOV-05","requirements":["AI-02","AI-03"],"review":"Illustrative model assurance decision"},
+    {"id":"GRC-DEMO-06","title":"EUC data lifecycle review","domain":"End-user computing","likelihood":2,"impact":3,"control":"GOV-06","requirements":["EUC-01","EUC-02","DAT-04"],"review":"Illustrative lifecycle scope review"},
+    {"id":"GRC-DEMO-07","title":"Recovery plan acceptance","domain":"Infrastructure","likelihood":2,"impact":5,"control":"GOV-07","requirements":["OPS-01","OPS-02"],"review":"Illustrative service owner decision"},
+    {"id":"GRC-DEMO-08","title":"Audit evidence completeness","domain":"Governance","likelihood":1,"impact":4,"control":"GOV-08","requirements":["DAT-01","GOV-02"],"review":"Illustrative audit evidence review"}
+  ]
+}
