@@ -20,6 +20,10 @@
 
 [Review package](docs/45-Independent-Architecture-Review-Package.md) · [Reviewer record template](docs/46-Independent-Architecture-Review-Record.md) · [Saved-evidence consistency check](evidence/portfolio-review-consistency.md). **17/17 stored-evidence consistency checks passed**; independent review itself remains pending. The check reconciles prior records and PNG headers, not new application or production tests.
 
+### Synthetic governance workload rehearsal
+
+A bounded sequential local rehearsal processed 30 fictional cases, 36 draft revisions and 21 illustrative case decisions. **9/9 reconciliation checks passed**, including aggregate text exclusion and disposable database reopen. [Workload report](docs/47-Synthetic-Governance-Workload-Pilot.md) · [Raw results](evidence/governance-workload-rehearsal.json). No company pilot, actual business outcomes or production capacity is claimed.
+
 ## Historical local reference validation (Phase 14)
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.

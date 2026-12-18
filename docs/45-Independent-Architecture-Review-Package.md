@@ -61,3 +61,5 @@ The standard-library runner reads only fixed repository snapshots and PNG header
 ## Acceptance decision
 
 The author-side evidence is prepared for review. An independent reviewer has not been appointed or signed off. Until actual findings and accountable decisions are recorded, **review status: pending; enterprise evaluation: not started; production: not approved.**
+
+A supplemental [synthetic workload rehearsal](47-Synthetic-Governance-Workload-Pilot.md) provides bounded multiple-case reconciliation evidence for the reviewer. Enterprise pilot authorization remains unconfirmed.

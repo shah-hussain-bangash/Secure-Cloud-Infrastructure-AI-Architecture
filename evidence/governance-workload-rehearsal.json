@@ -1,0 +1,49 @@
+{
+  "classification": "synthetic",
+  "recorded_utc": "2026-12-18T07:37:54.464686+00:00",
+  "python": "3.12.16",
+  "platform": "Linux",
+  "cases": 30,
+  "generated_event_references": 3,
+  "cases_per_event": [
+    10,
+    10,
+    10
+  ],
+  "case_counts": {
+    "APPROVED_DEMO": 12,
+    "RETURNED_DEMO": 9,
+    "IN_REVIEW": 9
+  },
+  "latest_draft_counts": {
+    "ACCEPTED_DEMO": 10,
+    "PENDING_DEMO": 10,
+    "RETURNED_DEMO": 10
+  },
+  "draft_revisions": 36,
+  "superseded_revisions": 6,
+  "draft_decisions": 20,
+  "case_decisions": 21,
+  "history_records": 51,
+  "performance": {
+    "method": "Sequential wall-clock per generated case, including local requests and response parsing; variable illustrative decision count.",
+    "median_ms": 4.874,
+    "p95_ms": 7.123
+  },
+  "checks": {
+    "all_cases_match_plan": true,
+    "generated_source_distribution": true,
+    "all_latest_drafts_match_plan": true,
+    "superseded_revisions_retained": true,
+    "draft_decision_counts": true,
+    "separate_case_decision_counts": true,
+    "aggregate_report_omits_free_text": true,
+    "scope_labels_preserved": true,
+    "disposable_reopen_preserves_workload": true
+  },
+  "passed": 9,
+  "total": 9,
+  "production_ready": false,
+  "actual_business_outcomes_measured": false,
+  "scope": "Generated workload, temporary SQLite database and in-process TestClient only. Not throughput, human handling time, production security, model accuracy or actual business-impact evidence."
+}

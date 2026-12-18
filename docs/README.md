@@ -69,4 +69,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [Recruiter-ready portfolio PDF](SecureCloud-AI-Enterprise-Architecture-Portfolio.pdf)
 - [45. Independent architecture review package](45-Independent-Architecture-Review-Package.md)
 - [46. Independent reviewer record template](46-Independent-Architecture-Review-Record.md)
+- [47. Synthetic governance workload rehearsal](47-Synthetic-Governance-Workload-Pilot.md)
 - [Evidence index](../evidence/README.md)
