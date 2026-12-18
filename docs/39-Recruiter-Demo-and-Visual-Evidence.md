@@ -11,11 +11,11 @@ Show the architecture, functioning reference application and verified engineerin
 | 1:30–2:30 | Evidence inventory and case workspace | Select generated evidence, create fictional case and review a versioned advisory draft |
 | 2:30–3:15 | AI governance | Strict mock-provider fact matching, 16 fixed scenarios, abstention and scope |
 | 3:15–4:00 | Identity policy lab | Four fictional roles, 18 policy scenarios; no actual authentication or access enforcement |
-| 4:00–5:00 | Reports and GitHub evidence | 71 tests, 16 integrated checks, 58 fixed scenarios, 660 sequential API samples across Linux and owner-reported Windows; 12 sampled browser checks |
+| 4:00–5:00 | Reports and GitHub evidence | 86 tests, 16 integrated checks, 58 fixed scenarios, 720 sequential API samples across verified Linux and Windows; 12 + 6 sampled browser checks |
 
 ## Verified visual evidence
 
-[Eight actual application screenshots](../evidence/screenshots/README.md) — Windows Microsoft Edge captures of generated workspaces, inspected for populated data and layout. The first anchor-only trial yielded incomplete images, which were excluded; the interaction-driven runner subsequently captured seven useful additional views.
+[Nine actual application screenshots](../evidence/screenshots/README.md) — Windows Microsoft Edge captures of generated workspaces, inspected for populated data and layout. The first anchor-only trial yielded incomplete images, which were excluded; the interaction-driven runner subsequently captured seven useful additional views, and Phase 18 added the architecture governance view.
 
 [12/12 sampled browser interaction checks](../evidence/browser-acceptance-verification.md) · [Raw results](../evidence/browser-acceptance-results.json)
 
@@ -28,3 +28,5 @@ Use fictional data only. Inspect captured images before sharing. The 390×844 mo
 ## Scope statement
 
 This project is a local architecture reference. Live cloud connectivity, actual trained-model inference, real authentication, PostgreSQL runtime and production security assessment are outstanding. Do not claim production-ready status or customer impact.
+
+See the [updated six-minute architecture interview walkthrough](44-Interview-Architecture-Case-Study.md).

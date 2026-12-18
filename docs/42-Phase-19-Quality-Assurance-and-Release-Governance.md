@@ -50,3 +50,5 @@ The reference quality gate is not a production release process. The proposed nex
 - [Executed local verification](../evidence/phase19-local-verification.md)
 - [Raw Linux quality report](../evidence/phase19-quality-results.json)
 - [Raw Windows quality report](../evidence/phase19-windows-quality-results.json)
+
+**Phase 20 follow-up:** the second hosted quality job did not start due to a GitHub account billing/spending-limit condition, as reported by the Actions UI. [Diagnosis](../evidence/phase20-hosted-ci-diagnosis.md).

@@ -6,7 +6,13 @@
 
 [Engineering case study](docs/28-Engineering-Case-Study.md) · [Architecture](docs/03-Enterprise-Solution-Architecture.md) · [Run locally](#run-locally) · [Verification evidence](evidence/README.md) · [Final readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md)
 
-## Final local reference validation
+## Final local portfolio handover (Phase 20)
+
+**20-phase local portfolio roadmap documented. 86/86 tests on each of Linux and Windows, 16/16 integrated checks, 58/58 fixed generated scenarios, 6/6 local quality criteria, 720 sequential API samples across the two environments, 18 sampled browser checks across two verified suites and nine actual screenshots.** Hosted CI is blocked: GitHub reports that the job did not start due to an account payment or spending-limit condition. Production release is not approved.
+
+[Final enterprise portfolio handover](docs/43-Phase-20-Enterprise-Portfolio-Handover.md) · [Recruiter and interview case study](docs/44-Interview-Architecture-Case-Study.md) · [Confirmed hosted CI diagnosis](evidence/phase20-hosted-ci-diagnosis.md)
+
+## Historical local reference validation (Phase 14)
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.
 
@@ -14,7 +20,7 @@
 
 ## Quality assurance and release governance (Phase 19)
 
-**86/86 automated tests, 16/16 integrated checks, 58/58 fixed scenarios, 360 sequential local API samples across 12 endpoints and 6/6 local quality criteria passed.** All 12 read API payloads matched after disposable SQLite recovery. Both Linux and Windows local gates passed with 360 samples per platform. The hosted CI run reported failure without accessible diagnostics; hosted acceptance remains open. Production release remains not approved.
+**86/86 automated tests, 16/16 integrated checks, 58/58 fixed scenarios, 360 sequential local API samples across 12 endpoints and 6/6 local quality criteria passed.** All 12 read API payloads matched after disposable SQLite recovery. Both Linux and Windows local gates passed with 360 samples per platform. The initial hosted CI run lacked diagnostics. Phase 20 confirmed a billing/spending-limit blocker in the second run's GitHub UI; hosted acceptance remains open. Production release remains not approved.
 
 [Quality gate documentation](docs/42-Phase-19-Quality-Assurance-and-Release-Governance.md) · [Raw results](evidence/phase19-quality-results.json) · [Executed local evidence](evidence/phase19-local-verification.md) · [Windows raw results](evidence/phase19-windows-quality-results.json) · [Hosted CI status](evidence/phase19-hosted-ci-status.md) · [CI workflow](.github/workflows/phase19-reference-quality.yml)
 
@@ -118,7 +124,7 @@ The measurement runner uses a temporary synthetic database and does not touch yo
 
 ## Technology and engineering trade-offs
 
-FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.js, PostgreSQL and OIDC integrations are future work, not implemented. Deterministic summaries were selected to establish a reproducible contract before evaluating an approved model. Docker and hosted CI definitions exist but execution has not been established.
+FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.js, PostgreSQL and OIDC integrations are future work, not implemented. Deterministic summaries were selected to establish a reproducible contract before evaluating an approved model. The Docker definition has not been executed in this evidence package. Hosted CI is configured but the second quality job did not start because of an account billing/spending-limit condition.
 
 ## Architecture and delivery portfolio
 
@@ -157,6 +163,7 @@ FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.
 | 17 | Enterprise architect review package and traceability | [Architecture portfolio](docs/40-Phase-17-Enterprise-Architecture-Portfolio.md) |
 | 18 | Read-only architecture governance register and dashboard | [Implementation](docs/41-Phase-18-Architecture-Governance-Dashboard.md) |
 | 19 | Repeatable local quality gate and CI workflow | [Quality governance](docs/42-Phase-19-Quality-Assurance-and-Release-Governance.md) |
+| 20 | Final local portfolio handover and confirmed hosted CI blocker | [Handover](docs/43-Phase-20-Enterprise-Portfolio-Handover.md) |
 
 ## Related portfolio foundations
 

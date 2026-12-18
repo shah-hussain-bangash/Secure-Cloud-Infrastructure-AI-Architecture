@@ -25,10 +25,10 @@ Enterprise infrastructure, security, facilities and end-user computing teams may
 3. Create a fictional case from generated evidence and a versioned draft. Show its evidence gate and policy metadata.
 4. Explain why illustrative draft review does not change the case state. Show retained history and aggregate output.
 5. Show identity-policy and connector contract matrices, distinguishing simulations from runtime enforcement and live connectors.
-6. Run the integrated rehearsal and discuss what the 71 tests, 58 fixed scenarios, 330 local samples and database recovery prove — and what they do not prove.
+6. Run the quality gate and discuss what the 86 tests, 58 fixed scenarios, 360 local samples per platform and database recovery prove — and what they do not prove.
 7. Present the remaining production acceptance gates as an architectural delivery plan.
 
-Local demo: http://127.0.0.1:8918/ when the owner runs the service. The repository is private; share only with authorized viewers. Evidence includes independent Linux lab executions and clearly labeled owner-reported Windows output; there are no customer results or production workload claims.
+Local demo: http://127.0.0.1:8918/ when the owner runs the service. The repository is private; share only with authorized viewers. Evidence includes Linux and directly executed Phase 19 Windows results, with earlier owner-reported Windows outputs separately labeled; there are no customer results or production workload claims.
 
 ## Portfolio positioning
 
@@ -37,3 +37,5 @@ Relevant roles: Infrastructure Solution Architect, Cybersecurity Solution Archit
 ## Next investment
 
 Phase 16 completed sampled browser checks. Phase 17 provides the [architecture review package](40-Phase-17-Enterprise-Architecture-Portfolio.md). Prioritize independent review and comprehensive acceptance, then a separately authorized isolated staging project with real identity controls, PostgreSQL persistence, approved model evaluation and carefully scoped cloud integration. Capture actual measurements only after each acceptance gate is met.
+
+Phase 20 provides the [final handover](43-Phase-20-Enterprise-Portfolio-Handover.md) and [interview case study](44-Interview-Architecture-Case-Study.md).

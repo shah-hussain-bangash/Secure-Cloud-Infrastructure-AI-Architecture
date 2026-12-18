@@ -38,5 +38,6 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Phase 19 raw quality report](phase19-quality-results.json) | Executed gate, endpoint measurements and disposable recovery |
 | [Phase 19 Windows raw quality report](phase19-windows-quality-results.json) | Executed separately on Windows: 86 tests and all six criteria passed |
 | [Phase 19 hosted CI status](phase19-hosted-ci-status.md) | Workflow reported failure; logs unavailable; hosted acceptance open |
+| [Phase 20 hosted CI diagnosis](phase20-hosted-ci-diagnosis.md) | Direct GitHub UI confirmed the second quality job did not start because of billing/spending-limit condition |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). [Verified Windows overview screenshot](screenshots/01-overview.png) is an actual browser rendering of generated data. Five other attempted anchored views rendered blank or incomplete and were not published. The subsequent Phase 16 interaction-driven capture produced seven populated views and passed 12/12 sampled checks; comprehensive acceptance remains pending. Use only fictional data when creating future screenshots.
