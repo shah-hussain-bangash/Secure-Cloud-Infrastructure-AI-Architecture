@@ -70,4 +70,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [45. Independent architecture review package](45-Independent-Architecture-Review-Package.md)
 - [46. Independent reviewer record template](46-Independent-Architecture-Review-Record.md)
 - [47. Synthetic governance workload rehearsal](47-Synthetic-Governance-Workload-Pilot.md)
+- [48. End-user computing usability enhancement](48-End-User-Computing-Usability.md)
 - [Evidence index](../evidence/README.md)

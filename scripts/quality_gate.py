@@ -10,7 +10,7 @@ import unittest
 from scripts.verify_release import API_PATHS, SAMPLES, verify_release
 
 ROOT = Path(__file__).resolve().parent.parent
-MINIMUM_TESTS = 86
+MINIMUM_TESTS = 89
 
 
 def evaluate_gate(tests: dict, release: dict | None) -> dict:

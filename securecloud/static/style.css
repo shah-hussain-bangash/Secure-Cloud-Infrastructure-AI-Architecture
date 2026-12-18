@@ -140,3 +140,13 @@ footer{color:var(--muted);font-size:12px;margin:24px 0 0}
 #architecture-rows td:last-child{min-width:220px}
 @media(max-width:850px){.architecture-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.architecture-domains,.architecture-filters{grid-template-columns:1fr}}
+/* Responsive navigation remains visible if scripting is unavailable. */
+#navigation-toggle[hidden],#workspace-navigation[hidden]{display:none}
+.navigation-toggle{justify-content:flex-start;background:#19344b;border-color:#50718a;color:#e4edf5;min-height:44px;width:100%;margin:0 0 10px}
+.navigation-toggle:hover:not(:disabled){background:#245168}
+.table-wrap:focus-visible,section[id]:focus-visible,h2[tabindex="-1"]:focus-visible{outline:3px solid #087e82;outline-offset:3px}
+@media(max-width:700px){
+  .sidebar{padding:14px 18px}
+  .workspace-label{margin:12px 0}
+  .nav-group a{min-height:44px;padding:11px 10px}
+}

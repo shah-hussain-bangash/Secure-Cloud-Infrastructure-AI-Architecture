@@ -189,6 +189,57 @@ function markNavigation(){
   });
 }
 window.addEventListener("hashchange",markNavigation);markNavigation();
+const navigationToggle=el("navigation-toggle");
+const navigation=el("workspace-navigation");
+const narrowViewport=window.matchMedia("(max-width: 700px)");
+function setNavigation(open){
+  navigation.hidden=!open;
+  navigationToggle.setAttribute("aria-expanded",String(open));
+  navigationToggle.textContent=open?"Hide navigation":"Show navigation";
+}
+function syncNavigation(){
+  if(narrowViewport.matches){
+    navigationToggle.hidden=false;
+    if(navigation.contains(document.activeElement)) navigationToggle.focus();
+    setNavigation(false);
+  }else{
+    setNavigation(true);
+    if(document.activeElement===navigationToggle){
+      const active=navigation.querySelector('[aria-current="location"]')||navigation.querySelector("a");
+      active?.focus();
+    }
+    navigationToggle.hidden=true;
+  }
+}
+navigationToggle.addEventListener("click",()=>setNavigation(navigation.hidden));
+navigation.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&narrowViewport.matches&&!navigation.hidden){
+    event.preventDefault();setNavigation(false);navigationToggle.focus();
+  }
+});
+navigationToggle.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&narrowViewport.matches&&!navigation.hidden){
+    event.preventDefault();setNavigation(false);
+  }
+});
+navigation.querySelectorAll('a[href^="#"]').forEach(link=>{
+  link.addEventListener("click",event=>{
+    if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const target=el(link.getAttribute("href").slice(1));
+    if(!target)return;
+    // Preserve native fragment navigation. Move focus to the destination rather
+    // than leaving it inside a hidden menu after selecting a mobile link.
+    if(narrowViewport.matches)setNavigation(false);
+    requestAnimationFrame(()=>{
+      const heading=target.id==="overview"?target:(target.querySelector("h2")||target);
+      heading.tabIndex=-1;
+      heading.focus({preventScroll:true});
+      target.scrollIntoView({block:"start"});
+    });
+  });
+});
+narrowViewport.addEventListener("change",syncNavigation);
+syncNavigation();
 let refreshQueue=Promise.resolve();
 function refresh(){
   refreshQueue=refreshQueue.then(loadWorkspace).finally(()=>{el("refresh").disabled=false;});

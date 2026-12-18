@@ -52,3 +52,5 @@ The reference quality gate is not a production release process. The proposed nex
 - [Raw Windows quality report](../evidence/phase19-windows-quality-results.json)
 
 **Phase 20 follow-up:** the second hosted quality job did not start due to a GitHub account billing/spending-limit condition, as reported by the Actions UI. [Diagnosis](../evidence/phase20-hosted-ci-diagnosis.md).
+
+**Supplemental release update:** the minimum Python suite size is now 89 after the end-user computing usability enhancement; the Phase 19 table describes the original 86-test baseline. See [new verification](../evidence/euc-usability-verification.md).

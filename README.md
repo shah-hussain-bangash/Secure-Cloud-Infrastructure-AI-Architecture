@@ -24,6 +24,10 @@
 
 A bounded sequential local rehearsal processed 30 fictional cases, 36 draft revisions and 21 illustrative case decisions. **9/9 reconciliation checks passed**, including aggregate text exclusion and disposable database reopen. [Workload report](docs/47-Synthetic-Governance-Workload-Pilot.md) · [Raw results](evidence/governance-workload-rehearsal.json). No company pilot, actual business outcomes or production capacity is claimed.
 
+### Latest end-user computing usability enhancement
+
+Compact mobile navigation, synchronized expanded state, keyboard Escape and destination focus. **89/89 Python tests and 6/6 local quality criteria passed** in Linux. [Implementation](docs/48-End-User-Computing-Usability.md) · [Verification](evidence/euc-usability-verification.md). Actual browser acceptance is tracked separately. Earlier Phase 19 results and the recruiter PDF describe their historical 86-test snapshot.
+
 ## Historical local reference validation (Phase 14)
 
 **14/14 reference milestones documented** · **71/71 automated tests** · **16/16 integrated checks** · **58/58 fixed scenarios** · **330 local API samples**. All eleven API payloads matched after disposable recovery. Production release is not approved. Phase 16 extends this evidence with **12/12 sampled real-browser checks passed**; external integrations and comprehensive acceptance remain outstanding.
