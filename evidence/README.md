@@ -68,3 +68,9 @@ The evidence below is synthetic local engineering verification. It does not demo
 | [Consolidated portfolio Windows follow-up](portfolio-consolidation-windows-verification.md) | Owner-reported 163 tests and startup |
 
 [Reproducible verification runner](../scripts/verify_local.py) and [test suite](../tests/). [Verified Windows overview screenshot](screenshots/01-overview.png) is an actual browser rendering of generated data. Five other attempted anchored views rendered blank or incomplete and were not published. The subsequent Phase 16 interaction-driven capture produced seven populated views and passed 12/12 sampled checks; comprehensive acceptance remains pending. Use only fictional data when creating future screenshots.
+
+## Current visual verification — 18 December 2026
+
+- [Current Windows Edge capture findings](current-visual-verification.md): two populated desktop frames; two narrow frames exhibit clipping.
+- [Capture manifest](current-visual-capture-manifest.json): dimensions, provenance and visual observations.
+- [Capture runner](../scripts/capture_current_portfolio.py). No new interaction or mobile acceptance.

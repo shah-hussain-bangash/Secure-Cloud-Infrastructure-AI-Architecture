@@ -24,3 +24,11 @@ Actual Windows Microsoft Edge renders using generated records in isolated local 
 ![Actual Phase 18 architecture governance register](09-architecture-governance.png)
 
 [Phase 18 browser results](../phase18-browser-results.json)
+
+## Current visual portfolio (18 December 2026)
+
+![Current desktop sign-in demo](current/signin-desktop.jpg)
+
+![Current desktop overview](current/overview-desktop.jpg)
+
+[Narrow sign-in diagnostic](current/signin-narrow.jpg) · [Narrow overview diagnostic](current/overview-narrow.jpg). Both have right-edge clipping; no mobile acceptance. [Findings](../current-visual-verification.md).

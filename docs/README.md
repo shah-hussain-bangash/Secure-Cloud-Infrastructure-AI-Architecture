@@ -82,3 +82,6 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [57. Enterprise FinOps and cloud cost governance](57-Enterprise-FinOps-and-Cloud-Cost-Governance.md)
 - [58. Consolidated architecture portfolio and demonstration](58-Consolidated-Architecture-Portfolio-and-Demo.md)
 - [Evidence index](../evidence/README.md)
+
+- [59. Current visual verification and architecture portfolio](59-Current-Visual-Verification-and-Portfolio.md)
+- [Current printable portfolio](SecureCloud-AI-Enterprise-Portfolio-2026-12-18.pdf)

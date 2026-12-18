@@ -10,6 +10,16 @@
 
 **11 conceptual domains · 27 architecture requirements · 20 local report requests verified · 163/163 local Python tests passed.** Previous FinOps release: [158/158 owner-reported Windows tests](evidence/finops-windows-verification.md). The consolidated overview links existing service, GRC, cloud, AI, data and executive views without adding external integration. [Guided recruiter demonstration and capability matrix](docs/58-Consolidated-Architecture-Portfolio-and-Demo.md) · [Current verification](evidence/portfolio-consolidation-verification.md). New browser acceptance and production approval remain pending.
 
+### Current visual portfolio — 18 December 2026
+
+[SecureCloud-AI-Enterprise-Portfolio-2026-12-18.pdf](docs/SecureCloud-AI-Enterprise-Portfolio-2026-12-18.pdf) · [Desktop visual verification and diagnostic narrow captures](evidence/current-visual-verification.md) · [Role competency mapping](docs/59-Current-Visual-Verification-and-Portfolio.md) · [163/163 owner-reported Windows tests](evidence/portfolio-consolidation-windows-verification.md).
+
+![Current SecureCloud AI overview, actual Windows Edge capture with generated records](evidence/screenshots/current/overview-desktop.jpg)
+
+![Current SecureCloud AI visual demo sign-in, actual Windows Edge capture](evidence/screenshots/current/signin-desktop.jpg)
+
+Both desktop captures show populated content. Narrow headless samples clip at the right edge; mobile-device verification, interactions, accessibility and production acceptance remain pending.
+
 ## Historical local portfolio handover (Phase 20)
 
 **20-phase local portfolio roadmap documented. 86/86 tests on each of Linux and Windows, 16/16 integrated checks, 58/58 fixed generated scenarios, 6/6 local quality criteria, 720 sequential API samples across the two environments, 18 sampled browser checks across two verified suites and nine actual screenshots.** Hosted CI is blocked: GitHub reports that the job did not start due to an account payment or spending-limit condition. Production release is not approved.

@@ -1,0 +1,78 @@
+{
+  "classification": "synthetic",
+  "date": "2026-12-18",
+  "application_commit": "79f2eee6ccca9ff36307501fa1885f7438bddacf",
+  "capture_commit": "8eb293f980a2d1635024a13abac9870b99083314",
+  "browser": "msedge.exe",
+  "scope": "Headless screenshot samples only; no device emulation, interaction, accessibility or production acceptance.",
+  "captures": [
+    {
+      "file": "screenshots/current/signin-desktop.jpg",
+      "page": "/signin.html",
+      "requested_window": [
+        1440,
+        1000
+      ],
+      "original_png_dimensions": [
+        1440,
+        1000
+      ],
+      "published_jpeg_dimensions": [
+        1440,
+        1000
+      ],
+      "visual_observation": "populated"
+    },
+    {
+      "file": "screenshots/current/overview-desktop.jpg",
+      "page": "/",
+      "requested_window": [
+        1440,
+        1000
+      ],
+      "original_png_dimensions": [
+        1440,
+        1000
+      ],
+      "published_jpeg_dimensions": [
+        1440,
+        1000
+      ],
+      "visual_observation": "populated"
+    },
+    {
+      "file": "screenshots/current/signin-narrow.jpg",
+      "page": "/signin.html",
+      "requested_window": [
+        390,
+        844
+      ],
+      "original_png_dimensions": [
+        390,
+        844
+      ],
+      "published_jpeg_dimensions": [
+        390,
+        844
+      ],
+      "visual_observation": "right-edge-clipping"
+    },
+    {
+      "file": "screenshots/current/overview-narrow.jpg",
+      "page": "/",
+      "requested_window": [
+        390,
+        844
+      ],
+      "original_png_dimensions": [
+        390,
+        844
+      ],
+      "published_jpeg_dimensions": [
+        390,
+        844
+      ],
+      "visual_observation": "right-edge-clipping"
+    }
+  ]
+}
