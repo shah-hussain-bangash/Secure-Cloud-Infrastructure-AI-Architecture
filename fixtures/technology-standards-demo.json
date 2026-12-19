@@ -1,0 +1,16 @@
+{
+  "classification": "hypothetical_technology_governance_only",
+  "standards": [
+    {"id":"STD-DEMO-01","title":"Modular application reference","category":"Application","lifecycle":"maintain","decision":"ADR-P17-01","requirement_ids":["ENT-01","OPS-01"],"review_gate":"G2","review_owner":"Application architecture","criteria":"Maintain a modular boundary until representative workload evidence supports change.","debt_impact":2,"debt_effort":2,"exception_requested":false},
+    {"id":"STD-DEMO-02","title":"Relational data target review","category":"Data","lifecycle":"modernize","decision":"ADR-P17-02","requirement_ids":["DAT-02","DAT-03","DAT-04"],"review_gate":"G4","review_owner":"Data architecture","criteria":"Review data portability, retention and representative recovery evidence.","debt_impact":3,"debt_effort":3,"exception_requested":true},
+    {"id":"STD-DEMO-03","title":"Provider-neutral evidence contract","category":"Cloud","lifecycle":"maintain","decision":"ADR-P17-03","requirement_ids":["CLD-01","CLD-02","CLD-03"],"review_gate":"G4","review_owner":"Cloud architecture","criteria":"Validate approved scope and common data ownership before provider evaluation.","debt_impact":2,"debt_effort":2,"exception_requested":false},
+    {"id":"STD-DEMO-04","title":"Enterprise-managed identity design","category":"Identity","lifecycle":"evaluate","decision":"ADR-P17-04","requirement_ids":["IAM-01","IAM-02","CYB-03"],"review_gate":"G4","review_owner":"Identity governance","criteria":"Review accountable ownership and independent design acceptance.","debt_impact":3,"debt_effort":3,"exception_requested":false},
+    {"id":"STD-DEMO-05","title":"Aggregate facilities assurance","category":"Physical security","lifecycle":"maintain","decision":"ADR-P17-05","requirement_ids":["PHY-01","PHY-02"],"review_gate":"G1","review_owner":"Facilities governance","criteria":"Review permitted aggregate metadata scope and retention.","debt_impact":2,"debt_effort":1,"exception_requested":false},
+    {"id":"STD-DEMO-06","title":"Advisory AI and human review","category":"AI","lifecycle":"evaluate","decision":"ADR-P17-07","requirement_ids":["AI-01","AI-02","AI-03"],"review_gate":"G4","review_owner":"AI assurance","criteria":"Agree independent evaluation criteria and preserve advisory-only scope.","debt_impact":3,"debt_effort":2,"exception_requested":false},
+    {"id":"STD-DEMO-07","title":"Unstructured report export alternative","category":"Reporting","lifecycle":"retire_proposal","decision":"ADR-P17-08","requirement_ids":["DAT-01","GOV-02"],"review_gate":"G5","review_owner":"Reporting governance","criteria":"Review the hypothetical alternative before any retirement decision; no deployed component is identified.","debt_impact":1,"debt_effort":1,"exception_requested":true}
+  ],
+  "approved_standards": false,
+  "approved_exceptions": false,
+  "modernization_authorized": false,
+  "production_approved": false
+}

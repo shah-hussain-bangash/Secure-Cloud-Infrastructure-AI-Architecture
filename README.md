@@ -8,7 +8,7 @@
 
 ## Current enterprise portfolio overview
 
-**11 conceptual domains · 27 architecture requirements · 190/190 latest local Linux and owner-reported Windows tests.** The earlier consolidated release verified 20 local GET report requests and 163/163 tests. Previous FinOps release: [158/158 owner-reported Windows tests](evidence/finops-windows-verification.md). The consolidated overview links existing service, GRC, cloud, AI, data and executive views without adding external integration. [Guided recruiter demonstration and capability matrix](docs/58-Consolidated-Architecture-Portfolio-and-Demo.md) · [Current verification](evidence/portfolio-consolidation-verification.md). New browser acceptance and production approval remain pending.
+**11 conceptual domains · 27 architecture requirements · 195/195 latest local Linux tests (190/190 owner-reported Windows on prior application revision).** The earlier consolidated release verified 20 local GET report requests and 163/163 tests. Previous FinOps release: [158/158 owner-reported Windows tests](evidence/finops-windows-verification.md). The consolidated overview links existing service, GRC, cloud, AI, data and executive views without adding external integration. [Guided recruiter demonstration and capability matrix](docs/58-Consolidated-Architecture-Portfolio-and-Demo.md) · [Current verification](evidence/portfolio-consolidation-verification.md). New browser acceptance and production approval remain pending.
 
 ### Current visual portfolio — 18 December 2026
 
@@ -47,6 +47,10 @@ Five business objectives, proposed KPI targets, measurement plans, review owners
 ### Enterprise architecture service performance & operational excellence
 
 Four fictional catalog services reconcile illustrative availability, demand/capacity ratios, acknowledgement examples and recovery tabletop references. Unknown inputs remain unknown; proposed improvements and exact threshold comparisons are read-only. **190/190 Linux tests and 24/24 in-process GET reports passed.** [Dashboard documentation](docs/70-Service-Performance-and-Operational-Excellence.md) · [Verification](evidence/service-performance-verification.md). No actual service measurements, SLA compliance, live monitoring or authorized changes. Owner-reported Windows replay passed 190/190 tests and local server startup. **48/48 sampled Windows Edge checks across four measured CSS views passed.** [Browser evidence and captures](evidence/service-performance-browser-verification.md). Physical-device testing and independent acceptance remain pending.
+
+### Enterprise architecture standards & technology lifecycle
+
+Seven hypothetical internal technology review proposals linked to documented ADRs, requirements and review gates; includes lifecycle filtering, proposed debt impact/effort, exception requests and local JSON export. **195/195 Linux tests and 25/25 in-process GET reports passed.** [Dashboard documentation](docs/71-Enterprise-Technology-Standards-and-Lifecycle.md) · [Verification](evidence/technology-standards-verification.md). Windows and browser replay pending. No actual vendor lifecycle data, certification, exception approval or modernization authorization.
 
 ## Historical local portfolio handover (Phase 20)
 

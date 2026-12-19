@@ -20,6 +20,7 @@ from .assessment import load_assessment_report
 from .delivery_plan import load_delivery_report
 from .business_value import load_business_value
 from .service_performance import load_service_performance
+from .technology_standards import load_technology_standards
 from .grc import load_grc_report
 from .continuity import load_continuity_fixture, continuity_report
 from .architecture_governance import load_architecture_catalog, architecture_report
@@ -106,6 +107,7 @@ def create_app(db_path: Path | None = None):
     delivery_plan = load_delivery_report(ROOT / "docs" / "architecture" / "delivery-planning-scenario.json", assessment, finops)
     business_value = load_business_value(ROOT / "fixtures" / "business-value-demo.json", executive, assessment, grc)
     performance = load_service_performance(ROOT / "fixtures" / "service-performance-demo.json", itsm, continuity)
+    standards = load_technology_standards(ROOT / "fixtures" / "technology-standards-demo.json", assessment, ROOT / "docs" / "architecture" / "technology-decisions.md")
     @contextmanager
     def connect():
         db = sqlite3.connect(db_path)
@@ -139,6 +141,10 @@ def create_app(db_path: Path | None = None):
     @app.get("/api/architecture-governance")
     def architecture_governance():
         return architecture_report(architecture_catalog)
+
+    @app.get("/api/technology-standards")
+    def technology_standards_view():
+        return standards
 
     @app.get("/api/service-performance")
     def service_performance_view():

@@ -103,3 +103,4 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [68. Enterprise delivery management dashboard](68-Enterprise-Delivery-Management-Dashboard.md)
 - [69. Enterprise business value and executive decision dashboard](69-Enterprise-Business-Value-and-Executive-Decisions.md)
 - [70. Service performance and operational excellence dashboard](70-Service-Performance-and-Operational-Excellence.md)
+- [71. Enterprise technology standards and lifecycle management](71-Enterprise-Technology-Standards-and-Lifecycle.md)

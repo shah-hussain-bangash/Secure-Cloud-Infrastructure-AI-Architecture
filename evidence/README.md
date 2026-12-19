@@ -114,3 +114,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 - [Local verification](service-performance-verification.md): 190/190 Linux tests, 24/24 in-process GET reports and mock DOM checks. Owner-reported Windows replay passed 190/190 tests; sampled Windows Edge verification passed 48/48 checks; no real service performance or production acceptance.
 - [Browser verification](service-performance-browser-verification.md) · [Raw results](service-performance-browser-results.json) · [Actual screenshots](service-performance-browser-verification.md#actual-screenshots).
+
+## Technology standards dashboard
+
+- [Local verification](technology-standards-verification.md): 195/195 Linux tests, 25/25 in-process GET reports and mock DOM checks; Windows and browser replay pending.

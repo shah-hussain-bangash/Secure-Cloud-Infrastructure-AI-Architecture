@@ -9,7 +9,7 @@
   <nav id="workspace-navigation" aria-label="Workspace">
     <div class="nav-group"><span>Workspace</span><a href="#overview" aria-current="location">Overview</a><a href="#domains">Infrastructure domains</a><a href="#service-lifecycle">Service lifecycle</a><a href="#itsm">Service management</a><a href="#service-performance">Service performance</a><a href="#continuity">Continuity planning</a><a href="#cloud">Multi-cloud planning</a><a href="#finops">FinOps planning</a><a href="#connectors">Cloud connector lab</a><a href="#inventory">Evidence inventory</a></div>
     <div class="nav-group"><span>Review &amp; assurance</span><a href="#cases">Case review</a><a href="#assistant">Evidence assistant</a><a href="#evaluation">Evaluation</a><a href="#ai-governance">AI governance</a><a href="#data-governance">Data governance</a></div>
-    <div class="nav-group"><span>Governance</span><a href="#executive-plan">Executive planning</a><a href="#architecture-map">Architecture map</a><a href="#architecture">Architecture governance</a><a href="#assessment">Architecture assessment</a><a href="#delivery-plan">Delivery management</a><a href="#business-value">Business value</a><a href="#identity">Identity policy lab</a><a href="#grc">GRC dashboard</a><a href="#risks">Risk register</a><a href="#controls">Governance controls</a><a href="#reports">Reports</a><a href="#history">Demo history</a></div>
+    <div class="nav-group"><span>Governance</span><a href="#executive-plan">Executive planning</a><a href="#architecture-map">Architecture map</a><a href="#architecture">Architecture governance</a><a href="#technology-standards">Technology standards</a><a href="#assessment">Architecture assessment</a><a href="#delivery-plan">Delivery management</a><a href="#business-value">Business value</a><a href="#identity">Identity policy lab</a><a href="#grc">GRC dashboard</a><a href="#risks">Risk register</a><a href="#controls">Governance controls</a><a href="#reports">Reports</a><a href="#history">Demo history</a></div>
   </nav>
   <div class="aside-note"><span class="workspace-dot"></span> Local synthetic workspace<br><small>No connected infrastructure</small></div>
 </aside>
@@ -146,6 +146,17 @@
   <p id="architecture-count" role="status"></p>
   <h3>Delivery acceptance gates</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Architecture release gates"><table><thead><tr><th scope="col">Gate</th><th scope="col">Proposed owner</th><th scope="col">Status</th><th scope="col">Evidence or decision</th></tr></thead><tbody id="architecture-gates"></tbody></table></div>
+</section>
+<section id="technology-standards" class="panel">
+  <div class="panel-head"><div><h2>Architecture standards &amp; technology lifecycle</h2><p>Review fictional technology selection criteria, lifecycle directions and proposed exceptions.</p></div><button id="standards-export" type="button" class="secondary" disabled>Export review catalog</button></div>
+  <p id="standards-scope" role="status">Waiting for hypothetical standards data.</p>
+  <div id="standards-summary" class="report-grid assessment-summary"></div>
+  <h3>Review catalog</h3>
+  <p id="standards-debt-scope"></p>
+  <div class="filters"><div><label for="standards-filter">Lifecycle direction</label><select id="standards-filter"><option value="">All proposals</option><option value="maintain">Maintain</option><option value="modernize">Modernize</option><option value="evaluate">Evaluate</option><option value="retire_proposal">Retirement proposal</option></select></div></div>
+  <p id="standards-count" role="status"></p>
+  <div id="standards-cards" class="assessment-gates"></div>
+  <p><a href="#assessment" class="text-link">Acceptance assessment</a> · <a href="#delivery-plan" class="text-link">Review roadmap</a></p>
 </section>
 <section id="assessment" class="panel assessment-panel">
   <div class="panel-head"><div><h2>Architecture acceptance assessment</h2><p>Review the proposed owners, evidence references and outstanding acceptance decisions.</p></div><button id="assessment-export" type="button" class="secondary" disabled>Export assessment</button></div>
