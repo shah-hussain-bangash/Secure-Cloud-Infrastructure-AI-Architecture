@@ -8,6 +8,8 @@
 
 ## Recruiter and architecture reviewer start here
 
+**Independent review and evidence preparation:** [Reviewer checklist and consented fictional-task study protocol](docs/73-Independent-Review-and-Real-World-Evidence-Preparation.md) · [Blank observation template](docs/architecture/evaluation-observation-template.csv) · [Independent review issue #1](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/issues/1). Reviewer appointment, consent and actual observations are pending; no new runtime or business results claimed.
+
 **[Latest enterprise architecture portfolio and demo guide](docs/72-Enterprise-Architecture-Portfolio-Consolidation.md)** · [27-requirement capability and evidence reconciliation](evidence/enterprise-portfolio-consolidation-2026-12-19.json)
 
 The consolidated guide covers 11 domains, a seven-minute demonstration, role competency mapping and six review gates. Latest recorded evidence: **195/195 Linux and Windows tests; 25/25 local report GETs; 48/48 sampled Edge checks**. The document-only update reconciled 39 selected source artifacts and passed 10/10 consistency checks. Independent review, hosted CI, enterprise evaluation and production approval are not established.
