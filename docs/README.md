@@ -107,3 +107,4 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [72. Enterprise architecture portfolio — recruiter and reviewer entry point](72-Enterprise-Architecture-Portfolio-Consolidation.md)
 - [73. Independent review and real-world evidence preparation](73-Independent-Review-and-Real-World-Evidence-Preparation.md) · [Blank observation CSV](architecture/evaluation-observation-template.csv)
 - [74. Facilitator and evaluation session pack](74-Facilitator-and-Evaluation-Session-Pack.md) · [Task cards](evaluation/participant-task-cards.md) · [Fictional reference tables](evaluation/fictional-reference-tables.md)
+- [75. Offline evaluation analysis and reporting](75-Offline-Evaluation-Analysis-and-Reporting.md)
