@@ -139,8 +139,12 @@ class Handler(SimpleHTTPRequestHandler):
 
 def run():
     global CLIENT, LAB_TOKEN, LAB_ADMIN_TOKEN
-    application='--application' in sys.argv or '--bearer' in sys.argv
+    application='--application' in sys.argv or '--bearer' in sys.argv or '--accessibility' in sys.argv
+    if '--accessibility' in sys.argv and '--bearer' in sys.argv:
+        raise ValueError('The accessibility fixture runner does not cover bearer mode')
     output=ROOT/'evidence'/('recovery-ui-bearer' if '--bearer' in sys.argv else 'recovery-ui') if '--recovery' in sys.argv else ROOT/'evidence'/('implementation-ui-bearer' if '--bearer' in sys.argv else 'implementation-ui' if '--implementation' in sys.argv else 'roadmap-ui-integrated' if application else 'roadmap-ui')
+    if '--accessibility' in sys.argv:
+        output=ROOT/'evidence'/'accessibility-ui'
     output.mkdir(parents=True,exist_ok=True)
     browser=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe')
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(ROOT/'securecloud'/'static')))
@@ -165,6 +169,9 @@ def run():
                     LAB_TOKEN=jwt.encode({'sub':'generated-browser-analyst','roles':['analyst'],'iss':settings.issuer,'aud':settings.audience,'iat':now,'exp':now+timedelta(minutes=10)},key,algorithm='RS256')
                     LAB_ADMIN_TOKEN=jwt.encode({'sub':'generated-browser-admin','roles':['admin'],'iss':settings.issuer,'aud':settings.audience,'iat':now,'exp':now+timedelta(minutes=10)},key,algorithm='RS256')
                 CLIENT=TestClient(create_app(Path(temp)/'probe.sqlite',access_settings=settings))
+                if '--accessibility' in sys.argv:
+                    case=CLIENT.post('/api/cases',json={'event_id':'EVT-DEMO-02','note':'Generated accessibility fixture'}).json()['id']
+                    CLIENT.post(f'/api/cases/{case}/drafts')
             for width in [1440,768,390,320]:
                 process=subprocess.run([str(browser),'--headless=new','--disable-gpu','--in-process-gpu','--no-sandbox','--no-first-run','--disable-background-networking',f'--user-data-dir={temp}/{width}','--window-size=1600,1000','--force-device-scale-factor=1','--virtual-time-budget=10000',f'--screenshot={output / (str(width)+".png")}',f'http://127.0.0.1:{server.server_port}/probe/{width}'],capture_output=True,timeout=45)
                 if process.returncode or width not in RESULTS:
@@ -179,5 +186,7 @@ def run():
     return all(r['passed'] for r in RESULTS.values())
 
 if __name__=='__main__':
+    if '--accessibility' in sys.argv:
+        PROBE=(ROOT/'scripts'/'accessibility_probe.js').read_text(encoding='utf-8')
     raise SystemExit(0 if run() else 1)
 

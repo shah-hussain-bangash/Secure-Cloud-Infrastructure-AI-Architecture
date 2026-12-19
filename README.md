@@ -8,6 +8,9 @@
 
 ## Recruiter and architecture reviewer start here
 
+**Accessibility baseline and focus refinement:** [Scope, findings and verification](docs/81-Accessibility-Baseline-and-Focus-Refinement.md). Corrected the shared focus-ring contrast on light and dark surfaces and added an explicit seven-area manual review checklist. **52/52 bounded automated categories passed** across four CSS widths; **239/239 Windows tests passed**. This is custom local checking, not WCAG conformance or screen-reader/device acceptance.
+
+
 **Local recovery verification:** [Dashboard and execution guide](docs/79-Local-Recovery-Workspace.md) � [Recorded acceptance](evidence/recovery-workspace-verification.md). Disposable SQLite snapshot/restore now compares all seven workflow tables, including authorship and reviewer attribution, plus schema and sequence state. **239/239 Windows tests and all six local quality criteria passed.** The active workspace is opened read-only. PostgreSQL recovery, retained operational backups and production acceptance remain pending.
 
 
