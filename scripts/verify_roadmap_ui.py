@@ -105,6 +105,33 @@ frame.addEventListener('load',async()=>{
   check('implementation_geometry',overflow.length===0&&d.documentElement.scrollWidth<=client+1);
   el('observation-clear').click();check('clear_private_analysis',el('observation-result').textContent===''&&el('observation-export').disabled);
  }
+ if(WORKFLOW_AUDIT){
+  for(let i=0;i<100&&el('audit-export').disabled;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  const initial=(await (await w.securecloudRequest('/api/workflow-audit')).json());
+  check('audit_initial_page',initial.pagination.total===27&&el('audit-rows').children.length===25&&!el('audit-next').disabled);
+  check('audit_no_free_text_or_subjects',!el('workflow-audit').textContent.includes('PRIVATE-AUDIT-NOTE')&&!JSON.stringify(initial).includes('generated-browser'));
+  el('audit-next').click();for(let i=0;i<100&&!el('audit-status').textContent.startsWith('2 records');i++)await new Promise(resolve=>setTimeout(resolve,50));
+  check('audit_next_page',el('audit-rows').children.length===2&&!el('audit-prev').disabled&&el('audit-next').disabled);
+  el('audit-prev').click();for(let i=0;i<100&&!el('audit-status').textContent.startsWith('25 records');i++)await new Promise(resolve=>setTimeout(resolve,50));
+  check('audit_previous_page',el('audit-rows').children.length===25&&el('audit-prev').disabled);
+  const draft=(await (await w.securecloudRequest('/api/workflow-audit?kind=draft_created')).json()).records[0];
+  el('audit-kind').value='draft_created';el('audit-case').value=draft.case_id;el('audit-form').requestSubmit();
+  for(let i=0;i<100&&!el('audit-status').textContent.startsWith('1 records');i++)await new Promise(resolve=>setTimeout(resolve,50));
+  check('audit_combined_filters',el('audit-rows').children.length===1&&el('audit-rows').textContent.includes(draft.case_id));
+  exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('audit-export').click();w.HTMLAnchorElement.prototype.click=originalClick;
+  const auditPage=exported?JSON.parse(await exported.text()):{};
+  check('audit_page_export',auditPage.pagination?.returned===1&&auditPage.filters?.case_id===draft.case_id&&auditPage.free_text_included===false&&auditPage.human_identity_established===false);
+  check('audit_export_scope_explicit',el('audit-feedback').textContent.includes('not a complete or immutable audit log'));
+  const originalAuditRequest=w.securecloudRequest;
+  w.securecloudRequest=(path,options)=>path.startsWith('/api/workflow-audit?')?Promise.reject(new Error('Generated audit outage')):originalAuditRequest(path,options);
+  el('audit-reset').click();for(let i=0;i<100&&!el('audit-rows').textContent.includes('unavailable');i++)await new Promise(resolve=>setTimeout(resolve,50));
+  check('audit_failure_clears_stale_export',el('audit-export').disabled&&el('audit-prev').disabled&&el('audit-next').disabled&&el('audit-rows').textContent.includes('unavailable'));
+  w.securecloudRequest=originalAuditRequest;el('audit-reset').click();for(let i=0;i<100&&el('audit-export').disabled;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  check('audit_retry_and_reset',!el('audit-export').disabled&&el('audit-case').value===''&&el('audit-kind').value==='');
+  el('workflow-audit').scrollIntoView();
+  const auditOverflow=Array.from(d.querySelectorAll('#workflow-audit,#audit-kind,#audit-case,#audit-limit,#audit-export')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>client+1);});
+  check('audit_geometry',auditOverflow.length===0&&d.documentElement.scrollWidth<=client+1);
+ }
  if(RECOVERY){
   const before=await (await w.securecloudRequest('/api/cases')).json();
   if(BEARER_MODE){
@@ -173,7 +200,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/probe/'):
             width=int(self.path.rsplit('/',1)[1])
-            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('REVIEW_PACKAGE','true' if '--review-package' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('WORKSPACE_MODE','true' if '--workspace-bound' in sys.argv else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN))
+            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('REVIEW_PACKAGE','true' if '--review-package' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('WORKSPACE_MODE','true' if '--workspace-bound' in sys.argv else 'false').replace('WORKFLOW_AUDIT','true' if '--workflow-audit' in sys.argv else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN))
             body=(f'<!doctype html><meta charset="utf-8"><style>body{{margin:0;display:flex;justify-content:center}}iframe{{border:0;flex:none}}</style><iframe title="Dashboard UI check" width="{width}" height="900" src="/"></iframe><script>{script}</script>').encode()
             self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(body)
         elif self.path.startswith('/api/') and CLIENT:
@@ -211,6 +238,8 @@ def run():
         output=ROOT/'evidence'/('environment-ui-bearer' if '--bearer' in sys.argv else 'environment-ui')
     if '--workspace-bound' in sys.argv:
         output=ROOT/'evidence'/'workspace-binding-ui'
+    if '--workflow-audit' in sys.argv:
+        output=ROOT/'evidence'/('workflow-audit-ui-bearer' if '--bearer' in sys.argv else 'workflow-audit-ui')
     output.mkdir(parents=True,exist_ok=True)
     browser=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe')
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(ROOT/'securecloud'/'static')))
@@ -236,6 +265,14 @@ def run():
                     LAB_TOKEN=jwt.encode({'sub':'generated-browser-analyst','roles':['analyst'],'iss':settings.issuer,'aud':settings.audience,'iat':now,'exp':now+timedelta(minutes=10),**workspace_claim},key,algorithm='RS256')
                     LAB_ADMIN_TOKEN=jwt.encode({'sub':'generated-browser-admin','roles':['admin'],'iss':settings.issuer,'aud':settings.audience,'iat':now,'exp':now+timedelta(minutes=10),**workspace_claim},key,algorithm='RS256')
                 CLIENT=TestClient(create_app(Path(temp)/'probe.sqlite',access_settings=settings))
+                if '--workflow-audit' in sys.argv:
+                    seed_headers={'Authorization':'Bearer '+LAB_TOKEN} if LAB_TOKEN else {}
+                    first_case=None
+                    for _ in range(26):
+                        created=CLIENT.post('/api/cases',headers=seed_headers,json={'event_id':'EVT-DEMO-02','note':'PRIVATE-AUDIT-NOTE generated fixture'})
+                        if created.status_code!=201:raise RuntimeError('Audit fixture creation failed')
+                        if first_case is None:first_case=created.json()['id']
+                    if CLIENT.post(f'/api/cases/{first_case}/drafts',headers=seed_headers).status_code!=201:raise RuntimeError('Audit draft fixture failed')
                 if '--accessibility' in sys.argv:
                     case=CLIENT.post('/api/cases',json={'event_id':'EVT-DEMO-02','note':'Generated accessibility fixture'}).json()['id']
                     CLIENT.post(f'/api/cases/{case}/drafts')

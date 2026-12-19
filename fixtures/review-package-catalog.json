@@ -12,6 +12,7 @@
     "docs/84-Runtime-Environment-Dashboard.md",
     "docs/85-Browser-Driven-Keyboard-Verification.md",
     "docs/86-Local-Workspace-Token-and-Database-Binding.md",
+    "docs/87-Local-Workflow-Audit-Projection.md",
     "docs/architecture/current-acceptance-register.json",
     "docs/architecture/delivery-operating-model.md",
     "docs/architecture/delivery-planning-scenario.json",
@@ -124,7 +125,9 @@
     "securecloud/static/signin.html",
     "securecloud/static/signin.js",
     "securecloud/static/style.css",
+    "securecloud/static/workflow-audit.js",
     "securecloud/technology_standards.py",
+    "securecloud/workflow_audit.py",
     "tests/test_accessible_navigation.py",
     "tests/test_architecture_map.py",
     "tests/test_assessment.py",
@@ -158,6 +161,7 @@
     "tests/test_service_lifecycle_dashboard.py",
     "tests/test_service_performance.py",
     "tests/test_technology_standards.py",
+    "tests/test_workflow_audit.py",
     "tests/test_workspace_binding.py"
   ]
 }

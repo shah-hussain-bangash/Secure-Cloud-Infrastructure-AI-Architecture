@@ -29,7 +29,7 @@ from .continuity import load_continuity_fixture, continuity_report
 from .architecture_governance import load_architecture_catalog, architecture_report
 from scripts.rehearse_service_lifecycle import summarize as summarize_service_lifecycle
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Query
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.exceptions import RequestValidationError
 from .access import AccessSettings, authorize, verify_access, independent_reviewer
@@ -37,6 +37,7 @@ from .persistence import Database
 from .implementation import implementation_report
 from .recovery import rehearse_recovery, RecoveryError
 from .review_package import describe_package, build_package, PackageError, SnapshotChanged
+from .workflow_audit import workflow_audit
 from scripts.analyze_evaluation import read_observations, summarize as summarize_observations, ObservationError
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -165,6 +166,8 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error):
+        if request.url.path == "/api/workflow-audit":
+            return JSONResponse({"detail": "Use a generated CASE-DEMO identifier, supported action type, limit 1-100 and offset 0-10000"}, status_code=422)
         if request.url.path == "/api/evaluation-analysis":
             return JSONResponse({"detail": "Invalid analysis input; use the nine-column template, at most 65536 characters and 1–1000 planned participants"}, status_code=422)
         from fastapi.exception_handlers import request_validation_exception_handler
@@ -200,6 +203,16 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
     @app.get("/api/implementation-status")
     def implementation_status():
         return implementation_report(access.mode, database.kind, allow_external, workspace_bound=workspace_bound)
+
+    @app.get("/api/workflow-audit")
+    def workflow_audit_report(kind: Literal["case_created", "draft_created", "draft_reviewed", "case_reviewed"] | None = None,
+                              case_id: str | None = Query(default=None, min_length=18, max_length=18, pattern=r"^CASE-DEMO-[0-9A-Fa-f]{8}$"),
+                              limit: int = Query(default=25, ge=1, le=100),
+                              offset: int = Query(default=0, ge=0, le=10000)):
+        try:
+            return workflow_audit(database, kind=kind, case_id=case_id.upper() if case_id else None, limit=limit, offset=offset)
+        except NotImplementedError as error:
+            raise HTTPException(501, str(error)) from None
 
     @app.get("/api/recovery/status")
     def recovery_status(request: Request):

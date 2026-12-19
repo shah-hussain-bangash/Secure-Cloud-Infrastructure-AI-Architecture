@@ -8,6 +8,8 @@
 
 ## Recruiter and architecture reviewer start here
 
+**Recorded workflow actions:** [Read-only projection and private page export](docs/87-Local-Workflow-Audit-Projection.md). Filter persisted case/draft/review records, inspect stored-attribution flags and export a clearly bounded page. Notes, draft text, rationale and subject IDs are omitted; this is not an immutable security ledger.
+
 **Local workspace boundary:** [Token claims, persistent database binding and limits](docs/86-Local-Workspace-Token-and-Database-Binding.md). Optional bearer mode requires the configured workspace claim and prevents a bound SQLite database from reopening under another workspace or unbound mode. One workspace per deployment; enterprise tenant lifecycle remains pending.
 
 **Browser-driven keyboard replay:** [Paths, reproduction and limits](docs/85-Browser-Driven-Keyboard-Verification.md). 104/104 automated assertions passed across four CSS widths using browser keyboard input. Manual keyboard, screen-reader and device acceptance remain pending.
