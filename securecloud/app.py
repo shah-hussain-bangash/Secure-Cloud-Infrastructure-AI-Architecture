@@ -30,12 +30,13 @@ from .architecture_governance import load_architecture_catalog, architecture_rep
 from scripts.rehearse_service_lifecycle import summarize as summarize_service_lifecycle
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.exceptions import RequestValidationError
 from .access import AccessSettings, authorize, verify_access, independent_reviewer
 from .persistence import Database
 from .implementation import implementation_report
 from .recovery import rehearse_recovery, RecoveryError
+from .review_package import describe_package, build_package, PackageError, SnapshotChanged
 from scripts.analyze_evaluation import read_observations, summarize as summarize_observations, ObservationError
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -69,6 +70,10 @@ class ObservationInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     csv_text: str = Field(max_length=65536)
     planned_participants: int = Field(default=3, ge=1, le=1000, strict=True)
+
+class ReviewPackageInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_content_id: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 def load_fixture():
     dataset = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -155,7 +160,7 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
             subject TEXT NOT NULL, at TEXT NOT NULL,
             PRIMARY KEY(case_id, kind, revision));
         """)
-    app = FastAPI(title="SecureCloud AI - Synthetic local demo", version="0.20.0")
+    app = FastAPI(title="SecureCloud AI - Synthetic local demo", version="0.21.0")
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error):
@@ -201,6 +206,27 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
                 "can_rehearse": principal is None or "admin" in principal.roles,
                 "last_rehearsal": latest_recovery,
                 "note": "Temporary copies only. The active workspace is opened read-only; no active restore or downloadable backup."}
+
+    @app.get("/api/review-package/status")
+    def review_package_status(request: Request):
+        principal = request.state.principal
+        allowed = principal is None or bool(principal.roles & {"reviewer", "admin"})
+        try:
+            return {**describe_package(ROOT), "can_download": allowed}
+        except PackageError as error:
+            return {"available": False, "can_download": False, "independent_review": "not_assessed", "note": str(error)}
+
+    @app.post("/api/review-package")
+    def review_package_download(body: ReviewPackageInput):
+        try:
+            package = build_package(ROOT, body.expected_content_id)
+        except SnapshotChanged as error:
+            raise HTTPException(409, str(error)) from None
+        except PackageError as error:
+            raise HTTPException(422, str(error)) from None
+        return Response(package.data, media_type="application/zip", headers={
+            "Content-Disposition": f'attachment; filename="securecloud-review-{package.content_id[:12]}.zip"',
+            "X-Review-Content-ID": package.content_id})
 
     @app.post("/api/recovery/rehearse")
     def recovery_rehearsal():

@@ -1,0 +1,179 @@
+{
+  "classification": "synthetic",
+  "recorded_utc": "2026-12-19T07:07:39.756799+00:00",
+  "platform": "Windows",
+  "python": "3.14.8",
+  "tests": {
+    "run": 252,
+    "successful": true,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "integrated_release": {
+    "classification": "synthetic",
+    "scope": "Temporary generated records, in-process sequential TestClient requests, no external connection.",
+    "python": "3.14.8",
+    "platform": "Windows",
+    "fastapi": "0.163.1",
+    "sqlite": "3.50.4",
+    "checks": {
+      "portal_and_static_assets_available": true,
+      "generated_inventory_expected": true,
+      "cloud_planning_reconciles": true,
+      "governed_draft_and_revision": true,
+      "superseded_revision_not_reviewable": true,
+      "exact_revision_review": true,
+      "draft_review_does_not_approve_case": true,
+      "aggregate_counts_match": true,
+      "aggregate_excludes_fictional_free_text": true,
+      "revision_history_retained": true,
+      "identity_limitation_visible": true,
+      "all_get_api_contracts_available": true,
+      "all_api_payloads_match_after_restore": true,
+      "restored_sqlite_integrity": true,
+      "portable_migration_checks": true,
+      "all_fixed_scenarios_match": true
+    },
+    "scenario_counts": {
+      "legacy_assistant": {
+        "passed": 10,
+        "total": 10
+      },
+      "identity_policy": {
+        "passed": 18,
+        "total": 18
+      },
+      "governed_response": {
+        "passed": 16,
+        "total": 16
+      },
+      "cloud_connector": {
+        "passed": 14,
+        "total": 14
+      }
+    },
+    "performance": {
+      "method": "30 sequential warm samples per GET API; wall-clock with response parsing, nearest-rank p95",
+      "results": [
+        {
+          "endpoint": "/api/health",
+          "samples": 30,
+          "median_ms": 3.421,
+          "p95_ms": 8.407
+        },
+        {
+          "endpoint": "/api/inventory",
+          "samples": 30,
+          "median_ms": 3.291,
+          "p95_ms": 17.931
+        },
+        {
+          "endpoint": "/api/workspace",
+          "samples": 30,
+          "median_ms": 4.367,
+          "p95_ms": 5.512
+        },
+        {
+          "endpoint": "/api/cloud",
+          "samples": 30,
+          "median_ms": 4.414,
+          "p95_ms": 5.314
+        },
+        {
+          "endpoint": "/api/cloud-connectors",
+          "samples": 30,
+          "median_ms": 3.929,
+          "p95_ms": 5.248
+        },
+        {
+          "endpoint": "/api/cases",
+          "samples": 30,
+          "median_ms": 3.502,
+          "p95_ms": 4.447
+        },
+        {
+          "endpoint": "/api/drafts",
+          "samples": 30,
+          "median_ms": 3.906,
+          "p95_ms": 4.373
+        },
+        {
+          "endpoint": "/api/report",
+          "samples": 30,
+          "median_ms": 4.543,
+          "p95_ms": 4.934
+        },
+        {
+          "endpoint": "/api/evaluation",
+          "samples": 30,
+          "median_ms": 3.64,
+          "p95_ms": 4.427
+        },
+        {
+          "endpoint": "/api/identity",
+          "samples": 30,
+          "median_ms": 3.425,
+          "p95_ms": 4.712
+        },
+        {
+          "endpoint": "/api/ai-governance",
+          "samples": 30,
+          "median_ms": 3.364,
+          "p95_ms": 4.173
+        },
+        {
+          "endpoint": "/api/architecture-governance",
+          "samples": 30,
+          "median_ms": 3.446,
+          "p95_ms": 4.478
+        }
+      ],
+      "sample_count": 360,
+      "highest_p95_ms": 17.931
+    },
+    "recovery": {
+      "backup_ms": 12.588,
+      "restore_and_compare_ms": 90.292,
+      "snapshot_bytes": 61440,
+      "payloads_equal": true,
+      "integrity": "ok"
+    },
+    "migration": {
+      "counts": {
+        "demo_case": 3,
+        "demo_history": 5,
+        "demo_draft": 4,
+        "demo_draft_decision": 2
+      },
+      "checks": {
+        "migration_records_equal": true,
+        "migration_integrity_ok": true,
+        "migration_foreign_keys_ok": true,
+        "backup_records_equal": true,
+        "backup_integrity_ok": true,
+        "backup_foreign_keys_ok": true
+      },
+      "postgresql_runtime_verified": false
+    },
+    "release_scope": "local synthetic reference only",
+    "production_ready": false
+  },
+  "integrated_release_error": null,
+  "decision": {
+    "criteria": {
+      "test_suite": true,
+      "integrated_checks": true,
+      "fixed_scenarios": true,
+      "api_measurement_coverage": true,
+      "disposable_recovery": true,
+      "synthetic_scope": true
+    },
+    "local_reference_accepted": true,
+    "production_ready": false,
+    "scope": "Local synthetic reference quality only. No security, compliance, deployment, or business-outcome certification."
+  }
+}
+

@@ -405,3 +405,5 @@ section[id]{scroll-margin-top:24px}
 
 .implementation-accessibility{border-top:1px solid var(--line);margin-top:25px;padding-top:4px}.accessibility-snapshot{border-left:3px solid var(--teal);background:#edf7f8;padding:12px 15px;border-radius:6px}.implementation-accessibility:focus-visible{outline:3px solid #087e82;outline-offset:3px}
 
+.implementation-review-package{border-top:1px solid var(--line);margin-top:25px;padding-top:4px}.review-package-id code{display:block;overflow-wrap:anywhere;white-space:normal;font-size:12px;background:#f3f6fa;padding:10px;border-radius:6px}.implementation-review-package:focus-visible{outline:3px solid #087e82;outline-offset:3px}
+

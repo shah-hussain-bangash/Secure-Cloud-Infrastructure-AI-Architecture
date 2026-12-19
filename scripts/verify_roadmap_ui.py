@@ -108,6 +108,33 @@ frame.addEventListener('load',async()=>{
   const overflow=Array.from(d.querySelectorAll('.implementation-recovery,#recovery-run,#recovery-export,#recovery-summary,#recovery-checks')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>client+1);});
   check('recovery_geometry',overflow.length===0&&d.documentElement.scrollWidth<=client+1);
  }
+ if(REVIEW_PACKAGE){
+  let status=(await (await w.securecloudRequest('/api/review-package/status')).json());
+  check('review_package_status',status.available===true&&status.selected_files>0&&/^[0-9a-f]{64}$/.test(status.content_id));
+  check('review_package_unassessed',status.independent_review==='not_assessed');
+  if(BEARER_MODE){
+   for(let i=0;i<100&&!el('review-package-status').textContent.includes('reviewer or admin');i++)await new Promise(resolve=>setTimeout(resolve,50));
+   check('analyst_package_disabled',el('review-package-download').disabled);
+   check('analyst_package_denied',(await w.securecloudRequest('/api/review-package',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expected_content_id:status.content_id})})).status===403);
+   el('access-token').value=ADMIN_TOKEN_VALUE;el('access-session-form').requestSubmit();
+   for(let i=0;i<100&&(el('review-package-download').disabled||!el('access-session-feedback').textContent.includes('admin'));i++)await new Promise(resolve=>setTimeout(resolve,50));
+   check('admin_package_enabled',!el('review-package-download').disabled&&el('access-session-feedback').textContent.includes('admin'));
+  }else{
+   for(let i=0;i<100&&el('review-package-download').disabled;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  }
+  status=(await (await w.securecloudRequest('/api/review-package/status')).json());
+  exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('review-package-download').click();
+  for(let i=0;i<100&&!el('review-package-feedback').textContent.includes('package prepared');i++)await new Promise(resolve=>setTimeout(resolve,50));
+  w.HTMLAnchorElement.prototype.click=originalClick;
+  const bytes=exported?new Uint8Array(await exported.arrayBuffer()):new Uint8Array();
+  check('review_package_zip',bytes.length>0&&bytes[0]===80&&bytes[1]===75&&bytes[2]===3&&bytes[3]===4&&exported.type==='application/zip');
+  check('review_package_bound_source',el('review-package-feedback').textContent.includes(status.content_id.slice(0,12)));
+  check('review_package_not_approval',el('review-package-feedback').textContent.includes('remains unassessed'));
+  el('review-package').scrollIntoView();
+  const overflow=Array.from(d.querySelectorAll('#review-package,#review-package-id,#review-package-download')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>client+1);});
+  check('review_package_geometry',overflow.length===0&&d.documentElement.scrollWidth<=client+1);
+  details.review_package={selected_files:status.selected_files,source_bytes:status.source_bytes,zip_bytes:bytes.length,content_id:status.content_id};
+ }
  await fetch('/result',{method:'POST',body:JSON.stringify({width:WIDTH,checks,details,passed:Object.values(checks).every(Boolean)})});
 });
 '''
@@ -119,7 +146,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/probe/'):
             width=int(self.path.rsplit('/',1)[1])
-            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN))
+            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('REVIEW_PACKAGE','true' if '--review-package' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN))
             body=(f'<!doctype html><meta charset="utf-8"><style>body{{margin:0;display:flex;justify-content:center}}iframe{{border:0;flex:none}}</style><iframe title="Dashboard UI check" width="{width}" height="900" src="/"></iframe><script>{script}</script>').encode()
             self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(body)
         elif self.path.startswith('/api/') and CLIENT:
@@ -131,7 +158,10 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         if self.path.startswith('/api/') and CLIENT:
             response=CLIENT.post(self.path,content=self.rfile.read(int(self.headers['Content-Length'])),headers={'Content-Type':'application/json','Authorization':self.headers.get('Authorization','')})
-            self.send_response(response.status_code);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(response.content)
+            self.send_response(response.status_code)
+            for name in ['Content-Type','Content-Disposition','X-Review-Content-ID','Cache-Control']:
+                if name in response.headers:self.send_header(name,response.headers[name])
+            self.end_headers();self.wfile.write(response.content)
             return
         data=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         RESULTS[data['width']]=data
@@ -145,6 +175,9 @@ def run():
     output=ROOT/'evidence'/('recovery-ui-bearer' if '--bearer' in sys.argv else 'recovery-ui') if '--recovery' in sys.argv else ROOT/'evidence'/('implementation-ui-bearer' if '--bearer' in sys.argv else 'implementation-ui' if '--implementation' in sys.argv else 'roadmap-ui-integrated' if application else 'roadmap-ui')
     if '--accessibility' in sys.argv:
         output=ROOT/'evidence'/'accessibility-ui'
+        if '--review-package-audit' in sys.argv:output=ROOT/'evidence'/'review-package-accessibility'
+    if '--review-package' in sys.argv:
+        output=ROOT/'evidence'/('review-package-ui-bearer' if '--bearer' in sys.argv else 'review-package-ui')
     output.mkdir(parents=True,exist_ok=True)
     browser=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe')
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(ROOT/'securecloud'/'static')))

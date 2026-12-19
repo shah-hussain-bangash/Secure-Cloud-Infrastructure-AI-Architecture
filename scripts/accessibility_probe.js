@@ -4,6 +4,7 @@ frame.addEventListener('load',async()=>{
  const w=frame.contentWindow,d=frame.contentDocument,el=id=>d.getElementById(id),checks={};
  const pause=()=>new Promise(resolve=>setTimeout(resolve,50));
  for(let i=0;i<100&&el('health').dataset.state!=='available';i++)await pause();
+ if(el('review-package-status'))for(let i=0;i<100&&el('review-package-status').textContent.startsWith('Checking');i++)await pause();
  const check=(key,value)=>checks[key]=!!value;
  if(el('workspace-navigation').hidden)el('navigation-toggle').click();
  d.querySelectorAll('.roadmap-card').forEach(node=>node.open=true);

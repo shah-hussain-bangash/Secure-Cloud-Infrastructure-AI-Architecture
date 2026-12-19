@@ -8,6 +8,9 @@
 
 ## Recruiter and architecture reviewer start here
 
+**Independent reviewer package:** [Download workflow, scope and limits](docs/82-Independent-Reviewer-Package.md) � [Executed verification](evidence/review-package-verification.md). The dashboard prepares a selected-source ZIP with 148 allowlisted files, exact file checksums and six unassessed review gates. Changed source selections are rejected; bearer mode requires a reviewer/admin role. **252/252 tests passed both locally and after fresh package extraction.** Dependencies are not bundled; independent review and release approval remain pending.
+
+
 **Accessibility baseline and focus refinement:** [Scope, findings and verification](docs/81-Accessibility-Baseline-and-Focus-Refinement.md). Corrected the shared focus-ring contrast on light and dark surfaces and added an explicit seven-area manual review checklist. **52/52 bounded automated categories passed** across four CSS widths; **239/239 Windows tests passed**. This is custom local checking, not WCAG conformance or screen-reader/device acceptance.
 
 

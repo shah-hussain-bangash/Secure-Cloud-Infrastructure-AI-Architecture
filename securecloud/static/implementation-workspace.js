@@ -69,5 +69,29 @@
   if(!recoveryReport)return;
   const url=URL.createObjectURL(new Blob([JSON.stringify(recoveryReport,null,2)],{type:"application/json"}));const a=make("a");a.href=url;a.download="securecloud-local-recovery-result.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  });
+
+ let packageContentId=null,packageAllowed=false;
+ async function packageStatus(){
+  try{
+   const response=await window.securecloudRequest("/api/review-package/status");
+   if(!response.ok)throw Error("Verify a local access session to inspect review package status.");
+   const data=await response.json();packageContentId=data.available?data.content_id:null;packageAllowed=!!(data.available&&data.can_download);
+   el("review-package-download").disabled=!packageAllowed;el("review-package-id").textContent=packageContentId||"Not prepared";
+   el("review-package-status").textContent=!data.available?(data.note||"Selected review files are unavailable."):!data.can_download?"A reviewer or admin role is required to download this package.":data.selected_files+" selected files � "+Math.ceil(data.source_bytes/1024)+" KiB before compression � Independent review not assessed";
+  }catch(error){packageContentId=null;packageAllowed=false;el("review-package-download").disabled=true;el("review-package-status").textContent=error.message;}
+ }
+ el("refresh").addEventListener("click",packageStatus);packageStatus();
+ el("review-package-download").addEventListener("click",async()=>{
+  if(!packageContentId)return;
+  el("review-package-download").disabled=true;el("review-package-feedback").textContent="Preparing the selected snapshot.";
+  try{
+   const response=await window.securecloudRequest("/api/review-package",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({expected_content_id:packageContentId})});
+   if(!response.ok){const error=await response.json();if(response.status===409)await packageStatus();throw Error(typeof error.detail==="string"?error.detail:"Review package could not be prepared.");}
+   const contentId=response.headers.get("X-Review-Content-ID"),blob=await response.blob();
+   const url=URL.createObjectURL(blob),a=make("a");a.href=url;a.download="securecloud-review-"+(contentId||packageContentId).slice(0,12)+".zip";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   el("review-package-feedback").textContent="Review package prepared � Source "+(contentId||packageContentId).slice(0,12)+" � Independent review remains unassessed.";
+  }catch(error){el("review-package-feedback").textContent=error.message;}
+  finally{el("review-package-download").disabled=!packageAllowed;}
+ });
 })();
 
