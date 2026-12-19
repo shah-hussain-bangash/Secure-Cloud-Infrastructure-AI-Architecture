@@ -45,7 +45,8 @@ Executed on local Linux, Python 3.12.16, on the existing application reference p
 | New analyzer unit tests | 12/12 passed (included in 207) |
 | Blank template CLI | Zero recorded attempts; null paired time; consent count unknown |
 | Invalid header CLI | Exit 2, redacted validation error, no JSON on stdout |
-| Existing Windows/browser verification | Historical 195/195 Windows; 25/25 local report GETs; 48/48 sampled Edge checks at prior application revision; not rerun |
+| Windows replay | 207/207 passed in 10.369 seconds, Python 3.12.10; blank template contract passed; [verification](../evidence/evaluation-analysis-windows-verification.md) |
+| Existing API/browser verification | Historical 25/25 local report GETs; 48/48 sampled Edge checks at prior application revision; not rerun |
 
 [Regression tests](../tests/test_evaluation_analysis.py) use generated rows only, testing paired arithmetic, missing observations, invalid fields, duplicate/order constraints, denominator definitions and output privacy. Generated test values are not participant data and are not a measured case study.
 
