@@ -66,6 +66,10 @@ The published service-lifecycle fixture, cloud fixture, architecture register fi
 | Technology standards | 7 |
 | Total | 50 |
 
+## Owner-side local data dry run
+
+The running local Windows demonstration subsequently returned 6/6 expected report-level checks across the four fictional task sources. [Observed dry-run evidence](../evidence/evaluation-task-report-dry-run.md). No fresh browser interaction or volunteer session was performed.
+
 ## Owner handoff
 
 Actual participants: **0**. Actual paired observations: **0**. Completion, correctness, effort and paired time: **not measured**. Independent reviewer: **not appointed in the verified prior record**. Enterprise evaluation: **not started**. Production release: **not approved**.
