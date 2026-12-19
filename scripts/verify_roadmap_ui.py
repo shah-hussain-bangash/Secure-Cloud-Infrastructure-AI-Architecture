@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = {}
 CLIENT = None
 LAB_TOKEN = ""
+LAB_ADMIN_TOKEN = ""
 PROBE = r'''
 const frame=document.querySelector('iframe');
 frame.addEventListener('load',async()=>{
@@ -82,6 +83,31 @@ frame.addEventListener('load',async()=>{
   check('implementation_geometry',overflow.length===0&&d.documentElement.scrollWidth<=client+1);
   el('observation-clear').click();check('clear_private_analysis',el('observation-result').textContent===''&&el('observation-export').disabled);
  }
+ if(RECOVERY){
+  const before=await (await w.securecloudRequest('/api/cases')).json();
+  if(BEARER_MODE){
+   for(let i=0;i<100&&!el('recovery-status').textContent.includes('admin role');i++)await new Promise(resolve=>setTimeout(resolve,50));
+   check('analyst_recovery_disabled',el('recovery-run').disabled);
+   check('analyst_recovery_denied',(await w.securecloudRequest('/api/recovery/rehearse',{method:'POST'})).status===403);
+   el('access-token').value=ADMIN_TOKEN_VALUE;el('access-session-form').requestSubmit();
+   for(let i=0;i<100&&(el('recovery-run').disabled||!el('access-session-feedback').textContent.includes('admin'));i++)await new Promise(resolve=>setTimeout(resolve,50));
+   check('admin_session_for_recovery',el('access-session-feedback').textContent.includes('admin')&&!el('recovery-run').disabled);
+  }else{
+   for(let i=0;i<100&&el('recovery-run').disabled;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  }
+  el('recovery-run').click();
+  for(let i=0;i<100&&el('recovery-export').disabled;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  const report=(await (await w.securecloudRequest('/api/recovery/status')).json()).last_rehearsal;
+  check('recovery_completed',report?.passed===true&&Object.values(report.checks).every(Boolean));
+  check('seven_workflow_tables',report?.table_count===7&&el('recovery-tables').children.length===7);
+  check('disposable_restore',report?.active_workspace_modified===false&&report?.copies_retained===false);
+  const after=await (await w.securecloudRequest('/api/cases')).json();check('active_cases_unchanged',JSON.stringify(before)===JSON.stringify(after));
+  exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('recovery-export').click();w.HTMLAnchorElement.prototype.click=originalClick;
+  const recoveryExport=exported?JSON.parse(await exported.text()):{};check('recovery_export',recoveryExport.passed===true&&recoveryExport.table_count===7);
+  el('recovery-heading').scrollIntoView();
+  const overflow=Array.from(d.querySelectorAll('.implementation-recovery,#recovery-run,#recovery-export,#recovery-summary,#recovery-checks')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>client+1);});
+  check('recovery_geometry',overflow.length===0&&d.documentElement.scrollWidth<=client+1);
+ }
  await fetch('/result',{method:'POST',body:JSON.stringify({width:WIDTH,checks,details,passed:Object.values(checks).every(Boolean)})});
 });
 '''
@@ -93,7 +119,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/probe/'):
             width=int(self.path.rsplit('/',1)[1])
-            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN))
+            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN))
             body=(f'<!doctype html><meta charset="utf-8"><style>body{{margin:0;display:flex;justify-content:center}}iframe{{border:0;flex:none}}</style><iframe title="Dashboard UI check" width="{width}" height="900" src="/"></iframe><script>{script}</script>').encode()
             self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(body)
         elif self.path.startswith('/api/') and CLIENT:
@@ -112,9 +138,9 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(200);self.end_headers();self.wfile.write(b'{}')
 
 def run():
-    global CLIENT, LAB_TOKEN
+    global CLIENT, LAB_TOKEN, LAB_ADMIN_TOKEN
     application='--application' in sys.argv or '--bearer' in sys.argv
-    output=ROOT/'evidence'/('implementation-ui-bearer' if '--bearer' in sys.argv else 'implementation-ui' if '--implementation' in sys.argv else 'roadmap-ui-integrated' if application else 'roadmap-ui')
+    output=ROOT/'evidence'/('recovery-ui-bearer' if '--bearer' in sys.argv else 'recovery-ui') if '--recovery' in sys.argv else ROOT/'evidence'/('implementation-ui-bearer' if '--bearer' in sys.argv else 'implementation-ui' if '--implementation' in sys.argv else 'roadmap-ui-integrated' if application else 'roadmap-ui')
     output.mkdir(parents=True,exist_ok=True)
     browser=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe')
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(ROOT/'securecloud'/'static')))
@@ -137,6 +163,7 @@ def run():
                     settings=AccessSettings('bearer',public,'urn:securecloud:browser-lab','securecloud-browser-api')
                     now=datetime.now(timezone.utc)
                     LAB_TOKEN=jwt.encode({'sub':'generated-browser-analyst','roles':['analyst'],'iss':settings.issuer,'aud':settings.audience,'iat':now,'exp':now+timedelta(minutes=10)},key,algorithm='RS256')
+                    LAB_ADMIN_TOKEN=jwt.encode({'sub':'generated-browser-admin','roles':['admin'],'iss':settings.issuer,'aud':settings.audience,'iat':now,'exp':now+timedelta(minutes=10)},key,algorithm='RS256')
                 CLIENT=TestClient(create_app(Path(temp)/'probe.sqlite',access_settings=settings))
             for width in [1440,768,390,320]:
                 process=subprocess.run([str(browser),'--headless=new','--disable-gpu','--in-process-gpu','--no-sandbox','--no-first-run','--disable-background-networking',f'--user-data-dir={temp}/{width}','--window-size=1600,1000','--force-device-scale-factor=1','--virtual-time-budget=10000',f'--screenshot={output / (str(width)+".png")}',f'http://127.0.0.1:{server.server_port}/probe/{width}'],capture_output=True,timeout=45)

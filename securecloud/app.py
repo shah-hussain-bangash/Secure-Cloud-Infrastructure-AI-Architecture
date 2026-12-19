@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import json
 import io
 import os
+from threading import Lock
 from pathlib import Path
 import sqlite3
 from typing import Literal
@@ -34,6 +35,7 @@ from fastapi.exceptions import RequestValidationError
 from .access import AccessSettings, authorize, verify_access, independent_reviewer
 from .persistence import Database
 from .implementation import implementation_report
+from .recovery import rehearse_recovery, RecoveryError
 from scripts.analyze_evaluation import read_observations, summarize as summarize_observations, ObservationError
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -101,6 +103,8 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
     allow_external = os.environ.get("SECURECLOUD_ALLOW_EXTERNAL_CONNECTIONS") == "true"
     db_path = Path(db_path or ROOT / ".local" / "demo.sqlite3")
     database = Database(db_path, selected_url, allow_external)
+    recovery_lock = Lock()
+    latest_recovery = None
     fixture = load_fixture()
     events_by_id = {e["event_id"]: e for e in fixture["events"]}
     assets_by_id = {a["asset_id"]: a for a in fixture["assets"]}
@@ -151,7 +155,7 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
             subject TEXT NOT NULL, at TEXT NOT NULL,
             PRIMARY KEY(case_id, kind, revision));
         """)
-    app = FastAPI(title="SecureCloud AI - Synthetic local demo", version="0.19.0")
+    app = FastAPI(title="SecureCloud AI - Synthetic local demo", version="0.20.0")
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error):
@@ -189,6 +193,29 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
     @app.get("/api/implementation-status")
     def implementation_status():
         return implementation_report(access.mode, database.kind, allow_external)
+
+    @app.get("/api/recovery/status")
+    def recovery_status(request: Request):
+        principal = request.state.principal
+        return {"engine": database.kind, "available": database.kind == "sqlite",
+                "can_rehearse": principal is None or "admin" in principal.roles,
+                "last_rehearsal": latest_recovery,
+                "note": "Temporary copies only. The active workspace is opened read-only; no active restore or downloadable backup."}
+
+    @app.post("/api/recovery/rehearse")
+    def recovery_rehearsal():
+        nonlocal latest_recovery
+        if database.kind != "sqlite":
+            raise HTTPException(501, "PostgreSQL recovery is not implemented or validated")
+        if not recovery_lock.acquire(blocking=False):
+            raise HTTPException(409, "A local recovery rehearsal is already running")
+        try:
+            latest_recovery = rehearse_recovery(database.path)
+            return latest_recovery
+        except RecoveryError as error:
+            raise HTTPException(422, str(error)) from None
+        finally:
+            recovery_lock.release()
 
     @app.post("/api/evaluation-analysis")
     def evaluation_analysis(body: ObservationInput):

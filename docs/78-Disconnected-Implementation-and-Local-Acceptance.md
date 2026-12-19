@@ -38,6 +38,8 @@ Use short-lived locally issued test tokens with `sub`, `roles`, `iss`, `aud`, `i
 
 Multiple roles can be explicit claims, but self-review remains rejected. Legacy fixture cases have unknown authorship and cannot acquire invented authenticated authorship; create a new secured case for review tests. `/api/health` and `/api/auth/config` are public and expose no tokens or configured keys. Static frontend files remain public; bearer mode protects the API data and writes.
 
+The subsequent [local recovery workspace](79-Local-Recovery-Workspace.md) gives the admin role one explicit additional operation: running a disposable SQLite recovery rehearsal. It grants no implicit case or draft review authority.
+
 ## Database configuration
 
 SQLite is exercised by default. The optional driver requirements are in `requirements-postgres.txt`; their range needs a reviewed lock before enterprise use. A PostgreSQL URL is accepted only with `SECURECLOUD_ALLOW_EXTERNAL_CONNECTIONS=true`. Without that opt-in, startup rejects PostgreSQL configuration before importing the driver or attempting a connection. Never place database credentials in source control or browser forms.

@@ -8,6 +8,9 @@
 
 ## Recruiter and architecture reviewer start here
 
+**Local recovery verification:** [Dashboard and execution guide](docs/79-Local-Recovery-Workspace.md) � [Recorded acceptance](evidence/recovery-workspace-verification.md). Disposable SQLite snapshot/restore now compares all seven workflow tables, including authorship and reviewer attribution, plus schema and sequence state. **239/239 Windows tests and all six local quality criteria passed.** The active workspace is opened read-only. PostgreSQL recovery, retained operational backups and production acceptance remain pending.
+
+
 **Disconnected implementation workspace:** [Local capabilities, configuration and limits](docs/78-Disconnected-Implementation-and-Local-Acceptance.md) � [Executed acceptance](evidence/disconnected-implementation-verification.md). Optional local bearer access, server-side roles, persistent author/reviewer attribution, database abstraction with an unverified PostgreSQL adapter, and private dashboard CSV analysis are implemented. **229/229 Windows tests and all six local quality criteria passed.** Sampled fixture and bearer browser suites passed at four CSS widths; integrations remain disconnected. No SSO, PostgreSQL runtime, external provider or enterprise acceptance is claimed.
 
 

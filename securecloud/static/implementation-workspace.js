@@ -36,5 +36,38 @@
   const a=make("a");a.href=url;a.download="securecloud-private-evaluation-aggregate.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  });
  el("observation-clear").addEventListener("click",()=>{currentReport=null;el("observation-result").textContent="";el("observation-feedback").textContent="Analysis cleared from this page.";el("observation-file").value="";el("observation-export").disabled=true;});
+
+ let recoveryReport=null;
+ function renderRecovery(report){
+  recoveryReport=report;el("recovery-export").disabled=!report;
+  el("recovery-summary").replaceChildren();el("recovery-checks").replaceChildren();el("recovery-tables").replaceChildren();
+  if(!report){const row=make("tr"),cell=make("td","No rehearsal run in this server session.");cell.colSpan=3;row.append(cell);el("recovery-tables").append(row);return;}
+  [["Checks passed",Object.values(report.checks).filter(Boolean).length+" / "+Object.keys(report.checks).length],["Tables compared",String(report.table_count)],["Rows compared",String(report.tables.reduce((total,row)=>total+row.rows,0))],["Active workspace","Unmodified by rehearsal"]].forEach(([label,value])=>{const card=make("article");card.append(make("small",label),make("strong",value));el("recovery-summary").append(card);});
+  Object.entries(report.checks).forEach(([name,passed])=>{const item=make("p",(passed?"Pass � ":"Failed � ")+name.replaceAll("_"," "));item.dataset.passed=String(passed);el("recovery-checks").append(item);});
+  report.tables.forEach(row=>{const tr=make("tr");tr.append(make("td",row.table),make("td",String(row.rows)),make("td",row.matched?"Matched":"Different"));el("recovery-tables").append(tr);});
+ }
+ async function recoveryStatus(){
+  try{
+   const response=await window.securecloudRequest("/api/recovery/status");
+   if(!response.ok)throw Error("Verify a local access session to inspect recovery status.");
+   const data=await response.json();el("recovery-run").disabled=!data.available||!data.can_rehearse;
+   renderRecovery(data.last_rehearsal);
+   el("recovery-status").textContent=!data.available?"Recovery rehearsal is available for SQLite only.":!data.can_rehearse?"An admin role is required to run a rehearsal in bearer mode.":data.last_rehearsal?(data.last_rehearsal.passed?"Last local rehearsal passed � ":"Last local rehearsal failed � ")+data.last_rehearsal.recorded_at:"Ready for a disposable local rehearsal. No run recorded yet.";
+  }catch(error){el("recovery-status").textContent=error.message;el("recovery-run").disabled=true;}
+ }
+ el("refresh").addEventListener("click",recoveryStatus);recoveryStatus();
+ el("recovery-run").addEventListener("click",async()=>{
+  el("recovery-run").disabled=true;el("recovery-status").textContent="Comparing disposable snapshot and restored copies.";
+  try{
+   const response=await window.securecloudRequest("/api/recovery/rehearse",{method:"POST"});const report=await response.json();
+   if(!response.ok)throw Error(typeof report.detail==="string"?report.detail:"Local recovery rehearsal failed.");
+   renderRecovery(report);el("recovery-status").textContent=report.passed?"Local snapshot/restore checks passed. Active workspace unmodified by rehearsal.":"One or more recovery checks failed. Inspect the recorded comparison.";
+  }catch(error){el("recovery-status").textContent=error.message;}
+  finally{el("recovery-run").disabled=false;}
+ });
+ el("recovery-export").addEventListener("click",()=>{
+  if(!recoveryReport)return;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(recoveryReport,null,2)],{type:"application/json"}));const a=make("a");a.href=url;a.download="securecloud-local-recovery-result.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
 })();
 
