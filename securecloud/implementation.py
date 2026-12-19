@@ -17,7 +17,7 @@ def environment_status():
             "scope": report["scope"], "tests_executed": False, "hosted_ci_verified": False}
 
 
-def implementation_report(mode, database, allow_external=False):
+def implementation_report(mode, database, allow_external=False, workspace_bound=False):
     return {
         "scope": "Local implementation status; provider integrations remain disconnected.",
         "external_connections_allowed": allow_external,
@@ -25,6 +25,7 @@ def implementation_report(mode, database, allow_external=False):
         "cloud_connected": False,
         "access_mode": mode,
         "database": database,
+        "workspace_binding_enforced": workspace_bound,
         "environment": environment_status(),
         "capabilities": [
             {"id": "access", "title": "Bearer access and roles", "status": "active locally" if mode == "bearer" else "available, not enabled", "detail": "Operator-pinned public key, issuer/audience/expiry checks, server-side roles and separate review authorship. No identity-provider sign-in or key rotation integration.", "next": "Configure a trusted public key and local test identities; independently review before any external identity integration."},

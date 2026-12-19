@@ -83,3 +83,23 @@ class Database:
             finally:
                 connection.close()
 
+    def enforce_workspace(self, workspace_id):
+        """Bind fresh SQLite storage once; this is not shared-table tenancy."""
+        if self.kind != "sqlite":
+            if workspace_id:
+                raise ValueError("Workspace database binding is implemented for SQLite only")
+            return False
+        with self.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            existing = connection.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()
+            names = {row[0] for row in existing}
+            if "demo_workspace_binding" in names:
+                bindings = connection.execute("SELECT singleton,workspace_id FROM demo_workspace_binding").fetchall()
+                if len(bindings) != 1 or bindings[0][0] != 1 or bindings[0][1] != workspace_id:
+                    raise ValueError("Database workspace binding does not match this deployment")
+                return bool(workspace_id)
+            if names and workspace_id:
+                raise ValueError("Workspace binding requires a fresh SQLite database; existing data needs a separate migration")
+            connection.execute("CREATE TABLE demo_workspace_binding(singleton INTEGER PRIMARY KEY CHECK(singleton=1),workspace_id TEXT NOT NULL)")
+            connection.execute("INSERT INTO demo_workspace_binding(singleton,workspace_id) VALUES (1,?)", (workspace_id,))
+        return bool(workspace_id)

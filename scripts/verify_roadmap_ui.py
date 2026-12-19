@@ -25,6 +25,8 @@ frame.addEventListener('load',async()=>{
   check('bearer_session_verified',el('access-session-feedback').textContent.includes('verified'));
   check('bearer_token_not_persisted',el('access-token').value===''&&w.localStorage.length===0&&w.sessionStorage.length===0);
   check('api_requires_bearer',(await w.fetch('/api/inventory')).status===401);
+  const binding=(await (await w.fetch('/api/auth/config')).json()).workspace_binding_enforced;
+  check('workspace_binding_flag_matches_session_ui',binding===WORKSPACE_MODE&&(!binding||el('access-mode').textContent.includes('Workspace token and database binding enforced')));
  }
  if(APPLICATION){
   for(let i=0;i<100&&el('health').dataset.state!=='available';i++)await new Promise(resolve=>setTimeout(resolve,50));
@@ -119,16 +121,21 @@ frame.addEventListener('load',async()=>{
   for(let i=0;i<100&&el('recovery-export').disabled;i++)await new Promise(resolve=>setTimeout(resolve,50));
   const report=(await (await w.securecloudRequest('/api/recovery/status')).json()).last_rehearsal;
   check('recovery_completed',report?.passed===true&&Object.values(report.checks).every(Boolean));
-  check('seven_workflow_tables',report?.table_count===7&&el('recovery-tables').children.length===7);
+  check('workflow_and_workspace_binding_tables',report?.table_count===8&&el('recovery-tables').children.length===8);
   check('disposable_restore',report?.active_workspace_modified===false&&report?.copies_retained===false);
   const after=await (await w.securecloudRequest('/api/cases')).json();check('active_cases_unchanged',JSON.stringify(before)===JSON.stringify(after));
   exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('recovery-export').click();w.HTMLAnchorElement.prototype.click=originalClick;
-  const recoveryExport=exported?JSON.parse(await exported.text()):{};check('recovery_export',recoveryExport.passed===true&&recoveryExport.table_count===7);
+  const recoveryExport=exported?JSON.parse(await exported.text()):{};check('recovery_export',recoveryExport.passed===true&&recoveryExport.table_count===8);
   el('recovery-heading').scrollIntoView();
   const overflow=Array.from(d.querySelectorAll('.implementation-recovery,#recovery-run,#recovery-export,#recovery-summary,#recovery-checks')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>client+1);});
   check('recovery_geometry',overflow.length===0&&d.documentElement.scrollWidth<=client+1);
  }
  if(REVIEW_PACKAGE){
+  if(BEARER_MODE&&RECOVERY){
+   el('access-token').value=TEST_TOKEN_VALUE;el('access-session-form').requestSubmit();
+   for(let i=0;i<100&&(!el('review-package-download').disabled||!el('access-session-feedback').textContent.includes('analyst'));i++)await new Promise(resolve=>setTimeout(resolve,50));
+   check('analyst_session_restored_after_recovery',el('access-session-feedback').textContent.includes('analyst')&&el('review-package-download').disabled);
+  }
   let status=(await (await w.securecloudRequest('/api/review-package/status')).json());
   check('review_package_status',status.available===true&&status.selected_files>0&&/^[0-9a-f]{64}$/.test(status.content_id));
   check('review_package_unassessed',status.independent_review==='not_assessed');
@@ -166,7 +173,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/probe/'):
             width=int(self.path.rsplit('/',1)[1])
-            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('REVIEW_PACKAGE','true' if '--review-package' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN))
+            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('REVIEW_PACKAGE','true' if '--review-package' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('WORKSPACE_MODE','true' if '--workspace-bound' in sys.argv else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN))
             body=(f'<!doctype html><meta charset="utf-8"><style>body{{margin:0;display:flex;justify-content:center}}iframe{{border:0;flex:none}}</style><iframe title="Dashboard UI check" width="{width}" height="900" src="/"></iframe><script>{script}</script>').encode()
             self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(body)
         elif self.path.startswith('/api/') and CLIENT:
@@ -189,6 +196,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 def run():
     global CLIENT, LAB_TOKEN, LAB_ADMIN_TOKEN
+    if '--workspace-bound' in sys.argv and '--bearer' not in sys.argv:
+        raise ValueError('Workspace-bound browser replay requires bearer mode')
     application='--application' in sys.argv or '--bearer' in sys.argv or '--accessibility' in sys.argv
     if '--accessibility' in sys.argv and '--bearer' in sys.argv:
         raise ValueError('The accessibility fixture runner does not cover bearer mode')
@@ -200,6 +209,8 @@ def run():
         output=ROOT/'evidence'/('review-package-ui-bearer' if '--bearer' in sys.argv else 'review-package-ui')
     if '--environment' in sys.argv:
         output=ROOT/'evidence'/('environment-ui-bearer' if '--bearer' in sys.argv else 'environment-ui')
+    if '--workspace-bound' in sys.argv:
+        output=ROOT/'evidence'/'workspace-binding-ui'
     output.mkdir(parents=True,exist_ok=True)
     browser=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe')
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(ROOT/'securecloud'/'static')))
@@ -219,16 +230,17 @@ def run():
                     from cryptography.hazmat.primitives import serialization
                     key=rsa.generate_private_key(public_exponent=65537,key_size=2048)
                     public=key.public_key().public_bytes(serialization.Encoding.PEM,serialization.PublicFormat.SubjectPublicKeyInfo).decode()
-                    settings=AccessSettings('bearer',public,'urn:securecloud:browser-lab','securecloud-browser-api')
+                    settings=AccessSettings('bearer',public,'urn:securecloud:browser-lab','securecloud-browser-api','browser-workspace' if '--workspace-bound' in sys.argv else '')
+                    workspace_claim={'workspace_id':settings.workspace_id} if settings.workspace_id else {}
                     now=datetime.now(timezone.utc)
-                    LAB_TOKEN=jwt.encode({'sub':'generated-browser-analyst','roles':['analyst'],'iss':settings.issuer,'aud':settings.audience,'iat':now,'exp':now+timedelta(minutes=10)},key,algorithm='RS256')
-                    LAB_ADMIN_TOKEN=jwt.encode({'sub':'generated-browser-admin','roles':['admin'],'iss':settings.issuer,'aud':settings.audience,'iat':now,'exp':now+timedelta(minutes=10)},key,algorithm='RS256')
+                    LAB_TOKEN=jwt.encode({'sub':'generated-browser-analyst','roles':['analyst'],'iss':settings.issuer,'aud':settings.audience,'iat':now,'exp':now+timedelta(minutes=10),**workspace_claim},key,algorithm='RS256')
+                    LAB_ADMIN_TOKEN=jwt.encode({'sub':'generated-browser-admin','roles':['admin'],'iss':settings.issuer,'aud':settings.audience,'iat':now,'exp':now+timedelta(minutes=10),**workspace_claim},key,algorithm='RS256')
                 CLIENT=TestClient(create_app(Path(temp)/'probe.sqlite',access_settings=settings))
                 if '--accessibility' in sys.argv:
                     case=CLIENT.post('/api/cases',json={'event_id':'EVT-DEMO-02','note':'Generated accessibility fixture'}).json()['id']
                     CLIENT.post(f'/api/cases/{case}/drafts')
             for width in [1440,768,390,320]:
-                process=subprocess.run([str(browser),'--headless=new','--disable-gpu','--in-process-gpu','--no-sandbox','--no-first-run','--disable-background-networking',f'--user-data-dir={temp}/{width}','--window-size=1600,1000','--force-device-scale-factor=1','--virtual-time-budget=10000',f'--screenshot={output / (str(width)+".png")}',f'http://127.0.0.1:{server.server_port}/probe/{width}'],capture_output=True,timeout=45)
+                process=subprocess.run([str(browser),'--headless=new','--disable-gpu','--in-process-gpu','--no-sandbox','--no-first-run','--disable-background-networking',f'--user-data-dir={temp}/{width}','--window-size=1600,1000','--force-device-scale-factor=1','--virtual-time-budget=20000' if '--recovery' in sys.argv and '--review-package' in sys.argv else '--virtual-time-budget=10000',f'--screenshot={output / (str(width)+".png")}',f'http://127.0.0.1:{server.server_port}/probe/{width}'],capture_output=True,timeout=45)
                 if process.returncode or width not in RESULTS:
                     raise RuntimeError(f'Browser probe missing for {width}, exit {process.returncode}: {process.stderr[-1000:]}')
                 print(json.dumps(RESULTS[width]),flush=True)

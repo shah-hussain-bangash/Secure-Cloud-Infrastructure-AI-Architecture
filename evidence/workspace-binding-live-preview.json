@@ -1,0 +1,11 @@
+{
+  "scope": "Read-only loopback checks after restarting the existing demo; no case content, tokens or configuration identifiers retained in this record.",
+  "checks": {
+    "fixture_mode_retained": true,
+    "workspace_binding_not_enabled_for_existing_demo": true,
+    "runtime_status_reports_unbound": true,
+    "providers_remain_disconnected": true,
+    "existing_case_payload_unchanged": true
+  },
+  "passed": true
+}

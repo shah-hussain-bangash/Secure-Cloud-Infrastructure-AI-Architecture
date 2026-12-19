@@ -17,10 +17,15 @@ class AccessSettings:
     public_key: str = ""
     issuer: str = ""
     audience: str = ""
+    workspace_id: str = ""
 
     def __post_init__(self):
         if self.mode not in {"demo", "bearer"}:
             raise ValueError("Access mode must be demo or bearer")
+        if not isinstance(self.workspace_id, str) or (self.workspace_id and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", self.workspace_id)):
+            raise ValueError("Workspace identifier must contain 1-64 letters, digits, underscores or hyphens")
+        if self.workspace_id and self.mode != "bearer":
+            raise ValueError("Workspace binding requires bearer mode")
         if self.mode == "bearer":
             if not all((self.public_key, self.issuer, self.audience)):
                 raise ValueError("Bearer mode requires a public key, issuer and audience")
@@ -37,13 +42,14 @@ class AccessSettings:
     def from_environment(cls):
         mode = os.environ.get("SECURECLOUD_AUTH_MODE", "demo")
         if mode == "demo":
-            return cls()
+            return cls(workspace_id=os.environ.get("SECURECLOUD_WORKSPACE_ID", ""))
         key_path = os.environ.get("SECURECLOUD_AUTH_PUBLIC_KEY_FILE", "")
         if not key_path:
             raise ValueError("Bearer mode requires a public key file")
         return cls(mode, Path(key_path).read_text(encoding="utf-8"),
                    os.environ.get("SECURECLOUD_AUTH_ISSUER", ""),
-                   os.environ.get("SECURECLOUD_AUTH_AUDIENCE", ""))
+                   os.environ.get("SECURECLOUD_AUTH_AUDIENCE", ""),
+                   os.environ.get("SECURECLOUD_WORKSPACE_ID", ""))
 
 
 @dataclass(frozen=True)
@@ -62,6 +68,8 @@ def verify_access(header: str, settings: AccessSettings) -> Principal:
                             issuer=settings.issuer, audience=settings.audience,
                             options={"require": ["sub", "exp", "iat", "iss", "aud"]})
         subject, roles = claims["sub"], claims.get("roles", [])
+        if settings.workspace_id and claims.get("workspace_id") != settings.workspace_id:
+            raise ValueError()
         if not isinstance(subject, str) or not 1 <= len(subject) <= 200:
             raise ValueError()
         if not isinstance(roles, list) or not roles or any(r not in {"viewer", "analyst", "reviewer", "admin"} for r in roles):
@@ -95,4 +103,3 @@ def independent_reviewer(db, case_id, principal, revision=None):
         raise HTTPException(409, "Independent review requires recorded authorship; create a new secured case")
     if owner["subject"] == principal.subject or (draft and draft["subject"] == principal.subject):
         raise HTTPException(403, "A different reviewer must decide this case or draft")
-

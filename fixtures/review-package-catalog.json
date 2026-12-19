@@ -11,6 +11,7 @@
     "docs/83-Free-Local-Validation-and-Environment-Audit.md",
     "docs/84-Runtime-Environment-Dashboard.md",
     "docs/85-Browser-Driven-Keyboard-Verification.md",
+    "docs/86-Local-Workspace-Token-and-Database-Binding.md",
     "docs/architecture/current-acceptance-register.json",
     "docs/architecture/delivery-operating-model.md",
     "docs/architecture/delivery-planning-scenario.json",
@@ -156,6 +157,7 @@
     "tests/test_service_lifecycle.py",
     "tests/test_service_lifecycle_dashboard.py",
     "tests/test_service_performance.py",
-    "tests/test_technology_standards.py"
+    "tests/test_technology_standards.py",
+    "tests/test_workspace_binding.py"
   ]
 }

@@ -108,6 +108,7 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
     allow_external = os.environ.get("SECURECLOUD_ALLOW_EXTERNAL_CONNECTIONS") == "true"
     db_path = Path(db_path or ROOT / ".local" / "demo.sqlite3")
     database = Database(db_path, selected_url, allow_external)
+    workspace_bound = database.enforce_workspace(access.workspace_id)
     recovery_lock = Lock()
     latest_recovery = None
     fixture = load_fixture()
@@ -160,12 +161,12 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
             subject TEXT NOT NULL, at TEXT NOT NULL,
             PRIMARY KEY(case_id, kind, revision));
         """)
-    app = FastAPI(title="SecureCloud AI - Synthetic local demo", version="0.21.0")
+    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.21.0")
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error):
         if request.url.path == "/api/evaluation-analysis":
-            return JSONResponse({"detail": "Invalid analysis input; use the nine-column template, at most 65536 characters and 1-1000 planned participants"}, status_code=422)
+            return JSONResponse({"detail": "Invalid analysis input; use the nine-column template, at most 65536 characters and 1–1000 planned participants"}, status_code=422)
         from fastapi.exception_handlers import request_validation_exception_handler
         return await request_validation_exception_handler(request, error)
 
@@ -187,6 +188,7 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
     @app.get("/api/auth/config")
     def auth_config():
         return {"mode": access.mode, "external_signin": False,
+                "workspace_binding_enforced": workspace_bound,
                 "note": "Local bearer verification only; no identity provider session" if access.mode == "bearer" else "Unauthenticated synthetic fixture mode"}
 
     @app.get("/api/auth/me")
@@ -197,7 +199,7 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
 
     @app.get("/api/implementation-status")
     def implementation_status():
-        return implementation_report(access.mode, database.kind, allow_external)
+        return implementation_report(access.mode, database.kind, allow_external, workspace_bound=workspace_bound)
 
     @app.get("/api/recovery/status")
     def recovery_status(request: Request):
@@ -457,5 +459,4 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
 
     app.mount("/",StaticFiles(directory=ROOT / "securecloud" / "static",html=True),name="portal")
     return app
-
 

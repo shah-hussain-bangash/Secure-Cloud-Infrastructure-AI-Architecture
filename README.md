@@ -8,6 +8,8 @@
 
 ## Recruiter and architecture reviewer start here
 
+**Local workspace boundary:** [Token claims, persistent database binding and limits](docs/86-Local-Workspace-Token-and-Database-Binding.md). Optional bearer mode requires the configured workspace claim and prevents a bound SQLite database from reopening under another workspace or unbound mode. One workspace per deployment; enterprise tenant lifecycle remains pending.
+
 **Browser-driven keyboard replay:** [Paths, reproduction and limits](docs/85-Browser-Driven-Keyboard-Verification.md). 104/104 automated assertions passed across four CSS widths using browser keyboard input. Manual keyboard, screen-reader and device acceptance remain pending.
 
 **Runtime environment dashboard:** [Comparison, refresh, JSON export and limits](docs/84-Runtime-Environment-Dashboard.md). Inspect installed versus reference versions directly in the Implementation workspace. This read-only panel runs no tests and makes no external calls.

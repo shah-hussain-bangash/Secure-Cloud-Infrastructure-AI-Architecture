@@ -252,7 +252,7 @@ const data = {
       "title": "Identity and access implementation",
       "status": "planned",
       "owner": "Identity engineer — proposed",
-      "description": "Local bearer verification, roles and separate-reviewer checks now exist. OIDC sign-in, managed key rotation and external identity acceptance remain pending.",
+      "description": "Local bearer verification, roles, separate-reviewer checks and optional single-workspace token/SQLite binding now exist. OIDC sign-in, managed tenant lifecycle, key rotation and external identity acceptance remain pending.",
       "exit": "Verified access boundaries and independent role acceptance.",
       "dependencies": "R02",
       "workspace": "#identity",
