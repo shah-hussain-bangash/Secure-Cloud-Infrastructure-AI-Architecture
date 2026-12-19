@@ -140,6 +140,37 @@ class LocalImplementation(unittest.TestCase):
         self.assertFalse(report['external_connections_allowed']);self.assertFalse(report['model_connected']);self.assertFalse(report['cloud_connected'])
         self.assertEqual(report['database'],'sqlite');self.assertEqual(len(report['capabilities']),8)
 
+    def test_environment_comparison_is_read_only_and_not_a_test_claim(self):
+        before=self.path.read_bytes()
+        response=self.client.get('/api/implementation-status',headers=self.headers(roles=['viewer']))
+        self.assertEqual(response.status_code,200)
+        report=response.json()['environment']
+        self.assertTrue(report['available'])
+        self.assertEqual(report['python']['expected_minor'],'3.12')
+        self.assertEqual({p['name'] for p in report['packages']},{'fastapi','uvicorn','pydantic','httpx','PyJWT'})
+        self.assertFalse(report['tests_executed']);self.assertFalse(report['hosted_ci_verified'])
+        self.assertNotIn('unsupported_requirement_lines',report)
+        self.assertEqual(before,self.path.read_bytes())
+        self.assertEqual(response.headers['cache-control'],'no-store')
+
+    def test_environment_read_failure_is_redacted_and_not_a_match(self):
+        with patch('securecloud.implementation.audit_environment',side_effect=OSError('private-local-path-and-configuration')):
+            response=self.client.get('/api/implementation-status',headers=self.headers())
+        self.assertEqual(response.status_code,200)
+        report=response.json()['environment']
+        self.assertFalse(report['available']);self.assertFalse(report['reference_environment_matches'])
+        self.assertFalse(report['tests_executed'])
+        self.assertNotIn('private-local-path',response.text)
+
+    def test_environment_unsupported_source_is_not_returned(self):
+        sample={'python':{'expected_minor':'3.12','actual':'3.12.9','matches':True},'packages':[],
+                'unsupported_requirement_lines':['private-unsupported-source'],
+                'reference_environment_matches':False,'scope':'Direct version metadata only.'}
+        with patch('securecloud.implementation.audit_environment',return_value=sample):
+            response=self.client.get('/api/implementation-status',headers=self.headers())
+        self.assertEqual(response.json()['environment']['unsupported_requirement_count'],1)
+        self.assertNotIn('private-unsupported-source',response.text)
+
     def test_postgres_disabled_before_any_connection(self):
         with self.assertRaisesRegex(ValueError,'connection disabled'):
             Database(self.path,'postgresql://fictional.invalid/example')
@@ -160,4 +191,3 @@ class LocalImplementation(unittest.TestCase):
         with self.assertRaises(ValueError):Database(self.path,'sqlite://unsupported')
 
 if __name__=='__main__':unittest.main()
-

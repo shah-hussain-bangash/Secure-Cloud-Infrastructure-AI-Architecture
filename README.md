@@ -8,6 +8,8 @@
 
 ## Recruiter and architecture reviewer start here
 
+**Runtime environment dashboard:** [Comparison, refresh, JSON export and limits](docs/84-Runtime-Environment-Dashboard.md). Inspect installed versus reference versions directly in the Implementation workspace. This read-only panel runs no tests and makes no external calls.
+
 **Free local validation:** [Environment audit and strict replay](docs/83-Free-Local-Validation-and-Environment-Audit.md). Quality reports now compare installed direct dependency versions and Python against the reference environment. Strict mode refuses mismatches before test discovery. Local results remain separate from hosted CI and production acceptance.
 
 **Independent reviewer package:** [Download workflow, scope and limits](docs/82-Independent-Reviewer-Package.md) · [Executed verification](evidence/review-package-verification.md). The dashboard prepares a selected-source ZIP with 148 allowlisted files, exact file checksums and six unassessed review gates. Changed source selections are rejected; bearer mode requires a reviewer/admin role. **252/252 tests passed both locally and after fresh package extraction.** Dependencies are not bundled; independent review and release approval remain pending.

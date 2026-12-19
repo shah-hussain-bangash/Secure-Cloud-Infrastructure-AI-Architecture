@@ -28,7 +28,7 @@ frame.addEventListener('load',async()=>{
  }
  if(APPLICATION){
   for(let i=0;i<100&&el('health').dataset.state!=='available';i++)await new Promise(resolve=>setTimeout(resolve,50));
-  check('application_data_loaded',el('health').dataset.state==='available'&&el('assets-count').textContent!=='-');
+  check('application_data_loaded',el('health').dataset.state==='available'&&el('assets-count').textContent!=='—');
  }
  const cards=()=>Array.from(d.querySelectorAll('.roadmap-card'));
  const search=v=>{el('roadmap-search').value=v;el('roadmap-search').dispatchEvent(new w.Event('input'));};
@@ -65,6 +65,26 @@ frame.addEventListener('load',async()=>{
  if(IMPLEMENTATION){
   for(let i=0;i<100&&el('implementation-cards').children.length!==8;i++)await new Promise(resolve=>setTimeout(resolve,50));
   check('implementation_cards',el('implementation-cards').children.length===8);
+  const environment=(await (await w.securecloudRequest('/api/implementation-status')).json()).environment;
+  check('environment_metadata_loaded',environment.available===true&&el('environment-versions').children.length===environment.packages.length+1);
+  check('environment_python_row',el('environment-versions').firstChild.textContent.includes(environment.python.actual));
+  check('environment_matches_api',environment.packages.every(item=>Array.from(el('environment-versions').children).some(row=>row.textContent.includes(item.name)&&row.textContent.includes(item.actual||'Not installed'))));
+  check('environment_no_test_claim',el('environment-review').textContent.includes('does not install packages, run tests or check GitHub'));
+  exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('environment-export').click();w.HTMLAnchorElement.prototype.click=originalClick;
+  const comparison=exported?JSON.parse(await exported.text()):{};
+  check('environment_export',comparison.available===true&&comparison.python?.actual===environment.python.actual&&comparison.tests_executed===false&&comparison.hosted_ci_verified===false);
+  const originalRequest=w.securecloudRequest;
+  w.securecloudRequest=(path,options)=>path==='/api/implementation-status'?Promise.reject(new Error('Generated unavailable response')):originalRequest(path,options);
+  el('environment-refresh').click();
+  for(let i=0;i<100&&!el('environment-status').textContent.includes('unavailable');i++)await new Promise(resolve=>setTimeout(resolve,25));
+  check('environment_error_clears_export',el('environment-export').disabled&&el('environment-versions').textContent.includes('unavailable'));
+  w.securecloudRequest=originalRequest;el('environment-refresh').click();
+  for(let i=0;i<100&&el('environment-export').disabled;i++)await new Promise(resolve=>setTimeout(resolve,25));
+  check('environment_refresh_recovers',!el('environment-export').disabled&&el('environment-versions').children.length===environment.packages.length+1);
+  el('environment-review').scrollIntoView();
+  const environmentOverflow=Array.from(d.querySelectorAll('#environment-review,#environment-refresh,#environment-export')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>client+1);});
+  check('environment_geometry',environmentOverflow.length===0&&d.documentElement.scrollWidth<=client+1);
+
   check('access_mode_explicit',BEARER_MODE?el('access-mode').textContent.includes('Bearer access enabled')&&!el('access-session-form').hidden:el('access-mode').textContent.includes('Fixture mode')&&el('access-session-form').hidden);
   check('implementation_navigation',Array.from(nav.querySelectorAll('a')).some(a=>a.hash==='#implementation'));
   const csv='participant_code,task_id,scenario_version,condition,order_in_pair,outcome,active_seconds,answer_correct,rework_count\nFICT1234,T1,SC-EVAL-V1,reference,1,completed,40,yes,0\nFICT1234,T1,SC-EVAL-V1,portal,2,completed,20,yes,0\n';
@@ -178,6 +198,8 @@ def run():
         if '--review-package-audit' in sys.argv:output=ROOT/'evidence'/'review-package-accessibility'
     if '--review-package' in sys.argv:
         output=ROOT/'evidence'/('review-package-ui-bearer' if '--bearer' in sys.argv else 'review-package-ui')
+    if '--environment' in sys.argv:
+        output=ROOT/'evidence'/('environment-ui-bearer' if '--bearer' in sys.argv else 'environment-ui')
     output.mkdir(parents=True,exist_ok=True)
     browser=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe')
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(ROOT/'securecloud'/'static')))
@@ -222,4 +244,3 @@ if __name__=='__main__':
     if '--accessibility' in sys.argv:
         PROBE=(ROOT/'scripts'/'accessibility_probe.js').read_text(encoding='utf-8')
     raise SystemExit(0 if run() else 1)
-

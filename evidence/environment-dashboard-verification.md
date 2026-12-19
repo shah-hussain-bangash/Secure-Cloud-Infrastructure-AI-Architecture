@@ -1,0 +1,11 @@
+# Runtime environment dashboard verification — 19 December 2026
+
+The updated application passed 260/260 Windows Python tests and all six local synthetic quality criteria. Three new tests cover the read-only authenticated status payload, redacted read failures and omission of unsupported requirement source text. Direct dependency mismatches remain visible in `environment-dashboard-quality-results.json`.
+
+The sampled Chrome UI passed 132/132 fixture checks and 144/144 bearer checks across 1440, 768, 390 and 320 CSS-pixel frames. Tests exercise metadata/table agreement, JSON export without test claims, stale-export removal after request failure, retry and responsive geometry alongside existing implementation workflows. Raw records are in `environment-ui/results.json` and `environment-ui-bearer/results.json`. These suites overlap and are not summed as independent coverage.
+
+Every manifest record verified in the selected-source ZIP, and 260/260 tests passed after fresh temporary extraction using the installed Python/dependencies. The package now contains 152 selected files plus three generated documents. `environment-dashboard-package-extraction.json` records the source identifier and replay scope. Loopback preview status, markup and selected-source ID agree with that extracted snapshot; see `environment-dashboard-live-preview.json`.
+
+Python 3.12 remains unavailable. An isolated workspace-only uv installation failed with a denied outbound socket (Windows error 10013). No installation succeeded and no system runtime or registry entry was changed. Strict reference replay remains pending. Existing dependencies include Python 3.14.8 and three direct package versions that differ from the reference; no matching-environment acceptance is claimed.
+
+The preview restarted on the same loopback port with external connections disabled and the existing SQLite workspace retained. Recovery results held only in process memory reset at restart. No payment, billing change, live provider connection, self-hosted runner registration, main-branch update, merge or hosted test success is claimed. Browser checks are programmatic, not manual accessibility or physical-device acceptance.
