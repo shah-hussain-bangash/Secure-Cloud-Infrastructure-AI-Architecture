@@ -123,3 +123,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 ## Enterprise portfolio consolidation — 19 December
 
 - [Recruiter and reviewer entry point](../docs/72-Enterprise-Architecture-Portfolio-Consolidation.md) · [Source reconciliation](enterprise-portfolio-consolidation-2026-12-19.json): 39 selected source artifacts read, 27 requirements reconciled in 11 domains and 10/10 consistency checks passed. Prior recorded runtime results retained; no new runtime, independent or production acceptance.
+
+## Offline evaluation analysis
+
+[Verification and privacy boundary](../docs/75-Offline-Evaluation-Analysis-and-Reporting.md): 207/207 local Linux unittest discovery, including 12 new analyzer tests, blank template CLI and malformed header CLI. No actual human evaluation, Windows rerun or production acceptance.
