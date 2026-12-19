@@ -50,10 +50,10 @@ class NavigationSearchContracts(unittest.TestCase):
         self.assertEqual(status["aria-live"], "polite")
         self.assertEqual(self.page.by_id["navigation-search-clear"][1]["type"], "button")
 
-    def test_all_28_local_targets_preserved(self):
+    def test_all_29_local_targets_preserved(self):
         targets = [a["href"][1:] for a in self.page.links]
-        self.assertEqual(len(targets), 28)
-        self.assertEqual(len(set(targets)), 28)
+        self.assertEqual(len(targets), 29)
+        self.assertEqual(len(set(targets)), 29)
         for t in targets:
             self.assertIn(t, self.page.by_id)
         aliases = {a["href"]:a.get("data-search","") for a in self.page.links}
@@ -66,3 +66,4 @@ class NavigationSearchContracts(unittest.TestCase):
         self.assertIn(".navigation-search-field input{font-size:16px}",css)
         js = (STATIC / "app.js").read_text(encoding="utf-8")
         self.assertIn('navigation.querySelector("a:not([hidden])")',js)
+

@@ -63,7 +63,7 @@ class DashboardContracts(unittest.TestCase):
 
     def test_local_assets_and_scope_warning(self):
         scripts = [attrs.get("src") for tag, attrs in self.html.elements if tag == "script"]
-        self.assertEqual(scripts, ["/app.js", "/navigation-search.js"])
+        self.assertEqual(scripts, ["/app.js", "/navigation-search.js", "/development-roadmap.js"])
         for tag, attrs in self.html.elements:
             if tag == "link" and attrs.get("rel") == "stylesheet":
                 self.assertEqual(attrs.get("href"), "/style.css")
@@ -74,3 +74,4 @@ class DashboardContracts(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

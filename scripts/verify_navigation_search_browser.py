@@ -49,18 +49,18 @@ async function run(){
   try{
     await until(()=>el("health").dataset.state==="available"&&!el("navigation-search-panel").hidden);
     frame.focus();open();
-    check("all_modules",links().length===28&&visible().length===28&&status.textContent==="28 modules"&&clear.disabled);
-    search("PHYSICAL security");check("alias_case",visible().join()==="#service-lifecycle"&&status.textContent==="1 of 28 modules");
+    check("all_modules",links().length===29&&visible().length===29&&status.textContent==="29 modules"&&clear.disabled);
+    search("PHYSICAL security");check("alias_case",visible().join()==="#service-lifecycle"&&status.textContent==="1 of 29 modules");
     check("hide_empty_groups",groups().filter(g=>!g.hidden).length===1&&groups().filter(g=>g.hidden).every(g=>w.getComputedStyle(g).display==="none"));
     search("technical-debt");check("multi_token",visible().join()==="#technology-standards");
     search("no-such-module");check("empty_result",visible().length===0&&status.textContent.includes("No matching modules")&&groups().every(g=>g.hidden));
-    clear.click();check("clear_and_focus",visible().length===28&&d.activeElement===input);
+    clear.click();check("clear_and_focus",visible().length===29&&d.activeElement===input);
     search("architecture");const before=w.location.hash;key("Enter");check("ambiguous_enter",visible().length>1&&w.location.hash===before);
     search("technical debt");key("Enter");
     await until(()=>w.location.hash==="#technology-standards"&&d.activeElement===el("technology-standards").querySelector("h2"));
     check("unique_enter_destination",w.location.hash==="#technology-standards");
     check("compact_navigation_behavior",compact?nav.hidden:!nav.hidden);
-    open();input.focus();key("Escape");check("escape_clears_query",input.value===""&&visible().length===28&&!nav.hidden&&d.activeElement===input);
+    open();input.focus();key("Escape");check("escape_clears_query",input.value===""&&visible().length===29&&!nav.hidden&&d.activeElement===input);
     key("Escape");check("second_escape",compact?nav.hidden&&!toggle.hidden:!nav.hidden);
     open();search("architecture");
     el("navigation-search-panel").scrollIntoView({block:"start"});
@@ -146,3 +146,4 @@ def run():
 if __name__=="__main__":
     report=run()
     raise SystemExit(0 if report["passed"]==report["total"] else 1)
+

@@ -8,7 +8,9 @@
 
 ## Recruiter and architecture reviewer start here
 
-**Workspace navigation search:** [28-module search and keyboard workflow](docs/76-Workspace-Navigation-Search.md). **211/211 local Linux tests** plus mock DOM and syntax checks; Windows and real-browser replay of this new UI revision pending.
+**Overall development roadmap and dashboard UX:** [30-phase view and verification](docs/77-Development-Roadmap-and-Dashboard-UX.md) · [Recorded results](evidence/development-roadmap-verification.md). The dashboard now presents 20 documented local milestones and 10 remaining work packages, with search, status filters, dependencies, completion criteria, evidence links and full JSON export. Includes responsive summary cards and quick destinations. **211/211 Windows application tests passed after this update.** Remaining work retains its pending status; this does not complete enterprise implementation or authorize release.
+
+**Workspace navigation search:** [28-module search and keyboard workflow](docs/76-Workspace-Navigation-Search.md). **211/211 local Linux tests** at the prior revision; **211/211 Windows tests** after the roadmap update, with 29-module mock DOM checks. Dedicated full navigation-search browser replay remains pending; roadmap browser verification is recorded separately below.
 
 **Offline evaluation analysis:** [Analyzer and verification](docs/75-Offline-Evaluation-Analysis-and-Reporting.md) · [Generated-data regression tests](tests/test_evaluation_analysis.py). **207/207 local Linux and Windows tests** including 12 new offline analyzer tests; [Windows verification](evidence/evaluation-analysis-windows-verification.md). Existing browser and API evidence remains historical. No volunteer observations or business results yet.
 
