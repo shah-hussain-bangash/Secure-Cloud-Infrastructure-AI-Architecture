@@ -127,3 +127,5 @@ The evidence below is synthetic local engineering verification. It does not demo
 ## Offline evaluation analysis
 
 [Verification and privacy boundary](../docs/75-Offline-Evaluation-Analysis-and-Reporting.md): 207/207 local Linux unittest discovery, including 12 new analyzer tests, blank template CLI and malformed header CLI. [Windows replay](evaluation-analysis-windows-verification.md): 207/207 in 10.369 seconds; blank-template contract passed. No actual human evaluation or production acceptance.
+
+[Evaluation task report dry run](evaluation-task-report-dry-run.md): 6/6 checks on four read-only local reports, 50 records across the chosen collections; no human or new UI verification.
