@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-19",
+  "application_revision": "1e49e76b1ff41c7f836d6379b31de39c337ef4c1",
+  "classification": "synthetic",
+  "windows_unittest": {
+    "passed": 195,
+    "total": 195,
+    "seconds": 10.501
+  },
+  "browser": "Microsoft Edge on Windows",
+  "scope": "Disposable local workspace; measured CSS viewports; sampled interaction checks, not physical devices or full accessibility testing.",
+  "passed": 48,
+  "total": 48,
+  "views": [
+    {
+      "view": "desktop",
+      "checks": {
+        "loaded_summary": true,
+        "unapproved_standards": true,
+        "exception_count": true,
+        "navigation_focus": true,
+        "modernize_filter": true,
+        "evaluate_filter": true,
+        "retirement_filter": true,
+        "reset_filter": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_standards": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          1440,
+          844
+        ],
+        "client_width": 1425,
+        "scroll_width": 1425,
+        "outside_elements": [],
+        "checked_elements": 13,
+        "visible_section_top": 20
+      },
+      "passed": true,
+      "screenshot": "desktop.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "tablet",
+      "checks": {
+        "loaded_summary": true,
+        "unapproved_standards": true,
+        "exception_count": true,
+        "navigation_focus": true,
+        "modernize_filter": true,
+        "evaluate_filter": true,
+        "retirement_filter": true,
+        "reset_filter": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_standards": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          768,
+          844
+        ],
+        "client_width": 753,
+        "scroll_width": 753,
+        "outside_elements": [],
+        "checked_elements": 13,
+        "visible_section_top": 20
+      },
+      "passed": true,
+      "screenshot": "tablet.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "narrow",
+      "checks": {
+        "loaded_summary": true,
+        "unapproved_standards": true,
+        "exception_count": true,
+        "navigation_focus": true,
+        "modernize_filter": true,
+        "evaluate_filter": true,
+        "retirement_filter": true,
+        "reset_filter": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_standards": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          390,
+          844
+        ],
+        "client_width": 375,
+        "scroll_width": 375,
+        "outside_elements": [],
+        "checked_elements": 13,
+        "visible_section_top": 20
+      },
+      "passed": true,
+      "screenshot": "narrow.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "filtered-modernize",
+      "checks": {
+        "loaded_summary": true,
+        "unapproved_standards": true,
+        "exception_count": true,
+        "navigation_focus": true,
+        "modernize_filter": true,
+        "evaluate_filter": true,
+        "retirement_filter": true,
+        "reset_filter": true,
+        "export_blob_exact": true,
+        "failed_refresh_clears_standards": true,
+        "refresh_recovers": true,
+        "measured_layout": true
+      },
+      "details": {
+        "viewport": [
+          1440,
+          844
+        ],
+        "client_width": 1425,
+        "scroll_width": 1425,
+        "outside_elements": [],
+        "checked_elements": 13,
+        "visible_section_top": -345
+      },
+      "passed": true,
+      "screenshot": "filtered-modernize.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@
 
 Five additional test methods cover summary, non-approval flags, reference reconciliation, twelve rejected changes and the GET-only portal contract. Existing Starlette TestClient deprecation warning observed; no dependencies changed.
 
-The module contains hypothetical standards, fictional technical debt and exception requests only. Actual vendor end-of-support data, external standards compliance, executed modernization, physical-device testing, browser verification and independent acceptance are not established. Initial publication was unavailable on 18 December; publication was resumed on 19 December.
+The module contains hypothetical standards, fictional technical debt and exception requests only. Actual vendor end-of-support data, external standards compliance, executed modernization, physical-device testing and independent acceptance are not established. Initial publication was unavailable on 18 December; publication was resumed on 19 December. Fresh Linux replay passed 195/195 in 2.261 seconds, and 25/25 in-process GETs passed. Windows and sampled Edge results are documented in [browser verification](technology-standards-browser-verification.md).
 
 Reproduce:
 ```powershell

@@ -28,4 +28,4 @@ Two fictional exception requests remain pending proposed review; zero are approv
 Open Technology standards from Governance, filter by lifecycle direction, review the proposed criteria, debt examples and exception status, and export the complete catalog. Follow the linked acceptance assessment and delivery roadmap for context.
 
 ## Verification
-[Local verification](../evidence/technology-standards-verification.md). Browser and Windows replay remain outstanding.
+[Local verification](../evidence/technology-standards-verification.md). Windows replay passed 195/195 tests; sampled Windows Edge verification passed 48/48 across four measured CSS views. [Browser evidence and captures](../evidence/technology-standards-browser-verification.md). Physical-device and independent acceptance remain outstanding.

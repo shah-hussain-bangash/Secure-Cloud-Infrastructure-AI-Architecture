@@ -117,4 +117,5 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 ## Technology standards dashboard
 
-- [Local verification](technology-standards-verification.md): 195/195 Linux tests, 25/25 in-process GET reports and mock DOM checks; Windows and browser replay pending.
+- [Local verification](technology-standards-verification.md): 195/195 Linux tests, 25/25 in-process GET reports and mock DOM checks; Windows 195/195; sampled Edge 48/48.
+- [Browser verification](technology-standards-browser-verification.md) · [Raw results](technology-standards-browser-results.json) · [Actual screenshots](technology-standards-browser-verification.md#actual-screenshots).
