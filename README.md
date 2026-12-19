@@ -8,7 +8,7 @@
 
 ## Recruiter and architecture reviewer start here
 
-**Offline evaluation analysis:** [Analyzer and verification](docs/75-Offline-Evaluation-Analysis-and-Reporting.md) · [Generated-data regression tests](tests/test_evaluation_analysis.py). **207/207 local Linux tests** including 12 new offline analyzer tests; existing application Windows and browser evidence remains historical. No volunteer observations or business results yet.
+**Offline evaluation analysis:** [Analyzer and verification](docs/75-Offline-Evaluation-Analysis-and-Reporting.md) · [Generated-data regression tests](tests/test_evaluation_analysis.py). **207/207 local Linux and Windows tests** including 12 new offline analyzer tests; [Windows verification](evidence/evaluation-analysis-windows-verification.md). Existing browser and API evidence remains historical. No volunteer observations or business results yet.
 
 **Evaluation facilitator pack:** [Ready-to-run fictional study materials](docs/74-Facilitator-and-Evaluation-Session-Pack.md) · [Participant task cards](docs/evaluation/participant-task-cards.md) · [Reference tables](docs/evaluation/fictional-reference-tables.md). Four tasks, 50 catalog rows and a blank capture template; no sessions or observations yet.
 
@@ -16,11 +16,11 @@
 
 **[Latest enterprise architecture portfolio and demo guide](docs/72-Enterprise-Architecture-Portfolio-Consolidation.md)** · [27-requirement capability and evidence reconciliation](evidence/enterprise-portfolio-consolidation-2026-12-19.json)
 
-The consolidated guide covers 11 domains, a seven-minute demonstration, role competency mapping and six review gates. Latest recorded evidence: **195/195 Linux and Windows tests; 25/25 local report GETs; 48/48 sampled Edge checks**. The document-only update reconciled 39 selected source artifacts and passed 10/10 consistency checks. Independent review, hosted CI, enterprise evaluation and production approval are not established.
+The consolidated guide covers 11 domains, a seven-minute demonstration, role competency mapping and six review gates. Consolidation snapshot recorded **195/195 Linux and Windows tests; 25/25 local report GETs; 48/48 sampled Edge checks**; the subsequent offline analyzer release passed 207/207 on Linux and Windows. The document-only update reconciled 39 selected source artifacts and passed 10/10 consistency checks. Independent review, hosted CI, enterprise evaluation and production approval are not established.
 
 ## Current enterprise portfolio overview
 
-**11 conceptual domains · 27 architecture requirements · 195/195 latest local Linux and Windows tests.** The earlier consolidated release verified 20 local GET report requests and 163/163 tests. Previous FinOps release: [158/158 owner-reported Windows tests](evidence/finops-windows-verification.md). The consolidated overview links existing service, GRC, cloud, AI, data and executive views without adding external integration. [Guided recruiter demonstration and capability matrix](docs/58-Consolidated-Architecture-Portfolio-and-Demo.md) · [Current verification](evidence/portfolio-consolidation-verification.md). Sampled browser verification is documented below; comprehensive acceptance and production approval remain pending.
+**11 conceptual domains · 27 architecture requirements · 207/207 latest local Linux and Windows tests (including 12 offline analyzer checks).** The earlier consolidated release verified 20 local GET report requests and 163/163 tests. Previous FinOps release: [158/158 owner-reported Windows tests](evidence/finops-windows-verification.md). The consolidated overview links existing service, GRC, cloud, AI, data and executive views without adding external integration. [Guided recruiter demonstration and capability matrix](docs/58-Consolidated-Architecture-Portfolio-and-Demo.md) · [Current verification](evidence/portfolio-consolidation-verification.md). Sampled browser verification is documented below; comprehensive acceptance and production approval remain pending.
 
 ### Current visual portfolio — 18 December 2026
 
