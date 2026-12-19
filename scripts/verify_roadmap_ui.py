@@ -11,13 +11,22 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = {}
 CLIENT = None
+LAB_TOKEN = ""
 PROBE = r'''
 const frame=document.querySelector('iframe');
 frame.addEventListener('load',async()=>{
  const w=frame.contentWindow,d=frame.contentDocument,el=id=>d.getElementById(id),checks={};
  const check=(k,v)=>checks[k]=!!v;
+ if(BEARER_MODE){
+  for(let i=0;i<100&&el('access-session-form').hidden;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  el('access-token').value=TEST_TOKEN_VALUE;el('access-session-form').requestSubmit();
+  for(let i=0;i<100&&!el('access-session-feedback').textContent.includes('verified');i++)await new Promise(resolve=>setTimeout(resolve,50));
+  check('bearer_session_verified',el('access-session-feedback').textContent.includes('verified'));
+  check('bearer_token_not_persisted',el('access-token').value===''&&w.localStorage.length===0&&w.sessionStorage.length===0);
+  check('api_requires_bearer',(await w.fetch('/api/inventory')).status===401);
+ }
  if(APPLICATION){
-  for(let i=0;i<100&&el('health').dataset.state==='loading';i++)await new Promise(resolve=>setTimeout(resolve,50));
+  for(let i=0;i<100&&el('health').dataset.state!=='available';i++)await new Promise(resolve=>setTimeout(resolve,50));
   check('application_data_loaded',el('health').dataset.state==='available'&&el('assets-count').textContent!=='-');
  }
  const cards=()=>Array.from(d.querySelectorAll('.roadmap-card'));
@@ -52,6 +61,27 @@ frame.addEventListener('load',async()=>{
  const outside=Array.from(d.querySelectorAll('.roadmap-panel,.roadmap-metrics article,.roadmap-next,.roadmap-filters input,.roadmap-filters select,.roadmap-card')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>client+1);}).map(n=>n.id||n.className);
  check('responsive_geometry',w.innerWidth===WIDTH&&d.documentElement.scrollWidth<=client+1&&outside.length===0);
  const details={width:w.innerWidth,client,scroll:d.documentElement.scrollWidth,outside};
+ if(IMPLEMENTATION){
+  for(let i=0;i<100&&el('implementation-cards').children.length!==8;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  check('implementation_cards',el('implementation-cards').children.length===8);
+  check('access_mode_explicit',BEARER_MODE?el('access-mode').textContent.includes('Bearer access enabled')&&!el('access-session-form').hidden:el('access-mode').textContent.includes('Fixture mode')&&el('access-session-form').hidden);
+  check('implementation_navigation',Array.from(nav.querySelectorAll('a')).some(a=>a.hash==='#implementation'));
+  const csv='participant_code,task_id,scenario_version,condition,order_in_pair,outcome,active_seconds,answer_correct,rework_count\nFICT1234,T1,SC-EVAL-V1,reference,1,completed,40,yes,0\nFICT1234,T1,SC-EVAL-V1,portal,2,completed,20,yes,0\n';
+  const transfer=new w.DataTransfer();transfer.items.add(new w.File([csv],'generated-check.csv',{type:'text/csv'}));el('observation-file').files=transfer.files;
+  el('observation-form').requestSubmit();
+  for(let i=0;i<100&&!el('observation-result').textContent;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  let analysis={};try{analysis=JSON.parse(el('observation-result').textContent);}catch{}
+  check('csv_analysis',analysis.paired_time?.median_reference_minus_portal_seconds===20);
+  check('aggregate_privacy',!el('observation-result').textContent.includes('FICT1234')&&analysis.classification==='private_aggregate_not_approved_for_publication');
+  check('input_cleared',el('observation-file').value==='');
+  exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('observation-export').click();w.HTMLAnchorElement.prototype.click=originalClick;
+  const aggregate=exported?JSON.parse(await exported.text()):{};
+  check('aggregate_export',aggregate.coverage?.recorded_attempts===2&&!JSON.stringify(aggregate).includes('FICT1234'));
+  el('implementation').scrollIntoView();
+  const overflow=Array.from(d.querySelectorAll('#implementation,.implementation-card,#access-token,#observation-file,#observation-plan,#observation-result')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>client+1);});
+  check('implementation_geometry',overflow.length===0&&d.documentElement.scrollWidth<=client+1);
+  el('observation-clear').click();check('clear_private_analysis',el('observation-result').textContent===''&&el('observation-export').disabled);
+ }
  await fetch('/result',{method:'POST',body:JSON.stringify({width:WIDTH,checks,details,passed:Object.values(checks).every(Boolean)})});
 });
 '''
@@ -63,24 +93,28 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/probe/'):
             width=int(self.path.rsplit('/',1)[1])
-            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false')
+            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN))
             body=(f'<!doctype html><meta charset="utf-8"><style>body{{margin:0;display:flex;justify-content:center}}iframe{{border:0;flex:none}}</style><iframe title="Dashboard UI check" width="{width}" height="900" src="/"></iframe><script>{script}</script>').encode()
             self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(body)
         elif self.path.startswith('/api/') and CLIENT:
-            response=CLIENT.get(self.path)
+            response=CLIENT.get(self.path,headers={'Authorization':self.headers.get('Authorization','')})
             self.send_response(response.status_code);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(response.content)
         else:
             super().do_GET()
 
     def do_POST(self):
+        if self.path.startswith('/api/') and CLIENT:
+            response=CLIENT.post(self.path,content=self.rfile.read(int(self.headers['Content-Length'])),headers={'Content-Type':'application/json','Authorization':self.headers.get('Authorization','')})
+            self.send_response(response.status_code);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(response.content)
+            return
         data=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         RESULTS[data['width']]=data
         self.send_response(200);self.end_headers();self.wfile.write(b'{}')
 
 def run():
-    global CLIENT
-    application='--application' in sys.argv
-    output=ROOT/'evidence'/('roadmap-ui-integrated' if application else 'roadmap-ui')
+    global CLIENT, LAB_TOKEN
+    application='--application' in sys.argv or '--bearer' in sys.argv
+    output=ROOT/'evidence'/('implementation-ui-bearer' if '--bearer' in sys.argv else 'implementation-ui' if '--implementation' in sys.argv else 'roadmap-ui-integrated' if application else 'roadmap-ui')
     output.mkdir(parents=True,exist_ok=True)
     browser=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe')
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(ROOT/'securecloud'/'static')))
@@ -91,7 +125,19 @@ def run():
                 sys.path.insert(0,str(ROOT))
                 from fastapi.testclient import TestClient
                 from securecloud.app import create_app
-                CLIENT=TestClient(create_app(Path(temp)/'probe.sqlite'))
+                from securecloud.access import AccessSettings
+                settings=AccessSettings()
+                if '--bearer' in sys.argv:
+                    from datetime import datetime,timedelta,timezone
+                    import jwt
+                    from cryptography.hazmat.primitives.asymmetric import rsa
+                    from cryptography.hazmat.primitives import serialization
+                    key=rsa.generate_private_key(public_exponent=65537,key_size=2048)
+                    public=key.public_key().public_bytes(serialization.Encoding.PEM,serialization.PublicFormat.SubjectPublicKeyInfo).decode()
+                    settings=AccessSettings('bearer',public,'urn:securecloud:browser-lab','securecloud-browser-api')
+                    now=datetime.now(timezone.utc)
+                    LAB_TOKEN=jwt.encode({'sub':'generated-browser-analyst','roles':['analyst'],'iss':settings.issuer,'aud':settings.audience,'iat':now,'exp':now+timedelta(minutes=10)},key,algorithm='RS256')
+                CLIENT=TestClient(create_app(Path(temp)/'probe.sqlite',access_settings=settings))
             for width in [1440,768,390,320]:
                 process=subprocess.run([str(browser),'--headless=new','--disable-gpu','--in-process-gpu','--no-sandbox','--no-first-run','--disable-background-networking',f'--user-data-dir={temp}/{width}','--window-size=1600,1000','--force-device-scale-factor=1','--virtual-time-budget=10000',f'--screenshot={output / (str(width)+".png")}',f'http://127.0.0.1:{server.server_port}/probe/{width}'],capture_output=True,timeout=45)
                 if process.returncode or width not in RESULTS:
@@ -101,9 +147,10 @@ def run():
         server.shutdown();server.server_close()
         if CLIENT:
             CLIENT.close()
-    report={'scope':('Real local application APIs via isolated TestClient database.' if application else 'Standalone static UI; APIs intentionally unavailable.')+' Programmatic interactions in measured Chrome CSS frames; not manual accessibility or physical device acceptance.','results':list(RESULTS.values())}
+    report={'scope':('Real local application APIs via isolated TestClient database. '+('Ephemeral locally signed analyst token; no identity provider.' if LAB_TOKEN else 'Fixture mode.') if application else 'Standalone static UI; APIs intentionally unavailable.')+' Programmatic interactions in measured Chrome CSS frames; not manual accessibility or physical device acceptance.','results':list(RESULTS.values())}
     (output/'results.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     return all(r['passed'] for r in RESULTS.values())
 
 if __name__=='__main__':
     raise SystemExit(0 if run() else 1)
+

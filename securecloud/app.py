@@ -2,6 +2,8 @@
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import json
+import io
+import os
 from pathlib import Path
 import sqlite3
 from typing import Literal
@@ -26,8 +28,13 @@ from .continuity import load_continuity_fixture, continuity_report
 from .architecture_governance import load_architecture_catalog, architecture_report
 from scripts.rehearse_service_lifecycle import summarize as summarize_service_lifecycle
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.exceptions import RequestValidationError
+from .access import AccessSettings, authorize, verify_access, independent_reviewer
+from .persistence import Database
+from .implementation import implementation_report
+from scripts.analyze_evaluation import read_observations, summarize as summarize_observations, ObservationError
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -56,6 +63,11 @@ class ReviewInput(BaseModel):
     decision: Literal["approved", "returned"]
     rationale: str = Field(min_length=1, max_length=500)
 
+class ObservationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    csv_text: str = Field(max_length=65536)
+    planned_participants: int = Field(default=3, ge=1, le=1000, strict=True)
+
 def load_fixture():
     dataset = json.loads(FIXTURE.read_text(encoding="utf-8"))
     ids = {item["asset_id"] for item in dataset["assets"]}
@@ -82,10 +94,13 @@ def load_fixture():
 def utc_now():
     return datetime.now(timezone.utc).isoformat()
 
-def create_app(db_path: Path | None = None):
-    """Create an isolated demonstration database; no real identity or authorization."""
+def create_app(db_path: Path | None = None, *, access_settings=None, database_url=None):
+    """Create the synthetic workspace; integrations stay disconnected by default."""
+    access = access_settings or AccessSettings.from_environment()
+    selected_url = database_url if database_url is not None else (None if db_path is not None else os.environ.get("SECURECLOUD_DATABASE_URL"))
+    allow_external = os.environ.get("SECURECLOUD_ALLOW_EXTERNAL_CONNECTIONS") == "true"
     db_path = Path(db_path or ROOT / ".local" / "demo.sqlite3")
-    db_path.parent.mkdir(parents=True, exist_ok=True)
+    database = Database(db_path, selected_url, allow_external)
     fixture = load_fixture()
     events_by_id = {e["event_id"]: e for e in fixture["events"]}
     assets_by_id = {a["asset_id"]: a for a in fixture["assets"]}
@@ -108,15 +123,7 @@ def create_app(db_path: Path | None = None):
     business_value = load_business_value(ROOT / "fixtures" / "business-value-demo.json", executive, assessment, grc)
     performance = load_service_performance(ROOT / "fixtures" / "service-performance-demo.json", itsm, continuity)
     standards = load_technology_standards(ROOT / "fixtures" / "technology-standards-demo.json", assessment, ROOT / "docs" / "architecture" / "technology-decisions.md")
-    @contextmanager
-    def connect():
-        db = sqlite3.connect(db_path)
-        db.row_factory = sqlite3.Row
-        try:
-            with db:
-                yield db
-        finally:
-            db.close()
+    connect = database.connect
     with connect() as db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS demo_case(
@@ -133,11 +140,66 @@ def create_app(db_path: Path | None = None):
             case_id TEXT NOT NULL, revision INTEGER NOT NULL, decision TEXT NOT NULL,
             rationale TEXT NOT NULL, at TEXT NOT NULL,
             PRIMARY KEY(case_id, revision));
+        CREATE TABLE IF NOT EXISTS demo_case_actor(
+            case_id TEXT PRIMARY KEY REFERENCES demo_case(id), subject TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS demo_draft_actor(
+            case_id TEXT NOT NULL, revision INTEGER NOT NULL, subject TEXT NOT NULL,
+            PRIMARY KEY(case_id, revision),
+            FOREIGN KEY(case_id, revision) REFERENCES demo_draft(case_id, revision));
+        CREATE TABLE IF NOT EXISTS demo_review_actor(
+            case_id TEXT NOT NULL, kind TEXT NOT NULL, revision INTEGER NOT NULL,
+            subject TEXT NOT NULL, at TEXT NOT NULL,
+            PRIMARY KEY(case_id, kind, revision));
         """)
-    app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.18.0")
+    app = FastAPI(title="SecureCloud AI - Synthetic local demo", version="0.19.0")
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, error):
+        if request.url.path == "/api/evaluation-analysis":
+            return JSONResponse({"detail": "Invalid analysis input; use the nine-column template, at most 65536 characters and 1-1000 planned participants"}, status_code=422)
+        from fastapi.exception_handlers import request_validation_exception_handler
+        return await request_validation_exception_handler(request, error)
+
+    @app.middleware("http")
+    async def access_boundary(request: Request, call_next):
+        request.state.principal = None
+        if access.mode == "bearer" and request.url.path.startswith("/api/") and request.url.path not in {"/api/health", "/api/auth/config"}:
+            try:
+                principal = verify_access(request.headers.get("authorization", ""), access)
+                authorize(principal, request.method, request.url.path)
+                request.state.principal = principal
+            except HTTPException as error:
+                return JSONResponse({"detail": error.detail}, status_code=error.status_code, headers={**(error.headers or {}), "Cache-Control": "no-store"})
+        response = await call_next(request)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.get("/api/auth/config")
+    def auth_config():
+        return {"mode": access.mode, "external_signin": False,
+                "note": "Local bearer verification only; no identity provider session" if access.mode == "bearer" else "Unauthenticated synthetic fixture mode"}
+
+    @app.get("/api/auth/me")
+    def auth_me(request: Request):
+        principal = request.state.principal
+        return {"mode": access.mode, "roles": sorted(principal.roles) if principal else [],
+                "authenticated": principal is not None}
+
+    @app.get("/api/implementation-status")
+    def implementation_status():
+        return implementation_report(access.mode, database.kind, allow_external)
+
+    @app.post("/api/evaluation-analysis")
+    def evaluation_analysis(body: ObservationInput):
+        try:
+            pairs = read_observations(io.StringIO(body.csv_text))
+            return summarize_observations(pairs, body.planned_participants)
+        except ObservationError as error:
+            raise HTTPException(422, str(error)) from None
     @app.get("/api/health")
     def health():
-        return {"status":"available","environment":"synthetic-local","identity":"not implemented"}
+        return {"status":"available","environment":"synthetic-local","identity":"not implemented" if access.mode == "demo" else "local bearer enforced"}
     @app.get("/api/architecture-governance")
     def architecture_governance():
         return architecture_report(architecture_catalog)
@@ -243,12 +305,17 @@ def create_app(db_path: Path | None = None):
                 "decisions": [dict(r) for r in decisions]}
 
     @app.post("/api/cases/{case_id}/drafts", status_code=201)
-    def create_draft(case_id: str):
+    def create_draft(case_id: str, request: Request):
         with connect() as db:
             db.execute("BEGIN IMMEDIATE")
             case = db.execute("SELECT event_id FROM demo_case WHERE id=?", (case_id,)).fetchone()
             if not case:
                 raise HTTPException(404, "Demo case not found.")
+            principal = request.state.principal
+            if principal:
+                owner = db.execute("SELECT subject FROM demo_case_actor WHERE case_id=?", (case_id,)).fetchone()
+                if owner is None or owner["subject"] != principal.subject:
+                    raise HTTPException(403, "Only the recorded case author can create its drafts")
             event = events_by_id.get(case["event_id"])
             asset = assets_by_id.get(event["asset_id"]) if event else None
             body = governed_summary(event, asset)
@@ -256,10 +323,12 @@ def create_app(db_path: Path | None = None):
             db.execute("UPDATE demo_draft SET state='SUPERSEDED' WHERE case_id=? AND state='PENDING_DEMO'", (case_id,))
             state = "PENDING_DEMO" if body["outcome"] == "draft" else "INSUFFICIENT_EVIDENCE"
             db.execute("INSERT INTO demo_draft VALUES (?,?,?,?,?)", (case_id,revision,json.dumps(body),state,utc_now()))
+            if principal:
+                db.execute("INSERT INTO demo_draft_actor VALUES (?,?,?)", (case_id,revision,principal.subject))
         return {"case_id":case_id,"revision":revision,"state":state,"body":body}
 
     @app.post("/api/cases/{case_id}/drafts/{revision}/review")
-    def review_draft(case_id: str, revision: int, body: DraftReviewInput):
+    def review_draft(case_id: str, revision: int, body: DraftReviewInput, request: Request):
         if not body.rationale.strip():
             raise HTTPException(422,"Fictional rationale required.")
         with connect() as db:
@@ -267,12 +336,15 @@ def create_app(db_path: Path | None = None):
             latest = db.execute("SELECT MAX(revision) FROM demo_draft WHERE case_id=?", (case_id,)).fetchone()[0]
             if latest != revision:
                 raise HTTPException(409,"Only the latest pending demo draft can be reviewed.")
+            independent_reviewer(db, case_id, request.state.principal, revision)
             new_state = "ACCEPTED_DEMO" if body.decision == "accepted_demo" else "RETURNED_DEMO"
             changed = db.execute("UPDATE demo_draft SET state=? WHERE case_id=? AND revision=? AND state='PENDING_DEMO'", (new_state,case_id,revision)).rowcount
             if not changed:
                 raise HTTPException(409,"Draft is not pending review.")
             db.execute("INSERT INTO demo_draft_decision VALUES (?,?,?,?,?)", (case_id,revision,body.decision,body.rationale.strip(),utc_now()))
-        return {"case_id":case_id,"revision":revision,"state":new_state,"scope":"Demo decision only; no independent identity or operational authorization."}
+            if request.state.principal:
+                db.execute("INSERT INTO demo_review_actor VALUES (?,?,?,?,?)", (case_id,"draft",revision,request.state.principal.subject,utc_now()))
+        return {"case_id":case_id,"revision":revision,"state":new_state,"scope":"Locally authenticated review; no operational authorization or enterprise acceptance." if request.state.principal else "Demo decision only; no independent identity or operational authorization."}
 
     @app.get("/api/ai-governance")
     def ai_governance():
@@ -289,7 +361,7 @@ def create_app(db_path: Path | None = None):
             history = db.execute("SELECT * FROM demo_history ORDER BY id").fetchall()
         return {"cases":[dict(row) for row in rows],"history":[dict(row) for row in history]}
     @app.post("/api/cases", status_code=201)
-    def create_case(body: CaseInput):
+    def create_case(body: CaseInput, request: Request):
         if body.event_id not in event_ids:
             raise HTTPException(400,"Select an existing generated event.")
         if not body.note.strip():
@@ -299,22 +371,28 @@ def create_app(db_path: Path | None = None):
         with connect() as db:
             db.execute("INSERT INTO demo_case VALUES (?,?,?,?,?)",
                        (case_id,body.event_id,body.note.strip(),"IN_REVIEW",now))
+            if request.state.principal:
+                db.execute("INSERT INTO demo_case_actor VALUES (?,?)", (case_id,request.state.principal.subject))
             db.execute("INSERT INTO demo_history(case_id,kind,detail,at) VALUES (?,?,?,?)",
                        (case_id,"created","Synthetic analyst note created",now))
         return {"id":case_id,"state":"IN_REVIEW"}
     @app.post("/api/cases/{case_id}/demo-review")
-    def review(case_id: str, body: ReviewInput):
+    def review(case_id: str, body: ReviewInput, request: Request):
         if not body.rationale.strip():
             raise HTTPException(422,"A demo rationale is required.")
         state = "APPROVED_DEMO" if body.decision == "approved" else "RETURNED_DEMO"
         with connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            independent_reviewer(db, case_id, request.state.principal)
             count = db.execute("UPDATE demo_case SET state=? WHERE id=? AND state='IN_REVIEW'",
                                (state,case_id)).rowcount
             if not count:
                 raise HTTPException(409,"Case is absent or already reviewed.")
             db.execute("INSERT INTO demo_history(case_id,kind,detail,at) VALUES (?,?,?,?)",
                        (case_id,"demo_review",body.rationale.strip(),utc_now()))
-        return {"id":case_id,"state":state,"note":"Illustrative review, not independent authorization."}
+            if request.state.principal:
+                db.execute("INSERT INTO demo_review_actor VALUES (?,?,?,?,?)", (case_id,"case",0,request.state.principal.subject,utc_now()))
+        return {"id":case_id,"state":state,"note":"Locally authenticated separate reviewer; no operational authority." if request.state.principal else "Illustrative review, not independent authorization."}
     # Explicit media types for the two bundled assets avoid platform MIME registry differences.
     @app.get("/images/datacenter.webp", include_in_schema=False)
     def datacenter_image():
@@ -326,3 +404,5 @@ def create_app(db_path: Path | None = None):
 
     app.mount("/",StaticFiles(directory=ROOT / "securecloud" / "static",html=True),name="portal")
     return app
+
+

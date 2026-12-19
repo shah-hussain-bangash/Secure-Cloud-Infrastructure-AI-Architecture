@@ -370,7 +370,7 @@ section[id]{scroll-margin-top:24px}
 .roadmap-card summary{display:flex;align-items:center;gap:12px;padding:15px;cursor:pointer;list-style:none;min-height:64px}
 .roadmap-card summary::-webkit-details-marker{display:none}
 .roadmap-card summary:after{content:"+";font-size:22px;color:var(--muted);margin-left:4px}
-.roadmap-card[open] summary:after{content:"−"}
+.roadmap-card[open] summary:after{content:"-"}
 .roadmap-card[open] summary{background:#f5f8fb;border-bottom:1px solid var(--line)}
 .roadmap-id{font-size:11px;font-weight:750;background:#eaf0f5;border-radius:6px;padding:5px 7px;flex-shrink:0}
 .roadmap-title{flex:1;font-weight:650;min-width:0}
@@ -387,3 +387,16 @@ section[id]{scroll-margin-top:24px}
 @media(max-width:1050px){.roadmap-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.roadmap-next{align-items:stretch;flex-direction:column}.roadmap-card summary{flex-wrap:wrap;gap:8px}.roadmap-title{flex-basis:calc(100% - 65px)}.roadmap-badge{margin-left:45px}.roadmap-card summary:after{margin-left:auto}.roadmap-detail{padding:14px}.roadmap-detail dl{grid-template-columns:1fr;gap:3px}.roadmap-detail dd{margin-bottom:10px}.roadmap-filters{flex-direction:column;align-items:stretch}.roadmap-filters>div{width:100%}.roadmap-metrics article{padding:12px}.workspace-shortcuts a{min-height:40px;display:flex;align-items:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*{animation:none!important;transition:none!important}}
+
+
+/* Disconnected implementation and local evaluation workspace */
+.implementation-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.implementation-card{border:1px solid var(--line);border-radius:10px;padding:18px;background:#f8fafc;min-width:0}
+.implementation-card h3{margin:0;font-size:15px}.implementation-card .panel-head{align-items:start;flex-wrap:wrap;gap:8px}
+.implementation-card p{font-size:12px;margin-top:12px}.implementation-card>strong{font-size:11px;color:var(--teal)}
+.implementation-access,.implementation-analysis{border-top:1px solid var(--line);margin-top:25px;padding-top:4px}
+#access-session-form{max-width:760px}#access-session-form button{margin-top:12px}
+.observation-result{max-width:100%;max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;background:#f3f6fa;padding:16px;font-size:12px}
+.observation-result:empty{display:none}.observation-result:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+@media(max-width:700px){.implementation-cards{grid-template-columns:1fr}.implementation-card{padding:15px}.implementation-card .roadmap-badge{margin-left:0}.implementation-analysis .filters{grid-template-columns:1fr}.implementation-analysis input{max-width:100%}}
+

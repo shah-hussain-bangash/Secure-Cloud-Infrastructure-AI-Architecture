@@ -240,7 +240,7 @@ const data = {
       "id": "R02",
       "title": "Independent architecture review",
       "status": "review",
-      "owner": "Independent reviewer — unassigned",
+      "owner": "Independent reviewer - unassigned",
       "description": "Appoint a qualified reviewer and resolve accepted findings.",
       "exit": "Signed review record with findings and disposition.",
       "dependencies": "R01",
@@ -251,8 +251,8 @@ const data = {
       "id": "R03",
       "title": "Identity and access implementation",
       "status": "planned",
-      "owner": "Identity engineer — proposed",
-      "description": "Implement approved OIDC sign-in, server-side roles and separate reviewer permissions.",
+      "owner": "Identity engineer - proposed",
+      "description": "Local bearer verification, roles and separate-reviewer checks now exist. OIDC sign-in, managed key rotation and external identity acceptance remain pending.",
       "exit": "Verified access boundaries and independent role acceptance.",
       "dependencies": "R02",
       "workspace": "#identity",
@@ -262,8 +262,8 @@ const data = {
       "id": "R04",
       "title": "PostgreSQL runtime",
       "status": "planned",
-      "owner": "Backend engineer — proposed",
-      "description": "Adapt persistence, migrations and transactional case/draft history.",
+      "owner": "Backend engineer - proposed",
+      "description": "SQLite persistence now uses a database boundary with actor attribution. A PostgreSQL adapter is implemented; driver installation, engine validation, migration and recovery acceptance remain pending.",
       "exit": "PostgreSQL integration and recovery results with data parity.",
       "dependencies": "R02",
       "workspace": "#data-governance",
@@ -273,7 +273,7 @@ const data = {
       "id": "R05",
       "title": "Real AI evaluation",
       "status": "planned",
-      "owner": "AI engineer — proposed",
+      "owner": "AI engineer - proposed",
       "description": "Integrate an approved provider with grounded outputs and abstention.",
       "exit": "Representative quality, latency and cost results; documented failure cases.",
       "dependencies": "R03, R04; approved provider and data scope",
@@ -284,7 +284,7 @@ const data = {
       "id": "R06",
       "title": "Authorized read-only cloud source",
       "status": "planned",
-      "owner": "Cloud owner — proposed",
+      "owner": "Cloud owner - proposed",
       "description": "Connect one approved provider and reconcile source metadata.",
       "exit": "Verified read-only permissions, freshness and reconciliation evidence.",
       "dependencies": "R03, R04; cloud-owner authorization",
@@ -295,8 +295,8 @@ const data = {
       "id": "R07",
       "title": "Participant evaluation",
       "status": "planned",
-      "owner": "Evaluation facilitator — proposed",
-      "description": "Run the prepared fictional tasks with consenting participants.",
+      "owner": "Evaluation facilitator - proposed",
+      "description": "The dashboard now imports and analyzes task CSVs locally without saving rows. Run the prepared tasks with consenting participants; actual observations remain pending.",
       "exit": "Actual task observations and analysis with sample size and limitations.",
       "dependencies": "R01, R02; participant consent",
       "workspace": "#evaluation",
@@ -306,7 +306,7 @@ const data = {
       "id": "R08",
       "title": "Accessibility and device acceptance",
       "status": "planned",
-      "owner": "UX reviewer — proposed",
+      "owner": "UX reviewer - proposed",
       "description": "Review keyboard, screen-reader, browser and representative device workflows.",
       "exit": "Recorded findings and resolved acceptance criteria.",
       "dependencies": "R03; repeat after material UI changes",
@@ -328,10 +328,10 @@ const data = {
       "id": "R10",
       "title": "Enterprise pilot and release decision",
       "status": "planned",
-      "owner": "Sponsor and service owner — unassigned",
+      "owner": "Sponsor and service owner - unassigned",
       "description": "Agree a bounded pilot, service ownership, monitoring and recovery.",
       "exit": "Measured outcomes, residual risks and accountable release decision.",
-      "dependencies": "R02–R09; sponsor-approved pilot scope",
+      "dependencies": "R02-R09; sponsor-approved pilot scope",
       "workspace": "#assessment",
       "evidence": "docs/72-Enterprise-Architecture-Portfolio-Consolidation.md"
     }
@@ -354,7 +354,7 @@ function render(){
   const heading=make("summary");heading.append(make("span",p.id,"roadmap-id"),make("span",p.title,"roadmap-title"),make("span",labels[p.status],"roadmap-badge"));card.append(heading);
   const body=make("div","","roadmap-detail");body.append(make("p",p.description));
   const dl=make("dl");[["Owner",p.owner],["Dependencies",p.dependencies],["Completion evidence",p.exit]].forEach(([k,v])=>{dl.append(make("dt",k),make("dd",v));});body.append(dl);
-  const actions=make("div","","roadmap-links"),workspace=make("a","Open workspace"),evidence=make("a","View source evidence ↗");
+  const actions=make("div","","roadmap-links"),workspace=make("a","Open workspace"),evidence=make("a","View source evidence ?");
   workspace.href=p.workspace;evidence.href=evidenceBase+p.evidence;evidence.target="_blank";evidence.rel="noopener noreferrer";actions.append(workspace,evidence);body.append(actions);card.append(body);list.append(card);
  });
  if(!rows.length)list.append(make("p","No phases match. Clear the filters to see the full roadmap.","roadmap-empty"));
@@ -373,3 +373,5 @@ document.getElementById("roadmap-export").addEventListener("click",()=>{
 });
 render();root.dataset.ready="true";
 })();
+
+
