@@ -10,7 +10,7 @@
 
 **Offline evaluation analysis:** [Analyzer and verification](docs/75-Offline-Evaluation-Analysis-and-Reporting.md) · [Generated-data regression tests](tests/test_evaluation_analysis.py). **207/207 local Linux and Windows tests** including 12 new offline analyzer tests; [Windows verification](evidence/evaluation-analysis-windows-verification.md). Existing browser and API evidence remains historical. No volunteer observations or business results yet.
 
-**Evaluation facilitator pack:** [Ready-to-run fictional study materials](docs/74-Facilitator-and-Evaluation-Session-Pack.md) · [Participant task cards](docs/evaluation/participant-task-cards.md) · [Reference tables](docs/evaluation/fictional-reference-tables.md). Four tasks, 50 catalog rows and a blank capture template; no sessions or observations yet.
+**Evaluation facilitator pack:** [Ready-to-run fictional study materials](docs/74-Facilitator-and-Evaluation-Session-Pack.md) · [Participant task cards](docs/evaluation/participant-task-cards.md) · [Reference tables](docs/evaluation/fictional-reference-tables.md). Four tasks, 50 catalog rows and a blank capture template; [6/6 local report dry-run checks](evidence/evaluation-task-report-dry-run.md) passed. No participant sessions or observations yet.
 
 **Independent review and evidence preparation:** [Reviewer checklist and consented fictional-task study protocol](docs/73-Independent-Review-and-Real-World-Evidence-Preparation.md) · [Blank observation template](docs/architecture/evaluation-observation-template.csv) · [Independent review issue #1](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/issues/1). Reviewer appointment, consent and actual observations are pending; no new runtime or business results claimed.
 
