@@ -334,3 +334,17 @@ button.map-node[aria-pressed="true"]{border:2px solid #087a83;background:#e4f5f4
 .value-objective-card{border-top:3px solid #23799a}
 .value-objective-card strong{font-size:20px;color:#15506b;display:block;margin:8px 0}
 .value-objective-card small+small{margin-top:6px}
+
+/* Local module navigation search. Explicit hidden rules override responsive link display. */
+#navigation-search-panel[hidden],#workspace-navigation .nav-group[hidden],#workspace-navigation .nav-group a[hidden]{display:none}
+.navigation-search-panel{margin:0 0 17px;min-width:0}
+.navigation-search-panel label{display:block;color:#dcebf4;font-size:12px;font-weight:650;margin-bottom:6px}
+.navigation-search-field{display:flex;align-items:stretch;gap:6px;min-width:0}
+.navigation-search-field input{background:#193b54;color:#f0f8ff;border:1px solid #50718a;flex:1 1 0;min-width:0;padding:9px;font-size:13px;min-height:44px}
+.navigation-search-field input::placeholder{color:#b5cad9;opacity:1}
+.navigation-search-field input::-webkit-search-cancel-button{display:none}
+.navigation-search-field .navigation-search-clear{flex:0 0 auto;background:#193b54;color:#e0edf5;border:1px solid #50718a;font-size:12px;padding:8px 9px;min-height:44px}
+.navigation-search-field .navigation-search-clear:hover:not(:disabled){background:#245168}
+.navigation-search-field .navigation-search-clear:disabled{opacity:.65}
+#navigation-search-status{font-size:11px;color:#d2e3ed;margin:6px 0 0;min-height:1.4em}
+@media(max-width:850px){.navigation-search-panel{margin:0 0 10px}.navigation-search-field input{font-size:16px}}

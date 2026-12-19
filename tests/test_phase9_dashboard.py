@@ -62,9 +62,9 @@ class DashboardContracts(unittest.TestCase):
                             for tag, attrs in self.html.elements if tag == "th"))
 
     def test_local_assets_and_scope_warning(self):
+        scripts = [attrs.get("src") for tag, attrs in self.html.elements if tag == "script"]
+        self.assertEqual(scripts, ["/app.js", "/navigation-search.js"])
         for tag, attrs in self.html.elements:
-            if tag == "script":
-                self.assertEqual(attrs.get("src"), "/app.js")
             if tag == "link" and attrs.get("rel") == "stylesheet":
                 self.assertEqual(attrs.get("href"), "/style.css")
         self.assertIn("Local synthetic demonstration", self.source)

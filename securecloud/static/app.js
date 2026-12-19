@@ -549,7 +549,7 @@ function syncNavigation(){
   }else{
     setNavigation(true);
     if(document.activeElement===navigationToggle){
-      const active=navigation.querySelector('[aria-current="location"]')||navigation.querySelector("a");
+      const active=navigation.querySelector('[aria-current="location"]:not([hidden])')||navigation.querySelector("a:not([hidden])")||el("navigation-search");
       active?.focus();
     }
     navigationToggle.hidden=true;
