@@ -6,9 +6,15 @@
 
 [Engineering case study](docs/28-Engineering-Case-Study.md) · [Architecture](docs/03-Enterprise-Solution-Architecture.md) · [Run locally](#run-locally) · [Verification evidence](evidence/README.md) · [Final readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md)
 
+## Recruiter and architecture reviewer start here
+
+**[Latest enterprise architecture portfolio and demo guide](docs/72-Enterprise-Architecture-Portfolio-Consolidation.md)** · [27-requirement capability and evidence reconciliation](evidence/enterprise-portfolio-consolidation-2026-12-19.json)
+
+The consolidated guide covers 11 domains, a seven-minute demonstration, role competency mapping and six review gates. Latest recorded evidence: **195/195 Linux and Windows tests; 25/25 local report GETs; 48/48 sampled Edge checks**. The document-only update reconciled 39 selected source artifacts and passed 10/10 consistency checks. Independent review, hosted CI, enterprise evaluation and production approval are not established.
+
 ## Current enterprise portfolio overview
 
-**11 conceptual domains · 27 architecture requirements · 195/195 latest local Linux and Windows tests.** The earlier consolidated release verified 20 local GET report requests and 163/163 tests. Previous FinOps release: [158/158 owner-reported Windows tests](evidence/finops-windows-verification.md). The consolidated overview links existing service, GRC, cloud, AI, data and executive views without adding external integration. [Guided recruiter demonstration and capability matrix](docs/58-Consolidated-Architecture-Portfolio-and-Demo.md) · [Current verification](evidence/portfolio-consolidation-verification.md). New browser acceptance and production approval remain pending.
+**11 conceptual domains · 27 architecture requirements · 195/195 latest local Linux and Windows tests.** The earlier consolidated release verified 20 local GET report requests and 163/163 tests. Previous FinOps release: [158/158 owner-reported Windows tests](evidence/finops-windows-verification.md). The consolidated overview links existing service, GRC, cloud, AI, data and executive views without adding external integration. [Guided recruiter demonstration and capability matrix](docs/58-Consolidated-Architecture-Portfolio-and-Demo.md) · [Current verification](evidence/portfolio-consolidation-verification.md). Sampled browser verification is documented below; comprehensive acceptance and production approval remain pending.
 
 ### Current visual portfolio — 18 December 2026
 

@@ -1,0 +1,508 @@
+{
+  "date": "2026-12-19",
+  "source_revision": "877a7c8e734ef2ce02d775b7f5a962a99cb0ef2b",
+  "classification": "document_only_source_reconciliation",
+  "latest_application_revision": "1e49e76b1ff41c7f836d6379b31de39c337ef4c1",
+  "scope": "Selected source artifacts retrieved at pinned revision; content and classification reconciliation; no new runtime or independent acceptance",
+  "domains": [
+    {
+      "domain": "Enterprise",
+      "view": "Architecture map, overview, acceptance and delivery",
+      "design": "docs/53-Enterprise-Architecture-Map.md",
+      "evidence": "evidence/delivery-browser-verification.md",
+      "boundary": "Scope, design traceability and delivery governance",
+      "requirements": [
+        {
+          "id": "ENT-01",
+          "status": "L",
+          "gate": "G2"
+        },
+        {
+          "id": "ENT-02",
+          "status": "P",
+          "gate": "G1"
+        }
+      ]
+    },
+    {
+      "domain": "Cyber governance",
+      "view": "GRC, risk and control references; case review",
+      "design": "docs/52-Enterprise-Governance-Risk-and-Compliance.md",
+      "evidence": "evidence/grc-dashboard-verification.md",
+      "boundary": "Risk governance, traceability and review boundaries",
+      "requirements": [
+        {
+          "id": "CYB-01",
+          "status": "L",
+          "gate": "G2"
+        },
+        {
+          "id": "CYB-02",
+          "status": "L",
+          "gate": "G2"
+        },
+        {
+          "id": "CYB-03",
+          "status": "P",
+          "gate": "G4"
+        }
+      ]
+    },
+    {
+      "domain": "Physical security",
+      "view": "Facilities service lifecycle",
+      "design": "docs/50-Enterprise-Service-Lifecycle-Dashboard.md",
+      "evidence": "evidence/service-lifecycle-dashboard-verification.md",
+      "boundary": "Owner and freshness metadata only",
+      "requirements": [
+        {
+          "id": "PHY-01",
+          "status": "R",
+          "gate": "G2"
+        },
+        {
+          "id": "PHY-02",
+          "status": "P",
+          "gate": "G1"
+        }
+      ]
+    },
+    {
+      "domain": "EUC",
+      "view": "Endpoint lifecycle and responsive workspace",
+      "design": "docs/48-End-User-Computing-Usability.md",
+      "evidence": "evidence/euc-usability-verification.md",
+      "boundary": "Device evidence and user experience",
+      "requirements": [
+        {
+          "id": "EUC-01",
+          "status": "R",
+          "gate": "G2"
+        },
+        {
+          "id": "EUC-02",
+          "status": "P",
+          "gate": "G4"
+        }
+      ]
+    },
+    {
+      "domain": "Cloud",
+      "view": "Multi-cloud planning and FinOps",
+      "design": "docs/57-Enterprise-FinOps-and-Cloud-Cost-Governance.md",
+      "evidence": "evidence/finops-verification.md",
+      "boundary": "Hypothetical cost and ownership, no connected accounts",
+      "requirements": [
+        {
+          "id": "CLD-01",
+          "status": "L",
+          "gate": "G2"
+        },
+        {
+          "id": "CLD-02",
+          "status": "R",
+          "gate": "G2"
+        },
+        {
+          "id": "CLD-03",
+          "status": "P",
+          "gate": "G4"
+        }
+      ]
+    },
+    {
+      "domain": "AI",
+      "view": "Deterministic assistant and AI assurance",
+      "design": "docs/35-Phase-12-Governed-AI-Integration.md",
+      "evidence": "evidence/phase12-local-verification.md",
+      "boundary": "Evidence references, abstention and review separation; no model inference",
+      "requirements": [
+        {
+          "id": "AI-01",
+          "status": "R",
+          "gate": "G2"
+        },
+        {
+          "id": "AI-02",
+          "status": "R",
+          "gate": "G2"
+        },
+        {
+          "id": "AI-03",
+          "status": "P",
+          "gate": "G4"
+        }
+      ]
+    },
+    {
+      "domain": "Identity",
+      "view": "Identity and access policy lab",
+      "design": "docs/33-Phase-10-Identity-Access-Architecture.md",
+      "evidence": "evidence/phase10-local-verification.md",
+      "boundary": "Non-enforcing policy examples, no authentication",
+      "requirements": [
+        {
+          "id": "IAM-01",
+          "status": "R",
+          "gate": "G2"
+        },
+        {
+          "id": "IAM-02",
+          "status": "P",
+          "gate": "G4"
+        }
+      ]
+    },
+    {
+      "domain": "Data",
+      "view": "Data governance and relational design",
+      "design": "docs/56-Enterprise-Data-Governance-and-AI-Assurance.md",
+      "evidence": "evidence/data-governance-verification.md",
+      "boundary": "Fictional retention, ownership and lineage",
+      "requirements": [
+        {
+          "id": "DAT-01",
+          "status": "L",
+          "gate": "G2"
+        },
+        {
+          "id": "DAT-02",
+          "status": "L",
+          "gate": "G2"
+        },
+        {
+          "id": "DAT-03",
+          "status": "R",
+          "gate": "G2"
+        },
+        {
+          "id": "DAT-04",
+          "status": "P",
+          "gate": "G4"
+        }
+      ]
+    },
+    {
+      "domain": "UX",
+      "view": "Responsive UI and sampled layout",
+      "design": "docs/60-Responsive-UI-UX-Verification.md",
+      "evidence": "evidence/responsive-ui-verification.md",
+      "boundary": "Measured browser geometry, not full accessibility",
+      "requirements": [
+        {
+          "id": "UX-01",
+          "status": "L",
+          "gate": "G2"
+        },
+        {
+          "id": "UX-02",
+          "status": "P",
+          "gate": "G3"
+        }
+      ]
+    },
+    {
+      "domain": "Operations",
+      "view": "Service performance and continuity",
+      "design": "docs/70-Service-Performance-and-Operational-Excellence.md",
+      "evidence": "evidence/service-performance-browser-verification.md",
+      "boundary": "Illustrative service measures, not actual SLA",
+      "requirements": [
+        {
+          "id": "OPS-01",
+          "status": "L",
+          "gate": "G2"
+        },
+        {
+          "id": "OPS-02",
+          "status": "P",
+          "gate": "G4"
+        }
+      ]
+    },
+    {
+      "domain": "Governance",
+      "view": "Assessment and technology standards",
+      "design": "docs/71-Enterprise-Technology-Standards-and-Lifecycle.md",
+      "evidence": "evidence/technology-standards-browser-verification.md",
+      "boundary": "Pending decisions, hypothetical exceptions",
+      "requirements": [
+        {
+          "id": "GOV-01",
+          "status": "L",
+          "gate": "G1"
+        },
+        {
+          "id": "GOV-02",
+          "status": "P",
+          "gate": "G5"
+        }
+      ]
+    }
+  ],
+  "requirements_summary": {
+    "L": 9,
+    "P": 11,
+    "R": 7
+  },
+  "gate_assignments": [
+    {
+      "gate": "G0",
+      "requirements": [],
+      "independently_approved": false
+    },
+    {
+      "gate": "G1",
+      "requirements": [
+        "ENT-02",
+        "PHY-02",
+        "GOV-01"
+      ],
+      "independently_approved": false
+    },
+    {
+      "gate": "G2",
+      "requirements": [
+        "ENT-01",
+        "CYB-01",
+        "CYB-02",
+        "PHY-01",
+        "EUC-01",
+        "CLD-01",
+        "CLD-02",
+        "AI-01",
+        "AI-02",
+        "IAM-01",
+        "DAT-01",
+        "DAT-02",
+        "DAT-03",
+        "UX-01",
+        "OPS-01"
+      ],
+      "independently_approved": false
+    },
+    {
+      "gate": "G3",
+      "requirements": [
+        "UX-02"
+      ],
+      "independently_approved": false
+    },
+    {
+      "gate": "G4",
+      "requirements": [
+        "CYB-03",
+        "EUC-02",
+        "CLD-03",
+        "AI-03",
+        "IAM-02",
+        "DAT-04",
+        "OPS-02"
+      ],
+      "independently_approved": false
+    },
+    {
+      "gate": "G5",
+      "requirements": [
+        "GOV-02"
+      ],
+      "independently_approved": false
+    }
+  ],
+  "recorded_tests": {
+    "linux": {
+      "passed": 195,
+      "total": 195,
+      "seconds": 2.261
+    },
+    "windows": {
+      "passed": 195,
+      "total": 195,
+      "seconds": 10.501
+    },
+    "local_report_gets": {
+      "passed": 25,
+      "total": 25
+    },
+    "sampled_edge": {
+      "passed": 48,
+      "total": 48,
+      "views": 4
+    }
+  },
+  "independent_review": "not_assessed",
+  "enterprise_evaluation": "not_started",
+  "production_release": "not_approved",
+  "source_artifacts": [
+    {
+      "path": "docs/29-Local-Deployment-Runbook.md",
+      "sha": "c186d91c77a82b46090ea2b3df8c0c349267b9dd"
+    },
+    {
+      "path": "docs/33-Phase-10-Identity-Access-Architecture.md",
+      "sha": "90c0d68ff3b614fdefc4566524a2c3da250a009e"
+    },
+    {
+      "path": "docs/35-Phase-12-Governed-AI-Integration.md",
+      "sha": "326d9d163c8653742f9f946e46db638041ca0861"
+    },
+    {
+      "path": "docs/46-Independent-Architecture-Review-Record.md",
+      "sha": "02445f3325f6fc70f3c0bc69419a605b942b6d55"
+    },
+    {
+      "path": "docs/48-End-User-Computing-Usability.md",
+      "sha": "f17916f32ca2be53fd33b84d40a85407b0fe5feb"
+    },
+    {
+      "path": "docs/50-Enterprise-Service-Lifecycle-Dashboard.md",
+      "sha": "5e48392dd392c0503aa2455ac8e2779fc09715c2"
+    },
+    {
+      "path": "docs/51-Business-Continuity-and-Enterprise-Experience.md",
+      "sha": "baaa41c530ea93186388a363ed449180985161fd"
+    },
+    {
+      "path": "docs/52-Enterprise-Governance-Risk-and-Compliance.md",
+      "sha": "405c21240d4db0965a40251b4ba31d188feaaf04"
+    },
+    {
+      "path": "docs/53-Enterprise-Architecture-Map.md",
+      "sha": "49ec63837f3deb723fe6f2fe2f0e7af5be5d4e33"
+    },
+    {
+      "path": "docs/56-Enterprise-Data-Governance-and-AI-Assurance.md",
+      "sha": "703978f887e99d4725b0dd485be5d515a84f9c00"
+    },
+    {
+      "path": "docs/57-Enterprise-FinOps-and-Cloud-Cost-Governance.md",
+      "sha": "c9a24031b78e221ed8017863e5787b3def50162e"
+    },
+    {
+      "path": "docs/58-Consolidated-Architecture-Portfolio-and-Demo.md",
+      "sha": "bd72e3b773f032aadcf5f20f1edbc3f2b622fb58"
+    },
+    {
+      "path": "docs/60-Responsive-UI-UX-Verification.md",
+      "sha": "73530af4b884021f0d942e2b577eeebfe4915725"
+    },
+    {
+      "path": "docs/61-Enterprise-Architecture-Acceptance-and-Governance.md",
+      "sha": "1f09e05dafa03c54362e71cb68340f7a18685a58"
+    },
+    {
+      "path": "docs/64-Enterprise-Solution-Architecture-Delivery-Package.md",
+      "sha": "b24c77d133b622074b1fe19a42a0b17e0ead2773"
+    },
+    {
+      "path": "docs/65-Architecture-Decision-and-Technology-Selection.md",
+      "sha": "427674b026b81169ba31e51b3e7d29cbcb6d11bd"
+    },
+    {
+      "path": "docs/66-Delivery-Roadmap-and-Cost-Assumptions.md",
+      "sha": "bce2488744607d1c6b1b2e0a17a53c72e25bd50e"
+    },
+    {
+      "path": "docs/67-Executive-Stakeholder-Briefing.md",
+      "sha": "4d3ba79fb23b0f19fa041433c87b49d823373bd3"
+    },
+    {
+      "path": "docs/68-Enterprise-Delivery-Management-Dashboard.md",
+      "sha": "49508a563b398a0d7da1cbf81d56865cce010ae0"
+    },
+    {
+      "path": "docs/69-Enterprise-Business-Value-and-Executive-Decisions.md",
+      "sha": "97589eb50ae0e17788a17ad0f44be5382dd0cbd8"
+    },
+    {
+      "path": "docs/70-Service-Performance-and-Operational-Excellence.md",
+      "sha": "da489f8af842c3feb5096455153830034ddc811a"
+    },
+    {
+      "path": "docs/71-Enterprise-Technology-Standards-and-Lifecycle.md",
+      "sha": "8449e250edac5d647c80f306baa4ba6005c7a43f"
+    },
+    {
+      "path": "docs/architecture/current-acceptance-register.json",
+      "sha": "7ec7ac4c30e4f27169e9fe61f6d8dadcdbf60140"
+    },
+    {
+      "path": "evidence/data-governance-verification.md",
+      "sha": "7e85595e570b13a2e4fc749d5427e2e6f2991d96"
+    },
+    {
+      "path": "evidence/delivery-browser-verification.md",
+      "sha": "18707487d2afb4dbff51bfcc5180a34e3e29fb97"
+    },
+    {
+      "path": "evidence/euc-usability-verification.md",
+      "sha": "5fe4f5bb0b26873b232491bb2ed2d04906364cb4"
+    },
+    {
+      "path": "evidence/finops-verification.md",
+      "sha": "aef36a1ba2121ddc37445b6955497df7f5da27e6"
+    },
+    {
+      "path": "evidence/grc-dashboard-verification.md",
+      "sha": "9b7be085f4c5da604f285af80082b135317f3b7b"
+    },
+    {
+      "path": "evidence/phase10-local-verification.md",
+      "sha": "135ab88d4c594828a736b71c6ed0fbc6f04a59c8"
+    },
+    {
+      "path": "evidence/phase12-local-verification.md",
+      "sha": "ff20d7ec00d23a6545bd21595af92705a5f218dc"
+    },
+    {
+      "path": "evidence/phase20-hosted-ci-diagnosis.md",
+      "sha": "c566ef2bcdbee15fe6368bb53b6f1b2be6bc2f9a"
+    },
+    {
+      "path": "evidence/README.md",
+      "sha": "18a55b7fd3081ad2efa09daf6d18894323cc398a"
+    },
+    {
+      "path": "evidence/responsive-ui-verification.md",
+      "sha": "5ab8fa5c8c641c2cf11275d4006598119eaf816c"
+    },
+    {
+      "path": "evidence/screenshots/technology-standards/desktop.png",
+      "sha": "55d9d9a5047c974c85db743f1a8ef0c2a185bd46"
+    },
+    {
+      "path": "evidence/service-lifecycle-dashboard-verification.md",
+      "sha": "08617ca0d0aed84e35eebe7b3bd40dedd185c1d4"
+    },
+    {
+      "path": "evidence/service-performance-browser-verification.md",
+      "sha": "69a1441e984e7a32eb1c2ad23543c2c2d6eeb28b"
+    },
+    {
+      "path": "evidence/technology-standards-browser-results.json",
+      "sha": "aea6e7462046de5ef4e22143b153b6d7e1be9616"
+    },
+    {
+      "path": "evidence/technology-standards-browser-verification.md",
+      "sha": "2c6e8938846a6e6c43056b1cc27c71954316315f"
+    },
+    {
+      "path": "evidence/technology-standards-verification.md",
+      "sha": "bdf3091b2d783d67e1b4a0b4ab87f45c68ee5c49"
+    }
+  ],
+  "checks": {
+    "source_artifacts_readable": true,
+    "domains_unique": true,
+    "requirements_mapped_exactly_once": true,
+    "labels_preserved": true,
+    "review_outcomes_unassessed": true,
+    "no_production_approval": true,
+    "gate_coverage": true,
+    "windows_record": true,
+    "browser_record": true,
+    "local_record": true
+  },
+  "checks_passed": 10,
+  "checks_total": 10
+}

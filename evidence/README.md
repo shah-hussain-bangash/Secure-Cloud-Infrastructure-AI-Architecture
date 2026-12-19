@@ -119,3 +119,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 - [Local verification](technology-standards-verification.md): 195/195 Linux tests, 25/25 in-process GET reports and mock DOM checks; Windows 195/195; sampled Edge 48/48.
 - [Browser verification](technology-standards-browser-verification.md) · [Raw results](technology-standards-browser-results.json) · [Actual screenshots](technology-standards-browser-verification.md#actual-screenshots).
+
+## Enterprise portfolio consolidation — 19 December
+
+- [Recruiter and reviewer entry point](../docs/72-Enterprise-Architecture-Portfolio-Consolidation.md) · [Source reconciliation](enterprise-portfolio-consolidation-2026-12-19.json): 39 selected source artifacts read, 27 requirements reconciled in 11 domains and 10/10 consistency checks passed. Prior recorded runtime results retained; no new runtime, independent or production acceptance.

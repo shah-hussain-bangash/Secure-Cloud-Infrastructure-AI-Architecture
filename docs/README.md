@@ -104,3 +104,4 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [69. Enterprise business value and executive decision dashboard](69-Enterprise-Business-Value-and-Executive-Decisions.md)
 - [70. Service performance and operational excellence dashboard](70-Service-Performance-and-Operational-Excellence.md)
 - [71. Enterprise technology standards and lifecycle management](71-Enterprise-Technology-Standards-and-Lifecycle.md)
+- [72. Enterprise architecture portfolio — recruiter and reviewer entry point](72-Enterprise-Architecture-Portfolio-Consolidation.md)
