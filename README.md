@@ -8,6 +8,8 @@
 
 ## Recruiter and architecture reviewer start here
 
+**Evaluation facilitator pack:** [Ready-to-run fictional study materials](docs/74-Facilitator-and-Evaluation-Session-Pack.md) · [Participant task cards](docs/evaluation/participant-task-cards.md) · [Reference tables](docs/evaluation/fictional-reference-tables.md). Four tasks, 50 catalog rows and a blank capture template; no sessions or observations yet.
+
 **Independent review and evidence preparation:** [Reviewer checklist and consented fictional-task study protocol](docs/73-Independent-Review-and-Real-World-Evidence-Preparation.md) · [Blank observation template](docs/architecture/evaluation-observation-template.csv) · [Independent review issue #1](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/issues/1). Reviewer appointment, consent and actual observations are pending; no new runtime or business results claimed.
 
 **[Latest enterprise architecture portfolio and demo guide](docs/72-Enterprise-Architecture-Portfolio-Consolidation.md)** · [27-requirement capability and evidence reconciliation](evidence/enterprise-portfolio-consolidation-2026-12-19.json)
