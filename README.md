@@ -8,6 +8,8 @@
 
 ## Recruiter and architecture reviewer start here
 
+**Browser-driven keyboard replay:** [Paths, reproduction and limits](docs/85-Browser-Driven-Keyboard-Verification.md). 104/104 automated assertions passed across four CSS widths using browser keyboard input. Manual keyboard, screen-reader and device acceptance remain pending.
+
 **Runtime environment dashboard:** [Comparison, refresh, JSON export and limits](docs/84-Runtime-Environment-Dashboard.md). Inspect installed versus reference versions directly in the Implementation workspace. This read-only panel runs no tests and makes no external calls.
 
 **Free local validation:** [Environment audit and strict replay](docs/83-Free-Local-Validation-and-Environment-Audit.md). Quality reports now compare installed direct dependency versions and Python against the reference environment. Strict mode refuses mismatches before test discovery. Local results remain separate from hosted CI and production acceptance.

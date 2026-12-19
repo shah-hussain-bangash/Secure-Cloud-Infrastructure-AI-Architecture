@@ -1,0 +1,15 @@
+{
+  "scope": "Generated selected-file ZIP extracted into a fresh temporary directory; local Python/dependencies already installed. No provider connections or independent reviewer.",
+  "content_id": "77e51d8c6236c72d9cd239c45e9cdeee946fbd2b22cb6f0090728f917917e9a0",
+  "zip_sha256": "cd960188919a5f7ba97120518e12a2747c9362d487abe63c192b1516496a64bf",
+  "selected_files": 155,
+  "archive_members": 158,
+  "manifest_files_verified": true,
+  "python": "3.14.8",
+  "regression_tests": 260,
+  "regression_exit_code": 0,
+  "regression_passed": true,
+  "archive_retained": false,
+  "extraction_retained": false,
+  "independent_review": "not_assessed"
+}
