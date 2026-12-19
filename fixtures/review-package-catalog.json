@@ -8,6 +8,7 @@
     "docs/80-Navigation-Browser-Acceptance.md",
     "docs/81-Accessibility-Baseline-and-Focus-Refinement.md",
     "docs/82-Independent-Reviewer-Package.md",
+    "docs/83-Free-Local-Validation-and-Environment-Audit.md",
     "docs/architecture/current-acceptance-register.json",
     "docs/architecture/delivery-operating-model.md",
     "docs/architecture/delivery-planning-scenario.json",
@@ -53,6 +54,7 @@
     "scripts/build_current_portfolio_pdf.py",
     "scripts/capture_current_portfolio.py",
     "scripts/capture_portfolio.py",
+    "scripts/environment_check.py",
     "scripts/portfolio_overview_snapshot.py",
     "scripts/quality_gate.py",
     "scripts/rehearse_database.py",
@@ -126,6 +128,7 @@
     "tests/test_data_governance.py",
     "tests/test_delivery_plan.py",
     "tests/test_demo.py",
+    "tests/test_environment_check.py",
     "tests/test_evaluation_analysis.py",
     "tests/test_executive_plan.py",
     "tests/test_finops.py",
@@ -152,4 +155,3 @@
     "tests/test_technology_standards.py"
   ]
 }
-
