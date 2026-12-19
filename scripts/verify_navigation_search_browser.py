@@ -4,6 +4,7 @@ Uses installed Edge/Chrome and measured same-origin CSS frames. This runner
 dispatches programmatic DOM events and samples geometry. It never uses a normal browser profile.
 """
 from datetime import datetime, timezone
+import argparse
 import json
 from pathlib import Path
 import socket
@@ -19,7 +20,7 @@ from scripts.capture_portfolio import browser_executable
 from scripts.capture_current_portfolio import png_dimensions
 from securecloud.app import create_app
 
-VIEWS = {"desktop": 1440, "tablet": 768, "narrow": 390}
+VIEWS = {"desktop": 1440, "tablet": 768, "narrow": 390, "small": 320}
 HEIGHT = 844
 OUTER = (1600, 950)
 
@@ -70,8 +71,29 @@ async function run(){
     const outside=nodes.filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.left< -1||r.right>client+1);}).map(e=>e.id||e.className||e.getAttribute("href"));
     details.viewport=[w.innerWidth,w.innerHeight];details.client_width=client;details.scroll_width=scroll;details.outside_elements=outside;details.checked_elements=nodes.length;details.visible_links=visible();
     check("measured_layout",w.innerWidth===config.width&&w.innerHeight===844&&scroll<=client+1&&outside.length===0);
+    search("!!!");check("punctuation_has_no_matches",visible().length===0);
+    search("development phases");check("roadmap_alias",visible().join()==="#development-roadmap");
+    search("remaining capabilities");check("implementation_alias",visible().join()==="#implementation");
+    clear.click();
+    const destinations=[];
+    for(const link of links()){
+      open();link.click();
+      const href=link.getAttribute("href"),target=el(href.slice(1));
+      const heading=target.id==="overview"?target:(target.querySelector("h2")||target);
+      const active=links().filter(a=>a.getAttribute("aria-current")==="location");
+      const passed=w.location.hash===href&&d.activeElement===heading&&active.length===1&&active[0]===link&&(compact?nav.hidden:!nav.hidden);
+      check("destination_"+target.id,passed);destinations.push({href,passed});
+    }
+    details.destinations=destinations;
+    const go=href=>{open();links().find(a=>a.getAttribute("href")===href).click();};
+    go("#overview");go("#implementation");w.history.back();
+    await until(()=>w.location.hash==="#overview");
+    check("back_marks_destination",links().filter(a=>a.getAttribute("aria-current")==="location").map(a=>a.getAttribute("href")).join()==="#overview");
+    w.history.forward();await until(()=>w.location.hash==="#implementation");
+    check("forward_marks_destination",links().filter(a=>a.getAttribute("aria-current")==="location").map(a=>a.getAttribute("href")).join()==="#implementation");
+    open();search("architecture");el("navigation-search-panel").scrollIntoView({block:"start"});
   }catch(error){details.error=String(error);}
-  const result={view:config.view,checks,details,passed:Object.keys(checks).length===12&&Object.values(checks).every(Boolean)&&!details.error};
+  const result={view:config.view,checks,details,passed:Object.keys(checks).length===47&&Object.values(checks).every(Boolean)&&!details.error};
   await fetch("/__navigation_search_result",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(result)});
 }
 frame.addEventListener("load",run);setInterval(run,100);
@@ -85,9 +107,11 @@ def probe_html(view):
 <iframe id="probe" title="Local synthetic workspace" width="{width}" height="{HEIGHT}" src="/"></iframe>
 <script>{PROBE.replace('__CONFIG__',config)}</script></html>"""
 
-def run():
-    browser = browser_executable()
-    output = Path("portfolio-captures") / datetime.now(timezone.utc).strftime("navigation-search-%Y%m%d-%H%M%S-%f")
+def run(browser_path=None, output_dir=None, restricted_runtime=False):
+    browser = Path(browser_path) if browser_path else browser_executable()
+    if not browser.is_file():
+        raise RuntimeError("The selected browser executable does not exist")
+    output = Path(output_dir) if output_dir else Path("portfolio-captures") / datetime.now(timezone.utc).strftime("navigation-search-%Y%m%d-%H%M%S-%f")
     output.mkdir(parents=True, exist_ok=False)
     results = {}
     with TemporaryDirectory(prefix="securecloud-navigation-search-browser-") as temp, socket.socket() as listener:
@@ -122,6 +146,8 @@ def run():
                      f"--window-size={OUTER[0]},{OUTER[1]}","--force-device-scale-factor=1",
                      "--virtual-time-budget=25000","--user-data-dir="+str(root/view),
                      "--screenshot="+str(image),f"{origin}/__navigation_search/{view}"]
+                if restricted_runtime:
+                    cmd[1:1]=["--in-process-gpu","--no-sandbox"]
                 process=subprocess.run(cmd,capture_output=True,timeout=90,check=False)
                 result=results.get(view)
                 if process.returncode!=0 or not image.is_file() or result is None:
@@ -136,7 +162,8 @@ def run():
             server.should_exit=True
             worker.join(timeout=10)
     report={"classification":"synthetic","method":"Installed Chromium, disposable same-origin CSS frames, programmatic DOM events",
-            "scope":"Sampled module filtering, programmatic key events, navigation focus and geometry; not physical-device, manual keyboard, full accessibility or production acceptance.",
+            "browser":browser.name,"restricted_runtime":restricted_runtime,
+            "scope":"All 30 current navigation destinations plus sampled filtering, programmatic key events, history, focus and geometry; not physical-device, manual keyboard, screen-reader, full accessibility or production acceptance.",
             "results":list(results.values()),"passed":sum(bool(r["passed"]) for r in results.values()),"total":len(VIEWS)}
     (output/"browser-results.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     print("Capture directory:",output.resolve(),flush=True)
@@ -144,7 +171,12 @@ def run():
     return report
 
 if __name__=="__main__":
-    report=run()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--browser-path",type=Path)
+    parser.add_argument("--output-dir",type=Path)
+    parser.add_argument("--restricted-runtime",action="store_true",help="Explicitly use in-process GPU/no-sandbox for an isolated restricted test runtime")
+    args=parser.parse_args()
+    report=run(args.browser_path,args.output_dir,args.restricted_runtime)
     raise SystemExit(0 if report["passed"]==report["total"] else 1)
 
 

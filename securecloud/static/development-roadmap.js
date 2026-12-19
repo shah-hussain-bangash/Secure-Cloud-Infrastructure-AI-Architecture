@@ -230,7 +230,7 @@ const data = {
       "title": "Latest revision verification",
       "status": "review",
       "owner": "Engineering owner",
-      "description": "Replay Windows regression and navigation-search browser checks against the same revision.",
+      "description": "Windows regression and automated replay of all 30 navigation destinations are recorded. Pinned-runtime replay and final review remain pending.",
       "exit": "Recorded passing results, revision and browser findings.",
       "dependencies": "None",
       "workspace": "#overview",
