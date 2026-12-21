@@ -3,6 +3,7 @@ services:
   demo:
     image: securecloud-local:${SECURECLOUD_IMAGE_TAG:-reference}
     build: .
+    platform: linux/amd64
     network_mode: bridge
     ports:
       - "127.0.0.1:${SECURECLOUD_PORT:-8915}:8915"

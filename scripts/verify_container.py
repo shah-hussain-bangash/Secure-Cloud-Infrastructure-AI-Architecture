@@ -61,7 +61,8 @@ def main():
 from securecloud.review_package import snapshot
 files,records,cid,total=snapshot(Path('/app'))
 actual={p.relative_to('/app').as_posix() for p in Path('/app').rglob('*') if p.is_file()}
-assert actual==set(files),{'unexpected_count':len(actual-set(files)),'missing_count':len(set(files)-actual)}
+expected=set(files)|{'packaging/requirements-linux-amd64-py312.lock','packaging/wheels-linux-amd64-py312.json'}
+assert actual==expected,{'unexpected_count':len(actual-expected),'missing_count':len(expected-actual)}
 assert os.getuid()==10001
 print(json.dumps({'selected_files':len(files),'content_id':cid,'uid':os.getuid()}))
 """
@@ -69,7 +70,16 @@ print(json.dumps({'selected_files':len(files),'content_id':cid,'uid':os.getuid()
                                    "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m",
                                    args.image, "python", "-c", code))
         report["package"] = package
-        checks["exact_catalog_only_in_image"] = True
+        checks["exact_catalog_and_dependency_records_in_image"] = True
+        dependency_code = """import importlib.metadata as m,json; from pathlib import Path
+rows=json.loads(Path('/app/packaging/wheels-linux-amd64-py312.json').read_text())['distributions']
+expected={r['name']:r['version'] for r in rows}
+actual={d.metadata['Name'].lower().replace('_','-'):d.version for d in m.distributions() if d.metadata['Name'].lower()!='pip'}
+assert actual==expected
+print(json.dumps({'distributions':len(actual),'matches_lock':True}))
+"""
+        report["runtime_dependencies"] = json.loads(docker("run", "--rm", "--network", "none", args.image, "python", "-c", dependency_code))
+        checks["installed_runtime_matches_lock"] = report["runtime_dependencies"]["matches_lock"]
         quality_code = """import json
 from scripts.quality_gate import run_quality_gate
 r=run_quality_gate(require_reference_environment=True)
@@ -126,6 +136,8 @@ print(json.dumps({'tests':r['tests'],'decision':r['decision'],'environment':r['e
         report["packaging_hashes"] = {
             path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
             for path in ["Dockerfile", ".dockerignore", "compose.yaml",
+                         "packaging/requirements-linux-amd64-py312.lock", "packaging/wheels-linux-amd64-py312.json",
+                         "scripts/lock_dependencies.py", "scripts/verify_dependencies.py", "scripts/audit_dependencies.py",
                          "scripts/container_context.py", "scripts/verify_container.py",
                          ".github/workflows/container-reference.yml"]
         }
@@ -133,7 +145,7 @@ print(json.dumps({'tests':r['tests'],'decision':r['decision'],'environment':r['e
         report["elapsed_seconds"] = round(time.monotonic() - started, 3)
         report["limitations"] = [
             "Fixture HTTP smoke is unauthenticated and loopback-only; bearer behavior is covered by the in-image test suite.",
-            "Selected application source ID excludes packaging helpers; direct requirements are not a transitive lock.",
+            "Selected source ID excludes packaging helpers. The target runtime is hash-locked; OS packages, optional drivers and tooling remain outside that lock.",
             "Restart of one disposable volume is not backup restoration, disaster recovery, cloud or hosted acceptance.",
             "Images are retained for review; unique test container and volume are removed."
         ]

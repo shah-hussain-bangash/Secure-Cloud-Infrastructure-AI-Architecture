@@ -1,0 +1,19 @@
+{
+  "classification": "runtime_python_advisory_snapshot",
+  "recorded_utc": "2026-12-21T11:34:10.338947+00:00",
+  "tool": "pip-audit",
+  "tool_version": "2.10.1",
+  "advisory_service": "PyPI",
+  "lock_sha256": "28a08d60838ad148e8f8901ff48ecedc1ad4081587e0369a890e32b11880f6d3",
+  "distribution_count": 20,
+  "all_locked_distributions_assessed": true,
+  "known_vulnerability_records": 0,
+  "audit_exit_code": 0,
+  "sbom_exit_code": 0,
+  "limitations": [
+    "Snapshot of known advisories only; no absence-of-vulnerability guarantee.",
+    "Python runtime wheels only; excludes OS packages, base-image tooling, optional PostgreSQL driver, audit tooling, malware and license review.",
+    "Audit tooling is installed separately and version-pinned, not covered by the runtime wheel lock."
+  ],
+  "production_ready": false
+}

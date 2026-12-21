@@ -1,5 +1,7 @@
 # Secure Cloud Infrastructure & AI Architecture
 
+> Hashed runtime dependencies: [Linux/Python 3.12 lock, offline verification and advisory snapshot](docs/98-Hashed-Runtime-Dependencies-and-Advisory-Review.md).
+
 > Container reproducibility: [verified local image and engineering backlog](docs/97-Container-Packaging-and-Implementation-Backlog.md). See [executed results](evidence/container-verification.md); cloud deployment remains pending.
 
 **SecureCloud AI** — an enterprise architecture reference project demonstrating a local synthetic inventory, evidence management, human-reviewed draft workflow, governance reporting and multi-cloud planning.

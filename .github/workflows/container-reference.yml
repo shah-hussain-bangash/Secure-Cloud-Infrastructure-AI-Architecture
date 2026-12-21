@@ -20,14 +20,26 @@ jobs:
         run: |
           python -m scripts.container_context
           docker compose config --quiet
+      - name: Fetch hash-verified runtime wheels
+        run: python -m pip --isolated download --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r packaging/requirements-linux-amd64-py312.lock --dest "${{ runner.temp }}/runtime-wheels"
+      - name: Offline install and rejection checks
+        run: python -m scripts.verify_dependencies --wheels "${{ runner.temp }}/runtime-wheels" --output evidence/dependency-lock-ci.json
+      - name: Advisory snapshot and CycloneDX inventory
+        run: |
+          python -m venv "${{ runner.temp }}/audit-tool"
+          "${{ runner.temp }}/audit-tool/bin/pip" --isolated install --index-url https://pypi.org/simple pip-audit==2.10.1
+          "${{ runner.temp }}/audit-tool/bin/python" -m scripts.audit_dependencies --output-directory evidence/dependency-ci
       - name: Build review image
-        run: docker build --tag securecloud-container:${{ github.sha }} .
+        run: docker build --platform linux/amd64 --no-cache --tag securecloud-container:${{ github.sha }} .
       - name: Network-isolated tests and disposable restart replay
         run: python -m scripts.verify_container --image securecloud-container:${{ github.sha }} --output evidence/container-ci-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: container-reference-results
-          path: evidence/container-ci-results.json
+          name: container-and-dependency-results
+          path: |
+            evidence/container-ci-results.json
+            evidence/dependency-lock-ci.json
+            evidence/dependency-ci/
           if-no-files-found: warn
           retention-days: 14

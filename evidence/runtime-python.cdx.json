@@ -1,0 +1,194 @@
+{
+  "components": [
+    {
+      "bom-ref": "BomRef.5873597991420982.7772874003548382",
+      "name": "annotated-doc",
+      "type": "library",
+      "version": "0.0.7"
+    },
+    {
+      "bom-ref": "BomRef.062481886596148395.7332699291967738",
+      "name": "annotated-types",
+      "type": "library",
+      "version": "0.8.0"
+    },
+    {
+      "bom-ref": "BomRef.8541304844221906.6913259133807372",
+      "name": "anyio",
+      "type": "library",
+      "version": "4.16.0"
+    },
+    {
+      "bom-ref": "BomRef.7394537328501852.47228114270554544",
+      "name": "certifi",
+      "type": "library",
+      "version": "2026.11.20"
+    },
+    {
+      "bom-ref": "BomRef.7267736137727077.6849506504684254",
+      "name": "cffi",
+      "type": "library",
+      "version": "2.1.1"
+    },
+    {
+      "bom-ref": "BomRef.9991366355625025.4011635138085168",
+      "name": "click",
+      "type": "library",
+      "version": "8.5.1"
+    },
+    {
+      "bom-ref": "BomRef.9397236695428917.923049041418971",
+      "name": "cryptography",
+      "type": "library",
+      "version": "51.0.1"
+    },
+    {
+      "bom-ref": "BomRef.14169968188125837.12118578415488745",
+      "name": "fastapi",
+      "type": "library",
+      "version": "0.141.1"
+    },
+    {
+      "bom-ref": "BomRef.9277129224646025.5961505000730518",
+      "name": "h11",
+      "type": "library",
+      "version": "0.16.0"
+    },
+    {
+      "bom-ref": "BomRef.5660274566362458.5386106424072988",
+      "name": "httpcore",
+      "type": "library",
+      "version": "1.0.9"
+    },
+    {
+      "bom-ref": "BomRef.11249588938114108.052022346686593446",
+      "name": "httpx",
+      "type": "library",
+      "version": "0.28.1"
+    },
+    {
+      "bom-ref": "BomRef.9788869148059378.3141147380890257",
+      "name": "idna",
+      "type": "library",
+      "version": "3.22"
+    },
+    {
+      "bom-ref": "BomRef.6697490649232564.25234023215098156",
+      "name": "pycparser",
+      "type": "library",
+      "version": "3.12"
+    },
+    {
+      "bom-ref": "BomRef.897379291834637.28844048447156656",
+      "name": "pydantic",
+      "type": "library",
+      "version": "2.13.4"
+    },
+    {
+      "bom-ref": "BomRef.4046269174465694.4831321603706574",
+      "name": "pydantic-core",
+      "type": "library",
+      "version": "2.46.4"
+    },
+    {
+      "bom-ref": "BomRef.11568263181226546.17880651821026117",
+      "name": "pyjwt",
+      "type": "library",
+      "version": "2.15.1"
+    },
+    {
+      "bom-ref": "BomRef.5178776370274847.2098444106050379",
+      "name": "starlette",
+      "type": "library",
+      "version": "1.11.2"
+    },
+    {
+      "bom-ref": "BomRef.5916848322055585.604602079054318",
+      "name": "typing-extensions",
+      "type": "library",
+      "version": "4.16.0"
+    },
+    {
+      "bom-ref": "BomRef.7038673255336194.3251003923390371",
+      "name": "typing-inspection",
+      "type": "library",
+      "version": "0.4.5"
+    },
+    {
+      "bom-ref": "BomRef.9407084146631093.9906663772424209",
+      "name": "uvicorn",
+      "type": "library",
+      "version": "0.52.1"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "BomRef.062481886596148395.7332699291967738"
+    },
+    {
+      "ref": "BomRef.11249588938114108.052022346686593446"
+    },
+    {
+      "ref": "BomRef.11568263181226546.17880651821026117"
+    },
+    {
+      "ref": "BomRef.14169968188125837.12118578415488745"
+    },
+    {
+      "ref": "BomRef.4046269174465694.4831321603706574"
+    },
+    {
+      "ref": "BomRef.5178776370274847.2098444106050379"
+    },
+    {
+      "ref": "BomRef.5660274566362458.5386106424072988"
+    },
+    {
+      "ref": "BomRef.5873597991420982.7772874003548382"
+    },
+    {
+      "ref": "BomRef.5916848322055585.604602079054318"
+    },
+    {
+      "ref": "BomRef.6697490649232564.25234023215098156"
+    },
+    {
+      "ref": "BomRef.7038673255336194.3251003923390371"
+    },
+    {
+      "ref": "BomRef.7267736137727077.6849506504684254"
+    },
+    {
+      "ref": "BomRef.7394537328501852.47228114270554544"
+    },
+    {
+      "ref": "BomRef.8541304844221906.6913259133807372"
+    },
+    {
+      "ref": "BomRef.897379291834637.28844048447156656"
+    },
+    {
+      "ref": "BomRef.9277129224646025.5961505000730518"
+    },
+    {
+      "ref": "BomRef.9397236695428917.923049041418971"
+    },
+    {
+      "ref": "BomRef.9407084146631093.9906663772424209"
+    },
+    {
+      "ref": "BomRef.9788869148059378.3141147380890257"
+    },
+    {
+      "ref": "BomRef.9991366355625025.4011635138085168"
+    }
+  ],
+  "metadata": {
+    "timestamp": "2026-12-21T11:34:10.132685+00:00"
+  },
+  "serialNumber": "urn:uuid:50f2f75e-58b5-43a9-a224-fdb88d18d5dc",
+  "version": 1,
+  "$schema": "http://cyclonedx.org/schema/bom-1.4.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4"
+}
