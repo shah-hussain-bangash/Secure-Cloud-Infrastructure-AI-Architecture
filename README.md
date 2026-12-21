@@ -12,7 +12,7 @@
 
 > **Scope:** Local portfolio reference, not production security software. Uses generated records and deterministic summaries. No real cloud accounts, LLM inference, external identity-provider sign-in, enterprise acceptance, external administration or compliance certification. Optional local bearer mode enforces API roles and separate-subject review; default fixture mode remains unauthenticated.
 
-[Engineering case study](docs/28-Engineering-Case-Study.md) · [Architecture](docs/03-Enterprise-Solution-Architecture.md) · [Run locally](#run-locally) · [Verification evidence](evidence/README.md) · [Final readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md)
+[Engineering case study](docs/28-Engineering-Case-Study.md) · [Architecture](docs/03-Enterprise-Solution-Architecture.md) · [Run locally](#run-locally) · [Verification evidence](evidence/README.md) · [Final readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md) · [CI action revisions](docs/101-CI-Action-Revisions-and-Runtime-Migration.md)
 
 **Windows local startup:** Double-click [Start-SecureCloud.cmd](Start-SecureCloud.cmd) in the repository to check the existing pinned environment, start on loopback and open the dashboard. Occupied/blocked ports fall back to an available local port. [Instructions and limits](docs/95-Local-Windows-Dashboard-Startup.md). No installation or paid service; optional repository-only helper.
 
