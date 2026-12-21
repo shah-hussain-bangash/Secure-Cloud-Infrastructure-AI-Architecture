@@ -113,3 +113,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [97. Container packaging and prioritized implementation backlog](97-Container-Packaging-and-Implementation-Backlog.md)
 
 - [98. Hashed runtime dependencies and advisory review](98-Hashed-Runtime-Dependencies-and-Advisory-Review.md)
+
+- [99. Local OS image scan and unsigned build provenance](99-Local-Image-Scan-and-Unsigned-Provenance.md)

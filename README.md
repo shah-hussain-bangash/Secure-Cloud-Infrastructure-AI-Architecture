@@ -1,5 +1,7 @@
 # Secure Cloud Infrastructure & AI Architecture
 
+> OS image review: [base refresh and unsigned provenance checks](docs/99-Local-Image-Scan-and-Unsigned-Provenance.md) removed 92 reported package/advisory matches. The OS gate remains blocked by 51 high and 20 unknown matches; see [measured evidence](evidence/image-assurance/verification.md).
+
 > Hashed runtime dependencies: [Linux/Python 3.12 lock, offline verification and advisory snapshot](docs/98-Hashed-Runtime-Dependencies-and-Advisory-Review.md).
 
 > Container reproducibility: [verified local image and engineering backlog](docs/97-Container-Packaging-and-Implementation-Backlog.md). See [executed results](evidence/container-verification.md); cloud deployment remains pending.

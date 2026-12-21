@@ -1,0 +1,15 @@
+{
+  "classification": "local_image_evidence_binding",
+  "tested_revision": "0acd9b03f5d4bb91cc909ba92829e0db700e0e26",
+  "image_index_digest": "sha256:b575b12e4e8c1aba1bfe56ba518ce8defecc698cbd3818007273719b95799270",
+  "runtime_report_image_id": "sha256:b575b12e4e8c1aba1bfe56ba518ce8defecc698cbd3818007273719b95799270",
+  "image_manifest_digest": "sha256:e1e4b2488d8caea32910bee9504a01103d55556a40cd8beb9bb53ac1344ba9a4",
+  "image_config_digest": "sha256:2d189e9d593904ab665afa8d804f011b6894d3d5d515a55f22457fd564d35fa2",
+  "archive_sha256": "sha256:791d40d39ccd59aad3acf686e5ec6e2d558929879ac6dc1c5eb3df5c6759e185",
+  "descriptor_and_scan_and_runtime_binding_matches": true,
+  "removed_package_advisory_pairs": 92,
+  "added_package_advisory_pairs": 0,
+  "buildx_version": "v0.37.2",
+  "docker_engine": "29.8.2",
+  "production_ready": false
+}

@@ -1,0 +1,81 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "subject": [
+    {
+      "name": "pkg:docker/securecloud-assurance-final@20261221?platform=linux%2Famd64",
+      "digest": {
+        "sha256": "e1e4b2488d8caea32910bee9504a01103d55556a40cd8beb9bb53ac1344ba9a4"
+      }
+    }
+  ],
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://github.com/moby/buildkit/blob/master/docs/attestations/slsa-definitions.md",
+      "resolvedDependencies": [
+        {
+          "uri": "pkg:docker/python@3.12-slim?digest=sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14&platform=linux%2Famd64",
+          "digest": {
+            "sha256": "d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14"
+          }
+        }
+      ],
+      "externalParameters": {
+        "configSource": {
+          "path": "Dockerfile"
+        },
+        "request": {
+          "frontend": "dockerfile.v0",
+          "locals": [
+            {
+              "name": "context"
+            },
+            {
+              "name": "dockerfile"
+            }
+          ],
+          "root": {
+            "configSource": {
+              "path": "Dockerfile"
+            },
+            "request": {
+              "args": {
+                "vcs:localdir:context": ".",
+                "vcs:localdir:dockerfile": ".",
+                "vcs:revision": "0acd9b03f5d4bb91cc909ba92829e0db700e0e26",
+                "vcs:source": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture.git"
+              }
+            }
+          },
+          "compatibilityVersion": 30
+        }
+      },
+      "internalParameters": {
+        "builderPlatform": "linux/amd64",
+        "dockerfileVersion": "1.27.0"
+      }
+    },
+    "runDetails": {
+      "builder": {
+        "id": ""
+      },
+      "metadata": {
+        "invocationId": "8qypf5rmzd61l7tjlgr7ua1by",
+        "startedOn": "2026-12-21T12:05:21.154985756Z",
+        "finishedOn": "2026-12-21T12:05:21.473007122Z",
+        "buildkit_metadata": {
+          "vcs": {
+            "localdir:context": ".",
+            "localdir:dockerfile": ".",
+            "revision": "0acd9b03f5d4bb91cc909ba92829e0db700e0e26",
+            "source": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture.git"
+          }
+        },
+        "buildkit_completeness": {
+          "request": true,
+          "resolvedDependencies": false
+        }
+      }
+    }
+  }
+}
