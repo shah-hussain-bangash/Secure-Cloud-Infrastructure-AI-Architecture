@@ -27,3 +27,5 @@ python -m scripts.verify_roadmap_ui --application --bearer --enterprise-delivery
 ```
 
 Chrome is required for this sampled browser runner. Its four CSS widths are 1440, 768, 390 and 320 pixels. These are programmatic interactions, not manual screen-reader, physical-device or cross-browser acceptance. See the current repository evidence for executed counts and limitations. Existing milestone reports are historical snapshots; this guide does not convert them into current acceptance.
+
+Keyboard/focus extension: [native controls and asynchronous focus](91-Delivery-Workbench-Keyboard-and-Async-Focus.md) documents the latest workbench interaction behavior. Pilot completion preserves the selected phase; R10 remains accessible through the phase selector.

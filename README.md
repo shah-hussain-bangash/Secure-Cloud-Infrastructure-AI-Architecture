@@ -8,6 +8,8 @@
 
 ## Recruiter and architecture reviewer start here
 
+**R01–R10 keyboard and async focus:** [Workbench refinement and replay](docs/91-Delivery-Workbench-Keyboard-and-Async-Focus.md). Phase boundaries return focus to the native selector, concise status messages replace full-panel announcements, and pilot completion preserves the user's selected phase and focus. Automated browser keyboard evidence remains separate from human accessibility acceptance.
+
 **R01-R10 delivery and improved dashboard:** [Current workbench](docs/89-R01-R10-Delivery-Workbench.md) and [isolated PostgreSQL lab](docs/90-Isolated-PostgreSQL-Acceptance-Lab.md). Inspect each work package, acceptance requirement, owner and evidence; export a complete handoff or run a disposable generated pilot. Source-bound local proofs verify R01/R04 only. Independent review, real providers/participants, hosted deployment and enterprise release remain pending. The reports below are historical snapshots at their recorded revisions.
 
 

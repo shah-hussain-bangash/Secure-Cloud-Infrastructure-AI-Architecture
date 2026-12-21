@@ -1,11 +1,11 @@
 {
   "format_version": 1,
   "classification": "local_reference_acceptance",
-  "source_id": "8948166d0cf8212f5d9234fcd8232b11d5e10de681cdd222b73c43feafc32cd2",
-  "recorded_at": "2026-12-21T06:53:10.457269+00:00",
+  "source_id": "a6fd3036e81f1b4b4eed65dbd4ed5e9e15350a38574755c6aa4833bfdbbb0188",
+  "recorded_at": "2026-12-21T07:11:00.442029+00:00",
   "quality": {
     "classification": "synthetic",
-    "recorded_utc": "2026-12-21T06:52:02.749570+00:00",
+    "recorded_utc": "2026-12-21T07:09:54.556747+00:00",
     "platform": "Windows",
     "python": "3.12.10",
     "environment": {
@@ -108,82 +108,82 @@
           {
             "endpoint": "/api/health",
             "samples": 30,
-            "median_ms": 4.038,
-            "p95_ms": 10.763
+            "median_ms": 3.365,
+            "p95_ms": 4.507
           },
           {
             "endpoint": "/api/inventory",
             "samples": 30,
-            "median_ms": 4.586,
-            "p95_ms": 5.407
+            "median_ms": 3.968,
+            "p95_ms": 4.497
           },
           {
             "endpoint": "/api/workspace",
             "samples": 30,
-            "median_ms": 4.022,
-            "p95_ms": 4.74
+            "median_ms": 3.594,
+            "p95_ms": 4.332
           },
           {
             "endpoint": "/api/cloud",
             "samples": 30,
-            "median_ms": 4.54,
-            "p95_ms": 5.393
+            "median_ms": 4.149,
+            "p95_ms": 4.675
           },
           {
             "endpoint": "/api/cloud-connectors",
             "samples": 30,
-            "median_ms": 5.106,
-            "p95_ms": 5.698
+            "median_ms": 4.511,
+            "p95_ms": 4.899
           },
           {
             "endpoint": "/api/cases",
             "samples": 30,
-            "median_ms": 4.672,
-            "p95_ms": 5.782
+            "median_ms": 4.872,
+            "p95_ms": 6.19
           },
           {
             "endpoint": "/api/drafts",
             "samples": 30,
-            "median_ms": 4.942,
-            "p95_ms": 7.191
+            "median_ms": 4.45,
+            "p95_ms": 5.287
           },
           {
             "endpoint": "/api/report",
             "samples": 30,
-            "median_ms": 4.879,
-            "p95_ms": 5.857
+            "median_ms": 4.8,
+            "p95_ms": 5.615
           },
           {
             "endpoint": "/api/evaluation",
             "samples": 30,
-            "median_ms": 4.395,
-            "p95_ms": 4.989
+            "median_ms": 4.163,
+            "p95_ms": 4.843
           },
           {
             "endpoint": "/api/identity",
             "samples": 30,
-            "median_ms": 5.107,
-            "p95_ms": 6.055
+            "median_ms": 4.785,
+            "p95_ms": 5.908
           },
           {
             "endpoint": "/api/ai-governance",
             "samples": 30,
-            "median_ms": 5.224,
-            "p95_ms": 5.704
+            "median_ms": 4.807,
+            "p95_ms": 5.816
           },
           {
             "endpoint": "/api/architecture-governance",
             "samples": 30,
-            "median_ms": 5.08,
-            "p95_ms": 6.558
+            "median_ms": 6.229,
+            "p95_ms": 8.666
           }
         ],
         "sample_count": 360,
-        "highest_p95_ms": 10.763
+        "highest_p95_ms": 8.666
       },
       "recovery": {
-        "backup_ms": 13.972,
-        "restore_and_compare_ms": 98.935,
+        "backup_ms": 81.884,
+        "restore_and_compare_ms": 156.468,
         "snapshot_bytes": 73728,
         "payloads_equal": true,
         "integrity": "ok"
@@ -247,7 +247,14 @@
       "report": "evidence/enterprise-delivery-ui-bearer/results.json"
     }
   },
-  "scope": "Executed on this Windows workstation using isolated Python 3.12 and cached pinned dependencies. Programmatic Chrome CSS-frame checks and generated data only; no independent reviewer, human/device acceptance, live provider, hosted CI or release approval.",
+  "keyboard": {
+    "passed": true,
+    "checks": 248,
+    "python": "3.14.8",
+    "playwright": "1.65.2",
+    "report": "evidence/delivery-keyboard-ui/results.json"
+  },
+  "scope": "Strict core-quality and fixture/bearer UI replay use pinned Python 3.12.10. Additional browser-keyboard replay uses the already installed Python 3.14.8/Playwright controller. Generated local data and Chromium CSS widths only; no human/device acceptance, live provider, hosted CI or release approval.",
   "selected_source_unchanged": true,
   "independent_approval": false,
   "enterprise_release_approved": false,

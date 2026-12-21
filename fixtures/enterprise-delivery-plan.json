@@ -98,9 +98,10 @@
       "id": "R08",
       "title": "Accessibility and device acceptance",
       "owner": "UX reviewer - unassigned",
-      "local_capability": "Responsive, bounded DOM and browser-driven keyboard regression suites.",
+      "local_capability": "Responsive controls, concise live status, asynchronous focus preservation and browser-driven keyboard regression suites.",
       "next_action": "Complete manual keyboard, screen-reader, device and additional-browser review.",
       "evidence": [
+        "docs/91-Delivery-Workbench-Keyboard-and-Async-Focus.md",
         "docs/81-Accessibility-Baseline-and-Focus-Refinement.md",
         "docs/85-Browser-Driven-Keyboard-Verification.md"
       ],

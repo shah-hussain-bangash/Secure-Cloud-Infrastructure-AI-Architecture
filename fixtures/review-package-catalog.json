@@ -16,6 +16,7 @@
     "docs/88-Idempotent-Local-Case-Creation.md",
     "docs/89-R01-R10-Delivery-Workbench.md",
     "docs/90-Isolated-PostgreSQL-Acceptance-Lab.md",
+    "docs/91-Delivery-Workbench-Keyboard-and-Async-Focus.md",
     "docs/architecture/current-acceptance-register.json",
     "docs/architecture/delivery-operating-model.md",
     "docs/architecture/delivery-planning-scenario.json",

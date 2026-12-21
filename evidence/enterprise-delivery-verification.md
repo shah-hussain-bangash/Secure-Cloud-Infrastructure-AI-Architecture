@@ -1,5 +1,8 @@
 # R01-R10 delivery workbench verification — 21 December 2026
 
+Historical workbench snapshot: the source ID and counts below describe the prior revision. Current proofs and UI records at the linked stable filenames have been refreshed; use [latest keyboard/workbench verification](delivery-keyboard-verification.md) for the current selected-source ID, package count and executed replay.
+
+
 Selected-source ID: `8948166d0cf8212f5d9234fcd8232b11d5e10de681cdd222b73c43feafc32cd2`.
 
 The current local workbench shows all ten work packages, source evidence, accountable-owner gaps, acceptance requirements and full handoff export. Native selection/previous/next controls, status feedback, retry after unavailable data, admin-only pilot execution in bearer mode and narrow-screen layout are implemented. The existing enterprise-plan export retains its own distinct control.
