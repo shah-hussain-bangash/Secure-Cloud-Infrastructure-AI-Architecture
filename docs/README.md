@@ -119,3 +119,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [100. Debian vendor-status triage](100-Debian-Vendor-Status-Triage.md)
 
 - [101. CI action revisions and Node 24 configuration](101-CI-Action-Revisions-and-Runtime-Migration.md)
+
+- [Azure reference foundation: Bicep and local validation](../infra/azure/README.md)
