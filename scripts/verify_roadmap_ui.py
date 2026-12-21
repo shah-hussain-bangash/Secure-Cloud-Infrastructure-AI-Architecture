@@ -13,6 +13,7 @@ RESULTS = {}
 CLIENT = None
 LAB_TOKEN = ""
 LAB_ADMIN_TOKEN = ""
+LAB_VIEWER_TOKEN = ""
 PROBE = r'''
 const frame=document.querySelector('iframe');
 frame.addEventListener('load',async()=>{
@@ -265,6 +266,66 @@ frame.addEventListener('load',async()=>{
   check('delivery_accessible_controls',!!d.querySelector('label[for="delivery-phase"]')&&el('delivery-feedback').getAttribute('role')==='status'&&el('delivery-run-pilot').getAttribute('aria-describedby')==='delivery-pilot-role');
   details.delivery={source_id:initial.source_id,phases:initial.phases.length,pilot_checks:Object.keys(pilot?.checks||{}).length,local_gates_verified:completed.summary.local_gates_verified};
  }
+ if(OFFLINE_AI){
+  const pause=()=>new Promise(resolve=>setTimeout(resolve,30));
+  for(let i=0;i<150&&el('offline-ai-demo').disabled;i++)await pause();
+  check('offline_benchmark_loaded',/^[a-f0-9]{64}$/.test(el('offline-ai-source').textContent)&&!el('offline-ai-demo').disabled);
+  const sample=await (await w.securecloudRequest('/api/offline-ai/example')).json();
+  const benchmark=await (await w.securecloudRequest('/api/offline-ai/benchmark')).json();
+  check('offline_benchmark_generated',benchmark.classification==='generated_contract_benchmark'&&benchmark.scenarios.length===6&&sample.input_origin==='generated_example');
+  el('offline-ai-demo').click();
+  for(let i=0;i<150&&el('offline-ai-export').disabled;i++)await pause();
+  check('offline_example_cards',el('offline-ai-summary').children.length===2&&el('offline-ai-summary').firstChild.textContent.includes('6 / 6')&&el('offline-ai-summary').lastChild.textContent.includes('4 / 6'));
+  check('offline_missing_cost_visible',el('offline-ai-summary').lastChild.textContent.includes('Not supplied')&&el('offline-ai-form').getAttribute('aria-busy')==='false');
+  el('offline-ai-filter').value='B';el('offline-ai-filter').dispatchEvent(new w.Event('change'));
+  check('offline_case_details',el('offline-ai-rows').children.length===6&&el('offline-ai-rows').textContent.includes('reported execution error'));
+  exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('offline-ai-export').click();w.HTMLAnchorElement.prototype.click=originalClick;
+  const report=exported?JSON.parse(await exported.text()):{};
+  check('offline_private_export',report.classification==='private_imported_ai_contract_evaluation'&&report.model_execution_verified===false&&report.telemetry_verified===false&&report.input_retained===false&&report.enterprise_release_approved===false);
+  check('offline_paired_declared_latency',report.paired_latency?.[0].paired_completed_scenarios===4&&report.paired_latency[0].median_first_minus_second_ms===-10);
+  async function upload(text){
+   const transfer=new w.DataTransfer();transfer.items.add(new w.File([text],'generated-offline-test.json',{type:'application/json'}));el('offline-ai-file').files=transfer.files;
+   el('offline-ai-form').requestSubmit();
+   for(let i=0;i<150&&(el('offline-ai-form').getAttribute('aria-busy')==='true'||el('offline-ai-file').value!=='');i++)await pause();
+  }
+  sample.candidates[0].records[0].response.PRIVATE_FIELD='PRIVATE-OFFLINE-REPLY-<img>';
+  await upload(JSON.stringify(sample));
+  exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('offline-ai-export').click();w.HTMLAnchorElement.prototype.click=originalClick;
+  const privateReport=exported?JSON.parse(await exported.text()):{};
+  check('offline_raw_reply_omitted',privateReport.candidates?.[0].policy_matches===5&&!JSON.stringify(privateReport).includes('PRIVATE')&&!el('offline-ai-evaluation').textContent.includes('PRIVATE-OFFLINE'));
+  check('offline_file_cleared',el('offline-ai-file').value==='');
+  await upload('{"PRIVATE-MALFORMED"');
+  check('offline_invalid_input_clears_results',el('offline-ai-export').disabled&&el('offline-ai-summary').children.length===0&&el('offline-ai-feedback').textContent.includes('Invalid offline evaluation'));
+  await upload(JSON.stringify({...sample,benchmark_id:'0'.repeat(64)}));
+  check('offline_stale_benchmark_rejected',el('offline-ai-export').disabled&&el('offline-ai-feedback').textContent.includes('Benchmark changed'));
+  const request=w.securecloudRequest;let release=null;
+  w.securecloudRequest=(path,options)=>path==='/api/offline-ai/evaluate'?new Promise(resolve=>{release=async()=>{const response=await request(path,options);resolve(response);};}):request(path,options);
+  el('offline-ai-demo').click();
+  for(let i=0;i<100&&!release;i++)await pause();
+  check('offline_pending_state',!!release&&el('offline-ai-form').getAttribute('aria-busy')==='true'&&el('offline-ai-demo').disabled);
+  el('offline-ai-clear').click();if(release)await release();
+  for(let i=0;i<5;i++)await pause();
+  check('offline_clear_ignores_late_response',el('offline-ai-export').disabled&&el('offline-ai-summary').children.length===0&&el('offline-ai-feedback').textContent.includes('cleared')&&el('offline-ai-form').getAttribute('aria-busy')==='false');
+  w.securecloudRequest=request;
+  w.securecloudRequest=(path,options)=>path==='/api/offline-ai/benchmark'?Promise.reject(new Error('Generated unavailable response')):request(path,options);
+  el('offline-ai-refresh').click();
+  for(let i=0;i<100&&!el('offline-ai-status').textContent.includes('unavailable');i++)await pause();
+  check('offline_unavailable_clears_downloads',el('offline-ai-benchmark').disabled&&el('offline-ai-demo').disabled&&el('offline-ai-source').textContent==='Unavailable');
+  w.securecloudRequest=request;el('offline-ai-refresh').click();
+  for(let i=0;i<150&&el('offline-ai-demo').disabled;i++)await pause();
+  check('offline_refresh_recovers',!el('offline-ai-demo').disabled&&el('offline-ai-source').textContent===benchmark.benchmark_id);
+  if(BEARER_MODE){
+   el('access-token').value=VIEWER_TOKEN_VALUE;el('access-session-form').requestSubmit();
+   for(let i=0;i<150&&(!el('offline-ai-demo').disabled||!el('access-session-feedback').textContent.includes('viewer'));i++)await pause();
+   check('offline_viewer_controls_disabled',el('offline-ai-demo').disabled&&el('offline-ai-file').disabled&&!el('offline-ai-benchmark').disabled);
+   check('offline_viewer_server_denied',(await w.securecloudRequest('/api/offline-ai/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sample)})).status===403);
+  }
+  check('offline_labeled_status_controls',!!d.querySelector('label[for="offline-ai-file"]')&&!!d.querySelector('label[for="offline-ai-filter"]')&&el('offline-ai-feedback').getAttribute('role')==='status');
+  el('offline-ai-evaluation').scrollIntoView();
+  const outside=Array.from(d.querySelectorAll('#offline-ai-evaluation,#offline-ai-file,#offline-ai-summary article')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>client+1);});
+  check('offline_responsive_geometry',outside.length===0&&d.documentElement.scrollWidth<=client+1);
+  details.offline_ai={benchmark_id:benchmark.benchmark_id,generated_cases:benchmark.scenarios.length,raw_replies_exported:false};
+ }
  await fetch('/result',{method:'POST',body:JSON.stringify({width:WIDTH,checks,details,passed:Object.values(checks).every(Boolean)})});
 });
 '''
@@ -276,7 +337,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/probe/'):
             width=int(self.path.rsplit('/',1)[1])
-            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('REVIEW_PACKAGE','true' if '--review-package' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('WORKSPACE_MODE','true' if '--workspace-bound' in sys.argv else 'false').replace('WORKFLOW_AUDIT','true' if '--workflow-audit' in sys.argv else 'false').replace('CASE_RETRY','true' if '--case-retry' in sys.argv else 'false').replace('ENTERPRISE_DELIVERY','true' if '--enterprise-delivery' in sys.argv else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN))
+            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('REVIEW_PACKAGE','true' if '--review-package' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('WORKSPACE_MODE','true' if '--workspace-bound' in sys.argv else 'false').replace('WORKFLOW_AUDIT','true' if '--workflow-audit' in sys.argv else 'false').replace('CASE_RETRY','true' if '--case-retry' in sys.argv else 'false').replace('ENTERPRISE_DELIVERY','true' if '--enterprise-delivery' in sys.argv else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN)).replace('VIEWER_TOKEN_VALUE',json.dumps(LAB_VIEWER_TOKEN)).replace('OFFLINE_AI','true' if '--offline-ai' in sys.argv else 'false')
             body=(f'<!doctype html><meta charset="utf-8"><style>body{{margin:0;display:flex;justify-content:center}}iframe{{border:0;flex:none}}</style><iframe title="Dashboard UI check" width="{width}" height="900" src="/"></iframe><script>{script}</script>').encode()
             self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(body)
         elif self.path.startswith('/api/') and CLIENT:
@@ -301,7 +362,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(200);self.end_headers();self.wfile.write(b'{}')
 
 def run():
-    global CLIENT, LAB_TOKEN, LAB_ADMIN_TOKEN
+    global CLIENT, LAB_TOKEN, LAB_ADMIN_TOKEN, LAB_VIEWER_TOKEN
     if '--workspace-bound' in sys.argv and '--bearer' not in sys.argv:
         raise ValueError('Workspace-bound browser replay requires bearer mode')
     application='--application' in sys.argv or '--bearer' in sys.argv or '--accessibility' in sys.argv
@@ -323,6 +384,8 @@ def run():
         output=ROOT/'evidence'/('case-retry-ui-bearer' if '--bearer' in sys.argv else 'case-retry-ui')
     if '--enterprise-delivery' in sys.argv:
         output=ROOT/'evidence'/('enterprise-delivery-ui-bearer' if '--bearer' in sys.argv else 'enterprise-delivery-ui')
+    if '--offline-ai' in sys.argv:
+        output=ROOT/'evidence'/('offline-ai-ui-bearer' if '--bearer' in sys.argv else 'offline-ai-ui')
     output.mkdir(parents=True,exist_ok=True)
     browser=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe')
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(ROOT/'securecloud'/'static')))
@@ -347,6 +410,8 @@ def run():
                     now=datetime.now(timezone.utc)
                     LAB_TOKEN=jwt.encode({'sub':'generated-browser-analyst','roles':['analyst'],'iss':settings.issuer,'aud':settings.audience,'iat':now,'exp':now+timedelta(minutes=10),**workspace_claim},key,algorithm='RS256')
                     LAB_ADMIN_TOKEN=jwt.encode({'sub':'generated-browser-admin','roles':['admin'],'iss':settings.issuer,'aud':settings.audience,'iat':now,'exp':now+timedelta(minutes=10),**workspace_claim},key,algorithm='RS256')
+                if LAB_TOKEN:
+                    LAB_VIEWER_TOKEN=jwt.encode({"sub":"generated-browser-viewer","roles":["viewer"],"iss":settings.issuer,"aud":settings.audience,"iat":now,"exp":now+timedelta(minutes=10),**workspace_claim},key,algorithm="RS256")
                 CLIENT=TestClient(create_app(Path(temp)/'probe.sqlite',access_settings=settings))
                 if '--workflow-audit' in sys.argv:
                     seed_headers={'Authorization':'Bearer '+LAB_TOKEN} if LAB_TOKEN else {}

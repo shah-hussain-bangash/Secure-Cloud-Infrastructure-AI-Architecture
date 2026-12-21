@@ -61,9 +61,10 @@
       "id": "R05",
       "title": "Real AI evaluation",
       "owner": "AI owner - unassigned",
-      "local_capability": "Generated grounding/abstention contracts and offline quality scenarios.",
+      "local_capability": "Generated grounding/abstention contracts plus bounded offline reply comparison, coverage, declared telemetry and private report export.",
       "next_action": "Select an approved model and representative data, then measure quality, latency and cost.",
       "evidence": [
+        "docs/92-Offline-AI-Response-Evaluation.md",
         "docs/35-Phase-12-Governed-AI-Integration.md"
       ],
       "gate_kind": "integration",

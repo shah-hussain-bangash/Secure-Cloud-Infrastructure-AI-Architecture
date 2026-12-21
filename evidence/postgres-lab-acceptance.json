@@ -1,8 +1,8 @@
 {
   "format_version": 1,
   "classification": "isolated_postgresql_acceptance",
-  "source_id": "a6fd3036e81f1b4b4eed65dbd4ed5e9e15350a38574755c6aa4833bfdbbb0188",
-  "recorded_at": "2026-12-21T07:08:50.361606+00:00",
+  "source_id": "7c62eb7508f6deb265c9b6b463ee988df2c4aa36ba7d8ea0c7ce5a30cca9bdf5",
+  "recorded_at": "2026-12-21T07:40:36.173195+00:00",
   "python": "3.12.10",
   "driver": "3.3.6",
   "engine": "18.6",

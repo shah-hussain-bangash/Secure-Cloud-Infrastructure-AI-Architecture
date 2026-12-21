@@ -1,5 +1,8 @@
 # Delivery workbench keyboard verification — 21 December 2026
 
+Historical keyboard/workbench snapshot. Current acceptance proofs have been refreshed for the offline AI revision; see [latest executed verification](offline-ai-verification.md) for its source ID and results.
+
+
 Selected-source ID: `a6fd3036e81f1b4b4eed65dbd4ed5e9e15350a38574755c6aa4833bfdbbb0188`.
 
 The current R01-R10 workbench adds concise atomic phase announcements, predictable focus at disabled navigation boundaries, larger controls/text, explicit loading states, and pilot completion that preserves user selection and focus. Browser requests stayed on an isolated loopback fixture; live identity, model and cloud integrations remain disconnected.

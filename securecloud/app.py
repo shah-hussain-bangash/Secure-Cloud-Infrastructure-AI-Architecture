@@ -11,6 +11,7 @@ from typing import Literal
 from uuid import uuid4
 from .drafts import regression_suite
 from .governed_ai import governed_summary, governance_evaluation
+from .offline_ai import benchmark_report, generated_example, evaluate_upload, EvaluationError, StaleBenchmark, MAX_BYTES
 from .cloud import load_cloud_fixture, summarize_cloud
 from .cloud_connectors import load_connector_fixture, connector_report
 from .identity import identity_report
@@ -224,6 +225,31 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
             return workflow_audit(database, kind=kind, case_id=case_id.upper() if case_id else None, limit=limit, offset=offset)
         except NotImplementedError as error:
             raise HTTPException(501, str(error)) from None
+
+    @app.get("/api/offline-ai/benchmark")
+    def offline_ai_benchmark(request: Request):
+        principal=request.state.principal
+        return {**benchmark_report(fixture),"can_evaluate":principal is None or bool(principal.roles & {"analyst","admin"})}
+
+    @app.get("/api/offline-ai/example")
+    def offline_ai_example():
+        return generated_example(fixture)
+
+    @app.post("/api/offline-ai/evaluate")
+    async def offline_ai_evaluate(request: Request):
+        if request.headers.get("content-type","").split(";")[0].strip().lower()!="application/json":
+            raise HTTPException(415,"Use an application/json offline evaluation file")
+        content=bytearray()
+        async for chunk in request.stream():
+            if len(content)+len(chunk)>MAX_BYTES:
+                raise HTTPException(413,"Offline evaluation is limited to 128 KiB")
+            content.extend(chunk)
+        try:
+            return evaluate_upload(bytes(content),fixture)
+        except StaleBenchmark as error:
+            raise HTTPException(409,str(error)) from None
+        except EvaluationError:
+            raise HTTPException(422,"Invalid offline evaluation JSON; use the current generated example and bounded telemetry fields") from None
 
     @app.get("/api/development-status")
     def development_status(request: Request):
