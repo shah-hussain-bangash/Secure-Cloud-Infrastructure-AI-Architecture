@@ -1,0 +1,22 @@
+{
+  "classification": "offline_vendor_status_snapshot_replay",
+  "replayed_utc": "2026-12-21T12:21:30.524271+00:00",
+  "vendor_retrieved_utc": "2026-12-21T12:17:09.161765+00:00",
+  "release": "trixie",
+  "image_config_digest": "sha256:2d189e9d593904ab665afa8d804f011b6894d3d5d515a55f22457fd564d35fa2",
+  "image_index_digest": "sha256:b575b12e4e8c1aba1bfe56ba518ce8defecc698cbd3818007273719b95799270",
+  "scanner_match_count": 211,
+  "source_advisory_groups": 112,
+  "blocking_scanner_matches": 71,
+  "blocking_source_advisory_groups": 35,
+  "blocking_source_package_count": 9,
+  "triage_group_counts": {
+    "vendor_open": 112
+  },
+  "vendor_slice_sha256": "0d717828e8a360f6b51e4485e4972857f718a4fdd4835d1df7fd6f5be0ffca72",
+  "input_sha256": "d1725358f2c7553f36fbcddef24649fe4ed96f47f2f0e3303c24b8d4c7f1c107",
+  "scanner_gate_changed": false,
+  "exceptions_approved": 0,
+  "production_ready": false,
+  "scope": "Vendor metadata review only. Grouping does not remove package matches, compare Debian versions, determine exploitability or accept risk."
+}

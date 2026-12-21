@@ -115,3 +115,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [98. Hashed runtime dependencies and advisory review](98-Hashed-Runtime-Dependencies-and-Advisory-Review.md)
 
 - [99. Local OS image scan and unsigned build provenance](99-Local-Image-Scan-and-Unsigned-Provenance.md)
+
+- [100. Debian vendor-status triage](100-Debian-Vendor-Status-Triage.md)
