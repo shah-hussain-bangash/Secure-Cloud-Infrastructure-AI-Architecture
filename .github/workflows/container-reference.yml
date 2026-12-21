@@ -8,7 +8,7 @@ permissions:
 jobs:
   container:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,10 +29,18 @@ jobs:
           python -m venv "${{ runner.temp }}/audit-tool"
           "${{ runner.temp }}/audit-tool/bin/pip" --isolated install --index-url https://pypi.org/simple pip-audit==2.10.1
           "${{ runner.temp }}/audit-tool/bin/python" -m scripts.audit_dependencies --output-directory evidence/dependency-ci
-      - name: Build review image
-        run: docker build --platform linux/amd64 --no-cache --tag securecloud-container:${{ github.sha }} .
+      - name: Exercise provenance and scan policy rejection rules
+        run: python -m scripts.test_image_assurance --output evidence/image-assurance-ci/rule-tests.json
+      - name: Build local OCI image with provenance
+        run: |
+          mkdir -p "${{ runner.temp }}/image-assurance"
+          docker buildx build --platform linux/amd64 --provenance=mode=min --output type=oci,dest="${{ runner.temp }}/image-assurance/reference.oci.tar" --metadata-file "${{ runner.temp }}/image-assurance/build-metadata.json" --tag securecloud-container:${{ github.sha }} .
+          python -m scripts.verify_image_provenance --archive "${{ runner.temp }}/image-assurance/reference.oci.tar" --expected-revision "${{ github.sha }}" --materialize-directory "${{ runner.temp }}/image-assurance/layout" --output-directory evidence/image-assurance-ci
+          docker load --input "${{ runner.temp }}/image-assurance/reference.oci.tar"
       - name: Network-isolated tests and disposable restart replay
         run: python -m scripts.verify_container --image securecloud-container:${{ github.sha }} --output evidence/container-ci-results.json
+      - name: Gate known OS findings on the same image
+        run: python -m scripts.scan_os_image --layout "${{ runner.temp }}/image-assurance/layout" --work-directory "${{ runner.temp }}/image-assurance" --provenance-summary evidence/image-assurance-ci/image-provenance-summary.json --output-directory evidence/image-assurance-ci
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -41,5 +49,6 @@ jobs:
             evidence/container-ci-results.json
             evidence/dependency-lock-ci.json
             evidence/dependency-ci/
+            evidence/image-assurance-ci/
           if-no-files-found: warn
           retention-days: 14

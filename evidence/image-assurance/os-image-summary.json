@@ -1,0 +1,41 @@
+{
+  "classification": "local_os_advisory_policy_check",
+  "recorded_utc": "2026-12-21T12:06:37.062849+00:00",
+  "scanner_image": "aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+  "scanner_version": "0.77.0",
+  "network_during_scan": "none",
+  "image_config_digest": "sha256:2d189e9d593904ab665afa8d804f011b6894d3d5d515a55f22457fd564d35fa2",
+  "os": {
+    "Family": "debian",
+    "Name": "13.8"
+  },
+  "database": {
+    "Version": 2,
+    "NextUpdate": "2026-12-22T11:02:03.660773425Z",
+    "UpdatedAt": "2026-12-21T11:02:03.660774006Z",
+    "DownloadedAt": "2026-12-21T11:57:22.304936746Z"
+  },
+  "database_age_seconds": 3873.402,
+  "scan_created_at": "2026-12-21T12:06:36.804896654Z",
+  "package_count": 87,
+  "package_advisory_matches": 211,
+  "unique_advisory_ids": 112,
+  "severity_counts": {
+    "CRITICAL": 0,
+    "HIGH": 51,
+    "MEDIUM": 72,
+    "LOW": 68,
+    "UNKNOWN": 20
+  },
+  "matches_with_fixed_version": 0,
+  "local_os_policy_passed": false,
+  "policy": "Block every HIGH/CRITICAL/UNKNOWN match, including findings without a fixed version; no exceptions or suppression file.",
+  "end_of_life_status": "not_reported",
+  "production_ready": false,
+  "limitations": [
+    "Known OS advisory snapshot only; not exploitability, malware, license or full Python/source-built runtime assessment.",
+    "Provenance metadata is local and unsigned; no authenticated remote builder or registry release is established.",
+    "End-of-life is unverified when not explicitly reported. Low/medium findings remain review work."
+  ],
+  "raw_report_sha256": "35c5e83c1d6babfca30c192b3b512ff28bdd141880ca2860ae087f61ee995e5e"
+}

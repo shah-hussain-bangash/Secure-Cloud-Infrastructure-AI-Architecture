@@ -1,0 +1,119 @@
+{
+  "classification": "disposable_local_container_verification",
+  "recorded_utc": "2026-12-21T12:06:52.333906+00:00",
+  "source_revision": "0acd9b03f5d4bb91cc909ba92829e0db700e0e26",
+  "source_revision_note": "Parent revision; packaging files may be uncommitted. See recorded packaging hashes.",
+  "image": "securecloud-assurance-final:20261221",
+  "checks": {
+    "configured_non_root": true,
+    "exact_catalog_and_dependency_records_in_image": true,
+    "installed_runtime_matches_lock": true,
+    "reference_quality_in_networkless_image": true,
+    "readiness_with_runtime_limits": true,
+    "providers_remain_disconnected": true,
+    "create_generated_case": true,
+    "case_survives_container_restart": true,
+    "docker_liveness_healthy": true,
+    "read_only_application_source": true,
+    "all_checks_passed": true
+  },
+  "production_ready": false,
+  "image_id": "sha256:b575b12e4e8c1aba1bfe56ba518ce8defecc698cbd3818007273719b95799270",
+  "package": {
+    "selected_files": 189,
+    "content_id": "b59f0c7156b5f111d35580ae95d1a12bb7d16905377617bf86b1c4dff1a0c0c1",
+    "uid": 10001
+  },
+  "runtime_dependencies": {
+    "distributions": 20,
+    "matches_lock": true
+  },
+  "quality": {
+    "tests": {
+      "run": 392,
+      "successful": true,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "decision": {
+      "criteria": {
+        "test_suite": true,
+        "integrated_checks": true,
+        "fixed_scenarios": true,
+        "api_measurement_coverage": true,
+        "disposable_recovery": true,
+        "synthetic_scope": true
+      },
+      "local_reference_accepted": true,
+      "production_ready": false,
+      "scope": "Local synthetic reference quality only. No security, compliance, deployment, or business-outcome certification."
+    },
+    "environment": {
+      "python": {
+        "expected_minor": "3.12",
+        "actual": "3.12.16",
+        "matches": true
+      },
+      "packages": [
+        {
+          "name": "fastapi",
+          "expected": "0.141.1",
+          "actual": "0.141.1",
+          "matches": true
+        },
+        {
+          "name": "uvicorn",
+          "expected": "0.52.1",
+          "actual": "0.52.1",
+          "matches": true
+        },
+        {
+          "name": "pydantic",
+          "expected": "2.13.4",
+          "actual": "2.13.4",
+          "matches": true
+        },
+        {
+          "name": "httpx",
+          "expected": "0.28.1",
+          "actual": "0.28.1",
+          "matches": true
+        },
+        {
+          "name": "PyJWT",
+          "expected": "2.15.1",
+          "actual": "2.15.1",
+          "matches": true
+        }
+      ],
+      "unsupported_requirement_lines": [],
+      "reference_environment_matches": true,
+      "scope": "Direct requirement versions and Python minor only; not a transitive dependency lock or hosted CI result."
+    }
+  },
+  "observed_restart_to_readiness_seconds": 1.515,
+  "packaging_hashes": {
+    "Dockerfile": "aa387d5bbaff3ab381e3f5d4ff821ebaf9a607bba2f7b10c922a36466c073f70",
+    ".dockerignore": "2c19016fead9c498e0628b77f6bc3e57167cd1210dceff48a1d65d15664c10b4",
+    "compose.yaml": "7e6903af46e7c86d0dd5ae7075026123e1ffb5c21732ee29f6178f12ad7d54dc",
+    "packaging/requirements-linux-amd64-py312.lock": "28a08d60838ad148e8f8901ff48ecedc1ad4081587e0369a890e32b11880f6d3",
+    "packaging/wheels-linux-amd64-py312.json": "92ac27674a158a0058b0f50688d6efc5e824b78f91e7e87345cdb9af649e6551",
+    "scripts/lock_dependencies.py": "d1edfca282ef772e892aaabb679a4a06b9022182b1010bf8ca4fe280876d5327",
+    "scripts/verify_dependencies.py": "b1e3e5cb3079ddc6d7c210ab1cedca9861a9d5b28a40d0f3b5bfe7575ead4914",
+    "scripts/audit_dependencies.py": "3546b334e52d7d052b35882b01eda434c0d0ae5e36a6d8d19fff2eb1ad7892a8",
+    "scripts/container_context.py": "6f37aad638d880ea581ea513173b7952ffe62cc294a888908007737fb876b3ac",
+    "scripts/verify_container.py": "d3c97b4c4228c97e957b0e026478c5ae6d01bfa4d4b6c539a33cc62267a319bd",
+    ".github/workflows/container-reference.yml": "3597847b973fc284beadcf1f5771a0cfbb956b7ec256e504334f17dd93a77e2e"
+  },
+  "source_bytes_note": "Catalog content ID binds included working-tree bytes. Windows Git checkout newline conversion may differ from prior Linux/raw-Git evidence IDs; no reuse of prior source-bound gate acceptance is claimed.",
+  "elapsed_seconds": 23.547,
+  "limitations": [
+    "Fixture HTTP smoke is unauthenticated and loopback-only; bearer behavior is covered by the in-image test suite.",
+    "Selected source ID excludes packaging helpers. The target runtime is hash-locked; OS packages, optional drivers and tooling remain outside that lock.",
+    "Restart of one disposable volume is not backup restoration, disaster recovery, cloud or hosted acceptance.",
+    "Images are retained for review; unique test container and volume are removed."
+  ]
+}
