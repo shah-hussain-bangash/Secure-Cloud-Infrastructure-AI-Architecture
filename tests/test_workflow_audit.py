@@ -151,8 +151,9 @@ class WorkflowAuditTests(unittest.TestCase):
         self.assertIsNone(row['decision'])
         self.assertIn('not event-time snapshots',self.audit()['scope'])
 
-    def test_postgres_projection_does_not_attempt_connection(self):
-        database=Database(self.path,'postgresql://fictional.invalid/audit',allow_external=True)
-        with patch.object(database,'connect') as connect:
-            with self.assertRaises(NotImplementedError):workflow_audit(database)
-        connect.assert_not_called()
+    def test_projection_uses_portable_null_types_and_parameterized_filters(self):
+        from securecloud.workflow_audit import PROJECTION
+        self.assertIn("CAST(NULL AS INTEGER) AS separate_review",PROJECTION)
+        self.populate()
+        # The same fixed projection is exercised against the real engine by verify_postgres_lab.
+        self.assertEqual(self.audit(kind="case_created")["pagination"]["total"],1)

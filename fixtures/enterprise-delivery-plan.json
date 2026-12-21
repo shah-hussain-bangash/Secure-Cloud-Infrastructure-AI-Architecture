@@ -1,0 +1,138 @@
+{
+  "format_version": 1,
+  "scope": "Local engineering work and outstanding enterprise acceptance. No automatic release authorization.",
+  "phases": [
+    {
+      "id": "R01",
+      "title": "Reference runtime and latest revision",
+      "owner": "Engineering owner",
+      "local_capability": "Reference environment check and source-bound local test/browser replay.",
+      "next_action": "Run the pinned Python 3.12 suite and verify the selected source is unchanged.",
+      "evidence": [
+        "docs/89-R01-R10-Delivery-Workbench.md",
+        "docs/83-Free-Local-Validation-and-Environment-Audit.md",
+        "evidence/reference-environment-probe-20261221.json"
+      ],
+      "gate_kind": "reference",
+      "acceptance_needed": "Python 3.12 and all pinned direct dependencies; passing source-bound checks."
+    },
+    {
+      "id": "R02",
+      "title": "Independent architecture review",
+      "owner": "Independent reviewer - unassigned",
+      "local_capability": "Selected-source reviewer package and unassessed review checklist.",
+      "next_action": "Appoint an independent reviewer, record findings and resolve accepted issues.",
+      "evidence": [
+        "docs/82-Independent-Reviewer-Package.md",
+        "docs/73-Independent-Review-and-Real-World-Evidence-Preparation.md"
+      ],
+      "gate_kind": "human",
+      "acceptance_needed": "A named independent reviewer, evidence of review and finding dispositions."
+    },
+    {
+      "id": "R03",
+      "title": "Identity and access implementation",
+      "owner": "Identity owner - unassigned",
+      "local_capability": "Bearer roles, persistent authorship, workspace binding and self-review denial.",
+      "next_action": "Select an approved identity provider and verify its lifecycle and key-management integration.",
+      "evidence": [
+        "docs/78-Disconnected-Implementation-and-Local-Acceptance.md",
+        "docs/86-Local-Workspace-Token-and-Database-Binding.md"
+      ],
+      "gate_kind": "integration",
+      "acceptance_needed": "Approved SSO provider, tenant lifecycle, revocation and managed key rotation."
+    },
+    {
+      "id": "R04",
+      "title": "PostgreSQL runtime and recovery",
+      "owner": "Database owner - unassigned",
+      "local_capability": "Database boundary plus an isolated local PostgreSQL acceptance laboratory.",
+      "next_action": "Run engine, migration, request replay, workspace and dump/restore parity checks in a fresh local cluster.",
+      "evidence": [
+        "docs/90-Isolated-PostgreSQL-Acceptance-Lab.md",
+        "docs/89-R01-R10-Delivery-Workbench.md",
+        "docs/34-Phase-11-Enterprise-Database-Architecture.md",
+        "docs/79-Local-Recovery-Workspace.md"
+      ],
+      "gate_kind": "postgres",
+      "acceptance_needed": "Recorded PostgreSQL engine/migration/recovery parity; production ownership is separate."
+    },
+    {
+      "id": "R05",
+      "title": "Real AI evaluation",
+      "owner": "AI owner - unassigned",
+      "local_capability": "Generated grounding/abstention contracts and offline quality scenarios.",
+      "next_action": "Select an approved model and representative data, then measure quality, latency and cost.",
+      "evidence": [
+        "docs/35-Phase-12-Governed-AI-Integration.md"
+      ],
+      "gate_kind": "integration",
+      "acceptance_needed": "Authorized model/provider and representative evaluation evidence; mock outputs do not close this gate."
+    },
+    {
+      "id": "R06",
+      "title": "Authorized read-only cloud source",
+      "owner": "Cloud owner - unassigned",
+      "local_capability": "Generated Azure/AWS/GCP intake and reconciliation contracts.",
+      "next_action": "Authorize one metadata scope, verify read-only access and reconcile real source records.",
+      "evidence": [
+        "docs/36-Phase-13-Multi-Cloud-Integration-Architecture.md"
+      ],
+      "gate_kind": "integration",
+      "acceptance_needed": "Approved cloud account, least-privilege access, freshness and reconciliation evidence."
+    },
+    {
+      "id": "R07",
+      "title": "Participant evaluation",
+      "owner": "Evaluation facilitator - unassigned",
+      "local_capability": "Fictional task pack, CSV validation and private aggregate analysis.",
+      "next_action": "Conduct consented sessions and review disclosure before sharing aggregate results.",
+      "evidence": [
+        "docs/74-Facilitator-and-Evaluation-Session-Pack.md",
+        "docs/75-Offline-Evaluation-Analysis-and-Reporting.md"
+      ],
+      "gate_kind": "human",
+      "acceptance_needed": "Actual consented observations, sample size, limitations and measured outcomes."
+    },
+    {
+      "id": "R08",
+      "title": "Accessibility and device acceptance",
+      "owner": "UX reviewer - unassigned",
+      "local_capability": "Responsive, bounded DOM and browser-driven keyboard regression suites.",
+      "next_action": "Complete manual keyboard, screen-reader, device and additional-browser review.",
+      "evidence": [
+        "docs/81-Accessibility-Baseline-and-Focus-Refinement.md",
+        "docs/85-Browser-Driven-Keyboard-Verification.md"
+      ],
+      "gate_kind": "human",
+      "acceptance_needed": "Human findings and acceptance for keyboard, assistive technology and representative physical devices."
+    },
+    {
+      "id": "R09",
+      "title": "Hosted quality and deployment",
+      "owner": "Repository/service owner",
+      "local_capability": "Local quality gate, version comparison and recovery rehearsal.",
+      "next_action": "Resolve free hosted execution availability and select an approved deployment/rollback target.",
+      "evidence": [
+        "docs/42-Phase-19-Quality-Assurance-and-Release-Governance.md",
+        "evidence/phase20-hosted-ci-diagnosis.md"
+      ],
+      "gate_kind": "external",
+      "acceptance_needed": "Successful hosted CI and authorized deployment/rollback evidence; spending remains at zero."
+    },
+    {
+      "id": "R10",
+      "title": "Enterprise pilot and release decision",
+      "owner": "Sponsor and service owner - unassigned",
+      "local_capability": "Isolated generated end-to-end pilot rehearsal and aggregate handoff export.",
+      "next_action": "Agree the pilot scope and accountable owners, gather real outcomes and make a reviewed release decision.",
+      "evidence": [
+        "docs/89-R01-R10-Delivery-Workbench.md",
+        "docs/72-Enterprise-Architecture-Portfolio-Consolidation.md",
+        "docs/88-Idempotent-Local-Case-Creation.md"
+      ],
+      "gate_kind": "pilot",
+      "acceptance_needed": "Sponsor, service owner, independent findings, measured pilot outcomes and an accountable release decision."
+    }
+  ]
+}

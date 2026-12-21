@@ -12,7 +12,7 @@ WITH review_counts AS (
 ), records AS (
  SELECT 'case:'||c.id AS event_key,c.id AS case_id,'case_created' AS kind,
  c.created_at AS recorded_at,NULL AS revision,c.state AS current_state,NULL AS decision,
- CASE WHEN a.subject IS NULL THEN 0 ELSE 1 END AS actor_recorded,NULL AS separate_review
+ CASE WHEN a.subject IS NULL THEN 0 ELSE 1 END AS actor_recorded,CAST(NULL AS INTEGER) AS separate_review
  FROM demo_case c LEFT JOIN demo_case_actor a ON a.case_id=c.id
  UNION ALL
  SELECT 'draft:'||d.case_id||':'||d.revision,d.case_id,'draft_created',d.created_at,d.revision,
@@ -46,15 +46,13 @@ def workflow_audit(database, *, kind=None, case_id=None, limit=25, offset=0):
         raise ValueError("Unsupported workflow record kind")
     if not 1 <= limit <= 100 or not 0 <= offset <= MAX_OFFSET:
         raise ValueError("Audit page is outside the local bounds")
-    if database.kind != "sqlite":
-        raise NotImplementedError("Workflow audit projection is implemented for SQLite only")
     conditions, parameters = [], []
     if kind:
         conditions.append("kind=?"); parameters.append(kind)
     if case_id:
         conditions.append("case_id=?"); parameters.append(case_id)
     where = " WHERE " + " AND ".join(conditions) if conditions else ""
-    # Explicit read transaction keeps count and page in one SQLite snapshot.
+    # Explicit read transaction keeps count and page in one database snapshot.
     with database.connect() as connection:
         connection.execute("BEGIN")
         total = connection.execute(PROJECTION + "SELECT COUNT(*) FROM records" + where, parameters).fetchone()[0]

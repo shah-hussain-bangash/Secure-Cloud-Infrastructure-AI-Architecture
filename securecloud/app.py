@@ -38,6 +38,8 @@ from .implementation import implementation_report
 from .recovery import rehearse_recovery, RecoveryError
 from .review_package import describe_package, build_package, PackageError, SnapshotChanged
 from .workflow_audit import workflow_audit
+from .enterprise_delivery import delivery_report
+from .pilot_rehearsal import rehearse_pilot, PilotError
 from .case_retry import InvalidRequestKey, RequestConflict, validated_key, request_scope, replay_case
 from scripts.analyze_evaluation import read_observations, summarize as summarize_observations, ObservationError
 from fastapi.staticfiles import StaticFiles
@@ -103,16 +105,20 @@ def load_fixture():
 def utc_now():
     return datetime.now(timezone.utc).isoformat()
 
-def create_app(db_path: Path | None = None, *, access_settings=None, database_url=None):
+def create_app(db_path: Path | None = None, *, access_settings=None, database_url=None, allow_external_connections=None):
     """Create the synthetic workspace; integrations stay disconnected by default."""
     access = access_settings or AccessSettings.from_environment()
     selected_url = database_url if database_url is not None else (None if db_path is not None else os.environ.get("SECURECLOUD_DATABASE_URL"))
-    allow_external = os.environ.get("SECURECLOUD_ALLOW_EXTERNAL_CONNECTIONS") == "true"
+    if allow_external_connections is not None and type(allow_external_connections) is not bool:
+        raise ValueError("Connection opt-in must be a boolean")
+    allow_external = (os.environ.get("SECURECLOUD_ALLOW_EXTERNAL_CONNECTIONS") == "true") if allow_external_connections is None else allow_external_connections
     db_path = Path(db_path or ROOT / ".local" / "demo.sqlite3")
     database = Database(db_path, selected_url, allow_external)
     workspace_bound = database.enforce_workspace(access.workspace_id)
     recovery_lock = Lock()
     latest_recovery = None
+    pilot_lock = Lock()
+    latest_pilot = None
     fixture = load_fixture()
     events_by_id = {e["event_id"]: e for e in fixture["events"]}
     assets_by_id = {a["asset_id"]: a for a in fixture["assets"]}
@@ -218,6 +224,29 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
             return workflow_audit(database, kind=kind, case_id=case_id.upper() if case_id else None, limit=limit, offset=offset)
         except NotImplementedError as error:
             raise HTTPException(501, str(error)) from None
+
+    @app.get("/api/development-status")
+    def development_status(request: Request):
+        principal = request.state.principal
+        allowed = principal is None or "admin" in principal.roles
+        try:
+            return delivery_report(ROOT, access.mode, database.kind, workspace_bound, latest_pilot, allowed, pilot_running=pilot_lock.locked())
+        except (OSError, ValueError, KeyError, TypeError):
+            raise HTTPException(503, "Development acceptance status is unavailable; inspect local source configuration") from None
+
+    @app.post("/api/pilot/rehearse")
+    def pilot_rehearsal():
+        nonlocal latest_pilot
+        if not pilot_lock.acquire(blocking=False):
+            raise HTTPException(409, "An isolated local pilot is already running")
+        latest_pilot = None
+        try:
+            latest_pilot = rehearse_pilot()
+            return latest_pilot
+        except PilotError as error:
+            raise HTTPException(422, str(error)) from None
+        finally:
+            pilot_lock.release()
 
     @app.get("/api/recovery/status")
     def recovery_status(request: Request):
@@ -439,8 +468,6 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
             key = validated_key(request.headers.get("idempotency-key"))
         except InvalidRequestKey as error:
             raise HTTPException(422, str(error)) from None
-        if key is not None and database.kind != "sqlite":
-            raise HTTPException(501, "Case retry protection is implemented for SQLite only")
         note = body.note.strip()
         if not note:
             raise HTTPException(422,"A demo note is required.")

@@ -82,7 +82,7 @@ def verify_access(header: str, settings: AccessSettings) -> Principal:
 def authorize(principal: Principal, method: str, path: str):
     if method == "GET":
         return
-    if method == "POST" and path == "/api/recovery/rehearse" and "admin" in principal.roles:
+    if method == "POST" and path in {"/api/recovery/rehearse", "/api/pilot/rehearse"} and "admin" in principal.roles:
         return
     if method == "POST" and path == "/api/review-package" and principal.roles & {"reviewer", "admin"}:
         return

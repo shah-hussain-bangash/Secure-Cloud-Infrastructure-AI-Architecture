@@ -1,0 +1,19 @@
+.delivery-panel{border-top:4px solid #087e82;background:linear-gradient(135deg,#f7fcfc 0%,#fff 58%);min-width:0}
+.delivery-lead{max-width:850px}.delivery-toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:20px 0}
+.delivery-selector{flex:1;min-width:220px}.delivery-selector label{display:block;font-weight:600;margin-bottom:7px}
+.delivery-selector select{width:100%;max-width:100%;min-width:0}.delivery-selector-controls{display:flex;gap:8px;flex-wrap:wrap}
+.delivery-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.delivery-metrics article{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px;min-width:0}
+.delivery-metrics strong{display:block;font-size:25px;color:#075b61;line-height:1.2}.delivery-metrics span{display:block;font-size:12px;font-weight:600;margin-top:8px}
+.delivery-metrics small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.delivery-detail{border:1px solid var(--line);border-radius:12px;padding:20px;background:#fff;min-width:0}.delivery-detail h3{margin-top:5px}
+.delivery-detail .panel-head{flex-wrap:wrap;gap:12px;align-items:start}.delivery-badge{font-size:11px;background:#fff1d9;color:#76450c;border-radius:20px;padding:7px 11px;font-weight:600;max-width:100%}
+.delivery-badge.delivery-verified{background:#e1f4ee;color:#195b3d}.delivery-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.delivery-detail-grid h4,.delivery-evidence h4{font-size:12px;margin:0 0 7px}.delivery-detail-grid p{font-size:12px;margin:0}
+.delivery-evidence{display:flex;flex-direction:column;gap:7px}.delivery-evidence a{font-size:12px;overflow-wrap:anywhere}
+.delivery-note{background:#edf6f7;border-left:3px solid #087e82;padding:12px 15px;border-radius:6px;font-size:12px}
+.delivery-pilot{border-top:1px solid var(--line);margin-top:23px;padding-top:5px}.delivery-pilot details{margin-top:15px}
+.delivery-pilot summary{font-weight:600;cursor:pointer;padding:10px 0}.delivery-check-list{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;padding-left:22px;font-size:12px}
+.delivery-source{font-size:11px;color:var(--muted);margin-top:20px}.delivery-source code{display:block;overflow-wrap:anywhere;white-space:normal;margin-top:6px}
+@media(max-width:900px){.delivery-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.delivery-detail{padding:15px}.delivery-detail-grid,.delivery-check-list{grid-template-columns:1fr}.delivery-selector{min-width:0;flex-basis:100%}.delivery-metrics article{padding:13px}.delivery-metrics strong{font-size:22px}}

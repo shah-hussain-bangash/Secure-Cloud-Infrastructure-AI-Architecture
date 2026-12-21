@@ -8,6 +8,9 @@
 
 ## Recruiter and architecture reviewer start here
 
+**R01-R10 delivery and improved dashboard:** [Current workbench](docs/89-R01-R10-Delivery-Workbench.md) and [isolated PostgreSQL lab](docs/90-Isolated-PostgreSQL-Acceptance-Lab.md). Inspect each work package, acceptance requirement, owner and evidence; export a complete handoff or run a disposable generated pilot. Source-bound local proofs verify R01/R04 only. Independent review, real providers/participants, hosted deployment and enterprise release remain pending. The reports below are historical snapshots at their recorded revisions.
+
+
 **Retry-safe local case creation:** [Receipt behavior, recovery and limits](docs/88-Idempotent-Local-Case-Creation.md). The case form reuses an opaque request key after an uncertain outcome, so an unchanged retry recovers the original case rather than creating a duplicate. Keys are scoped to the authenticated subject; SQLite receipts survive application restarts. Reloaded browser sessions and external operations are outside this guarantee.
 
 **Recorded workflow actions:** [Read-only projection and private page export](docs/87-Local-Workflow-Audit-Projection.md). Filter persisted case/draft/review records, inspect stored-attribution flags and export a clearly bounded page. Notes, draft text, rationale and subject IDs are omitted; this is not an immutable security ledger.

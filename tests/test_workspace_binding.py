@@ -103,7 +103,7 @@ class WorkspaceBindingTests(unittest.TestCase):
         with closing(sqlite3.connect(other)) as db:
             db.execute("CREATE TABLE legacy(value TEXT)"); db.commit()
         before = other.read_bytes()
-        with self.assertRaisesRegex(ValueError, "fresh SQLite"):
+        with self.assertRaisesRegex(ValueError, "fresh database"):
             create_app(other, access_settings=self.settings())
         self.assertEqual(before, other.read_bytes())
 
@@ -134,11 +134,10 @@ class WorkspaceBindingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "requires bearer"):
                 AccessSettings.from_environment()
 
-    def test_postgres_binding_is_rejected_without_driver_connection(self):
-        database = Database(self.path, "postgresql://fictional.invalid/reference", allow_external=True)
-        with patch.object(database, "connect") as connect:
-            with self.assertRaisesRegex(ValueError, "SQLite only"):
-                database.enforce_workspace("workspace-a")
+    def test_postgres_stays_disabled_without_explicit_opt_in(self):
+        with patch("securecloud.persistence.Database.connect") as connect:
+            with self.assertRaisesRegex(ValueError, "connection disabled"):
+                Database(self.path, "postgresql://fictional.invalid/reference")
         connect.assert_not_called()
 
     def test_competing_first_starts_cannot_claim_one_database(self):

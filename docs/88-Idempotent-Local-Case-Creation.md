@@ -1,5 +1,8 @@
 # Retry-safe local case creation
 
+Current extension: [R01-R10 workbench](89-R01-R10-Delivery-Workbench.md) and [isolated PostgreSQL acceptance](90-Isolated-PostgreSQL-Acceptance-Lab.md) add engine-validated workspace, retry and audit parity. Earlier recorded counts below describe the prior SQLite revision. Dashboard recovery remains SQLite-only.
+
+
 The case form now retains an opaque request key in memory when a submission outcome is uncertain. Resubmitting the unchanged event and trimmed note reuses that key. A successful receipt clears the key and note; another intentional submission gets a new key. Reloading, closing the page or ending the access session discards the browser key. Browser storage and URLs do not retain it. This is protection for retries from the same open page, not automatic recovery of an abandoned browser session.
 
 ## API contract
@@ -13,7 +16,7 @@ POST /api/cases accepts an optional Idempotency-Key header containing 1-128 ASCI
 | Same scoped key with a different event or trimmed note | 409 with a generic conflict message; no new case |
 | Missing header | Existing creation behavior; each accepted request creates a new case |
 | Invalid key | 422 without reflecting its value; no receipt is reserved |
-| Key supplied to PostgreSQL mode | 501 before a workflow connection/query; this path is SQLite-only |
+| Key supplied to opt-in PostgreSQL mode | Same scoped receipt and conflict contract; validated against an isolated local engine (docs/90) |
 
 Keys are case-sensitive and scoped to fixture mode or to the configured bearer issuer, audience and verified subject. Existing roles and optional workspace binding are checked before replay. A viewer or another workspace cannot recover a receipt by presenting a known key. Another authorized analyst has a separate scope and may intentionally use the same opaque key.
 

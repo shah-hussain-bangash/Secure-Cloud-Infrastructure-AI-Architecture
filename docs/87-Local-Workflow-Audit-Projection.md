@@ -1,5 +1,8 @@
 # Recorded workflow actions and private page export
 
+Current extension: [R01-R10 workbench](89-R01-R10-Delivery-Workbench.md) and [isolated PostgreSQL acceptance](90-Isolated-PostgreSQL-Acceptance-Lab.md) add engine-validated workspace, retry and audit parity. Earlier recorded counts below describe the prior SQLite revision. Dashboard recovery remains SQLite-only.
+
+
 The Implementation workspace now includes **Recorded workflow actions** at `/#workflow-audit`. It provides a read-only, paginated projection of persisted local case, draft and review data. This adds no workflow writes or new database tables. The default local fixture can use it; bearer mode requires a valid token, including the configured workspace claim when binding is enabled. Existing read roles, including viewer, may read the projection.
 
 ## What the records mean
@@ -18,11 +21,11 @@ The UI offers 25, 50 or 100 records per page. Apply filters starts at the first 
 
 **Export visible audit page** exports only the loaded page, its filters, pagination counts and scope. Case identifiers remain included, so keep the JSON private. A partial page is never labeled a complete audit log. When further records lie beyond the local offset window, the report states this and directs the operator to narrow filters. Export does not run tests, authorize actions or write back to the database.
 
-SQLite is exercised locally. PostgreSQL audit projection returns 501 before attempting a query because that runtime path is not implemented or validated. The endpoint retains API no-store behavior and uses generic invalid-query errors without echoing supplied values. Selecting a record does not grant authority to review it; existing roles, authorship and workspace checks remain enforced on workflow routes.
+SQLite and the opt-in isolated PostgreSQL engine use the same parameterized audit projection. The PostgreSQL lab verifies parity with migrated generated SQLite records; no existing database is connected. The endpoint retains API no-store behavior and uses generic invalid-query errors without echoing supplied values. Selecting a record does not grant authority to review it; existing roles, authorship and workspace checks remain enforced on workflow routes.
 
 ## Validation
 
-The audit regression suite covers empty data, full workflow projection, absence of private text/subjects/workspace IDs, unchanged source bytes, unknown legacy attribution, ambiguous history, missing authors, same-subject separation, timestamp ties, filtered pagination, invalid parameters, workspace access, offset-window exhaustion, current-state semantics and unsupported PostgreSQL.
+The audit regression suite covers empty data, full workflow projection, absence of private text/subjects/workspace IDs, unchanged source bytes, unknown legacy attribution, ambiguous history, missing authors, same-subject separation, timestamp ties, filtered pagination, invalid parameters, workspace access, offset-window exhaustion, current-state semantics and portable nullable projection fields.
 
 ```powershell
 python -m unittest discover -s tests -p test_workflow_audit.py
