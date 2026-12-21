@@ -10,6 +10,8 @@
 
 ## Recruiter and architecture reviewer start here
 
+**Microsoft Edge replay:** [368/368 keyboard and layout assertions](docs/96-Microsoft-Edge-Keyboard-and-Layout-Replay.md) passed at four CSS widths against the unchanged selected application. Edge and Chrome share Chromium; manual accessibility, device and independent-engine acceptance remain pending.
+
 **Offline cloud snapshot comparison:** [Completeness, freshness and private exports](docs/94-Offline-Cloud-Snapshot-Comparison.md). Import bounded fictional provider snapshots, distinguish complete/partial/stale evidence, inspect known generated resources and export counts without exposing uploaded values or unknown identifiers. No provider connects and no resource deletion is established.
 
 **Local operations dashboard:** [Readiness and bounded API observations](docs/93-Local-Readiness-and-API-Observations.md). Inspect configured-database/reference-version checks and admin-only in-memory route aggregates. Readiness can return 503 while liveness stays available; exports omit request content and raw paths. No hosted monitoring or release approval is established.
