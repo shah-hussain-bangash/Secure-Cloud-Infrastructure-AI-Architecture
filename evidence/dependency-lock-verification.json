@@ -1,0 +1,20 @@
+{
+  "classification": "offline_target_dependency_verification",
+  "recorded_utc": "2026-12-21T11:34:46.396606+00:00",
+  "target": "CPython 3.12 / Linux amd64",
+  "python": "3.12.15",
+  "distribution_count": 20,
+  "checks": {
+    "wheel_metadata_and_hashes_match": true,
+    "direct_inputs_match": true,
+    "offline_hashed_install": true,
+    "pip_check": true,
+    "direct_requirements_and_extras_already_satisfied": true,
+    "exact_installed_distribution_set": true,
+    "wrong_artifact_hash_rejected": true,
+    "missing_transitive_pin_rejected": true
+  },
+  "lock_sha256": "28a08d60838ad148e8f8901ff48ecedc1ad4081587e0369a890e32b11880f6d3",
+  "manifest_sha256": "92ac27674a158a0058b0f50688d6efc5e824b78f91e7e87345cdb9af649e6551",
+  "production_ready": false
+}

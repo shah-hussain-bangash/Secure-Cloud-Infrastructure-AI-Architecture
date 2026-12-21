@@ -59,6 +59,8 @@
 !fixtures/service-performance-demo.json
 !fixtures/technology-standards-demo.json
 !fixtures/workspace-demo.json
+!packaging/requirements-linux-amd64-py312.lock
+!packaging/wheels-linux-amd64-py312.json
 !requirements-postgres.txt
 !requirements.txt
 !scripts/__init__.py

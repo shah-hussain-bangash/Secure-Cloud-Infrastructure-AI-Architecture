@@ -4,9 +4,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-# .dockerignore admits only the explicit selected-source catalog.
+COPY packaging/requirements-linux-amd64-py312.lock /tmp/requirements.lock
+RUN pip --isolated install --index-url https://pypi.org/simple --no-cache-dir --only-binary=:all: --require-hashes -r /tmp/requirements.lock \
+    && pip check \
+    && rm /tmp/requirements.lock
+# .dockerignore admits selected source plus two explicit dependency records.
 # Scripts, architecture records and tests are runtime dependencies of this reference.
 COPY . .
 RUN groupadd --gid 10001 securecloud \

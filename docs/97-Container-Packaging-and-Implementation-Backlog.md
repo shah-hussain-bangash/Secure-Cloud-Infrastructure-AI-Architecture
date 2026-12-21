@@ -1,5 +1,7 @@
 # Reproducible local container and next implementation backlog
 
+> Dependency packaging is superseded by [the hash-lock milestone](98-Hashed-Runtime-Dependencies-and-Advisory-Review.md). The image now also admits two explicit dependency records. Earlier measurements below remain historical.
+
 Inspection date: 21 December 2026. Existing repository:
 `shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture`.
 Base application: open PR #3, branch `dashboard-development-roadmap-20261219`,
