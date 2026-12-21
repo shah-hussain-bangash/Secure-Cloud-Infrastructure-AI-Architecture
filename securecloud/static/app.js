@@ -1,9 +1,9 @@
 "use strict";
 const el = id => document.getElementById(id);
 const make = (tag, text, cls) => { const n=document.createElement(tag); n.textContent=text; if(cls)n.className=cls; if(cls==="badge"){const tones={"Review due":"review","Stale example":"review","IN_REVIEW":"review","PENDING_DEMO":"review","APPROVED_DEMO":"complete","ACCEPTED_DEMO":"complete","RETURNED_DEMO":"returned"};n.dataset.tone=tones[text]||"neutral";} return n; };
-async function api(path, body) {
+async function api(path, body, headers={}) {
   const request=(typeof window!=="undefined"&&window.securecloudRequest)||fetch;
-  const r = await request(path, body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {});
+  const r = await request(path, body ? {method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(body)} : {});
   if(!r.ok) throw new Error("Local request failed ("+r.status+")");
   return r.json();
 }
@@ -45,15 +45,15 @@ function renderWorkspace(workspace, inventory, report){
 function draftMessage(text){el("draft-feedback").textContent=text;}
 function renderDrafts(data, cases, evaluation){
   const existing=el("draft-case").value;el("draft-case").replaceChildren();
-  cases.forEach(c=>{const o=make("option",c.id+" � "+c.event_id);o.value=c.id;el("draft-case").append(o);});
+  cases.forEach(c=>{const o=make("option",c.id+" · "+c.event_id);o.value=c.id;el("draft-case").append(o);});
   if(cases.some(c=>c.id===existing))el("draft-case").value=existing;
   el("draft-create").disabled=!cases.length;
   el("draft-list").replaceChildren();el("draft-decisions").replaceChildren();
   if(!data.drafts.length)el("draft-list").append(make("p","No evidence drafts yet."));
   data.drafts.forEach(d=>{
     const card=make("article","","case draft-card");
-    card.append(make("strong",d.case_id+" � Revision "+d.revision),make("span",d.state,"badge"),make("p",d.body.summary||"Insufficient evidence"),make("small","Evidence: "+(d.body.evidence_refs.join(", ")||"None")),make("small","Provider: "+d.body.provider),make("p",d.body.uncertainty));
-    if(d.body.governance)card.append(make("small","Evidence gate: "+d.body.governance.reason+" � "+d.body.governance.policy));
+    card.append(make("strong",d.case_id+" · Revision "+d.revision),make("span",d.state,"badge"),make("p",d.body.summary||"Insufficient evidence"),make("small","Evidence: "+(d.body.evidence_refs.join(", ")||"None")),make("small","Provider: "+d.body.provider),make("p",d.body.uncertainty));
+    if(d.body.governance)card.append(make("small","Evidence gate: "+d.body.governance.reason+" · "+d.body.governance.policy));
     if(d.state==="PENDING_DEMO"){
       const label=make("label","Fictional draft review rationale"), input=make("input","");input.required=true;input.maxLength=500;label.append(input);card.append(label);
       ["accepted_demo","returned_demo"].forEach(decision=>{
@@ -67,7 +67,7 @@ function renderDrafts(data, cases, evaluation){
     el("draft-list").append(card);
   });
   if(!data.decisions.length)el("draft-decisions").append(make("p","No draft decisions yet."));
-  data.decisions.forEach(d=>el("draft-decisions").append(make("div",d.case_id+" � Revision "+d.revision+" � "+d.decision+" � "+d.rationale+" � "+d.at,"history-item")));
+  data.decisions.forEach(d=>el("draft-decisions").append(make("div",d.case_id+" · Revision "+d.revision+" · "+d.decision+" · "+d.rationale+" · "+d.at,"history-item")));
   el("evaluation-count").textContent=evaluation.passed+" / "+evaluation.total+" deterministic scenarios passed";
   el("evaluation-limitation").textContent=evaluation.limitation;
   fillRows("evaluation-rows",evaluation.scenarios.map(s=>({...s,result:s.passed?"Passed":"Failed"})),["scenario","expected","actual","result"]);
@@ -82,7 +82,7 @@ function renderCloudRows(){
 }
 function renderCloud(data){
   cloudData=data;const wrap=el("cloud-metrics");wrap.replaceChildren();
-  [["Fictional resources",data.summary.resource_count],["Planning AED/month",data.summary.monthly_aed],["Live connections",data.summary.live_connections],...data.summary.providers.map(p=>[p.provider+" � planning AED/month",p.monthly_aed])].forEach(([label,value])=>{const card=make("div","","report-item");card.append(make("small",label),make("strong",String(value)));wrap.append(card);});
+  [["Fictional resources",data.summary.resource_count],["Planning AED/month",data.summary.monthly_aed],["Live connections",data.summary.live_connections],...data.summary.providers.map(p=>[p.provider+" · planning AED/month",p.monthly_aed])].forEach(([label,value])=>{const card=make("div","","report-item");card.append(make("small",label),make("strong",String(value)));wrap.append(card);});
   renderCloudRows();
   fillRows("cloud-recovery",data.recovery_plans,["service","owner","target_rto_minutes","target_rpo_hours","evidence_status"]);
   fillRows("cloud-principles",data.principles,["topic","responsibility","status"]);
@@ -108,7 +108,7 @@ function renderConnectors(data){
   [["Admitted batches",data.summary.admitted_batches+" / "+data.summary.provider_count],["Normalized records",data.summary.records],["Scenarios matched",data.summary.passed+" / "+data.summary.scenarios],["Live connections",data.live_connections]].forEach(([label,value])=>{
     const box=make("div","","report-item");box.append(make("small",label),make("strong",String(value)));root.append(box);
   });
-  el("connector-scope").textContent=data.policy+" � Fictional reference: "+data.reference_at+" � "+data.limitation;
+  el("connector-scope").textContent=data.policy+" · Fictional reference: "+data.reference_at+" · "+data.limitation;
   fillRows("connector-batches",data.connectors,["provider","status","reason","record_count"]);
   fillRows("connector-inventory",data.inventory,["id","provider","kind","owner","observed_at"]);
   fillRows("connector-scenarios",data.scenarios.map(row=>({...row,result:row.passed?"Matched":"Mismatch"})),["scenario","expected","actual","reason","result"]);
@@ -119,7 +119,7 @@ function renderAIGovernance(data){
     const box=make("div","","report-item");box.append(make("small",label),make("strong",String(value)));root.append(box);
   });
   fillRows("ai-scenarios",data.scenarios.map(row=>({...row,result:row.passed?"Matched":"Mismatch"})),["scenario","expected","actual","reason","result"]);
-  el("ai-scope").textContent=data.provider+" � "+data.policy+" � "+data.limitation;
+  el("ai-scope").textContent=data.provider+" · "+data.policy+" · "+data.limitation;
 }
 function renderIdentity(data){
   const root=el("identity-summary");root.replaceChildren();
@@ -128,7 +128,7 @@ function renderIdentity(data){
   });
   fillRows("identity-roles",data.roles.map(r=>({...r,permissions:r.permissions.join(", ")})),["role","permissions"]);
   fillRows("identity-decisions",data.decisions.map(d=>({...d,result:d.passed?"Matched":"Mismatch"})),["scenario","actor","decision","reason","result"]);
-  el("identity-scope").textContent=data.policy_version+" � "+data.scope;
+  el("identity-scope").textContent=data.policy_version+" · "+data.scope;
 }
 let architectureData=null;
 const architectureLabels={local_verified:"Local verified",rehearsal_only:"Rehearsal only",proposed:"Proposed",not_approved:"Not approved"};
@@ -159,12 +159,12 @@ function renderStandardsCards(){
   root.replaceChildren();
   rows.forEach(r=>{
     const card=make("article","","assessment-gate-card value-objective-card");
-    card.append(make("h4",r.title),make("small",r.id+" � "+r.category),make("strong",labels[r.lifecycle]),make("small","Proposed only � No approved standard"),
+    card.append(make("h4",r.title),make("small",r.id+" · "+r.category),make("strong",labels[r.lifecycle]),make("small","Proposed only · No approved standard"),
       make("p",r.criteria),make("small","Proposed reviewer: "+r.review_owner),
-      make("p","Invented debt impact / effort: "+r.debt_impact+" / "+r.debt_effort+" (1-3 each)"),
-      make("small","ADR: "+r.decision+" � Gate: "+r.review_gate+" - "+r.review_gate_disposition),
+      make("p","Invented debt impact / effort: "+r.debt_impact+" / "+r.debt_effort+" (1–3 each)"),
+      make("small","ADR: "+r.decision+" · Gate: "+r.review_gate+" — "+r.review_gate_disposition),
       make("small","Requirements: "+r.requirement_evidence.map(x=>x.id+" ("+x.status+")").join(", ")),
-      make("p",r.exception_requested?"Exception requested in example - pending review, not approved":"No example exception requested"));
+      make("p",r.exception_requested?"Exception requested in example — pending review, not approved":"No example exception requested"));
     root.append(card);
   });
   el("standards-count").textContent=rows.length+" of "+technologyStandardsData.summary.standards+" proposals";
@@ -191,10 +191,10 @@ function renderPerformanceServices(){
   rows.forEach(r=>{
     const card=make("article","","assessment-gate-card value-objective-card"),a=r.acknowledgement_example_counts;
     const fmt=v=>v===null?"Unknown":v+"%";
-    card.append(make("h4",r.service),make("small","Proposed owner: "+r.proposed_owner),make("p","Availability example / target"),make("strong",fmt(r.example_availability_pct)+" / "+r.availability_target_pct+"%"),make("small",labels[r.availability_state]+" � Not measured"),
+    card.append(make("h4",r.service),make("small","Proposed owner: "+r.proposed_owner),make("p","Availability example / target"),make("strong",fmt(r.example_availability_pct)+" / "+r.availability_target_pct+"%"),make("small",labels[r.availability_state]+" · Not measured"),
       make("p","Demand / capacity example: "+fmt(r.example_demand_to_capacity_pct)),make("small",labels[r.capacity_state]),
-      make("p","Acknowledgement target: "+r.acknowledgement_target_minutes+" min (example)"),make("small",a.within_example_target+" within � "+a.above_example_target+" above � "+a.unknown+" unknown"),
-      make("p",labels[r.recovery_tabletop_outcome]+" � RTO "+r.rto_target_minutes+" / RPO "+r.rpo_target_minutes+" min (proposed)"),make("small","Proposed improvement: "+r.proposed_improvement));
+      make("p","Acknowledgement target: "+r.acknowledgement_target_minutes+" min (example)"),make("small",a.within_example_target+" within · "+a.above_example_target+" above · "+a.unknown+" unknown"),
+      make("p",labels[r.recovery_tabletop_outcome]+" · RTO "+r.rto_target_minutes+" / RPO "+r.rpo_target_minutes+" min (proposed)"),make("small","Proposed improvement: "+r.proposed_improvement));
     root.append(card);
   });
   el("performance-count").textContent=rows.length+" of "+servicePerformanceData.summary.services+" services";
@@ -221,11 +221,11 @@ function renderValueObjectives(){
   rows.forEach(o=>{
     const card=make("article","","assessment-gate-card value-objective-card");
     const unit=o.unit==="percent"?"%":" days";
-    card.append(make("h4",o.objective),make("p",o.metric),make("strong",o.example_baseline+unit+"  "+o.proposed_target+unit),make("small","Invented baseline  proposed target � Not measured"),
+    card.append(make("h4",o.objective),make("p",o.metric),make("strong",o.example_baseline+unit+" → "+o.proposed_target+unit),make("small","Invented baseline → proposed target · Not measured"),
       make("p",o.measurement_plan),make("small","Proposed owner: "+o.proposed_owner),make("p","Decision: "+o.proposed_decision),
       make("small","Requirement references: "+o.requirements.map(r=>r.id+" ("+r.evidence_status+")").join(", ")),
       make("small","Review gates: "+o.gate_ids.join(", ")),
-      make("small","Fictional risk links: "+(o.fictional_risk_refs.map(r=>r.id+" � "+r.title+" ("+r.band+")").join("; ")||"No direct requirement overlap")));
+      make("small","Fictional risk links: "+(o.fictional_risk_refs.map(r=>r.id+" · "+r.title+" ("+r.band+")").join("; ")||"No direct requirement overlap")));
     root.append(card);
   });
   el("value-count").textContent=rows.length+" of "+businessValueData.summary.objectives+" objectives";
@@ -252,11 +252,11 @@ function renderDeliveryGates(){
   const rows=deliveryPlanData.work_packages.filter(r=>[r.gate,r.workstream,r.proposed_owner,r.status,...r.requirement_ids].some(v=>v.toLowerCase().includes(q)));
   rows.forEach(r=>{
     const card=make("article","","assessment-gate-card delivery-gate-card");
-    card.append(make("h4",r.gate+" � "+r.workstream),make("p",r.status,"delivery-gate-state"),
+    card.append(make("h4",r.gate+" · "+r.workstream),make("p",r.status,"delivery-gate-state"),
       make("small","Proposed owner: "+r.proposed_owner),
       make("small","Review order: "+(r.predecessor_gate?"after "+r.predecessor_gate:"starting gate")),
-      make("p",r.example_low_days+"-"+r.example_high_days+" example person-days"),
-      make("small",r.linked_requirements+" linked requirements � "+r.proposed_requirements+" proposed"),
+      make("p",r.example_low_days+"–"+r.example_high_days+" example person-days"),
+      make("small",r.linked_requirements+" linked requirements · "+r.proposed_requirements+" proposed"),
       make("p","Exit artifact: "+r.exit_artifact));
     root.append(card);
   });
@@ -265,7 +265,7 @@ function renderDeliveryGates(){
 function renderDeliveryPlan(data){
   deliveryPlanData=data;
   const root=el("delivery-summary"),s=data.summary,c=data.existing_fictional_cloud_costs;root.replaceChildren();
-  [["Review gates",s.gates],["Linked requirements",s.requirements],["Proposed requirements",s.proposed],["Illustrative person-days",s.example_low_days+"-"+s.example_high_days]].forEach(([label,value])=>{
+  [["Review gates",s.gates],["Linked requirements",s.requirements],["Proposed requirements",s.proposed],["Illustrative person-days",s.example_low_days+"–"+s.example_high_days]].forEach(([label,value])=>{
     const item=make("div","","report-item");item.append(make("small",label),make("strong",String(value)));root.append(item);
   });
   el("delivery-scope").textContent=data.scope;
@@ -293,7 +293,7 @@ function renderAssessmentRows(){
   const labels={L:"local_verified",R:"rehearsal_only",P:"proposed"};
   rows.forEach(r=>{
     const tr=make("tr",""), req=make("td",""), state=make("td",""), next=make("td",""), refs=make("td","");
-    req.append(make("strong",r.id+" � "+r.domain),make("span",r.requirement));
+    req.append(make("strong",r.id+" · "+r.domain),make("span",r.requirement));
     state.append(architectureBadge(labels[r.evidence_status]));
     next.append(make("strong",r.review_gate),make("span",r.review_criterion));
     if(r.evidence_refs.length)r.evidence_refs.forEach(ref=>refs.append(make("small",ref)));
@@ -310,9 +310,9 @@ function renderAssessment(data){
   const select=el("assessment-gate"),previous=select.value,root=el("assessment-gates");root.replaceChildren();select.replaceChildren();
   const all=make("option","All gates");all.value="";select.append(all);
   data.gates.forEach(g=>{
-    const opt=make("option",g.id+" � "+g.title);opt.value=g.id;select.append(opt);
+    const opt=make("option",g.id+" · "+g.title);opt.value=g.id;select.append(opt);
     const card=make("article","","assessment-gate-card");
-    card.append(make("h4",g.id+" � "+g.title),make("p",g.disposition),make("small","Proposed owner: "+g.proposed_owner),make("small",g.linked_requirements+" linked requirements"));root.append(card);
+    card.append(make("h4",g.id+" · "+g.title),make("p",g.disposition),make("small","Proposed owner: "+g.proposed_owner),make("small",g.linked_requirements+" linked requirements"));root.append(card);
   });
   if(data.gates.some(g=>g.id===previous))select.value=previous;
   el("assessment-scope").textContent=data.scope+" Source snapshot: "+data.source_revision.slice(0,7)+".";
@@ -375,10 +375,10 @@ function renderDataGovernance(data){
   const s=data.summary, ai=data.ai_assurance, contract=ai.deterministic_contract;
   metrics("data-governance-summary",[["Catalog entries",s.catalog_entries],["Counts match (example)",s.quality_counts.counts_match_example],["Review examples",s.quality_counts.review_example],["Unknown",s.quality_counts.unknown],["Retention proposals",s.retention_proposals],["Conceptual links",s.conceptual_links]]);
   el("data-governance-scope").textContent=data.scope+" Reference date: "+data.as_of;
-  fillRows("data-catalog-rows",data.catalog.map(r=>({dataset:r.id+" � "+r.name,owner:r.owner,classification:r.classification_label,sample:r.sample?[r.sample.total,r.sample.complete,r.sample.distinct].join(" / "):"Not supplied",quality:quality[r.quality_outcome],retention:r.retention_days===null?"Not supplied":r.retention_days+" days (proposed only)",refs:r.evidence.map(e=>e.id+" ("+statuses[e.status]+")").join("; ")})),["dataset","owner","classification","sample","quality","retention","refs"]);
-  fillRows("data-lineage-rows",data.catalog.map(r=>({dataset:r.id+" � "+r.name,parents:r.parents.join(", ")||"None declared"})),["dataset","parents"]);
+  fillRows("data-catalog-rows",data.catalog.map(r=>({dataset:r.id+" · "+r.name,owner:r.owner,classification:r.classification_label,sample:r.sample?[r.sample.total,r.sample.complete,r.sample.distinct].join(" / "):"Not supplied",quality:quality[r.quality_outcome],retention:r.retention_days===null?"Not supplied":r.retention_days+" days (proposed only)",refs:r.evidence.map(e=>e.id+" ("+statuses[e.status]+")").join("; ")})),["dataset","owner","classification","sample","quality","retention","refs"]);
+  fillRows("data-lineage-rows",data.catalog.map(r=>({dataset:r.id+" · "+r.name,parents:r.parents.join(", ")||"None declared"})),["dataset","parents"]);
   metrics("data-ai-summary",[["Deterministic checks",contract.total],["Checks passed",contract.passed],["Abstention examples",contract.abstentions]]);
-  el("data-ai-scope").textContent=ai.provider+" � "+ai.limitation+" Approved-model evaluation: "+statuses[ai.model_quality_status]+".";
+  el("data-ai-scope").textContent=ai.provider+" · "+ai.limitation+" Approved-model evaluation: "+statuses[ai.model_quality_status]+".";
 }
 function invalidateDataGovernance(){
   for(const id of ["data-governance-summary","data-catalog-rows","data-lineage-rows","data-ai-summary"])el(id).replaceChildren();
@@ -392,8 +392,8 @@ function renderItsm(data){
   [["Fictional services",s.services],["Review examples",s.review_examples],["Within example target",s.outcomes.within_example_target],["Above example target",s.outcomes.above_example_target],["Unknown",s.outcomes.unknown],["Change examples",s.change_examples]].forEach(([label,value])=>{const card=make("div","","report-item");card.append(make("small",label),make("strong",String(value)));root.append(card);});
   el("itsm-scope").textContent=data.scope+" Reference date: "+data.as_of;
   fillRows("itsm-services",data.services,["service","owner","example_ack_minutes","support_window"]);
-  fillRows("itsm-reviews",data.reviews.map(r=>({record:r.id+" � "+r.topic,service:r.service,kind:r.kind,elapsed:(r.example_elapsed_minutes===null?"Not supplied":String(r.example_elapsed_minutes))+" / "+r.example_target_minutes,outcome:outcomes[r.outcome],state:r.state})),["record","service","kind","elapsed","outcome","state"]);
-  fillRows("itsm-changes",data.changes.map(c=>({record:c.id+" � "+c.topic,service:c.service,gate:c.gate_id+" ("+gates[c.gate_status]+")",decision:c.decision+" � No authorization"})),["record","service","gate","decision"]);
+  fillRows("itsm-reviews",data.reviews.map(r=>({record:r.id+" · "+r.topic,service:r.service,kind:r.kind,elapsed:(r.example_elapsed_minutes===null?"Not supplied":String(r.example_elapsed_minutes))+" / "+r.example_target_minutes,outcome:outcomes[r.outcome],state:r.state})),["record","service","kind","elapsed","outcome","state"]);
+  fillRows("itsm-changes",data.changes.map(c=>({record:c.id+" · "+c.topic,service:c.service,gate:c.gate_id+" ("+gates[c.gate_status]+")",decision:c.decision+" · No authorization"})),["record","service","gate","decision"]);
 }
 function invalidateItsm(){
   for(const id of ["itsm-summary","itsm-services","itsm-reviews","itsm-changes"])el(id).replaceChildren();
@@ -409,11 +409,11 @@ function renderExecutivePlan(data){
   data.scenarios.forEach(s=>{
     const card=make("article","","executive-scenario"), ratio=s.illustrative_cost_aed/data.illustrative_envelope;
     const bar=make("div","","executive-bar"), segment=make("span","");segment.style.width=Math.min(100,ratio*100)+"%";bar.setAttribute("aria-hidden","true");bar.append(segment);
-    card.append(make("h4",s.name),make("strong",money(s.illustrative_cost_aed)),bar,make("p",s.envelope_difference_aed>=0?money(s.envelope_difference_aed)+" below or equal to example envelope":money(-s.envelope_difference_aed)+" above example envelope"),make("small",s.workstream_ids.length+" proposed workstreams � Not approved"));
+    card.append(make("h4",s.name),make("strong",money(s.illustrative_cost_aed)),bar,make("p",s.envelope_difference_aed>=0?money(s.envelope_difference_aed)+" below or equal to example envelope":money(-s.envelope_difference_aed)+" above example envelope"),make("small",s.workstream_ids.length+" proposed workstreams · Not approved"));
     if(ratio>1)card.dataset.over="true";scenarios.append(card);
   });
   const links=items=>items.map(i=>i.id+" ("+statuses[i.status]+")").join("; ");
-  fillRows("executive-rows",data.workstreams.map(w=>({title:w.id+" � "+w.title,window:w.window,owner:w.owner,cost:money(w.cost_aed),decision:w.decision+" (proposed only)",requirements:links(w.requirement_evidence),gates:links(w.gate_evidence)})),["title","window","owner","cost","decision","requirements","gates"]);
+  fillRows("executive-rows",data.workstreams.map(w=>({title:w.id+" · "+w.title,window:w.window,owner:w.owner,cost:money(w.cost_aed),decision:w.decision+" (proposed only)",requirements:links(w.requirement_evidence),gates:links(w.gate_evidence)})),["title","window","owner","cost","decision","requirements","gates"]);
 }
 function invalidateExecutivePlan(){
   for(const id of ["executive-summary","executive-scenarios","executive-rows"])el(id).replaceChildren();
@@ -433,15 +433,15 @@ function renderArchitectureMap(data){
     root.querySelectorAll("button[data-domain]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.domain===node.domain)));
     el("map-detail-title").textContent=node.title;
     el("map-related-link").href=destinations[node.domain]||"#architecture";
-    el("map-detail-status").textContent=node.counts.total+" requirements � "+node.counts.local_verified+" local verified � "+node.counts.rehearsal_only+" rehearsal only � "+node.counts.proposed+" proposed";
-    fillRows("map-detail-rows",node.requirements.map(r=>({requirement:r.id+" � "+r.description,owner:r.owner,status:statusLabels[r.status],evidence:r.evidence_or_gate})),["requirement","owner","status","evidence"]);
+    el("map-detail-status").textContent=node.counts.total+" requirements · "+node.counts.local_verified+" local verified · "+node.counts.rehearsal_only+" rehearsal only · "+node.counts.proposed+" proposed";
+    fillRows("map-detail-rows",node.requirements.map(r=>({requirement:r.id+" · "+r.description,owner:r.owner,status:statusLabels[r.status],evidence:r.evidence_or_gate})),["requirement","owner","status","evidence"]);
   }
   data.groups.forEach(group=>{
     const layer=make("div","","map-layer"), grid=make("div","","map-node-grid");
     layer.append(make("h3",group.title),grid);
     group.domains.forEach(node=>{
       const b=make("button","","map-node");b.type="button";b.dataset.domain=node.domain;b.setAttribute("aria-pressed","false");
-      b.append(make("strong",node.title),make("small",node.counts.total+" requirements"),make("span",node.counts.local_verified+" verified � "+node.counts.rehearsal_only+" rehearsal � "+node.counts.proposed+" proposed","map-node-status"));
+      b.append(make("strong",node.title),make("small",node.counts.total+" requirements"),make("span",node.counts.local_verified+" verified · "+node.counts.rehearsal_only+" rehearsal · "+node.counts.proposed+" proposed","map-node-status"));
       b.addEventListener("click",()=>select(node));grid.append(b);
     });root.append(layer);
   });
@@ -468,7 +468,7 @@ function renderGrc(data){
       const td=make("td","","grc-cell "+c.band);td.append(make("strong",String(c.count)),make("small",labels[c.band]));td.setAttribute("aria-label",c.count+" fictional risks; "+labels[c.band]);tr.append(td);
     });root.append(tr);
   }
-  const rows=data.risks.map(r=>({risk:r.id+" � "+r.title,domain:r.domain,rating:r.score+" � "+labels[r.band],control:r.control+" � "+r.control_title,owner:r.control_owner,status:r.control_status,links:r.architecture_links.map(l=>l.id+" ("+statuses[l.status]+")").join("; "),review:r.review}));
+  const rows=data.risks.map(r=>({risk:r.id+" · "+r.title,domain:r.domain,rating:r.score+" · "+labels[r.band],control:r.control+" · "+r.control_title,owner:r.control_owner,status:r.control_status,links:r.architecture_links.map(l=>l.id+" ("+statuses[l.status]+")").join("; "),review:r.review}));
   fillRows("grc-rows",rows,["risk","domain","rating","control","owner","status","links","review"]);
 }
 function renderContinuity(data){
@@ -488,7 +488,7 @@ function renderServiceLifecycle(data){
   [["Fictional records",overall.records],["Active",overall.lifecycle_counts.active],["Retired",overall.lifecycle_counts.retired],["Lifecycle unknown",overall.lifecycle_counts.unknown],["Suggested owner reviews",overall.owner_review_suggested]].forEach(([label,value])=>{
     const card=make("div","","report-item");card.append(make("small",label),make("strong",String(value)));summary.append(card);
   });
-  el("lifecycle-scope").textContent="Fixed reference time: "+data.as_of+" � Illustrative freshness window: "+data.illustrative_freshness_hours+" hours. "+data.scope+" No production approval.";
+  el("lifecycle-scope").textContent="Fixed reference time: "+data.as_of+" · Illustrative freshness window: "+data.illustrative_freshness_hours+" hours. "+data.scope+" No production approval.";
   const rows=Object.entries(data.by_domain).map(([domain,counts])=>({domain:domains[domain],records:counts.records,...counts.freshness_counts,reviews:counts.owner_review_suggested}));
   fillRows("lifecycle-domains",rows,["domain","records","fresh","stale","unavailable","unknown","not_applicable","reviews"]);
   const records=data.records.map(r=>({asset:r.asset_id,domain:domains[r.domain],owner:r.owner_group,lifecycle:labels[r.lifecycle],declared:labels[r.declared_evidence],freshness:labels[r.freshness],review:r.owner_review_suggested?"Suggested":"Not suggested"}));
@@ -508,14 +508,14 @@ function renderArchitecture(data){
     const card=make("article","","architecture-domain"),bar=make("div","","architecture-bar");
     bar.setAttribute("aria-hidden","true");
     ["local_verified","rehearsal_only","proposed"].forEach(k=>{const segment=make("span","",k);segment.style.width=(d.total?100*d[k]/d.total:0)+"%";bar.append(segment);});
-    card.append(make("strong",d.domain+" - "+d.total+" requirements"),bar,make("small",d.local_verified+" local verified � "+d.rehearsal_only+" rehearsal � "+d.proposed+" proposed"));domains.append(card);
+    card.append(make("strong",d.domain+" — "+d.total+" requirements"),bar,make("small",d.local_verified+" local verified · "+d.rehearsal_only+" rehearsal · "+d.proposed+" proposed"));domains.append(card);
   });
   if(data.domains.some(d=>d.domain===previous))domainSelect.value=previous;
   renderArchitectureRows();
   const gates=el("architecture-gates");gates.replaceChildren();
   data.gates.forEach(g=>{
     const tr=make("tr",""), state=make("td","");state.append(architectureBadge(g.status));
-    tr.append(make("td",g.id+" � "+g.title),make("td",g.owner),state,make("td",g.evidence));gates.append(tr);
+    tr.append(make("td",g.id+" · "+g.title),make("td",g.owner),state,make("td",g.evidence));gates.append(tr);
   });
   el("architecture-scope").textContent=data.scope+" Production release: not approved.";
   el("architecture-export").disabled=false;
@@ -604,7 +604,7 @@ async function loadWorkspace() {
     el("duplicates-count").textContent=inv.intake_counts.duplicates;
     el("reject-count").textContent=inv.intake_counts.rejected;
     const selection=el("event-select").value;el("event-select").replaceChildren();
-    inv.events.forEach(e=>{const opt=make("option",e.event_id+" � "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
+    inv.events.forEach(e=>{const opt=make("option",e.event_id+" · "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
     if(inv.events.some(e=>e.event_id===selection))el("event-select").value=selection;
     currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);renderArchitectureMap(architectureMap);renderExecutivePlan(executivePlan);renderItsm(itsm);renderDataGovernance(dataGovernance);renderFinops(finops);renderAssessment(assessment);renderDeliveryPlan(deliveryPlan);renderBusinessValue(businessValue);renderServicePerformance(performance);renderTechnologyStandards(standards);renderPortfolioOverview({architecture,architectureMap,grc,itsm,finops,dataGovernance,aiGovernance,continuity});
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
@@ -625,7 +625,7 @@ async function loadWorkspace() {
       }el("case-list").append(card);
     });
     if(!data.history.length)el("history-list").append(make("p","No demo history yet."));
-    data.history.forEach(h=>el("history-list").append(make("div",h.case_id+" � "+h.kind+" � "+h.detail+" � "+h.at,"history-item")));
+    data.history.forEach(h=>el("history-list").append(make("div",h.case_id+" · "+h.kind+" · "+h.detail+" · "+h.at,"history-item")));
   }catch(e){
     el("health").textContent="Local API unavailable";el("health").dataset.state="error";
     el("export").disabled=true;currentReport=null;invalidateArchitecture();invalidateArchitectureMap();invalidateExecutivePlan();invalidateItsm();invalidateDataGovernance();invalidateFinops();invalidateAssessment();invalidateDeliveryPlan();invalidateBusinessValue();invalidateServicePerformance();invalidateTechnologyStandards();invalidatePortfolioOverview();
@@ -633,10 +633,16 @@ async function loadWorkspace() {
     el("workspace-error").hidden=false;say(e.message);
   }
 }
+let pendingCaseRequest=null;
 el("case-form").addEventListener("submit",async e=>{
   e.preventDefault();const submit=e.currentTarget.querySelector("button");submit.disabled=true;
-  try{await api("/api/cases",{event_id:el("event-select").value,note:el("note").value});el("note").value="";say("Synthetic case created.");await refresh();}
-  catch(e){say(e.message);}finally{submit.disabled=false;}
+  const payload={event_id:el("event-select").value,note:el("note").value.trim()},serialized=JSON.stringify(payload);
+  try{
+    if(!pendingCaseRequest||pendingCaseRequest.payload!==serialized)pendingCaseRequest={payload:serialized,key:crypto.randomUUID()};
+    await api("/api/cases",payload,{"Idempotency-Key":pendingCaseRequest.key});
+    pendingCaseRequest=null;el("note").value="";say("Synthetic case recorded. Retry protection avoids duplicate creation for the same request.");await refresh();
+  }
+  catch(e){say(e.message+" If the result is uncertain, retry this unchanged form to reuse its request key.");}finally{submit.disabled=false;}
 });
 el("draft-form").addEventListener("submit",async e=>{
  e.preventDefault();const b=el("draft-create");b.disabled=true;
@@ -693,5 +699,4 @@ el("export").addEventListener("click",()=>{
   const a=make("a","");a.href=url;a.download="securecloud-synthetic-report.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);el("report-status").textContent="Synthetic aggregate report prepared.";
 });
 el("refresh").addEventListener("click",refresh);refresh();
-
 

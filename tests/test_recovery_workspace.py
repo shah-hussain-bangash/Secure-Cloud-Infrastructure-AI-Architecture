@@ -48,8 +48,9 @@ class RecoveryWorkspace(unittest.TestCase):
         response=self.client.post('/api/recovery/rehearse',headers=self.headers('admin'))
         self.assertEqual(response.status_code,200);report=response.json()
         self.assertTrue(report['passed']);self.assertTrue(all(report['checks'].values()))
-        self.assertEqual({r['table'] for r in report['tables']},WORKFLOW_TABLES | {'demo_workspace_binding'})
-        self.assertTrue(all(r['rows']>0 and r['matched'] for r in report['tables']))
+        self.assertEqual({r['table'] for r in report['tables']},WORKFLOW_TABLES | {'demo_workspace_binding','demo_case_request'})
+        self.assertTrue(all(r['matched'] for r in report['tables']))
+        self.assertTrue(all(r['rows']>0 for r in report['tables'] if r['table'] in WORKFLOW_TABLES))
         self.assertEqual(before,self.path.read_bytes());self.assertFalse(report['active_workspace_modified']);self.assertFalse(report['copies_retained'])
         for private in ['PRIVATE-GENERATED-NOTE','PRIVATE-GENERATED-REVIEW','generated-analyst','generated-reviewer']:
             self.assertNotIn(private,response.text)
@@ -87,7 +88,7 @@ class RecoveryWorkspace(unittest.TestCase):
             db.execute('INSERT INTO extra_reference(value) VALUES (?)',('deleted-example',))
             db.execute('DELETE FROM extra_reference WHERE id=2');db.commit()
         report=rehearse_recovery(self.path)
-        self.assertTrue(report['passed']);self.assertEqual(report['table_count'],9)
+        self.assertTrue(report['passed']);self.assertEqual(report['table_count'],10)
         self.assertTrue(report['checks']['autoincrement_sequence_equal'])
 
     def test_incomplete_schema_fails_and_disposable_copies_are_removed(self):
@@ -124,7 +125,7 @@ class RecoveryWorkspace(unittest.TestCase):
     def test_fixture_mode_can_run_without_real_identity_or_external_services(self):
         with TestClient(create_app(self.path,access_settings=AccessSettings())) as demo:
             report=demo.post('/api/recovery/rehearse').json()
-            self.assertTrue(report['passed']);self.assertEqual(report['table_count'],8)
+            self.assertTrue(report['passed']);self.assertEqual(report['table_count'],9)
             self.assertTrue(all(row['rows']==0 for row in report['tables'] if row['table'] in WORKFLOW_TABLES))
 
 if __name__=='__main__':unittest.main()

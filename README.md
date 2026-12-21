@@ -8,6 +8,8 @@
 
 ## Recruiter and architecture reviewer start here
 
+**Retry-safe local case creation:** [Receipt behavior, recovery and limits](docs/88-Idempotent-Local-Case-Creation.md). The case form reuses an opaque request key after an uncertain outcome, so an unchanged retry recovers the original case rather than creating a duplicate. Keys are scoped to the authenticated subject; SQLite receipts survive application restarts. Reloaded browser sessions and external operations are outside this guarantee.
+
 **Recorded workflow actions:** [Read-only projection and private page export](docs/87-Local-Workflow-Audit-Projection.md). Filter persisted case/draft/review records, inspect stored-attribution flags and export a clearly bounded page. Notes, draft text, rationale and subject IDs are omitted; this is not an immutable security ledger.
 
 **Local workspace boundary:** [Token claims, persistent database binding and limits](docs/86-Local-Workspace-Token-and-Database-Binding.md). Optional bearer mode requires the configured workspace claim and prevents a bound SQLite database from reopening under another workspace or unbound mode. One workspace per deployment; enterprise tenant lifecycle remains pending.

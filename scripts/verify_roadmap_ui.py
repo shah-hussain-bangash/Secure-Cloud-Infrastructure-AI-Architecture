@@ -132,6 +132,35 @@ frame.addEventListener('load',async()=>{
   const auditOverflow=Array.from(d.querySelectorAll('#workflow-audit,#audit-kind,#audit-case,#audit-limit,#audit-export')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>client+1);});
   check('audit_geometry',auditOverflow.length===0&&d.documentElement.scrollWidth<=client+1);
  }
+ if(CASE_RETRY){
+  const beforeCases=(await (await w.securecloudRequest('/api/cases')).json()).cases.length;
+  const originalCaseRequest=w.securecloudRequest,requestKeys=[],receiptStatuses=[];let loseResponse=true;
+  w.securecloudRequest=async(path,options)=>{
+   const response=await originalCaseRequest(path,options);
+   if(path==='/api/cases'&&options?.method==='POST'){
+    requestKeys.push(options.headers['Idempotency-Key']);receiptStatuses.push(response.status);
+    if(loseResponse){loseResponse=false;throw Error('Generated lost creation response');}
+   }
+   return response;
+  };
+  el('event-select').value='EVT-DEMO-02';el('note').value='Generated retry fixture '+WIDTH;el('case-form').requestSubmit();
+  for(let i=0;i<100&&!el('feedback').textContent.includes('Generated lost creation response');i++)await new Promise(resolve=>setTimeout(resolve,50));
+  check('retry_uncertain_result_retains_note',el('note').value==='Generated retry fixture '+WIDTH&&!el('case-form').querySelector('button').disabled);
+  check('retry_server_committed_first_case',(await (await originalCaseRequest('/api/cases')).json()).cases.length===beforeCases+1);
+  el('case-form').requestSubmit();
+  for(let i=0;i<100&&el('note').value;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  check('retry_reuses_opaque_key',requestKeys.length===2&&requestKeys[0]===requestKeys[1]&&/^[0-9a-f-]{36}$/.test(requestKeys[0]));
+  check('retry_receipt_statuses',receiptStatuses[0]===201&&receiptStatuses[1]===200);
+  check('retry_does_not_duplicate_case',(await (await originalCaseRequest('/api/cases')).json()).cases.length===beforeCases+1);
+  check('retry_success_clears_note',el('note').value==='');
+  for(let i=0;i<100&&el('case-form').querySelector('button').disabled;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  el('note').value='Generated second intent '+WIDTH;el('case-form').requestSubmit();
+  for(let i=0;i<100&&el('note').value;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  check('retry_new_intent_rotates_key',requestKeys.length===3&&requestKeys[2]!==requestKeys[1]&&receiptStatuses[2]===201);
+  check('retry_distinct_case_created',(await (await originalCaseRequest('/api/cases')).json()).cases.length===beforeCases+2);
+  check('retry_key_not_persisted',w.localStorage.length===0&&w.sessionStorage.length===0);
+  w.securecloudRequest=originalCaseRequest;
+ }
  if(RECOVERY){
   const before=await (await w.securecloudRequest('/api/cases')).json();
   if(BEARER_MODE){
@@ -148,11 +177,11 @@ frame.addEventListener('load',async()=>{
   for(let i=0;i<100&&el('recovery-export').disabled;i++)await new Promise(resolve=>setTimeout(resolve,50));
   const report=(await (await w.securecloudRequest('/api/recovery/status')).json()).last_rehearsal;
   check('recovery_completed',report?.passed===true&&Object.values(report.checks).every(Boolean));
-  check('workflow_and_workspace_binding_tables',report?.table_count===8&&el('recovery-tables').children.length===8);
+  check('workflow_and_workspace_binding_tables',report?.table_count===9&&el('recovery-tables').children.length===9);
   check('disposable_restore',report?.active_workspace_modified===false&&report?.copies_retained===false);
   const after=await (await w.securecloudRequest('/api/cases')).json();check('active_cases_unchanged',JSON.stringify(before)===JSON.stringify(after));
   exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('recovery-export').click();w.HTMLAnchorElement.prototype.click=originalClick;
-  const recoveryExport=exported?JSON.parse(await exported.text()):{};check('recovery_export',recoveryExport.passed===true&&recoveryExport.table_count===8);
+  const recoveryExport=exported?JSON.parse(await exported.text()):{};check('recovery_export',recoveryExport.passed===true&&recoveryExport.table_count===9);
   el('recovery-heading').scrollIntoView();
   const overflow=Array.from(d.querySelectorAll('.implementation-recovery,#recovery-run,#recovery-export,#recovery-summary,#recovery-checks')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>client+1);});
   check('recovery_geometry',overflow.length===0&&d.documentElement.scrollWidth<=client+1);
@@ -200,7 +229,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/probe/'):
             width=int(self.path.rsplit('/',1)[1])
-            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('REVIEW_PACKAGE','true' if '--review-package' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('WORKSPACE_MODE','true' if '--workspace-bound' in sys.argv else 'false').replace('WORKFLOW_AUDIT','true' if '--workflow-audit' in sys.argv else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN))
+            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('REVIEW_PACKAGE','true' if '--review-package' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('WORKSPACE_MODE','true' if '--workspace-bound' in sys.argv else 'false').replace('WORKFLOW_AUDIT','true' if '--workflow-audit' in sys.argv else 'false').replace('CASE_RETRY','true' if '--case-retry' in sys.argv else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN))
             body=(f'<!doctype html><meta charset="utf-8"><style>body{{margin:0;display:flex;justify-content:center}}iframe{{border:0;flex:none}}</style><iframe title="Dashboard UI check" width="{width}" height="900" src="/"></iframe><script>{script}</script>').encode()
             self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(body)
         elif self.path.startswith('/api/') and CLIENT:
@@ -211,7 +240,10 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         if self.path.startswith('/api/') and CLIENT:
-            response=CLIENT.post(self.path,content=self.rfile.read(int(self.headers['Content-Length'])),headers={'Content-Type':'application/json','Authorization':self.headers.get('Authorization','')})
+            forwarded={'Content-Type':'application/json','Authorization':self.headers.get('Authorization','')}
+            if self.headers.get('Idempotency-Key') is not None:
+                forwarded['Idempotency-Key']=self.headers['Idempotency-Key']
+            response=CLIENT.post(self.path,content=self.rfile.read(int(self.headers['Content-Length'])),headers=forwarded)
             self.send_response(response.status_code)
             for name in ['Content-Type','Content-Disposition','X-Review-Content-ID','Cache-Control']:
                 if name in response.headers:self.send_header(name,response.headers[name])
@@ -240,6 +272,8 @@ def run():
         output=ROOT/'evidence'/'workspace-binding-ui'
     if '--workflow-audit' in sys.argv:
         output=ROOT/'evidence'/('workflow-audit-ui-bearer' if '--bearer' in sys.argv else 'workflow-audit-ui')
+    if '--case-retry' in sys.argv:
+        output=ROOT/'evidence'/('case-retry-ui-bearer' if '--bearer' in sys.argv else 'case-retry-ui')
     output.mkdir(parents=True,exist_ok=True)
     browser=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe')
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(ROOT/'securecloud'/'static')))

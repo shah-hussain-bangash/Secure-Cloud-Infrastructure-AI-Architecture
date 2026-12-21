@@ -38,6 +38,7 @@ from .implementation import implementation_report
 from .recovery import rehearse_recovery, RecoveryError
 from .review_package import describe_package, build_package, PackageError, SnapshotChanged
 from .workflow_audit import workflow_audit
+from .case_retry import InvalidRequestKey, RequestConflict, validated_key, request_scope, replay_case
 from scripts.analyze_evaluation import read_observations, summarize as summarize_observations, ObservationError
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -151,6 +152,10 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
             case_id TEXT NOT NULL, revision INTEGER NOT NULL, decision TEXT NOT NULL,
             rationale TEXT NOT NULL, at TEXT NOT NULL,
             PRIMARY KEY(case_id, revision));
+        CREATE TABLE IF NOT EXISTS demo_case_request(
+            actor_scope TEXT NOT NULL, request_key TEXT NOT NULL,
+            case_id TEXT NOT NULL REFERENCES demo_case(id) ON DELETE CASCADE,
+            PRIMARY KEY(actor_scope,request_key));
         CREATE TABLE IF NOT EXISTS demo_case_actor(
             case_id TEXT PRIMARY KEY REFERENCES demo_case(id), subject TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS demo_draft_actor(
@@ -429,20 +434,41 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
             history = db.execute("SELECT * FROM demo_history ORDER BY id").fetchall()
         return {"cases":[dict(row) for row in rows],"history":[dict(row) for row in history]}
     @app.post("/api/cases", status_code=201)
-    def create_case(body: CaseInput, request: Request):
-        if body.event_id not in event_ids:
-            raise HTTPException(400,"Select an existing generated event.")
-        if not body.note.strip():
+    def create_case(body: CaseInput, request: Request, response: Response):
+        try:
+            key = validated_key(request.headers.get("idempotency-key"))
+        except InvalidRequestKey as error:
+            raise HTTPException(422, str(error)) from None
+        if key is not None and database.kind != "sqlite":
+            raise HTTPException(501, "Case retry protection is implemented for SQLite only")
+        note = body.note.strip()
+        if not note:
             raise HTTPException(422,"A demo note is required.")
-        case_id = "CASE-DEMO-" + uuid4().hex[:8].upper()
-        now = utc_now()
+        scope = request_scope(access, request.state.principal)
         with connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if key is not None:
+                try:
+                    previous = replay_case(db, scope, key, body.event_id, note)
+                except RequestConflict as error:
+                    raise HTTPException(409, str(error)) from None
+                if previous is not None:
+                    response.status_code = 200
+                    response.headers["Idempotency-Replayed"] = "true"
+                    return {"id":previous,"state":"IN_REVIEW"}
+            if body.event_id not in event_ids:
+                raise HTTPException(400,"Select an existing generated event.")
+            case_id = "CASE-DEMO-" + uuid4().hex[:8].upper()
+            now = utc_now()
             db.execute("INSERT INTO demo_case VALUES (?,?,?,?,?)",
-                       (case_id,body.event_id,body.note.strip(),"IN_REVIEW",now))
+                       (case_id,body.event_id,note,"IN_REVIEW",now))
             if request.state.principal:
                 db.execute("INSERT INTO demo_case_actor VALUES (?,?)", (case_id,request.state.principal.subject))
             db.execute("INSERT INTO demo_history(case_id,kind,detail,at) VALUES (?,?,?,?)",
                        (case_id,"created","Synthetic analyst note created",now))
+            if key is not None:
+                db.execute("INSERT INTO demo_case_request VALUES (?,?,?)", (scope,key,case_id))
+                response.headers["Idempotency-Replayed"] = "false"
         return {"id":case_id,"state":"IN_REVIEW"}
     @app.post("/api/cases/{case_id}/demo-review")
     def review(case_id: str, body: ReviewInput, request: Request):

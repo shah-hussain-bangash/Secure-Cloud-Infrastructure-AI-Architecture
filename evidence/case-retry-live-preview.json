@@ -1,0 +1,13 @@
+{
+  "scope": "Read-only loopback and SQLite checks; no case data, request keys or subject identifiers retained.",
+  "checks": {
+    "fixture_mode_preserved": true,
+    "workspace_binding_not_enabled_on_existing_demo": true,
+    "receipt_schema_present": true,
+    "existing_case_and_history_payloads_unchanged": true,
+    "browser_retry_guidance_served": true,
+    "browser_retry_key_logic_served": true,
+    "package_source_matches_extraction": true
+  },
+  "passed": true
+}
