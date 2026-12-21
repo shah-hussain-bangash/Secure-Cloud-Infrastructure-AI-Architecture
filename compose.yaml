@@ -1,10 +1,23 @@
-# Optional local-only demo; not validated in the development environment.
+# Local synthetic fixture only. Never expose this unauthenticated mode remotely.
 services:
   demo:
+    image: securecloud-local:${SECURECLOUD_IMAGE_TAG:-reference}
     build: .
+    network_mode: bridge
     ports:
-      - "127.0.0.1:8915:8915"
+      - "127.0.0.1:${SECURECLOUD_PORT:-8915}:8915"
     volumes:
       - demo-data:/app/.local
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.0
+    init: true
+    stop_grace_period: 20s
 volumes:
   demo-data:

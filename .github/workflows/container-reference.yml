@@ -1,0 +1,33 @@
+name: Local container reference
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate selected context and local configuration
+        run: |
+          python -m scripts.container_context
+          docker compose config --quiet
+      - name: Build review image
+        run: docker build --tag securecloud-container:${{ github.sha }} .
+      - name: Network-isolated tests and disposable restart replay
+        run: python -m scripts.verify_container --image securecloud-container:${{ github.sha }} --output evidence/container-ci-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: container-reference-results
+          path: evidence/container-ci-results.json
+          if-no-files-found: warn
+          retention-days: 14
