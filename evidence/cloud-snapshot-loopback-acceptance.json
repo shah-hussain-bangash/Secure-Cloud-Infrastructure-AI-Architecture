@@ -1,0 +1,15 @@
+{
+  "classification": "generated_cloud_snapshot_loopback_acceptance",
+  "source_id": "6a7d942859a51741c98d18fa9953e6f0abcb94dab641e0f8ffc4c37658b387ce",
+  "catalog_id": "51b94a37da3bc30ccf95b16244db9d6dc8f7bfd2535de6a254b50bc57873e6b3",
+  "summary_matches_generated_case": true,
+  "no_deletion_claim": true,
+  "unknown_identifier_omitted": true,
+  "active_cases_unchanged": true,
+  "active_database_bytes_unchanged": true,
+  "uploaded_records_retained": false,
+  "live_connections": 0,
+  "operational_actions": 0,
+  "enterprise_release_approved": false,
+  "production_ready": false
+}

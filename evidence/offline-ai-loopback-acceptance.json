@@ -1,0 +1,16 @@
+{
+  "classification": "generated_offline_ai_loopback_acceptance",
+  "source_id": "7c62eb7508f6deb265c9b6b463ee988df2c4aa36ba7d8ea0c7ce5a30cca9bdf5",
+  "benchmark_id": "8e3a78e9731a4d38aebf76ad78753d8860c956ac1e83733f43cebc29d3f966d4",
+  "candidate_policy_matches": [
+    6,
+    4
+  ],
+  "generated_cases": 6,
+  "model_executed": false,
+  "active_cases_unchanged": true,
+  "active_database_bytes_unchanged": true,
+  "input_retained": false,
+  "external_provider_connections": 0,
+  "production_ready": false
+}

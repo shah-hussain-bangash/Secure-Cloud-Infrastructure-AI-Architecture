@@ -2,13 +2,54 @@
 
 **SecureCloud AI** — an enterprise architecture reference project demonstrating a local synthetic inventory, evidence management, human-reviewed draft workflow, governance reporting and multi-cloud planning.
 
-> **Scope:** Local portfolio reference, not production security software. Uses generated records and deterministic summaries. No real cloud accounts, LLM inference, authenticated independent approvals, external administration or compliance certification.
+> **Scope:** Local portfolio reference, not production security software. Uses generated records and deterministic summaries. No real cloud accounts, LLM inference, external identity-provider sign-in, enterprise acceptance, external administration or compliance certification. Optional local bearer mode enforces API roles and separate-subject review; default fixture mode remains unauthenticated.
 
 [Engineering case study](docs/28-Engineering-Case-Study.md) · [Architecture](docs/03-Enterprise-Solution-Architecture.md) · [Run locally](#run-locally) · [Verification evidence](evidence/README.md) · [Final readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md)
 
+**Windows local startup:** Double-click [Start-SecureCloud.cmd](Start-SecureCloud.cmd) in the repository to check the existing pinned environment, start on loopback and open the dashboard. Occupied/blocked ports fall back to an available local port. [Instructions and limits](docs/95-Local-Windows-Dashboard-Startup.md). No installation or paid service; optional repository-only helper.
+
 ## Recruiter and architecture reviewer start here
 
-**Workspace navigation search:** [28-module search and keyboard workflow](docs/76-Workspace-Navigation-Search.md). **211/211 local Linux tests** plus mock DOM and syntax checks; Windows and real-browser replay of this new UI revision pending.
+**Microsoft Edge replay:** [368/368 keyboard and layout assertions](docs/96-Microsoft-Edge-Keyboard-and-Layout-Replay.md) passed at four CSS widths against the unchanged selected application. Edge and Chrome share Chromium; manual accessibility, device and independent-engine acceptance remain pending.
+
+**Offline cloud snapshot comparison:** [Completeness, freshness and private exports](docs/94-Offline-Cloud-Snapshot-Comparison.md). Import bounded fictional provider snapshots, distinguish complete/partial/stale evidence, inspect known generated resources and export counts without exposing uploaded values or unknown identifiers. No provider connects and no resource deletion is established.
+
+**Local operations dashboard:** [Readiness and bounded API observations](docs/93-Local-Readiness-and-API-Observations.md). Inspect configured-database/reference-version checks and admin-only in-memory route aggregates. Readiness can return 503 while liveness stays available; exports omit request content and raw paths. No hosted monitoring or release approval is established.
+
+**Offline AI response comparison:** [Import, scoring and limits](docs/92-Offline-AI-Response-Evaluation.md). Compare up to four candidate reply sets against six generated evidence-gate cases, inspect missing/errors and declared latency/cost, and export a private aggregate without saving replies. No model executes; real-model acceptance remains open.
+
+**R01–R10 keyboard and async focus:** [Workbench refinement and replay](docs/91-Delivery-Workbench-Keyboard-and-Async-Focus.md). Phase boundaries return focus to the native selector, concise status messages replace full-panel announcements, and pilot completion preserves the user's selected phase and focus. Automated browser keyboard evidence remains separate from human accessibility acceptance.
+
+**R01-R10 delivery and improved dashboard:** [Current workbench](docs/89-R01-R10-Delivery-Workbench.md) and [isolated PostgreSQL lab](docs/90-Isolated-PostgreSQL-Acceptance-Lab.md). Inspect each work package, acceptance requirement, owner and evidence; export a complete handoff or run a disposable generated pilot. Source-bound local proofs verify R01/R04 only. Independent review, real providers/participants, hosted deployment and enterprise release remain pending. The reports below are historical snapshots at their recorded revisions.
+
+
+**Retry-safe local case creation:** [Receipt behavior, recovery and limits](docs/88-Idempotent-Local-Case-Creation.md). The case form reuses an opaque request key after an uncertain outcome, so an unchanged retry recovers the original case rather than creating a duplicate. Keys are scoped to the authenticated subject; SQLite receipts survive application restarts. Reloaded browser sessions and external operations are outside this guarantee.
+
+**Recorded workflow actions:** [Read-only projection and private page export](docs/87-Local-Workflow-Audit-Projection.md). Filter persisted case/draft/review records, inspect stored-attribution flags and export a clearly bounded page. Notes, draft text, rationale and subject IDs are omitted; this is not an immutable security ledger.
+
+**Local workspace boundary:** [Token claims, persistent database binding and limits](docs/86-Local-Workspace-Token-and-Database-Binding.md). Optional bearer mode requires the configured workspace claim and prevents a bound SQLite database from reopening under another workspace or unbound mode. One workspace per deployment; enterprise tenant lifecycle remains pending.
+
+**Browser-driven keyboard replay:** [Paths, reproduction and limits](docs/85-Browser-Driven-Keyboard-Verification.md). 104/104 automated assertions passed across four CSS widths using browser keyboard input. Manual keyboard, screen-reader and device acceptance remain pending.
+
+**Runtime environment dashboard:** [Comparison, refresh, JSON export and limits](docs/84-Runtime-Environment-Dashboard.md). Inspect installed versus reference versions directly in the Implementation workspace. This read-only panel runs no tests and makes no external calls.
+
+**Free local validation:** [Environment audit and strict replay](docs/83-Free-Local-Validation-and-Environment-Audit.md). Quality reports now compare installed direct dependency versions and Python against the reference environment. Strict mode refuses mismatches before test discovery. Local results remain separate from hosted CI and production acceptance.
+
+**Independent reviewer package:** [Download workflow, scope and limits](docs/82-Independent-Reviewer-Package.md) · [Executed verification](evidence/review-package-verification.md). The dashboard prepares a selected-source ZIP with 148 allowlisted files, exact file checksums and six unassessed review gates. Changed source selections are rejected; bearer mode requires a reviewer/admin role. **252/252 tests passed both locally and after fresh package extraction.** Dependencies are not bundled; independent review and release approval remain pending.
+
+
+**Accessibility baseline and focus refinement:** [Scope, findings and verification](docs/81-Accessibility-Baseline-and-Focus-Refinement.md). Corrected the shared focus-ring contrast on light and dark surfaces and added an explicit seven-area manual review checklist. **52/52 bounded automated categories passed** across four CSS widths; **239/239 Windows tests passed**. This is custom local checking, not WCAG conformance or screen-reader/device acceptance.
+
+
+**Local recovery verification:** [Dashboard and execution guide](docs/79-Local-Recovery-Workspace.md) · [Recorded acceptance](evidence/recovery-workspace-verification.md). Disposable SQLite snapshot/restore now compares all seven workflow tables, including authorship and reviewer attribution, plus schema and sequence state. **239/239 Windows tests and all six local quality criteria passed.** The active workspace is opened read-only. PostgreSQL recovery, retained operational backups and production acceptance remain pending.
+
+
+**Disconnected implementation workspace:** [Local capabilities, configuration and limits](docs/78-Disconnected-Implementation-and-Local-Acceptance.md) · [Executed acceptance](evidence/disconnected-implementation-verification.md). Optional local bearer access, server-side roles, persistent author/reviewer attribution, database abstraction with an unverified PostgreSQL adapter, and private dashboard CSV analysis are implemented. **229/229 Windows tests and all six local quality criteria passed.** Sampled fixture and bearer browser suites passed at four CSS widths; integrations remain disconnected. No SSO, PostgreSQL runtime, external provider or enterprise acceptance is claimed.
+
+
+**Overall development roadmap and dashboard UX:** [30-phase view and verification](docs/77-Development-Roadmap-and-Dashboard-UX.md) · [Recorded results](evidence/development-roadmap-verification.md). The dashboard now presents 20 documented local milestones and 10 remaining work packages, with search, status filters, dependencies, completion criteria, evidence links and full JSON export. Includes responsive summary cards and quick destinations. **211/211 Windows tests passed at the roadmap revision; the subsequent disconnected implementation passed 229/229.** Remaining work retains its pending status; this does not complete enterprise implementation or authorize release.
+
+**Workspace navigation search:** [Module search and keyboard workflow](docs/76-Workspace-Navigation-Search.md). **211/211 local Linux tests** at the prior revision; **239/239 Windows tests** after the recovery update, with 30-module mock DOM checks. The current dedicated navigation browser replay passed 188/188 automated checks, including all 30 destinations across four measured CSS widths. [Recorded navigation acceptance](docs/80-Navigation-Browser-Acceptance.md). Manual keyboard, screen-reader and physical-device acceptance remain pending.
 
 **Offline evaluation analysis:** [Analyzer and verification](docs/75-Offline-Evaluation-Analysis-and-Reporting.md) · [Generated-data regression tests](tests/test_evaluation_analysis.py). **207/207 local Linux and Windows tests** including 12 new offline analyzer tests; [Windows verification](evidence/evaluation-analysis-windows-verification.md). Existing browser and API evidence remains historical. No volunteer observations or business results yet.
 
@@ -242,7 +283,7 @@ The measurement runner uses a temporary synthetic database and does not touch yo
 
 ## Technology and engineering trade-offs
 
-FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. The intended Next.js, PostgreSQL and OIDC integrations are future work, not implemented. Deterministic summaries were selected to establish a reproducible contract before evaluating an approved model. The Docker definition has not been executed in this evidence package. Hosted CI is configured but the second quality job did not start because of an account billing/spending-limit condition.
+FastAPI, Pydantic, SQLite and responsive HTML/CSS/JavaScript. Next.js and OIDC integration remain future work. The new PostgreSQL adapter is implemented but has not been validated against a PostgreSQL engine; SQLite remains the default. Deterministic summaries were selected to establish a reproducible contract before evaluating an approved model. The Docker definition has not been executed in this evidence package. Hosted CI is configured but the second quality job did not start because of an account billing/spending-limit condition.
 
 ## Architecture and delivery portfolio
 
@@ -293,4 +334,5 @@ The following projects inform the design; actual integrations have not been esta
 
 ## Production acceptance backlog
 
-The 14-phase local reference roadmap is complete. Sampled Windows Edge browser interaction verification is complete. Comprehensive browser, accessibility and independent design review remain outstanding. Live authorized cloud integration remains outstanding. Real model evaluation remains outstanding. PostgreSQL engine validation and application adaptation remain outstanding. Complete broader browser functional testing, independent architecture review, genuine identity/tenant enforcement and authorized model/cloud evaluation before production use. Do not treat this local prototype as a production deployment. See the [final readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md).
+The 14-phase local reference roadmap is complete. Sampled Windows Edge browser interaction verification is complete. Comprehensive browser, accessibility and independent design review remain outstanding. Live authorized cloud integration remains outstanding. Real model evaluation remains outstanding. PostgreSQL engine validation and application adaptation remain outstanding. Complete broader browser functional testing, independent architecture review, external identity lifecycle and tenant enforcement and authorized model/cloud evaluation before production use. Do not treat this local prototype as a production deployment. See the [final readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md).
+

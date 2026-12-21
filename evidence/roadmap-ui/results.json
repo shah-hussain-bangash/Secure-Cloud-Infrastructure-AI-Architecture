@@ -1,0 +1,113 @@
+{
+  "scope": "Standalone static UI; APIs intentionally unavailable. Programmatic interactions in measured Chrome CSS frames; not full application regression, manual accessibility or physical device acceptance.",
+  "results": [
+    {
+      "width": 1440,
+      "checks": {
+        "all_phases": true,
+        "unique_ids": true,
+        "local_links_resolve": true,
+        "planned_filter": true,
+        "combined_search": true,
+        "empty_state": true,
+        "reset_and_focus": true,
+        "blocked_filter": true,
+        "review_filter": true,
+        "documented_filter": true,
+        "full_export": true,
+        "module_search": true,
+        "navigation_destination": true,
+        "expand_details": true,
+        "responsive_geometry": true
+      },
+      "details": {
+        "width": 1440,
+        "client": 1425,
+        "scroll": 1425,
+        "outside": []
+      },
+      "passed": true
+    },
+    {
+      "width": 768,
+      "checks": {
+        "all_phases": true,
+        "unique_ids": true,
+        "local_links_resolve": true,
+        "planned_filter": true,
+        "combined_search": true,
+        "empty_state": true,
+        "reset_and_focus": true,
+        "blocked_filter": true,
+        "review_filter": true,
+        "documented_filter": true,
+        "full_export": true,
+        "module_search": true,
+        "navigation_destination": true,
+        "expand_details": true,
+        "responsive_geometry": true
+      },
+      "details": {
+        "width": 768,
+        "client": 753,
+        "scroll": 753,
+        "outside": []
+      },
+      "passed": true
+    },
+    {
+      "width": 390,
+      "checks": {
+        "all_phases": true,
+        "unique_ids": true,
+        "local_links_resolve": true,
+        "planned_filter": true,
+        "combined_search": true,
+        "empty_state": true,
+        "reset_and_focus": true,
+        "blocked_filter": true,
+        "review_filter": true,
+        "documented_filter": true,
+        "full_export": true,
+        "module_search": true,
+        "navigation_destination": true,
+        "expand_details": true,
+        "responsive_geometry": true
+      },
+      "details": {
+        "width": 390,
+        "client": 375,
+        "scroll": 375,
+        "outside": []
+      },
+      "passed": true
+    },
+    {
+      "width": 320,
+      "checks": {
+        "all_phases": true,
+        "unique_ids": true,
+        "local_links_resolve": true,
+        "planned_filter": true,
+        "combined_search": true,
+        "empty_state": true,
+        "reset_and_focus": true,
+        "blocked_filter": true,
+        "review_filter": true,
+        "documented_filter": true,
+        "full_export": true,
+        "module_search": true,
+        "navigation_destination": true,
+        "expand_details": true,
+        "responsive_geometry": true
+      },
+      "details": {
+        "width": 320,
+        "client": 305,
+        "scroll": 305,
+        "outside": []
+      },
+      "passed": true
+    }
+  ]
+}

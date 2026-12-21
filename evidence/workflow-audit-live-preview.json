@@ -1,0 +1,12 @@
+{
+  "scope": "Read-only loopback checks; record contents and identifiers are not retained in this record.",
+  "checks": {
+    "audit_endpoint_available": true,
+    "no_store": true,
+    "private_page_classification": true,
+    "no_free_text_claim": true,
+    "panel_served": true,
+    "package_source_matches_extraction": true
+  },
+  "passed": true
+}

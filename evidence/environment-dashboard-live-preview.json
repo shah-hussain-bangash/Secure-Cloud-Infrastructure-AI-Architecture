@@ -1,0 +1,11 @@
+{
+  "scope": "Read-only requests to loopback preview; no browser, model, cloud or hosted CI acceptance.",
+  "checks": {
+    "implementation_api_available": true,
+    "environment_metadata_available": true,
+    "environment_panel_served": true,
+    "metadata_not_test_claim": true,
+    "package_source_matches_replayed_extraction": true
+  },
+  "passed": true
+}

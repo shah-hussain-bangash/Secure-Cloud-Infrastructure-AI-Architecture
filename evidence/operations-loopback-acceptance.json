@@ -1,0 +1,15 @@
+{
+  "classification": "local_operations_loopback_acceptance",
+  "source_id": "4288fc4126d381034ed012da9f0035739c17fd83c39bcd5504c249f218cdad68",
+  "ready_for_local_reference": true,
+  "configured_database": "sqlite",
+  "bounded_metrics": true,
+  "counts_reconcile": true,
+  "raw_path_query_omitted": true,
+  "active_cases_unchanged": true,
+  "active_database_bytes_unchanged": true,
+  "persistent_metrics": false,
+  "external_provider_connections": 0,
+  "enterprise_release_approved": false,
+  "production_ready": false
+}

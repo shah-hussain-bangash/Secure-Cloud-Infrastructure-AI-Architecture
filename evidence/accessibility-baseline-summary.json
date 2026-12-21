@@ -1,0 +1,181 @@
+{
+  "scope": "Before focus-color refinement; compact summary of the corrected bounded probe. Counts overlap across views. Full original retained only locally.",
+  "results": [
+    {
+      "width": 1440,
+      "checks": {
+        "application_data_loaded": true,
+        "document_language": true,
+        "main_and_h1": true,
+        "unique_ids": true,
+        "form_control_names": true,
+        "action_names": true,
+        "aria_references": true,
+        "table_headers": true,
+        "image_alternatives": true,
+        "no_positive_tabindex": true,
+        "supported_text_contrast": true,
+        "sampled_focus_outlines": false,
+        "no_horizontal_overflow": true
+      },
+      "fields_checked": 24,
+      "actions_checked": 226,
+      "focus_sampled": 279,
+      "focus_failures": 179,
+      "focus_samples": [
+        {
+          "selector": "a:nth-of-type(1)",
+          "outline": "rgb(51, 167, 174)",
+          "width": 3,
+          "ratio": 2.638
+        },
+        {
+          "selector": "div:nth-of-type(1) > main:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(2) > a:nth-of-type(1)",
+          "outline": "rgb(51, 167, 174)",
+          "width": 3,
+          "ratio": 2.638
+        },
+        {
+          "selector": "#refresh",
+          "outline": "rgb(51, 167, 174)",
+          "width": 3,
+          "ratio": 2.638
+        }
+      ],
+      "unsupported_focus_background": 1,
+      "contrast_combinations": 75
+    },
+    {
+      "width": 768,
+      "checks": {
+        "application_data_loaded": true,
+        "document_language": true,
+        "main_and_h1": true,
+        "unique_ids": true,
+        "form_control_names": true,
+        "action_names": true,
+        "aria_references": true,
+        "table_headers": true,
+        "image_alternatives": true,
+        "no_positive_tabindex": true,
+        "supported_text_contrast": true,
+        "sampled_focus_outlines": false,
+        "no_horizontal_overflow": true
+      },
+      "fields_checked": 24,
+      "actions_checked": 227,
+      "focus_sampled": 280,
+      "focus_failures": 179,
+      "focus_samples": [
+        {
+          "selector": "a:nth-of-type(1)",
+          "outline": "rgb(51, 167, 174)",
+          "width": 3,
+          "ratio": 2.638
+        },
+        {
+          "selector": "div:nth-of-type(1) > main:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(2) > a:nth-of-type(1)",
+          "outline": "rgb(51, 167, 174)",
+          "width": 3,
+          "ratio": 2.638
+        },
+        {
+          "selector": "#refresh",
+          "outline": "rgb(51, 167, 174)",
+          "width": 3,
+          "ratio": 2.638
+        }
+      ],
+      "unsupported_focus_background": 1,
+      "contrast_combinations": 75
+    },
+    {
+      "width": 390,
+      "checks": {
+        "application_data_loaded": true,
+        "document_language": true,
+        "main_and_h1": true,
+        "unique_ids": true,
+        "form_control_names": true,
+        "action_names": true,
+        "aria_references": true,
+        "table_headers": true,
+        "image_alternatives": true,
+        "no_positive_tabindex": true,
+        "supported_text_contrast": true,
+        "sampled_focus_outlines": false,
+        "no_horizontal_overflow": true
+      },
+      "fields_checked": 24,
+      "actions_checked": 227,
+      "focus_sampled": 280,
+      "focus_failures": 179,
+      "focus_samples": [
+        {
+          "selector": "a:nth-of-type(1)",
+          "outline": "rgb(51, 167, 174)",
+          "width": 3,
+          "ratio": 2.638
+        },
+        {
+          "selector": "div:nth-of-type(1) > main:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(2) > a:nth-of-type(1)",
+          "outline": "rgb(51, 167, 174)",
+          "width": 3,
+          "ratio": 2.638
+        },
+        {
+          "selector": "#refresh",
+          "outline": "rgb(51, 167, 174)",
+          "width": 3,
+          "ratio": 2.638
+        }
+      ],
+      "unsupported_focus_background": 1,
+      "contrast_combinations": 75
+    },
+    {
+      "width": 320,
+      "checks": {
+        "application_data_loaded": true,
+        "document_language": true,
+        "main_and_h1": true,
+        "unique_ids": true,
+        "form_control_names": true,
+        "action_names": true,
+        "aria_references": true,
+        "table_headers": true,
+        "image_alternatives": true,
+        "no_positive_tabindex": true,
+        "supported_text_contrast": true,
+        "sampled_focus_outlines": false,
+        "no_horizontal_overflow": true
+      },
+      "fields_checked": 24,
+      "actions_checked": 227,
+      "focus_sampled": 280,
+      "focus_failures": 179,
+      "focus_samples": [
+        {
+          "selector": "a:nth-of-type(1)",
+          "outline": "rgb(51, 167, 174)",
+          "width": 3,
+          "ratio": 2.638
+        },
+        {
+          "selector": "div:nth-of-type(1) > main:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(2) > a:nth-of-type(1)",
+          "outline": "rgb(51, 167, 174)",
+          "width": 3,
+          "ratio": 2.638
+        },
+        {
+          "selector": "#refresh",
+          "outline": "rgb(51, 167, 174)",
+          "width": 3,
+          "ratio": 2.638
+        }
+      ],
+      "unsupported_focus_background": 1,
+      "contrast_combinations": 75
+    }
+  ]
+}

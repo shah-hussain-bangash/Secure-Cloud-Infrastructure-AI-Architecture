@@ -1,0 +1,29 @@
+{
+  "date_dubai": "2026-12-21",
+  "browser_product": "Microsoft Edge",
+  "browser_version": "159.0.4402.72",
+  "source_id": "6a7d942859a51741c98d18fa9953e6f0abcb94dab641e0f8ffc4c37658b387ce",
+  "assertions": 368,
+  "selected_source_unchanged": true,
+  "scope": "Additional installed Chromium-based application; isolated generated fixture keyboard run, not manual or independent-engine acceptance.",
+  "entry_point": "py -3.14 -m scripts.verify_keyboard_browser",
+  "restricted_runtime": false,
+  "files": [
+    {
+      "path": "evidence/edge-cloud-snapshot-keyboard/results.json",
+      "sha256": "9ae422fd4d2a0ccc24d52301be8c7a1619ca4ea52bc753e46f1b11c33c9ee4c1"
+    },
+    {
+      "path": "scripts/verify_keyboard_browser.py",
+      "sha256": "0c924addad10d2e1dad34cc3dec88f2975348180307c0e1f35663443a7255bd9"
+    },
+    {
+      "path": "scripts/verify_roadmap_ui.py",
+      "sha256": "a9fb1fca16bbdc2ac02b3386a5ac795a5d2bb1c84db3f3fc97688a8e7b9429e3"
+    },
+    {
+      "path": "docs/96-Microsoft-Edge-Keyboard-and-Layout-Replay.md",
+      "sha256": "561de8351229efded3d323cbb24c307a59739c3b047f1e9ce4d5ce4f80ea9179"
+    }
+  ]
+}

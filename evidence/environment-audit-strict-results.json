@@ -1,0 +1,56 @@
+{
+  "classification": "synthetic",
+  "recorded_utc": "2026-12-19T07:25:41.455615+00:00",
+  "environment": {
+    "python": {
+      "expected_minor": "3.12",
+      "actual": "3.14.8",
+      "matches": false
+    },
+    "packages": [
+      {
+        "name": "fastapi",
+        "expected": "0.141.1",
+        "actual": "0.163.1",
+        "matches": false
+      },
+      {
+        "name": "uvicorn",
+        "expected": "0.52.1",
+        "actual": "0.54.0",
+        "matches": false
+      },
+      {
+        "name": "pydantic",
+        "expected": "2.13.4",
+        "actual": "2.14.3",
+        "matches": false
+      },
+      {
+        "name": "httpx",
+        "expected": "0.28.1",
+        "actual": "0.28.1",
+        "matches": true
+      },
+      {
+        "name": "PyJWT",
+        "expected": "2.15.1",
+        "actual": "2.15.1",
+        "matches": true
+      }
+    ],
+    "unsupported_requirement_lines": [],
+    "reference_environment_matches": false,
+    "scope": "Direct requirement versions and Python minor only; not a transitive dependency lock or hosted CI result."
+  },
+  "execution": "blocked_before_test_discovery",
+  "tests": {
+    "run": 0,
+    "successful": false
+  },
+  "decision": {
+    "local_reference_accepted": false,
+    "production_ready": false,
+    "reason": "Reference environment does not match; no tests executed."
+  }
+}

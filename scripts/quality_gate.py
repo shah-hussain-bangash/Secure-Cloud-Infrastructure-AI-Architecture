@@ -7,7 +7,7 @@ import platform
 import sys
 import unittest
 
-from scripts.verify_release import API_PATHS, SAMPLES, verify_release
+from scripts.environment_check import audit_environment
 
 ROOT = Path(__file__).resolve().parent.parent
 MINIMUM_TESTS = 89
@@ -15,6 +15,7 @@ MINIMUM_TESTS = 89
 
 def evaluate_gate(tests: dict, release: dict | None) -> dict:
     """Require executed tests and the expected full local verification contract."""
+    from scripts.verify_release import API_PATHS, SAMPLES
     release = release or {}
     checks = release.get("checks", {})
     scenarios = release.get("scenario_counts", {})
@@ -57,7 +58,15 @@ def evaluate_gate(tests: dict, release: dict | None) -> dict:
     }
 
 
-def run_quality_gate() -> dict:
+def run_quality_gate(require_reference_environment=False) -> dict:
+    environment = audit_environment()
+    if require_reference_environment and not environment["reference_environment_matches"]:
+        return {"classification": "synthetic", "recorded_utc": datetime.now(timezone.utc).isoformat(),
+                "environment": environment, "execution": "blocked_before_test_discovery",
+                "tests": {"run": 0, "successful": False},
+                "decision": {"local_reference_accepted": False, "production_ready": False,
+                             "reason": "Reference environment does not match; no tests executed."}}
+    from scripts.verify_release import verify_release
     suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"))
     test_result = unittest.TextTestRunner(stream=sys.stderr, verbosity=1).run(suite)
     tests = {"run": test_result.testsRun, "successful": test_result.wasSuccessful(),
@@ -74,6 +83,7 @@ def run_quality_gate() -> dict:
             print("Integrated rehearsal failed:", error, file=sys.stderr)
     return {"classification": "synthetic", "recorded_utc": datetime.now(timezone.utc).isoformat(),
             "platform": platform.system(), "python": platform.python_version(),
+            "environment": environment,
             "tests": tests, "integrated_release": release, "integrated_release_error": release_error,
             "decision": evaluate_gate(tests, release)}
 
@@ -81,8 +91,10 @@ def run_quality_gate() -> dict:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="Optional report file; must not already exist")
+    parser.add_argument("--require-reference-environment", action="store_true",
+                        help="Refuse execution unless Python 3.12 and direct pinned requirements match")
     args = parser.parse_args()
-    report = run_quality_gate()
+    report = run_quality_gate(args.require_reference_environment)
     rendered = json.dumps(report, indent=2) + "\n"
     if args.output:
         with args.output.open("x", encoding="utf-8") as file:
@@ -93,3 +105,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

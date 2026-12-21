@@ -1,0 +1,33 @@
+{
+  "scope": "Optional repository-only launcher; separate from selected application/reviewer ZIP acceptance.",
+  "run": 15,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": true,
+  "python": "3.12.10",
+  "external_connections": 0,
+  "active_database_bytes_unchanged": true,
+  "files": [
+    {
+      "path": "Start-SecureCloud.cmd",
+      "sha256": "897a5c3b4abe84b76a6aafd9b79d96ad61ea9786b7388c99309b4da4412483c6"
+    },
+    {
+      "path": "scripts/start_local_dashboard.py",
+      "sha256": "ca5cbcb2d3c62ffcdaa6285d1623440e554d808db0c430af25a50677e54556a2"
+    },
+    {
+      "path": "scripts/verify_local_launcher.py",
+      "sha256": "22d9727127746deabdcbbf9bb8e979dcfa164c9a6b80db6fdb97c69c46330cab"
+    },
+    {
+      "path": "docs/95-Local-Windows-Dashboard-Startup.md",
+      "sha256": "d0c4db0eed3edc1006a89ce3882a14224ab5e3da6ee52e9afc38d48dfa9168c0"
+    }
+  ],
+  "windows_cmd_check_exit_code": 0,
+  "application_selected_source_unchanged": true,
+  "application_selected_source_id": "6a7d942859a51741c98d18fa9953e6f0abcb94dab641e0f8ffc4c37658b387ce",
+  "manual_double_click_acceptance": false
+}

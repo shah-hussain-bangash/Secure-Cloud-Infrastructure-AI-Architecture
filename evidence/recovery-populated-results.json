@@ -1,0 +1,61 @@
+{
+  "classification": "generated-test-fixture",
+  "fixture_source": "tests/test_recovery_workspace.py",
+  "report": {
+    "engine": "sqlite",
+    "recorded_at": "2026-12-19T06:35:10.479745+00:00",
+    "scope": "Point-in-time disposable snapshot/restore; not an active restore, production recovery guarantee or RTO/RPO result.",
+    "active_workspace_modified": false,
+    "copies_retained": false,
+    "logical_source_bytes": 61440,
+    "elapsed_ms": 39.447,
+    "checks": {
+      "snapshot_integrity": true,
+      "restored_integrity": true,
+      "snapshot_foreign_keys": true,
+      "restored_foreign_keys": true,
+      "schema_equal": true,
+      "all_table_rows_equal": true,
+      "autoincrement_sequence_equal": true
+    },
+    "tables": [
+      {
+        "table": "demo_case",
+        "rows": 1,
+        "matched": true
+      },
+      {
+        "table": "demo_case_actor",
+        "rows": 1,
+        "matched": true
+      },
+      {
+        "table": "demo_draft",
+        "rows": 1,
+        "matched": true
+      },
+      {
+        "table": "demo_draft_actor",
+        "rows": 1,
+        "matched": true
+      },
+      {
+        "table": "demo_draft_decision",
+        "rows": 1,
+        "matched": true
+      },
+      {
+        "table": "demo_history",
+        "rows": 2,
+        "matched": true
+      },
+      {
+        "table": "demo_review_actor",
+        "rows": 2,
+        "matched": true
+      }
+    ],
+    "table_count": 7,
+    "passed": true
+  }
+}

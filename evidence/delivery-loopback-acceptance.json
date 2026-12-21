@@ -1,0 +1,19 @@
+{
+  "classification": "local_loopback_acceptance",
+  "source_id": "6a7d942859a51741c98d18fa9953e6f0abcb94dab641e0f8ffc4c37658b387ce",
+  "reference_environment_matches": true,
+  "local_gates_verified": [
+    "R01",
+    "R04"
+  ],
+  "other_gates_pending": 8,
+  "pilot_checks": 19,
+  "pilot_all_passed": true,
+  "active_cases_unchanged": true,
+  "active_database_bytes_unchanged": true,
+  "provider_connections": 0,
+  "human_participants": 0,
+  "independent_approval": false,
+  "enterprise_release_approved": false,
+  "production_ready": false
+}

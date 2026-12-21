@@ -1,0 +1,16 @@
+{
+  "classification": "generated_selected_source_extraction",
+  "content_id": "6a7d942859a51741c98d18fa9953e6f0abcb94dab641e0f8ffc4c37658b387ce",
+  "selected_files": 189,
+  "archive_members": 192,
+  "manifest_files_verified": true,
+  "python": "3.12.10",
+  "regression_tests": 392,
+  "regression_exit_code": 0,
+  "regression_passed": true,
+  "selected_source_unchanged": true,
+  "archive_retained": false,
+  "extraction_retained": false,
+  "independent_review": "not_assessed",
+  "production_ready": false
+}

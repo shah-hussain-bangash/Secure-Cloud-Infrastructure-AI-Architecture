@@ -1,8 +1,9 @@
 "use strict";
 const el = id => document.getElementById(id);
 const make = (tag, text, cls) => { const n=document.createElement(tag); n.textContent=text; if(cls)n.className=cls; if(cls==="badge"){const tones={"Review due":"review","Stale example":"review","IN_REVIEW":"review","PENDING_DEMO":"review","APPROVED_DEMO":"complete","ACCEPTED_DEMO":"complete","RETURNED_DEMO":"returned"};n.dataset.tone=tones[text]||"neutral";} return n; };
-async function api(path, body) {
-  const r = await fetch(path, body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {});
+async function api(path, body, headers={}) {
+  const request=(typeof window!=="undefined"&&window.securecloudRequest)||fetch;
+  const r = await request(path, body ? {method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(body)} : {});
   if(!r.ok) throw new Error("Local request failed ("+r.status+")");
   return r.json();
 }
@@ -632,10 +633,16 @@ async function loadWorkspace() {
     el("workspace-error").hidden=false;say(e.message);
   }
 }
+let pendingCaseRequest=null;
 el("case-form").addEventListener("submit",async e=>{
   e.preventDefault();const submit=e.currentTarget.querySelector("button");submit.disabled=true;
-  try{await api("/api/cases",{event_id:el("event-select").value,note:el("note").value});el("note").value="";say("Synthetic case created.");await refresh();}
-  catch(e){say(e.message);}finally{submit.disabled=false;}
+  const payload={event_id:el("event-select").value,note:el("note").value.trim()},serialized=JSON.stringify(payload);
+  try{
+    if(!pendingCaseRequest||pendingCaseRequest.payload!==serialized)pendingCaseRequest={payload:serialized,key:crypto.randomUUID()};
+    await api("/api/cases",payload,{"Idempotency-Key":pendingCaseRequest.key});
+    pendingCaseRequest=null;el("note").value="";say("Synthetic case recorded. Retry protection avoids duplicate creation for the same request.");await refresh();
+  }
+  catch(e){say(e.message+" If the result is uncertain, retry this unchanged form to reuse its request key.");}finally{submit.disabled=false;}
 });
 el("draft-form").addEventListener("submit",async e=>{
  e.preventDefault();const b=el("draft-create");b.disabled=true;
@@ -692,3 +699,4 @@ el("export").addEventListener("click",()=>{
   const a=make("a","");a.href=url;a.download="securecloud-synthetic-report.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);el("report-status").textContent="Synthetic aggregate report prepared.";
 });
 el("refresh").addEventListener("click",refresh);refresh();
+

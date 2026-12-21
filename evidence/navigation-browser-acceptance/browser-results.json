@@ -1,0 +1,791 @@
+{
+  "classification": "synthetic",
+  "method": "Installed Chromium, disposable same-origin CSS frames, programmatic DOM events",
+  "browser": "chrome.exe",
+  "restricted_runtime": true,
+  "scope": "All 30 current navigation destinations plus sampled filtering, programmatic key events, history, focus and geometry; not physical-device, manual keyboard, screen-reader, full accessibility or production acceptance.",
+  "results": [
+    {
+      "view": "desktop",
+      "checks": {
+        "all_modules": true,
+        "alias_case": true,
+        "hide_empty_groups": true,
+        "multi_token": true,
+        "empty_result": true,
+        "clear_and_focus": true,
+        "ambiguous_enter": true,
+        "unique_enter_destination": true,
+        "compact_navigation_behavior": true,
+        "escape_clears_query": true,
+        "second_escape": true,
+        "measured_layout": true,
+        "punctuation_has_no_matches": true,
+        "roadmap_alias": true,
+        "implementation_alias": true,
+        "destination_overview": true,
+        "destination_development-roadmap": true,
+        "destination_implementation": true,
+        "destination_domains": true,
+        "destination_service-lifecycle": true,
+        "destination_itsm": true,
+        "destination_service-performance": true,
+        "destination_continuity": true,
+        "destination_cloud": true,
+        "destination_finops": true,
+        "destination_connectors": true,
+        "destination_inventory": true,
+        "destination_cases": true,
+        "destination_assistant": true,
+        "destination_evaluation": true,
+        "destination_ai-governance": true,
+        "destination_data-governance": true,
+        "destination_executive-plan": true,
+        "destination_architecture-map": true,
+        "destination_architecture": true,
+        "destination_technology-standards": true,
+        "destination_assessment": true,
+        "destination_delivery-plan": true,
+        "destination_business-value": true,
+        "destination_identity": true,
+        "destination_grc": true,
+        "destination_risks": true,
+        "destination_controls": true,
+        "destination_reports": true,
+        "destination_history": true,
+        "back_marks_destination": true,
+        "forward_marks_destination": true
+      },
+      "details": {
+        "viewport": [
+          1440,
+          844
+        ],
+        "client_width": 1425,
+        "scroll_width": 1425,
+        "outside_elements": [],
+        "checked_elements": 8,
+        "visible_links": [
+          "#architecture-map",
+          "#architecture",
+          "#assessment"
+        ],
+        "destinations": [
+          {
+            "href": "#overview",
+            "passed": true
+          },
+          {
+            "href": "#development-roadmap",
+            "passed": true
+          },
+          {
+            "href": "#implementation",
+            "passed": true
+          },
+          {
+            "href": "#domains",
+            "passed": true
+          },
+          {
+            "href": "#service-lifecycle",
+            "passed": true
+          },
+          {
+            "href": "#itsm",
+            "passed": true
+          },
+          {
+            "href": "#service-performance",
+            "passed": true
+          },
+          {
+            "href": "#continuity",
+            "passed": true
+          },
+          {
+            "href": "#cloud",
+            "passed": true
+          },
+          {
+            "href": "#finops",
+            "passed": true
+          },
+          {
+            "href": "#connectors",
+            "passed": true
+          },
+          {
+            "href": "#inventory",
+            "passed": true
+          },
+          {
+            "href": "#cases",
+            "passed": true
+          },
+          {
+            "href": "#assistant",
+            "passed": true
+          },
+          {
+            "href": "#evaluation",
+            "passed": true
+          },
+          {
+            "href": "#ai-governance",
+            "passed": true
+          },
+          {
+            "href": "#data-governance",
+            "passed": true
+          },
+          {
+            "href": "#executive-plan",
+            "passed": true
+          },
+          {
+            "href": "#architecture-map",
+            "passed": true
+          },
+          {
+            "href": "#architecture",
+            "passed": true
+          },
+          {
+            "href": "#technology-standards",
+            "passed": true
+          },
+          {
+            "href": "#assessment",
+            "passed": true
+          },
+          {
+            "href": "#delivery-plan",
+            "passed": true
+          },
+          {
+            "href": "#business-value",
+            "passed": true
+          },
+          {
+            "href": "#identity",
+            "passed": true
+          },
+          {
+            "href": "#grc",
+            "passed": true
+          },
+          {
+            "href": "#risks",
+            "passed": true
+          },
+          {
+            "href": "#controls",
+            "passed": true
+          },
+          {
+            "href": "#reports",
+            "passed": true
+          },
+          {
+            "href": "#history",
+            "passed": true
+          }
+        ]
+      },
+      "passed": true,
+      "screenshot": "desktop.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "tablet",
+      "checks": {
+        "all_modules": true,
+        "alias_case": true,
+        "hide_empty_groups": true,
+        "multi_token": true,
+        "empty_result": true,
+        "clear_and_focus": true,
+        "ambiguous_enter": true,
+        "unique_enter_destination": true,
+        "compact_navigation_behavior": true,
+        "escape_clears_query": true,
+        "second_escape": true,
+        "measured_layout": true,
+        "punctuation_has_no_matches": true,
+        "roadmap_alias": true,
+        "implementation_alias": true,
+        "destination_overview": true,
+        "destination_development-roadmap": true,
+        "destination_implementation": true,
+        "destination_domains": true,
+        "destination_service-lifecycle": true,
+        "destination_itsm": true,
+        "destination_service-performance": true,
+        "destination_continuity": true,
+        "destination_cloud": true,
+        "destination_finops": true,
+        "destination_connectors": true,
+        "destination_inventory": true,
+        "destination_cases": true,
+        "destination_assistant": true,
+        "destination_evaluation": true,
+        "destination_ai-governance": true,
+        "destination_data-governance": true,
+        "destination_executive-plan": true,
+        "destination_architecture-map": true,
+        "destination_architecture": true,
+        "destination_technology-standards": true,
+        "destination_assessment": true,
+        "destination_delivery-plan": true,
+        "destination_business-value": true,
+        "destination_identity": true,
+        "destination_grc": true,
+        "destination_risks": true,
+        "destination_controls": true,
+        "destination_reports": true,
+        "destination_history": true,
+        "back_marks_destination": true,
+        "forward_marks_destination": true
+      },
+      "details": {
+        "viewport": [
+          768,
+          844
+        ],
+        "client_width": 753,
+        "scroll_width": 753,
+        "outside_elements": [],
+        "checked_elements": 8,
+        "visible_links": [
+          "#architecture-map",
+          "#architecture",
+          "#assessment"
+        ],
+        "destinations": [
+          {
+            "href": "#overview",
+            "passed": true
+          },
+          {
+            "href": "#development-roadmap",
+            "passed": true
+          },
+          {
+            "href": "#implementation",
+            "passed": true
+          },
+          {
+            "href": "#domains",
+            "passed": true
+          },
+          {
+            "href": "#service-lifecycle",
+            "passed": true
+          },
+          {
+            "href": "#itsm",
+            "passed": true
+          },
+          {
+            "href": "#service-performance",
+            "passed": true
+          },
+          {
+            "href": "#continuity",
+            "passed": true
+          },
+          {
+            "href": "#cloud",
+            "passed": true
+          },
+          {
+            "href": "#finops",
+            "passed": true
+          },
+          {
+            "href": "#connectors",
+            "passed": true
+          },
+          {
+            "href": "#inventory",
+            "passed": true
+          },
+          {
+            "href": "#cases",
+            "passed": true
+          },
+          {
+            "href": "#assistant",
+            "passed": true
+          },
+          {
+            "href": "#evaluation",
+            "passed": true
+          },
+          {
+            "href": "#ai-governance",
+            "passed": true
+          },
+          {
+            "href": "#data-governance",
+            "passed": true
+          },
+          {
+            "href": "#executive-plan",
+            "passed": true
+          },
+          {
+            "href": "#architecture-map",
+            "passed": true
+          },
+          {
+            "href": "#architecture",
+            "passed": true
+          },
+          {
+            "href": "#technology-standards",
+            "passed": true
+          },
+          {
+            "href": "#assessment",
+            "passed": true
+          },
+          {
+            "href": "#delivery-plan",
+            "passed": true
+          },
+          {
+            "href": "#business-value",
+            "passed": true
+          },
+          {
+            "href": "#identity",
+            "passed": true
+          },
+          {
+            "href": "#grc",
+            "passed": true
+          },
+          {
+            "href": "#risks",
+            "passed": true
+          },
+          {
+            "href": "#controls",
+            "passed": true
+          },
+          {
+            "href": "#reports",
+            "passed": true
+          },
+          {
+            "href": "#history",
+            "passed": true
+          }
+        ]
+      },
+      "passed": true,
+      "screenshot": "tablet.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "narrow",
+      "checks": {
+        "all_modules": true,
+        "alias_case": true,
+        "hide_empty_groups": true,
+        "multi_token": true,
+        "empty_result": true,
+        "clear_and_focus": true,
+        "ambiguous_enter": true,
+        "unique_enter_destination": true,
+        "compact_navigation_behavior": true,
+        "escape_clears_query": true,
+        "second_escape": true,
+        "measured_layout": true,
+        "punctuation_has_no_matches": true,
+        "roadmap_alias": true,
+        "implementation_alias": true,
+        "destination_overview": true,
+        "destination_development-roadmap": true,
+        "destination_implementation": true,
+        "destination_domains": true,
+        "destination_service-lifecycle": true,
+        "destination_itsm": true,
+        "destination_service-performance": true,
+        "destination_continuity": true,
+        "destination_cloud": true,
+        "destination_finops": true,
+        "destination_connectors": true,
+        "destination_inventory": true,
+        "destination_cases": true,
+        "destination_assistant": true,
+        "destination_evaluation": true,
+        "destination_ai-governance": true,
+        "destination_data-governance": true,
+        "destination_executive-plan": true,
+        "destination_architecture-map": true,
+        "destination_architecture": true,
+        "destination_technology-standards": true,
+        "destination_assessment": true,
+        "destination_delivery-plan": true,
+        "destination_business-value": true,
+        "destination_identity": true,
+        "destination_grc": true,
+        "destination_risks": true,
+        "destination_controls": true,
+        "destination_reports": true,
+        "destination_history": true,
+        "back_marks_destination": true,
+        "forward_marks_destination": true
+      },
+      "details": {
+        "viewport": [
+          390,
+          844
+        ],
+        "client_width": 375,
+        "scroll_width": 375,
+        "outside_elements": [],
+        "checked_elements": 8,
+        "visible_links": [
+          "#architecture-map",
+          "#architecture",
+          "#assessment"
+        ],
+        "destinations": [
+          {
+            "href": "#overview",
+            "passed": true
+          },
+          {
+            "href": "#development-roadmap",
+            "passed": true
+          },
+          {
+            "href": "#implementation",
+            "passed": true
+          },
+          {
+            "href": "#domains",
+            "passed": true
+          },
+          {
+            "href": "#service-lifecycle",
+            "passed": true
+          },
+          {
+            "href": "#itsm",
+            "passed": true
+          },
+          {
+            "href": "#service-performance",
+            "passed": true
+          },
+          {
+            "href": "#continuity",
+            "passed": true
+          },
+          {
+            "href": "#cloud",
+            "passed": true
+          },
+          {
+            "href": "#finops",
+            "passed": true
+          },
+          {
+            "href": "#connectors",
+            "passed": true
+          },
+          {
+            "href": "#inventory",
+            "passed": true
+          },
+          {
+            "href": "#cases",
+            "passed": true
+          },
+          {
+            "href": "#assistant",
+            "passed": true
+          },
+          {
+            "href": "#evaluation",
+            "passed": true
+          },
+          {
+            "href": "#ai-governance",
+            "passed": true
+          },
+          {
+            "href": "#data-governance",
+            "passed": true
+          },
+          {
+            "href": "#executive-plan",
+            "passed": true
+          },
+          {
+            "href": "#architecture-map",
+            "passed": true
+          },
+          {
+            "href": "#architecture",
+            "passed": true
+          },
+          {
+            "href": "#technology-standards",
+            "passed": true
+          },
+          {
+            "href": "#assessment",
+            "passed": true
+          },
+          {
+            "href": "#delivery-plan",
+            "passed": true
+          },
+          {
+            "href": "#business-value",
+            "passed": true
+          },
+          {
+            "href": "#identity",
+            "passed": true
+          },
+          {
+            "href": "#grc",
+            "passed": true
+          },
+          {
+            "href": "#risks",
+            "passed": true
+          },
+          {
+            "href": "#controls",
+            "passed": true
+          },
+          {
+            "href": "#reports",
+            "passed": true
+          },
+          {
+            "href": "#history",
+            "passed": true
+          }
+        ]
+      },
+      "passed": true,
+      "screenshot": "narrow.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    },
+    {
+      "view": "small",
+      "checks": {
+        "all_modules": true,
+        "alias_case": true,
+        "hide_empty_groups": true,
+        "multi_token": true,
+        "empty_result": true,
+        "clear_and_focus": true,
+        "ambiguous_enter": true,
+        "unique_enter_destination": true,
+        "compact_navigation_behavior": true,
+        "escape_clears_query": true,
+        "second_escape": true,
+        "measured_layout": true,
+        "punctuation_has_no_matches": true,
+        "roadmap_alias": true,
+        "implementation_alias": true,
+        "destination_overview": true,
+        "destination_development-roadmap": true,
+        "destination_implementation": true,
+        "destination_domains": true,
+        "destination_service-lifecycle": true,
+        "destination_itsm": true,
+        "destination_service-performance": true,
+        "destination_continuity": true,
+        "destination_cloud": true,
+        "destination_finops": true,
+        "destination_connectors": true,
+        "destination_inventory": true,
+        "destination_cases": true,
+        "destination_assistant": true,
+        "destination_evaluation": true,
+        "destination_ai-governance": true,
+        "destination_data-governance": true,
+        "destination_executive-plan": true,
+        "destination_architecture-map": true,
+        "destination_architecture": true,
+        "destination_technology-standards": true,
+        "destination_assessment": true,
+        "destination_delivery-plan": true,
+        "destination_business-value": true,
+        "destination_identity": true,
+        "destination_grc": true,
+        "destination_risks": true,
+        "destination_controls": true,
+        "destination_reports": true,
+        "destination_history": true,
+        "back_marks_destination": true,
+        "forward_marks_destination": true
+      },
+      "details": {
+        "viewport": [
+          320,
+          844
+        ],
+        "client_width": 305,
+        "scroll_width": 305,
+        "outside_elements": [],
+        "checked_elements": 8,
+        "visible_links": [
+          "#architecture-map",
+          "#architecture",
+          "#assessment"
+        ],
+        "destinations": [
+          {
+            "href": "#overview",
+            "passed": true
+          },
+          {
+            "href": "#development-roadmap",
+            "passed": true
+          },
+          {
+            "href": "#implementation",
+            "passed": true
+          },
+          {
+            "href": "#domains",
+            "passed": true
+          },
+          {
+            "href": "#service-lifecycle",
+            "passed": true
+          },
+          {
+            "href": "#itsm",
+            "passed": true
+          },
+          {
+            "href": "#service-performance",
+            "passed": true
+          },
+          {
+            "href": "#continuity",
+            "passed": true
+          },
+          {
+            "href": "#cloud",
+            "passed": true
+          },
+          {
+            "href": "#finops",
+            "passed": true
+          },
+          {
+            "href": "#connectors",
+            "passed": true
+          },
+          {
+            "href": "#inventory",
+            "passed": true
+          },
+          {
+            "href": "#cases",
+            "passed": true
+          },
+          {
+            "href": "#assistant",
+            "passed": true
+          },
+          {
+            "href": "#evaluation",
+            "passed": true
+          },
+          {
+            "href": "#ai-governance",
+            "passed": true
+          },
+          {
+            "href": "#data-governance",
+            "passed": true
+          },
+          {
+            "href": "#executive-plan",
+            "passed": true
+          },
+          {
+            "href": "#architecture-map",
+            "passed": true
+          },
+          {
+            "href": "#architecture",
+            "passed": true
+          },
+          {
+            "href": "#technology-standards",
+            "passed": true
+          },
+          {
+            "href": "#assessment",
+            "passed": true
+          },
+          {
+            "href": "#delivery-plan",
+            "passed": true
+          },
+          {
+            "href": "#business-value",
+            "passed": true
+          },
+          {
+            "href": "#identity",
+            "passed": true
+          },
+          {
+            "href": "#grc",
+            "passed": true
+          },
+          {
+            "href": "#risks",
+            "passed": true
+          },
+          {
+            "href": "#controls",
+            "passed": true
+          },
+          {
+            "href": "#reports",
+            "passed": true
+          },
+          {
+            "href": "#history",
+            "passed": true
+          }
+        ]
+      },
+      "passed": true,
+      "screenshot": "small.png",
+      "png_dimensions": [
+        1600,
+        950
+      ]
+    }
+  ],
+  "passed": 4,
+  "total": 4
+}

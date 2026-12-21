@@ -63,10 +63,10 @@ class DashboardContracts(unittest.TestCase):
 
     def test_local_assets_and_scope_warning(self):
         scripts = [attrs.get("src") for tag, attrs in self.html.elements if tag == "script"]
-        self.assertEqual(scripts, ["/app.js", "/navigation-search.js"])
+        self.assertEqual(scripts, ["/access-session.js", "/app.js", "/navigation-search.js", "/development-roadmap.js", "/implementation-workspace.js", "/workflow-audit.js", "/enterprise-delivery.js", "/offline-ai.js", "/operations.js", "/cloud-snapshots.js"])
         for tag, attrs in self.html.elements:
             if tag == "link" and attrs.get("rel") == "stylesheet":
-                self.assertEqual(attrs.get("href"), "/style.css")
+                self.assertIn(attrs.get("href"), {"/style.css", "/enterprise-delivery.css", "/offline-ai.css", "/operations.css", "/cloud-snapshots.css"})
         self.assertIn("Local synthetic demonstration", self.source)
         self.assertIn("No authentication", self.source)
         self.assertIn("Enter fictional notes only", self.source)
@@ -74,3 +74,4 @@ class DashboardContracts(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
