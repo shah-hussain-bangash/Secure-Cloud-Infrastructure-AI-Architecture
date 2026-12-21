@@ -17,7 +17,7 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run(browser_path, output, restricted_runtime=False, delivery=False):
+def run(browser_path, output, restricted_runtime=False, delivery=False, operations=False):
     from fastapi.testclient import TestClient
     from playwright.sync_api import sync_playwright
     from scripts import verify_roadmap_ui as proxy
@@ -236,6 +236,34 @@ def run(browser_path, output, restricted_runtime=False, delivery=False):
                                 check("delivery_announcement_is_atomic",page.locator("#delivery-phase-status").get_attribute("aria-atomic")=="true" and page.locator("#delivery-phase-status").get_attribute("role")=="status")
                                 check("delivery_no_horizontal_overflow",page.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"))
                                 check("delivery_no_script_errors",not errors)
+                            if operations:
+                                page.locator('.workspace-shortcuts a[href="#operations"]').focus()
+                                page.keyboard.press("Enter")
+                                check("operations_shortcut_moves_focus",focused("#operations"))
+                                page.keyboard.press("Tab")
+                                check("operations_keyboard_reaches_refresh",focused("#operations-refresh"))
+                                page.keyboard.press("Enter")
+                                page.wait_for_function("!document.getElementById('operations-export').disabled")
+                                check("operations_refresh_keeps_focus",focused("#operations-refresh"))
+                                page.keyboard.press("Tab")
+                                check("operations_keyboard_reaches_export",focused("#operations-export"))
+                                with page.expect_download() as download_event:
+                                    page.keyboard.press("Space")
+                                download=download_event.value
+                                report=json.loads(download.path().read_text(encoding="utf-8"))
+                                check("operations_keyboard_export_scope",report.get("classification")=="private_local_operations_snapshot" and report.get("production_ready") is False and report.get("metrics",{}).get("persistent") is False)
+                                check("operations_download_filename",download.suggested_filename=="securecloud-private-local-operations.json")
+                                page.keyboard.press("Tab")
+                                check("operations_route_table_in_tab_order",focused('[aria-label="App-instance API route observations"]'))
+                                page.keyboard.press("Tab")
+                                check("operations_native_histogram_reachable",focused("#operations-histogram summary"))
+                                page.keyboard.press("Space")
+                                check("operations_histogram_opens_by_keyboard",page.locator("#operations-histogram").evaluate("n=>n.open"))
+                                page.keyboard.press("Tab")
+                                check("operations_histogram_region_reachable",focused('[aria-label="API header-latency histogram"]'))
+                                check("operations_header_buckets_rendered",page.locator("#operations-buckets tr").count()==9)
+                                check("operations_keyboard_no_overflow",page.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"))
+                                check("operations_keyboard_no_script_errors",not errors)
                         except Exception as error:
                             checks["runner_completed"] = False
                             errors.append(type(error).__name__ + ": " + str(error)[:400])
@@ -251,7 +279,7 @@ def run(browser_path, output, restricted_runtime=False, delivery=False):
             proxy.CLIENT = None
     report = {"scope": "Browser-driven keyboard input on isolated generated fixture data. Task-entry focus is programmatic. Not manual accessibility, screen-reader, physical-device or bearer-role acceptance.",
               "python": platform.python_version(), "playwright": version("playwright"), "browser": browser_version,
-              "source_id": source_id, "selected_source_unchanged": describe_package(ROOT)["content_id"]==source_id, "delivery_workbench_covered": delivery,
+              "source_id": source_id, "selected_source_unchanged": describe_package(ROOT)["content_id"]==source_id, "delivery_workbench_covered": delivery, "operations_covered": operations,
               "restricted_runtime": restricted_runtime, "results": results,
               "passed": all(row["passed"] for row in results) and describe_package(ROOT)["content_id"]==source_id}
     (output / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -265,8 +293,9 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True, help="New directory; existing output is never overwritten")
     parser.add_argument("--restricted-runtime", action="store_true", help="Disable the sandbox only in an isolated restricted test environment")
     parser.add_argument("--enterprise-delivery", action="store_true", help="Also exercise R01-R10 controls and async focus using browser keyboard input")
+    parser.add_argument("--operations", action="store_true", help="Also replay local operations controls with keyboard input")
     args = parser.parse_args()
-    return 0 if run(args.browser_path, args.output_dir, args.restricted_runtime, args.enterprise_delivery) else 1
+    return 0 if run(args.browser_path, args.output_dir, args.restricted_runtime, args.enterprise_delivery, args.operations) else 1
 
 
 if __name__ == "__main__":

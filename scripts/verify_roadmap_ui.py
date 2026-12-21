@@ -326,6 +326,75 @@ frame.addEventListener('load',async()=>{
   check('offline_responsive_geometry',outside.length===0&&d.documentElement.scrollWidth<=client+1);
   details.offline_ai={benchmark_id:benchmark.benchmark_id,generated_cases:benchmark.scenarios.length,raw_replies_exported:false};
  }
+ if(OPERATIONS_PROBE){
+  const pause=()=>new Promise(resolve=>setTimeout(resolve,30));
+  if(BEARER_MODE){
+   el('access-token').value=ADMIN_TOKEN_VALUE;el('access-session-form').requestSubmit();
+   for(let i=0;i<150&&(!el('access-session-feedback').textContent.includes('admin')||el('operations-rows').children.length===0);i++)await pause();
+  }
+  for(let i=0;i<150&&el('operations-export').disabled;i++)await pause();
+  check('operations_checks_loaded',el('operations-checks').children.length===3&&el('operations').getAttribute('aria-busy')==='false');
+  check('operations_reference_checks_pass',Array.from(el('operations-checks').children).every(n=>n.dataset.passed==='true'));
+  await w.securecloudRequest('/api/PRIVATE-OPERATIONS-PATH?PRIVATE-OPERATIONS-QUERY=1');
+  el('operations-refresh').click();
+  for(let i=0;i<150&&el('operations-export').disabled;i++)await pause();
+  exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('operations-export').click();w.HTMLAnchorElement.prototype.click=originalClick;
+  const operations=exported?JSON.parse(await exported.text()):{};
+  check('operations_export_scope',operations.classification==='private_local_operations_snapshot'&&operations.production_ready===false&&operations.readiness.production_ready===false&&operations.readiness.ready_for_local_reference===true);
+  check('operations_bounded_series',operations.metrics?.series.length<=65&&operations.metrics?.summary.requests>0&&operations.metrics.series.every(n=>n.route_template.startsWith('/api/')||['unresolved','other_routes'].includes(n.route_template)));
+  check('operations_count_reconciliation',operations.metrics?.series.reduce((n,r)=>n+r.requests,0)===operations.metrics?.summary.requests&&operations.metrics?.summary.duration_histogram.reduce((n,r)=>n+r.count,0)===operations.metrics?.summary.requests);
+  check('operations_omits_private_path_query',!JSON.stringify(operations).includes('PRIVATE-OPERATIONS'));
+  check('operations_header_timing_labeled',operations.metrics?.scope.includes('response headers')&&operations.metrics.scope.includes('not body completion')&&operations.metrics.persistent===false);
+  check('operations_metrics_rendered',el('operations-summary').children.length===4&&el('operations-rows').children.length>0&&el('operations-buckets').children.length===9);
+  const request=w.securecloudRequest;
+  w.securecloudRequest=async(path,options)=>{
+   const response=await request(path,options);
+   if(path!=='/api/operations/readiness')return response;
+   const report=await response.json();report.ready_for_local_reference=false;report.checks.reference_environment=false;
+   return new w.Response(JSON.stringify(report),{status:503,headers:{'Content-Type':'application/json'}});
+  };
+  el('operations-refresh').click();
+  for(let i=0;i<150&&(el('operations-export').disabled||!el('operations-status').textContent.includes('need attention'));i++)await pause();
+  check('operations_503_diagnostics_visible',!el('operations-export').disabled&&el('operations-status').textContent.includes('need attention')&&el('operations-checks').querySelector('[data-passed="false"]'));
+  w.securecloudRequest=(path,options)=>path==='/api/operations/metrics'?Promise.reject(new Error('Generated unavailable response')):request(path,options);
+  el('operations-refresh').click();
+  for(let i=0;i<150&&(el('operations-export').disabled||!el('operations-metrics-status').textContent.includes('unavailable'));i++)await pause();
+  exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('operations-export').click();w.HTMLAnchorElement.prototype.click=originalClick;
+  const partial=exported?JSON.parse(await exported.text()):{};
+  check('operations_partial_export_has_no_stale_metrics',partial.metrics===null&&partial.readiness?.checks.database_query===true&&el('operations-summary').children.length===0);
+  w.securecloudRequest=(path,options)=>path==='/api/operations/readiness'?Promise.reject(new Error('Generated unavailable response')):request(path,options);
+  el('operations-refresh').click();
+  for(let i=0;i<100&&!el('operations-status').textContent.includes('unavailable');i++)await pause();
+  check('operations_failure_clears_export',el('operations-export').disabled&&el('operations-checks').children.length===0&&el('operations').getAttribute('aria-busy')==='false');
+  w.securecloudRequest=request;el('operations-refresh').click();
+  for(let i=0;i<150&&el('operations-export').disabled;i++)await pause();
+  check('operations_refresh_recovers',!el('operations-export').disabled&&el('operations-rows').children.length>0);
+  if(BEARER_MODE){
+   let release=null;
+   w.securecloudRequest=(path,options)=>{
+    if(path!=='/api/operations/metrics')return request(path,options);
+    const pending=request(path,options);
+    return new Promise(resolve=>{release=async()=>resolve(await pending);});
+   };
+   el('operations-refresh').click();
+   for(let i=0;i<150&&!release;i++)await pause();
+   el('access-token').value=VIEWER_TOKEN_VALUE;el('access-session-form').requestSubmit();
+   for(let i=0;i<150&&(!el('access-session-feedback').textContent.includes('viewer')||el('operations-export').disabled);i++)await pause();
+   if(release)await release();for(let i=0;i<5;i++)await pause();
+   exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('operations-export').click();w.HTMLAnchorElement.prototype.click=originalClick;
+   const viewer=exported?JSON.parse(await exported.text()):{};
+   check('operations_late_admin_response_not_exposed',!!release&&viewer.metrics===null&&viewer.readiness?.can_read_metrics===false&&el('operations-summary').children.length===0&&el('operations-rows').children.length===0);
+   w.securecloudRequest=request;
+   check('operations_viewer_server_denied',(await w.securecloudRequest('/api/operations/metrics')).status===403);
+   el('access-token').value=ADMIN_TOKEN_VALUE;el('access-session-form').requestSubmit();
+   for(let i=0;i<150&&(!el('access-session-feedback').textContent.includes('admin')||el('operations-rows').children.length===0);i++)await pause();
+  }
+  el('operations').scrollIntoView();
+  const outside=Array.from(d.querySelectorAll('#operations,#operations-checks p,#operations-summary article,#operations-export')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>client+1);});
+  check('operations_responsive_geometry',outside.length===0&&d.documentElement.scrollWidth<=client+1);
+  check('operations_status_controls',el('operations-status').getAttribute('role')==='status'&&el('operations-feedback').getAttribute('role')==='status'&&el('operations-refresh').getBoundingClientRect().height>=44);
+  details.operations={bounded_series:operations.metrics?.series.length,observed_requests:operations.metrics?.summary.requests,raw_paths_included:false,production_ready:false};
+ }
  await fetch('/result',{method:'POST',body:JSON.stringify({width:WIDTH,checks,details,passed:Object.values(checks).every(Boolean)})});
 });
 '''
@@ -337,7 +406,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/probe/'):
             width=int(self.path.rsplit('/',1)[1])
-            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('REVIEW_PACKAGE','true' if '--review-package' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('WORKSPACE_MODE','true' if '--workspace-bound' in sys.argv else 'false').replace('WORKFLOW_AUDIT','true' if '--workflow-audit' in sys.argv else 'false').replace('CASE_RETRY','true' if '--case-retry' in sys.argv else 'false').replace('ENTERPRISE_DELIVERY','true' if '--enterprise-delivery' in sys.argv else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN)).replace('VIEWER_TOKEN_VALUE',json.dumps(LAB_VIEWER_TOKEN)).replace('OFFLINE_AI','true' if '--offline-ai' in sys.argv else 'false')
+            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('REVIEW_PACKAGE','true' if '--review-package' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('WORKSPACE_MODE','true' if '--workspace-bound' in sys.argv else 'false').replace('WORKFLOW_AUDIT','true' if '--workflow-audit' in sys.argv else 'false').replace('CASE_RETRY','true' if '--case-retry' in sys.argv else 'false').replace('ENTERPRISE_DELIVERY','true' if '--enterprise-delivery' in sys.argv else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN)).replace('VIEWER_TOKEN_VALUE',json.dumps(LAB_VIEWER_TOKEN)).replace('OFFLINE_AI','true' if '--offline-ai' in sys.argv else 'false').replace('OPERATIONS_PROBE','true' if '--operations' in sys.argv else 'false')
             body=(f'<!doctype html><meta charset="utf-8"><style>body{{margin:0;display:flex;justify-content:center}}iframe{{border:0;flex:none}}</style><iframe title="Dashboard UI check" width="{width}" height="900" src="/"></iframe><script>{script}</script>').encode()
             self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(body)
         elif self.path.startswith('/api/') and CLIENT:
@@ -386,6 +455,8 @@ def run():
         output=ROOT/'evidence'/('enterprise-delivery-ui-bearer' if '--bearer' in sys.argv else 'enterprise-delivery-ui')
     if '--offline-ai' in sys.argv:
         output=ROOT/'evidence'/('offline-ai-ui-bearer' if '--bearer' in sys.argv else 'offline-ai-ui')
+    if '--operations' in sys.argv:
+        output=ROOT/'evidence'/('operations-ui-bearer' if '--bearer' in sys.argv else 'operations-ui')
     output.mkdir(parents=True,exist_ok=True)
     browser=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe')
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(ROOT/'securecloud'/'static')))

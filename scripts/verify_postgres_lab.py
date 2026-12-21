@@ -124,6 +124,8 @@ def run_lab(bin_dir,output):
             expected={table:sorted(rows,key=lambda r:json.dumps(r,sort_keys=True)) for table,rows in sqlite_rows.items()}
             require("sqlite_migration_parity",pg_rows(target)==expected)
         with TestClient(pg_app) as client:
+            readiness=client.get("/api/operations/readiness",headers=headers("viewer"))
+            require("selected_postgres_readiness",readiness.status_code==200 and readiness.json()["database"]=={"kind":"postgresql","query_ok":True,"required_tables_present":True} and not readiness.json()["can_read_metrics"])
             require("audit_parity",client.get("/api/workflow-audit",headers=headers("viewer")).json()==sqlite_audit)
             migrated=client.post("/api/cases",headers=actor,json=payload)
             require("migrated_receipt_replays",migrated.status_code==200 and migrated.json()==original)

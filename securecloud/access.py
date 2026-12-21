@@ -80,6 +80,8 @@ def verify_access(header: str, settings: AccessSettings) -> Principal:
 
 
 def authorize(principal: Principal, method: str, path: str):
+    if method == "GET" and path == "/api/operations/metrics" and "admin" not in principal.roles:
+        raise HTTPException(403,"An admin role is required to inspect local API metrics")
     if method == "GET":
         return
     if method == "POST" and path in {"/api/recovery/rehearse", "/api/pilot/rehearse"} and "admin" in principal.roles:

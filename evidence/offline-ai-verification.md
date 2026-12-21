@@ -1,5 +1,8 @@
 # Offline AI response evaluation verification — 21 December 2026
 
+Historical offline-AI snapshot. Current proof files and the combined operations replay are described in [latest operations verification](operations-verification.md); the source ID and dedicated suite counts below describe the prior revision.
+
+
 Selected-source ID: 7c62eb7508f6deb265c9b6b463ee988df2c4aa36ba7d8ea0c7ce5a30cca9bdf5.
 
 The dashboard now imports bounded structured candidate replies for six generated evidence-gate cases, compares up to four fixed candidate slots, shows full-denominator policy matches/missing/errors, summarizes declared latency/cost and exports a private report. No model executes and real-model acceptance remains open.

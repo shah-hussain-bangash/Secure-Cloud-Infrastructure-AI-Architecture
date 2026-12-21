@@ -8,6 +8,8 @@
 
 ## Recruiter and architecture reviewer start here
 
+**Local operations dashboard:** [Readiness and bounded API observations](docs/93-Local-Readiness-and-API-Observations.md). Inspect configured-database/reference-version checks and admin-only in-memory route aggregates. Readiness can return 503 while liveness stays available; exports omit request content and raw paths. No hosted monitoring or release approval is established.
+
 **Offline AI response comparison:** [Import, scoring and limits](docs/92-Offline-AI-Response-Evaluation.md). Compare up to four candidate reply sets against six generated evidence-gate cases, inspect missing/errors and declared latency/cost, and export a private aggregate without saving replies. No model executes; real-model acceptance remains open.
 
 **R01–R10 keyboard and async focus:** [Workbench refinement and replay](docs/91-Delivery-Workbench-Keyboard-and-Async-Focus.md). Phase boundaries return focus to the native selector, concise status messages replace full-panel announcements, and pilot completion preserves the user's selected phase and focus. Automated browser keyboard evidence remains separate from human accessibility acceptance.

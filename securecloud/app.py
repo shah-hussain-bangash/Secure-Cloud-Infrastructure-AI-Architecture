@@ -5,6 +5,7 @@ import json
 import io
 import os
 from threading import Lock
+from time import perf_counter
 from pathlib import Path
 import sqlite3
 from typing import Literal
@@ -36,6 +37,7 @@ from fastapi.exceptions import RequestValidationError
 from .access import AccessSettings, authorize, verify_access, independent_reviewer
 from .persistence import Database
 from .implementation import implementation_report
+from .operations import OperationMetrics, readiness_report
 from .recovery import rehearse_recovery, RecoveryError
 from .review_package import describe_package, build_package, PackageError, SnapshotChanged
 from .workflow_audit import workflow_audit
@@ -174,6 +176,7 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
             subject TEXT NOT NULL, at TEXT NOT NULL,
             PRIMARY KEY(case_id, kind, revision));
         """)
+    operation_metrics=OperationMetrics()
     app = FastAPI(title="SecureCloud AI — Synthetic local demo", version="0.21.0")
 
     @app.exception_handler(RequestValidationError)
@@ -199,6 +202,28 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
         return response
+
+    @app.middleware("http")
+    async def observe_api_headers(request: Request,call_next):
+        started=perf_counter();status=500
+        try:
+            response=await call_next(request);status=response.status_code
+            return response
+        finally:
+            if request.url.path.startswith("/api/") and request.url.path!="/api/operations/metrics":
+                route=getattr(request.scope.get("route"),"path",None)
+                operation_metrics.record(route,request.method,status,(perf_counter()-started)*1000)
+
+    @app.get("/api/operations/readiness")
+    def operations_readiness(request: Request):
+        principal=request.state.principal
+        allowed=principal is None or "admin" in principal.roles
+        report=readiness_report(database,can_read_metrics=allowed)
+        return JSONResponse(report,status_code=200 if report["ready_for_local_reference"] else 503)
+
+    @app.get("/api/operations/metrics")
+    def operations_metrics():
+        return operation_metrics.snapshot()
 
     @app.get("/api/auth/config")
     def auth_config():
@@ -550,5 +575,6 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
         return FileResponse(ROOT / "securecloud/static/images/operations-center.webp", media_type="image/webp")
 
     app.mount("/",StaticFiles(directory=ROOT / "securecloud" / "static",html=True),name="portal")
+    operation_metrics.configure_routes({route.path for route in app.routes if getattr(route,"path","").startswith("/api/")})
     return app
 

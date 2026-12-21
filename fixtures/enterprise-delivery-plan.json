@@ -113,9 +113,10 @@
       "id": "R09",
       "title": "Hosted quality and deployment",
       "owner": "Repository/service owner",
-      "local_capability": "Local quality gate, version comparison and recovery rehearsal.",
+      "local_capability": "Local quality/recovery checks, read-only readiness and bounded app-instance API metrics; hosted execution remains unverified.",
       "next_action": "Resolve free hosted execution availability and select an approved deployment/rollback target.",
       "evidence": [
+        "docs/93-Local-Readiness-and-API-Observations.md",
         "docs/42-Phase-19-Quality-Assurance-and-Release-Governance.md",
         "evidence/phase20-hosted-ci-diagnosis.md"
       ],
