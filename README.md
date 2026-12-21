@@ -6,6 +6,8 @@
 
 [Engineering case study](docs/28-Engineering-Case-Study.md) · [Architecture](docs/03-Enterprise-Solution-Architecture.md) · [Run locally](#run-locally) · [Verification evidence](evidence/README.md) · [Final readiness assessment](docs/37-Phase-14-Integrated-Release-Validation.md)
 
+**Windows local startup:** Double-click [Start-SecureCloud.cmd](Start-SecureCloud.cmd) in the repository to check the existing pinned environment, start on loopback and open the dashboard. Occupied/blocked ports fall back to an available local port. [Instructions and limits](docs/95-Local-Windows-Dashboard-Startup.md). No installation or paid service; optional repository-only helper.
+
 ## Recruiter and architecture reviewer start here
 
 **Offline cloud snapshot comparison:** [Completeness, freshness and private exports](docs/94-Offline-Cloud-Snapshot-Comparison.md). Import bounded fictional provider snapshots, distinguish complete/partial/stale evidence, inspect known generated resources and export counts without exposing uploaded values or unknown identifiers. No provider connects and no resource deletion is established.
