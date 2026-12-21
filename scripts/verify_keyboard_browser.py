@@ -17,7 +17,7 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run(browser_path, output, restricted_runtime=False, delivery=False, operations=False):
+def run(browser_path, output, restricted_runtime=False, delivery=False, operations=False, snapshots=False):
     from fastapi.testclient import TestClient
     from playwright.sync_api import sync_playwright
     from scripts import verify_roadmap_ui as proxy
@@ -264,6 +264,48 @@ def run(browser_path, output, restricted_runtime=False, delivery=False, operatio
                                 check("operations_header_buckets_rendered",page.locator("#operations-buckets tr").count()==9)
                                 check("operations_keyboard_no_overflow",page.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"))
                                 check("operations_keyboard_no_script_errors",not errors)
+                            if snapshots:
+                                page.locator('.workspace-shortcuts a[href="#offline-cloud"]').focus()
+                                page.keyboard.press("Enter")
+                                check("snapshot_shortcut_moves_focus",focused("#offline-cloud"))
+                                page.keyboard.press("Tab")
+                                check("snapshot_keyboard_reaches_refresh",focused("#snapshot-refresh"))
+                                page.keyboard.press("Enter")
+                                page.wait_for_function("!document.getElementById('snapshot-demo').disabled")
+                                page.keyboard.press("Tab")
+                                check("snapshot_catalog_reached_by_tab",focused("#snapshot-catalog"))
+                                with page.expect_download() as download_event:
+                                    page.keyboard.press("Space")
+                                downloaded=json.loads(download_event.value.path().read_text(encoding="utf-8"))
+                                check("snapshot_keyboard_catalog_is_generated",downloaded.get("classification")=="generated_cloud_comparison_catalog" and len(downloaded.get("expected_resources",[]))==6)
+                                page.keyboard.press("Tab")
+                                check("snapshot_example_download_reachable",focused("#snapshot-example"))
+                                page.keyboard.press("Tab")
+                                check("snapshot_demo_reachable",focused("#snapshot-demo"))
+                                page.keyboard.press("Space")
+                                page.wait_for_function("!document.getElementById('snapshot-export').disabled")
+                                check("snapshot_result_heading_receives_keyboard_focus",focused("#snapshot-results-heading"))
+                                page.keyboard.press("Tab")
+                                check("snapshot_export_follows_result_heading",focused("#snapshot-export"))
+                                with page.expect_download() as download_event:
+                                    page.keyboard.press("Enter")
+                                report=json.loads(download_event.value.path().read_text(encoding="utf-8"))
+                                check("snapshot_keyboard_export_has_no_deletion_claim",report.get("resource_deletion_established") is False and report.get("live_connections")==0)
+                                page.keyboard.press("Tab")
+                                check("snapshot_provider_decisions_in_tab_order",focused('[aria-label="Offline provider snapshot decisions"]'))
+                                page.keyboard.press("Tab")
+                                check("snapshot_filter_in_tab_order",focused("#snapshot-provider"))
+                                page.keyboard.press("ArrowDown")
+                                check("snapshot_native_provider_filter",page.locator("#snapshot-provider").input_value()=="Azure" and page.locator("#snapshot-resources tr").count()==2)
+                                page.keyboard.press("End")
+                                check("snapshot_stale_source_unassessed",page.locator("#snapshot-provider").input_value()=="GCP" and "not assessed" in page.locator("#snapshot-resources").inner_text())
+                                page.keyboard.press("Tab")
+                                check("snapshot_resource_table_in_tab_order",focused('[aria-label="Generated resource comparison"]'))
+                                page.locator("#snapshot-clear").focus()
+                                page.keyboard.press("Space")
+                                check("snapshot_keyboard_clear",page.locator("#snapshot-export").is_disabled() and page.locator("#snapshot-resources tr").count()==0 and focused("#snapshot-clear"))
+                                check("snapshot_keyboard_no_overflow",page.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"))
+                                check("snapshot_keyboard_no_script_errors",not errors)
                         except Exception as error:
                             checks["runner_completed"] = False
                             errors.append(type(error).__name__ + ": " + str(error)[:400])
@@ -279,7 +321,7 @@ def run(browser_path, output, restricted_runtime=False, delivery=False, operatio
             proxy.CLIENT = None
     report = {"scope": "Browser-driven keyboard input on isolated generated fixture data. Task-entry focus is programmatic. Not manual accessibility, screen-reader, physical-device or bearer-role acceptance.",
               "python": platform.python_version(), "playwright": version("playwright"), "browser": browser_version,
-              "source_id": source_id, "selected_source_unchanged": describe_package(ROOT)["content_id"]==source_id, "delivery_workbench_covered": delivery, "operations_covered": operations,
+              "source_id": source_id, "selected_source_unchanged": describe_package(ROOT)["content_id"]==source_id, "delivery_workbench_covered": delivery, "operations_covered": operations, "cloud_snapshots_covered": snapshots,
               "restricted_runtime": restricted_runtime, "results": results,
               "passed": all(row["passed"] for row in results) and describe_package(ROOT)["content_id"]==source_id}
     (output / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -294,8 +336,9 @@ def main():
     parser.add_argument("--restricted-runtime", action="store_true", help="Disable the sandbox only in an isolated restricted test environment")
     parser.add_argument("--enterprise-delivery", action="store_true", help="Also exercise R01-R10 controls and async focus using browser keyboard input")
     parser.add_argument("--operations", action="store_true", help="Also replay local operations controls with keyboard input")
+    parser.add_argument("--cloud-snapshots", action="store_true", help="Also replay the offline cloud snapshot controls")
     args = parser.parse_args()
-    return 0 if run(args.browser_path, args.output_dir, args.restricted_runtime, args.enterprise_delivery, args.operations) else 1
+    return 0 if run(args.browser_path, args.output_dir, args.restricted_runtime, args.enterprise_delivery, args.operations, args.cloud_snapshots) else 1
 
 
 if __name__ == "__main__":

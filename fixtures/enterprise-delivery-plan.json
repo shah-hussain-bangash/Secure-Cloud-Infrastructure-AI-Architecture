@@ -74,9 +74,10 @@
       "id": "R06",
       "title": "Authorized read-only cloud source",
       "owner": "Cloud owner - unassigned",
-      "local_capability": "Generated Azure/AWS/GCP intake and reconciliation contracts.",
+      "local_capability": "Generated connector contracts and bounded offline snapshot comparison with completeness, freshness, private aggregate export and no provider calls.",
       "next_action": "Authorize one metadata scope, verify read-only access and reconcile real source records.",
       "evidence": [
+        "docs/94-Offline-Cloud-Snapshot-Comparison.md",
         "docs/36-Phase-13-Multi-Cloud-Integration-Architecture.md"
       ],
       "gate_kind": "integration",

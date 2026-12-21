@@ -1,5 +1,8 @@
 # Local operations verification — 21 December 2026
 
+Historical operations snapshot. Current combined replay and refreshed proofs are described in [latest cloud snapshot verification](cloud-snapshot-verification.md); source ID and dedicated counts below describe the prior revision.
+
+
 Selected-source ID: 4288fc4126d381034ed012da9f0035739c17fd83c39bcd5504c249f218cdad68.
 
 The operations dashboard separates liveness from narrow local readiness, exposes admin-only bounded API aggregates, displays partial/503 diagnostics and exports private snapshots. Readiness uses the selected database; telemetry stores declared route templates and fixed labels without request content. No paid monitoring or provider integration was added.

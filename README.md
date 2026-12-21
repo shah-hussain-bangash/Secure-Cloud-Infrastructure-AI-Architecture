@@ -8,6 +8,8 @@
 
 ## Recruiter and architecture reviewer start here
 
+**Offline cloud snapshot comparison:** [Completeness, freshness and private exports](docs/94-Offline-Cloud-Snapshot-Comparison.md). Import bounded fictional provider snapshots, distinguish complete/partial/stale evidence, inspect known generated resources and export counts without exposing uploaded values or unknown identifiers. No provider connects and no resource deletion is established.
+
 **Local operations dashboard:** [Readiness and bounded API observations](docs/93-Local-Readiness-and-API-Observations.md). Inspect configured-database/reference-version checks and admin-only in-memory route aggregates. Readiness can return 503 while liveness stays available; exports omit request content and raw paths. No hosted monitoring or release approval is established.
 
 **Offline AI response comparison:** [Import, scoring and limits](docs/92-Offline-AI-Response-Evaluation.md). Compare up to four candidate reply sets against six generated evidence-gate cases, inspect missing/errors and declared latency/cost, and export a private aggregate without saving replies. No model executes; real-model acceptance remains open.

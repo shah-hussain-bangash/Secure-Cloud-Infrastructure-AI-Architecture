@@ -88,7 +88,7 @@ def authorize(principal: Principal, method: str, path: str):
         return
     if method == "POST" and path == "/api/review-package" and principal.roles & {"reviewer", "admin"}:
         return
-    if method == "POST" and path == "/api/offline-ai/evaluate" and principal.roles & {"analyst","admin"}:
+    if method == "POST" and path in {"/api/offline-ai/evaluate","/api/cloud-snapshots/compare"} and principal.roles & {"analyst","admin"}:
         return
     analyst = path == "/api/cases" or bool(re.fullmatch(r"/api/cases/[^/]+/drafts", path)) or path == "/api/evaluation-analysis"
     reviewer = bool(re.fullmatch(r"/api/cases/[^/]+/(?:demo-review|drafts/[0-9]+/review)", path))

@@ -395,6 +395,73 @@ frame.addEventListener('load',async()=>{
   check('operations_status_controls',el('operations-status').getAttribute('role')==='status'&&el('operations-feedback').getAttribute('role')==='status'&&el('operations-refresh').getBoundingClientRect().height>=44);
   details.operations={bounded_series:operations.metrics?.series.length,observed_requests:operations.metrics?.summary.requests,raw_paths_included:false,production_ready:false};
  }
+ if(CLOUD_SNAPSHOT_PROBE){
+  const pause=()=>new Promise(resolve=>setTimeout(resolve,30));
+  if(BEARER_MODE&&!el('access-session-feedback').textContent.includes('admin')){
+   el('access-token').value=ADMIN_TOKEN_VALUE;el('access-session-form').requestSubmit();
+   for(let i=0;i<150&&!el('access-session-feedback').textContent.includes('admin');i++)await pause();
+  }
+  for(let i=0;i<150&&el('snapshot-demo').disabled;i++)await pause();
+  const sample=await (await w.securecloudRequest('/api/cloud-snapshots/example')).json(),spec=await (await w.securecloudRequest('/api/cloud-snapshots/catalog')).json();
+  check('snapshot_catalog_loaded',!el('snapshot-demo').disabled&&spec.expected_resources.length===6&&el('snapshot-source').textContent===spec.catalog_id);
+  el('snapshot-demo').click();for(let i=0;i<150&&el('snapshot-export').disabled;i++)await pause();
+  check('snapshot_comparison_rendered',el('snapshot-summary').children.length===4&&el('snapshot-providers').children.length===3&&el('snapshot-resources').children.length===6);
+  exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('snapshot-export').click();w.HTMLAnchorElement.prototype.click=originalClick;
+  const report=exported?JSON.parse(await exported.text()):{};
+  check('snapshot_complete_partial_stale_distinguished',report.summary?.missing_from_complete===1&&report.summary.not_observed_in_partial===1&&report.summary.not_assessed===2);
+  check('snapshot_no_authority_claim',report.classification==='private_offline_cloud_comparison'&&report.resource_deletion_established===false&&report.source_authorization_verified===false&&report.live_connections===0&&report.enterprise_release_approved===false&&report.uploaded_records_retained===false);
+  check('snapshot_counts_reconcile',['unchanged','changed','missing_from_complete','not_observed_in_partial','not_assessed'].reduce((n,k)=>n+report.summary[k],0)===6);
+  el('snapshot-provider').value='AWS';el('snapshot-provider').dispatchEvent(new w.Event('change'));
+  check('snapshot_provider_filter',el('snapshot-resources').children.length===2&&el('snapshot-resources').textContent.includes('not observed in partial'));
+  async function upload(text){
+   const transfer=new w.DataTransfer();transfer.items.add(new w.File([text],'generated-snapshot.json',{type:'application/json'}));el('snapshot-file').files=transfer.files;el('snapshot-form').requestSubmit();
+   for(let i=0;i<150&&(el('snapshot-form').getAttribute('aria-busy')==='true'||el('snapshot-file').value!=='');i++)await pause();
+  }
+  sample.batches[0].records[0].demo_owner='PRIVATE-SNAPSHOT-OWNER';sample.batches[0].records[1].demo_group='PRIVATE-SNAPSHOT-ID';
+  await upload(JSON.stringify(sample));
+  exported=null;w.HTMLAnchorElement.prototype.click=function(){};el('snapshot-export').click();w.HTMLAnchorElement.prototype.click=originalClick;
+  const privateReport=exported?JSON.parse(await exported.text()):{};
+  check('snapshot_unknown_values_omitted',privateReport.summary?.changed===1&&!JSON.stringify(privateReport).includes('PRIVATE-SNAPSHOT')&&privateReport.resources.every(r=>spec.expected_resources.some(p=>p.id===r.id)));
+  check('snapshot_file_input_cleared',el('snapshot-file').value==='');
+  await upload('{"PRIVATE-SNAPSHOT-MALFORMED"');
+  check('snapshot_invalid_clears_export',el('snapshot-export').disabled&&el('snapshot-summary').children.length===0&&el('snapshot-feedback').textContent.includes('Invalid cloud snapshot'));
+  await upload(JSON.stringify({...sample,catalog_id:'0'.repeat(64)}));
+  check('snapshot_stale_catalog_denied',el('snapshot-export').disabled&&el('snapshot-feedback').textContent.includes('Cloud catalog changed'));
+  const request=w.securecloudRequest;let release=null;
+  w.securecloudRequest=(path,options)=>path==='/api/cloud-snapshots/compare'?new Promise(resolve=>{release=async()=>resolve(await request(path,options));}):request(path,options);
+  el('snapshot-demo').click();for(let i=0;i<150&&!release;i++)await pause();
+  el('snapshot-clear').click();if(release)await release();for(let i=0;i<5;i++)await pause();
+  check('snapshot_clear_ignores_pending_result',!!release&&el('snapshot-export').disabled&&el('snapshot-summary').children.length===0&&el('snapshot-feedback').textContent.includes('cleared'));
+  w.securecloudRequest=(path,options)=>path==='/api/cloud-snapshots/catalog'?Promise.reject(new Error('Generated unavailable response')):request(path,options);
+  el('snapshot-refresh').click();for(let i=0;i<150&&!el('snapshot-status').textContent.includes('unavailable');i++)await pause();
+  check('snapshot_unavailable_disables_controls',el('snapshot-catalog').disabled&&el('snapshot-demo').disabled&&el('snapshot-source').textContent==='Unavailable');
+  w.securecloudRequest=request;el('snapshot-refresh').click();for(let i=0;i<150&&el('snapshot-demo').disabled;i++)await pause();
+  check('snapshot_refresh_recovers',!el('snapshot-demo').disabled&&el('snapshot-source').textContent===spec.catalog_id);
+  if(BEARER_MODE){
+   release=null;w.securecloudRequest=(path,options)=>{
+    if(path!=='/api/cloud-snapshots/compare')return request(path,options);
+    const pending=request(path,options);return new Promise(resolve=>{release=async()=>resolve(await pending);});
+   };
+   el('snapshot-demo').click();for(let i=0;i<150&&!release;i++)await pause();
+   el('access-token').value=VIEWER_TOKEN_VALUE;el('access-session-form').requestSubmit();
+   for(let i=0;i<150&&(!el('access-session-feedback').textContent.includes('viewer')||!el('snapshot-demo').disabled||el('snapshot-catalog').disabled);i++)await pause();
+   if(release)await release();for(let i=0;i<5;i++)await pause();
+   check('snapshot_late_authorized_result_not_exposed',!!release&&el('snapshot-export').disabled&&el('snapshot-summary').children.length===0&&el('snapshot-file').disabled);
+   w.securecloudRequest=request;
+   check('snapshot_viewer_server_denied',(await w.securecloudRequest('/api/cloud-snapshots/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sample)})).status===403);
+   el('access-token').value=ADMIN_TOKEN_VALUE;el('access-session-form').requestSubmit();for(let i=0;i<150&&el('snapshot-demo').disabled;i++)await pause();
+  }
+  const oldSearch=el('navigation-search').value;el('navigation-search').value='snapshot';el('navigation-search').dispatchEvent(new w.Event('input'));
+  const visible=Array.from(nav.querySelectorAll('.nav-group a')).filter(a=>!a.hidden);
+  check('snapshot_navigation_discovery',visible.length===1&&visible[0].hash==='#connectors');
+  el('navigation-search').value=oldSearch;el('navigation-search').dispatchEvent(new w.Event('input'));
+  el('snapshot-provider').value='';el('snapshot-demo').click();for(let i=0;i<150&&el('snapshot-export').disabled;i++)await pause();
+  check('snapshot_labeled_status_controls',!!d.querySelector('label[for="snapshot-file"]')&&!!d.querySelector('label[for="snapshot-provider"]')&&el('snapshot-feedback').getAttribute('role')==='status');
+  el('offline-cloud').scrollIntoView();
+  const outside=Array.from(d.querySelectorAll('#offline-cloud,#snapshot-file,#snapshot-summary article,#snapshot-export')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>client+1);});
+  check('snapshot_responsive_geometry',outside.length===0&&d.documentElement.scrollWidth<=client+1);
+  details.cloud_snapshot={catalog_id:spec.catalog_id,generated_resources:6,unknown_uploaded_values_exported:false,live_connections:0};
+ }
  await fetch('/result',{method:'POST',body:JSON.stringify({width:WIDTH,checks,details,passed:Object.values(checks).every(Boolean)})});
 });
 '''
@@ -406,7 +473,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/probe/'):
             width=int(self.path.rsplit('/',1)[1])
-            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('REVIEW_PACKAGE','true' if '--review-package' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('WORKSPACE_MODE','true' if '--workspace-bound' in sys.argv else 'false').replace('WORKFLOW_AUDIT','true' if '--workflow-audit' in sys.argv else 'false').replace('CASE_RETRY','true' if '--case-retry' in sys.argv else 'false').replace('ENTERPRISE_DELIVERY','true' if '--enterprise-delivery' in sys.argv else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN)).replace('VIEWER_TOKEN_VALUE',json.dumps(LAB_VIEWER_TOKEN)).replace('OFFLINE_AI','true' if '--offline-ai' in sys.argv else 'false').replace('OPERATIONS_PROBE','true' if '--operations' in sys.argv else 'false')
+            script=PROBE.replace('WIDTH',str(width)).replace('APPLICATION','true' if CLIENT else 'false').replace('IMPLEMENTATION','true' if '--implementation' in sys.argv else 'false').replace('RECOVERY','true' if '--recovery' in sys.argv else 'false').replace('REVIEW_PACKAGE','true' if '--review-package' in sys.argv else 'false').replace('BEARER_MODE','true' if LAB_TOKEN else 'false').replace('WORKSPACE_MODE','true' if '--workspace-bound' in sys.argv else 'false').replace('WORKFLOW_AUDIT','true' if '--workflow-audit' in sys.argv else 'false').replace('CASE_RETRY','true' if '--case-retry' in sys.argv else 'false').replace('ENTERPRISE_DELIVERY','true' if '--enterprise-delivery' in sys.argv else 'false').replace('TEST_TOKEN_VALUE',json.dumps(LAB_TOKEN)).replace('ADMIN_TOKEN_VALUE',json.dumps(LAB_ADMIN_TOKEN)).replace('VIEWER_TOKEN_VALUE',json.dumps(LAB_VIEWER_TOKEN)).replace('OFFLINE_AI','true' if '--offline-ai' in sys.argv else 'false').replace('OPERATIONS_PROBE','true' if '--operations' in sys.argv else 'false').replace('CLOUD_SNAPSHOT_PROBE','true' if '--cloud-snapshots' in sys.argv else 'false')
             body=(f'<!doctype html><meta charset="utf-8"><style>body{{margin:0;display:flex;justify-content:center}}iframe{{border:0;flex:none}}</style><iframe title="Dashboard UI check" width="{width}" height="900" src="/"></iframe><script>{script}</script>').encode()
             self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(body)
         elif self.path.startswith('/api/') and CLIENT:
@@ -457,6 +524,8 @@ def run():
         output=ROOT/'evidence'/('offline-ai-ui-bearer' if '--bearer' in sys.argv else 'offline-ai-ui')
     if '--operations' in sys.argv:
         output=ROOT/'evidence'/('operations-ui-bearer' if '--bearer' in sys.argv else 'operations-ui')
+    if '--cloud-snapshots' in sys.argv:
+        output=ROOT/'evidence'/('cloud-snapshot-ui-bearer' if '--bearer' in sys.argv else 'cloud-snapshot-ui')
     output.mkdir(parents=True,exist_ok=True)
     browser=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe')
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(ROOT/'securecloud'/'static')))

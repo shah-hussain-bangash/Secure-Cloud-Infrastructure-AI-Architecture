@@ -15,6 +15,7 @@ from .governed_ai import governed_summary, governance_evaluation
 from .offline_ai import benchmark_report, generated_example, evaluate_upload, EvaluationError, StaleBenchmark, MAX_BYTES
 from .cloud import load_cloud_fixture, summarize_cloud
 from .cloud_connectors import load_connector_fixture, connector_report
+from .cloud_snapshots import catalog as snapshot_catalog, generated_example as snapshot_example, compare_upload, SnapshotError, StaleCatalog, MAX_BYTES as SNAPSHOT_MAX_BYTES
 from .identity import identity_report
 from .finops import load_finops_report
 from .data_governance import load_data_governance
@@ -250,6 +251,31 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
             return workflow_audit(database, kind=kind, case_id=case_id.upper() if case_id else None, limit=limit, offset=offset)
         except NotImplementedError as error:
             raise HTTPException(501, str(error)) from None
+
+    @app.get("/api/cloud-snapshots/catalog")
+    def cloud_snapshot_catalog(request: Request):
+        principal=request.state.principal
+        return {**snapshot_catalog(cloud_plan,connector_fixture),"can_compare":principal is None or bool(principal.roles & {"analyst","admin"})}
+
+    @app.get("/api/cloud-snapshots/example")
+    def cloud_snapshot_example():
+        return snapshot_example(cloud_plan,connector_fixture)
+
+    @app.post("/api/cloud-snapshots/compare")
+    async def cloud_snapshot_compare(request: Request):
+        if request.headers.get("content-type","").split(";")[0].strip().lower()!="application/json":
+            raise HTTPException(415,"Use application/json for an offline snapshot")
+        content=bytearray()
+        async for chunk in request.stream():
+            if len(content)+len(chunk)>SNAPSHOT_MAX_BYTES:
+                raise HTTPException(413,"Cloud snapshot input is limited to 128 KiB")
+            content.extend(chunk)
+        try:
+            return compare_upload(bytes(content),cloud_plan,connector_fixture)
+        except StaleCatalog as error:
+            raise HTTPException(409,str(error)) from None
+        except SnapshotError:
+            raise HTTPException(422,"Invalid cloud snapshot JSON; use the current generated example and fictional provider fields") from None
 
     @app.get("/api/offline-ai/benchmark")
     def offline_ai_benchmark(request: Request):
