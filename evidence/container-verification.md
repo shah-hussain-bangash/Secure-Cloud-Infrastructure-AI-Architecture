@@ -2,7 +2,7 @@
 
 Executed on 21 December 2026 using Windows Docker Desktop, Linux containers, Docker Engine 29.8.2 and Python 3.12.15 inside the image.
 
-Parent application revision: `b142fcccdbe1e6bf762a099d48a243b5cd33d4f8`. Packaging changes are identified by the hashes in [raw results](container-verification.json) and the containing Git commit. No cloud resources or existing databases were used.
+Parent application revision: `82b00f58d49de3538830a2ecc2e53b1e36e4945f`. Packaging changes are identified by the hashes in [raw results](container-verification.json) and the containing Git commit. No cloud resources or existing databases were used.
 
 ## Failure reproduced
 
@@ -18,7 +18,7 @@ An image built from the previous Dockerfile could not import securecloud.app: `M
 | Existing local quality criteria | 6/6 passed |
 | Readiness/liveness | HTTP readiness successful; Docker healthcheck healthy |
 | Generated case | Created through loopback HTTP, retained after container restart |
-| Restart to observed readiness | 1.453 seconds in this single local replay |
+| Restart to observed readiness | 1.454 seconds in this single local replay |
 | Filesystem/runtime restrictions | Read-only root and application source, bounded tmpfs, dropped capabilities, no-new-privileges, 512 MiB/1 CPU/128 PIDs |
 | Provider state | Model and cloud disconnected |
 

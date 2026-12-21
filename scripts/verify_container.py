@@ -138,7 +138,7 @@ print(json.dumps({'tests':r['tests'],'decision':r['decision'],'environment':r['e
             "Images are retained for review; unique test container and volume are removed."
         ]
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({"checks": checks, "output": str(args.output)}, indent=2))
 
 
