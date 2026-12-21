@@ -29,6 +29,10 @@ jobs:
           python -m venv "${{ runner.temp }}/audit-tool"
           "${{ runner.temp }}/audit-tool/bin/pip" --isolated install --index-url https://pypi.org/simple pip-audit==2.10.1
           "${{ runner.temp }}/audit-tool/bin/python" -m scripts.audit_dependencies --output-directory evidence/dependency-ci
+      - name: Test vendor triage rules
+        run: python -m scripts.test_debian_vendor_triage --output evidence/debian-triage-ci/rule-tests.json
+      - name: Replay frozen vendor snapshot (historical)
+        run: python -m scripts.debian_vendor_triage replay --inputs evidence/debian-vendor-triage/scan-source-inputs.json --snapshot evidence/debian-vendor-triage/vendor-slice.json --output-directory evidence/debian-triage-ci
       - name: Exercise provenance and scan policy rejection rules
         run: python -m scripts.test_image_assurance --output evidence/image-assurance-ci/rule-tests.json
       - name: Build local OCI image with provenance
@@ -50,5 +54,6 @@ jobs:
             evidence/dependency-lock-ci.json
             evidence/dependency-ci/
             evidence/image-assurance-ci/
+            evidence/debian-triage-ci/
           if-no-files-found: warn
           retention-days: 14

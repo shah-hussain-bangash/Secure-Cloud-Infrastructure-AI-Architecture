@@ -1,5 +1,7 @@
 # Secure Cloud Infrastructure & AI Architecture
 
+> Vendor review: [Debian triage](docs/100-Debian-Vendor-Status-Triage.md) groups the 71 OS blockers into 35 source/advisory records across nine source packages. All remain vendor-open in the recorded snapshot; the release gate is unchanged.
+
 > OS image review: [base refresh and unsigned provenance checks](docs/99-Local-Image-Scan-and-Unsigned-Provenance.md) removed 92 reported package/advisory matches. The OS gate remains blocked by 51 high and 20 unknown matches; see [measured evidence](evidence/image-assurance/verification.md).
 
 > Hashed runtime dependencies: [Linux/Python 3.12 lock, offline verification and advisory snapshot](docs/98-Hashed-Runtime-Dependencies-and-Advisory-Review.md).
