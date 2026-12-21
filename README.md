@@ -1,5 +1,7 @@
 # Secure Cloud Infrastructure & AI Architecture
 
+> Container reproducibility: [verified local image and engineering backlog](docs/97-Container-Packaging-and-Implementation-Backlog.md). See [executed results](evidence/container-verification.md); cloud deployment remains pending.
+
 **SecureCloud AI** — an enterprise architecture reference project demonstrating a local synthetic inventory, evidence management, human-reviewed draft workflow, governance reporting and multi-cloud planning.
 
 > **Scope:** Local portfolio reference, not production security software. Uses generated records and deterministic summaries. No real cloud accounts, LLM inference, external identity-provider sign-in, enterprise acceptance, external administration or compliance certification. Optional local bearer mode enforces API roles and separate-subject review; default fixture mode remains unauthenticated.

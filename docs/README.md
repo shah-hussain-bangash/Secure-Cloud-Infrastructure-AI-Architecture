@@ -109,3 +109,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [74. Facilitator and evaluation session pack](74-Facilitator-and-Evaluation-Session-Pack.md) · [Task cards](evaluation/participant-task-cards.md) · [Fictional reference tables](evaluation/fictional-reference-tables.md)
 - [75. Offline evaluation analysis and reporting](75-Offline-Evaluation-Analysis-and-Reporting.md)
 - [76. Workspace navigation search](76-Workspace-Navigation-Search.md)
+
+- [97. Container packaging and prioritized implementation backlog](97-Container-Packaging-and-Implementation-Backlog.md)

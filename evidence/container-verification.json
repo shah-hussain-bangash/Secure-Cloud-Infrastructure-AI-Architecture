@@ -1,0 +1,109 @@
+{
+  "classification": "disposable_local_container_verification",
+  "recorded_utc": "2026-12-21T11:25:53.091697+00:00",
+  "source_revision": "82b00f58d49de3538830a2ecc2e53b1e36e4945f",
+  "source_revision_note": "Parent revision; packaging files may be uncommitted. See recorded packaging hashes.",
+  "image": "securecloud-packaging-check:20261221",
+  "checks": {
+    "configured_non_root": true,
+    "exact_catalog_only_in_image": true,
+    "reference_quality_in_networkless_image": true,
+    "readiness_with_runtime_limits": true,
+    "providers_remain_disconnected": true,
+    "create_generated_case": true,
+    "case_survives_container_restart": true,
+    "docker_liveness_healthy": true,
+    "read_only_application_source": true,
+    "all_checks_passed": true
+  },
+  "production_ready": false,
+  "image_id": "sha256:6f95831acdc994446ee45745fe1df8b90f0a7b3a9dbdc9f972f4fbc7e8995031",
+  "package": {
+    "selected_files": 189,
+    "content_id": "b59f0c7156b5f111d35580ae95d1a12bb7d16905377617bf86b1c4dff1a0c0c1",
+    "uid": 10001
+  },
+  "quality": {
+    "tests": {
+      "run": 392,
+      "successful": true,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "decision": {
+      "criteria": {
+        "test_suite": true,
+        "integrated_checks": true,
+        "fixed_scenarios": true,
+        "api_measurement_coverage": true,
+        "disposable_recovery": true,
+        "synthetic_scope": true
+      },
+      "local_reference_accepted": true,
+      "production_ready": false,
+      "scope": "Local synthetic reference quality only. No security, compliance, deployment, or business-outcome certification."
+    },
+    "environment": {
+      "python": {
+        "expected_minor": "3.12",
+        "actual": "3.12.15",
+        "matches": true
+      },
+      "packages": [
+        {
+          "name": "fastapi",
+          "expected": "0.141.1",
+          "actual": "0.141.1",
+          "matches": true
+        },
+        {
+          "name": "uvicorn",
+          "expected": "0.52.1",
+          "actual": "0.52.1",
+          "matches": true
+        },
+        {
+          "name": "pydantic",
+          "expected": "2.13.4",
+          "actual": "2.13.4",
+          "matches": true
+        },
+        {
+          "name": "httpx",
+          "expected": "0.28.1",
+          "actual": "0.28.1",
+          "matches": true
+        },
+        {
+          "name": "PyJWT",
+          "expected": "2.15.1",
+          "actual": "2.15.1",
+          "matches": true
+        }
+      ],
+      "unsupported_requirement_lines": [],
+      "reference_environment_matches": true,
+      "scope": "Direct requirement versions and Python minor only; not a transitive dependency lock or hosted CI result."
+    }
+  },
+  "observed_restart_to_readiness_seconds": 1.454,
+  "packaging_hashes": {
+    "Dockerfile": "242c7ae09c264afa1f71af1d55a0494c3b62ca9408971330291e5f37f7c48738",
+    ".dockerignore": "ee85a1e6599bda94ff6b6a89207957fc425c4624cc4a123700177b0837730213",
+    "compose.yaml": "ace84bc11cd8a4d481f4f09da49d1b797ab895b148dba3eb707dd4edc9184e48",
+    "scripts/container_context.py": "7dab11c4518564b3515e6cbebd38865e2d0bcd8e1caf1abe5dc9fc3c30672815",
+    "scripts/verify_container.py": "de053c55ec352c4588ac1d04c8a53363ad163eb0befbcfefba0c8da426e5bf7a",
+    ".github/workflows/container-reference.yml": "bcdde26efd9858b3ad9820b7fbbc6c3bd024a9d0a808ee1b7e81a753bc6b7414"
+  },
+  "source_bytes_note": "Catalog content ID binds included working-tree bytes. Windows Git checkout newline conversion may differ from prior Linux/raw-Git evidence IDs; no reuse of prior source-bound gate acceptance is claimed.",
+  "elapsed_seconds": 21.875,
+  "limitations": [
+    "Fixture HTTP smoke is unauthenticated and loopback-only; bearer behavior is covered by the in-image test suite.",
+    "Selected application source ID excludes packaging helpers; direct requirements are not a transitive lock.",
+    "Restart of one disposable volume is not backup restoration, disaster recovery, cloud or hosted acceptance.",
+    "Images are retained for review; unique test container and volume are removed."
+  ]
+}
