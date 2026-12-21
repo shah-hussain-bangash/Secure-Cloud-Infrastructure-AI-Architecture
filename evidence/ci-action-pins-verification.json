@@ -1,0 +1,60 @@
+{
+  "classification": "local_ci_configuration_review",
+  "recorded_utc": "2026-12-21T12:54:01.299287+00:00",
+  "parent_revision": "29018a34799f767133bc074cd08bf40e910262a6",
+  "pin_manifest_sha256": "7fd2318ed1c1618b1b0d05230e7abdfb1299b4f1b6dbbcfa5163b3d0d7b427bb",
+  "workflow_count": 3,
+  "action_reference_count": 9,
+  "distinct_actions": 4,
+  "declared_action_runtime": "node24",
+  "actionlint": {
+    "version": "1.7.12",
+    "image": "rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667",
+    "network": "none",
+    "repository_mount": "read_only",
+    "exit_code": 0,
+    "diagnostic_count": 0
+  },
+  "initial_lint_finding": "Pre-existing inline pip --only-binary=:all: command parsed as a YAML mapping; converted to block scalar.",
+  "permission_review": "Manual review of these three files with counted-reference checks; all root grants contents: read and no write/job overrides.",
+  "workflows": [
+    {
+      "path": ".github/workflows/container-reference.yml",
+      "sha256": "af50804f04e63209e02a60b0fc3263ae22cf9a504eb6b4a09060054fdcd6a713",
+      "action_references": 3,
+      "root_permissions": {
+        "contents": "read"
+      },
+      "checkout_persistence": false,
+      "runner": "ubuntu-latest"
+    },
+    {
+      "path": ".github/workflows/phase19-reference-quality.yml",
+      "sha256": "8c06f8ee5bdb29b52ffdcfba404a18301344bdb140c12b559f1221d2a9b1d562",
+      "action_references": 4,
+      "root_permissions": {
+        "contents": "read"
+      },
+      "checkout_persistence": false,
+      "runner": "ubuntu-latest"
+    },
+    {
+      "path": ".github/workflows/phase3-tests.yml",
+      "sha256": "e626293ac56829712a4da938b65bce8308355c139027ec20c998063f4ea37719",
+      "action_references": 2,
+      "root_permissions": {
+        "contents": "read"
+      },
+      "checkout_persistence": false,
+      "runner": "ubuntu-latest"
+    }
+  ],
+  "existing_os_gate_bytes_unchanged": true,
+  "hosted_ci_verified": false,
+  "production_ready": false,
+  "limitations": [
+    "Static local validation only. Major-version action runtime and hosted input/output behavior remain unverified.",
+    "The manifest is a review record, not a generic YAML security policy or automatic action update service.",
+    "No independent action source audit or publisher signature trust is claimed."
+  ]
+}

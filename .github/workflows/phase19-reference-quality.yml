@@ -15,15 +15,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
+          package-manager-cache: false
+      - name: Validate workflow YAML and expressions
+        run: docker run --rm --network none --mount type=bind,source="${{ github.workspace }}",target=/repo,readonly --workdir /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -oneline
       - name: Install pinned application requirements
         run: python -m pip install -r requirements.txt
       - name: JavaScript syntax
@@ -32,9 +35,10 @@ jobs:
         run: python -m scripts.quality_gate --output quality-results.json
       - name: Retain generated quality evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: synthetic-reference-quality
           path: quality-results.json
           if-no-files-found: warn
           retention-days: 14
+          archive: true

@@ -117,3 +117,5 @@ Supporting artifacts: [synthetic dataset](fixtures/campus-demo.json) · [static 
 - [99. Local OS image scan and unsigned build provenance](99-Local-Image-Scan-and-Unsigned-Provenance.md)
 
 - [100. Debian vendor-status triage](100-Debian-Vendor-Status-Triage.md)
+
+- [101. CI action revisions and Node 24 configuration](101-CI-Action-Revisions-and-Runtime-Migration.md)

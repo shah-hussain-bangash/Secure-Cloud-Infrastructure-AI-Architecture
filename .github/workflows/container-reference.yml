@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Validate selected context and local configuration
@@ -21,7 +21,8 @@ jobs:
           python -m scripts.container_context
           docker compose config --quiet
       - name: Fetch hash-verified runtime wheels
-        run: python -m pip --isolated download --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r packaging/requirements-linux-amd64-py312.lock --dest "${{ runner.temp }}/runtime-wheels"
+        run: |
+          python -m pip --isolated download --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r packaging/requirements-linux-amd64-py312.lock --dest "${{ runner.temp }}/runtime-wheels"
       - name: Offline install and rejection checks
         run: python -m scripts.verify_dependencies --wheels "${{ runner.temp }}/runtime-wheels" --output evidence/dependency-lock-ci.json
       - name: Advisory snapshot and CycloneDX inventory
@@ -45,7 +46,7 @@ jobs:
         run: python -m scripts.verify_container --image securecloud-container:${{ github.sha }} --output evidence/container-ci-results.json
       - name: Gate known OS findings on the same image
         run: python -m scripts.scan_os_image --layout "${{ runner.temp }}/image-assurance/layout" --work-directory "${{ runner.temp }}/image-assurance" --provenance-summary evidence/image-assurance-ci/image-provenance-summary.json --output-directory evidence/image-assurance-ci
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: container-and-dependency-results
@@ -57,3 +58,4 @@ jobs:
             evidence/debian-triage-ci/
           if-no-files-found: warn
           retention-days: 14
+          archive: true
