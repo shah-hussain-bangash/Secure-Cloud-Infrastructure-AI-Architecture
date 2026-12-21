@@ -27,6 +27,10 @@ jobs:
           package-manager-cache: false
       - name: Validate workflow YAML and expressions
         run: docker run --rm --network none --mount type=bind,source="${{ github.workspace }}",target=/repo,readonly --workdir /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -oneline
+      - name: Fetch recorded standalone Bicep compiler
+        run: python -m scripts.fetch_bicep_compiler --new-directory "${{ runner.temp }}/securecloud-bicep"
+      - name: Compile and inspect Azure foundation without sign-in
+        run: python -m scripts.verify_azure_foundation --compiler "${{ runner.temp }}/securecloud-bicep/bicep" --output-directory "${{ runner.temp }}/azure-foundation-review" --evidence azure-foundation-ci-results.json
       - name: Install pinned application requirements
         run: python -m pip install -r requirements.txt
       - name: JavaScript syntax
@@ -38,7 +42,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: synthetic-reference-quality
-          path: quality-results.json
+          path: |
+            quality-results.json
+            azure-foundation-ci-results.json
           if-no-files-found: warn
           retention-days: 14
           archive: true

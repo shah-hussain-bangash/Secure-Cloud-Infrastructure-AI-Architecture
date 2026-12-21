@@ -1,0 +1,99 @@
+{
+  "classification": "local_azure_iac_static_validation",
+  "recorded_utc": "2026-12-21T13:14:23.043005+00:00",
+  "compiler": "Bicep CLI version 0.50.24 (5c5b830cbb)",
+  "compiler_sha256": "34ed5bae619f0f3ed2a131ea8b297a4a7236ca848ff31118a36732b52885a01f",
+  "host": "Linux",
+  "checks": {
+    "compile_and_lint_without_diagnostics": true,
+    "repeated_compilation_equal": true,
+    "dev_parameters_compile": true,
+    "test_parameters_compile": true,
+    "exact_six_foundation_resource_types": true,
+    "registry_admin_and_anonymous_disabled": true,
+    "classic_registry_rbac_explicit": true,
+    "registry_scoped_service_principal_role": true,
+    "only_acrpull_role_declared": true,
+    "azure_monitor_without_workspace_shared_key": true,
+    "console_and_system_diagnostics_declared": true,
+    "no_workload_or_database_in_foundation": true,
+    "dev_test_only": true,
+    "bounded_logging_parameters": true,
+    "no_secret_parameters_or_outputs": true,
+    "five_invalid_parameter_sets_rejected": true,
+    "review_arm_matches_compilation": true
+  },
+  "negative_parameter_checks": [
+    {
+      "parameter": "environmentName",
+      "generated_value": "'prod'",
+      "compiler_rejected": true,
+      "diagnostic_codes": [
+        "BCP033"
+      ]
+    },
+    {
+      "parameter": "logRetentionDays",
+      "generated_value": "7",
+      "compiler_rejected": true,
+      "diagnostic_codes": [
+        "BCP033"
+      ]
+    },
+    {
+      "parameter": "logDailyQuotaGb",
+      "generated_value": "0",
+      "compiler_rejected": true,
+      "diagnostic_codes": [
+        "BCP328"
+      ]
+    },
+    {
+      "parameter": "logDailyQuotaGb",
+      "generated_value": "6",
+      "compiler_rejected": true,
+      "diagnostic_codes": [
+        "BCP327"
+      ]
+    },
+    {
+      "parameter": "ownerReference",
+      "generated_value": "''",
+      "compiler_rejected": true,
+      "diagnostic_codes": [
+        "BCP333"
+      ]
+    }
+  ],
+  "leaf_resource_count": 6,
+  "compiled_template_sha256": "81d8c99c6f28c942b1dba4a23c2f407f77cc6316f0f641b5122c1464ca60b3bd",
+  "sources": {
+    "infra/azure/bicepconfig.json": "ba0e2a38b1e8a0c21121eb79ee5dac88247c4d77d9b620bc47b38ac622970ebf",
+    "infra/azure/main.bicep": "1fce9058390dd41e0a21e4e9dc098548f8d11c6a3653f168dd494cdae473b251",
+    "infra/azure/modules/hosting-observability.bicep": "cad753af9fece1e77cef995c17b9e070fb035a171c25a9957a0b9dffcdfe2852",
+    "infra/azure/modules/registry-identity.bicep": "22f21ee1040e2dafa70278ee70c19377e85103b5a9f4f0691e887dc7e20099dc",
+    "infra/azure/parameters/dev.bicepparam": "cc83b94807e7957cecfa3b254a8d225105c58eeea8a24bf181a7d5c247a082ae",
+    "infra/azure/parameters/test.bicepparam": "fdbd4078fb749840c62e3ce0b30bbd6601f36590a321ca5576ff417e3e1134b5",
+    "infra/azure/review/main.json": "5786ab89f4c28f74e90904d32aa1e8edc11819ff678d3ce1a5ae7750de95fa62",
+    "infra/azure/toolchain.json": "a2dfcfeb81cc4841558f41da152715041c310ac0a262f1e22bb606e346cb3e5d"
+  },
+  "azure_sign_in_performed": false,
+  "azure_api_validation_performed": false,
+  "what_if_performed": false,
+  "resources_deployed": false,
+  "production_ready": false,
+  "limits": "Compiler/linter and static emitted-template checks only. No real role, registry, networking, logging, regional availability, cost, name availability or resource drift was tested.",
+  "validation_tool_sources": {
+    "scripts/fetch_bicep_compiler.py": "cbe5877ca52f772a99d2ef003becb012295d435c2945d636afb8d8a8b3b27af1",
+    "scripts/verify_azure_foundation.py": "d0bbaeab5bbde1b11ca22287a4fad767b0635c4d8469d2f88737f1011b9afa83"
+  },
+  "application_selected_source_unchanged": true,
+  "existing_os_gate_unchanged": true,
+  "execution": {
+    "container_image_id": "sha256:86522c0698c84a0ee561ecbd85e70536974eff8e27a9950e278b488cd559c844",
+    "network": "none",
+    "icu_package": "libicu76:amd64\t76.1-4",
+    "initial_minimal_image_failure": "Pinned compiler could not start because ICU was absent; compiler-only helper supplied libicu76. Application image was unchanged.",
+    "tooling_os_dependencies_locked": false
+  }
+}
