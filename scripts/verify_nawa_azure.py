@@ -55,6 +55,16 @@ def numeric(value):
     return float(match[1])
 
 
+def identity_uses(identity, parameter):
+    if identity.get("type") != "UserAssigned":
+        return False
+    value = identity["userAssignedIdentities"]
+    if isinstance(value, dict):
+        return value == {"[parameters('" + parameter + "')]": {}}
+    expected = "[createObject(parameters('" + parameter + "'),createObject())]"
+    return isinstance(value, str) and re.sub(r"\s+", "", value) == expected
+
+
 def inspect_template(template, contract):
     checks = {}
     def check(name, value):
@@ -139,8 +149,8 @@ def inspect_template(template, contract):
     check("manual_bounded_migration_no_retries", jconfig["triggerType"] == "Manual"
           and jconfig["replicaTimeout"] == 600 and jconfig["replicaRetryLimit"] == 0
           and jconfig["manualTriggerConfig"] == {"parallelism": 1, "replicaCompletionCount": 1})
-    check("separate_migration_identity", set(app["identity"]["userAssignedIdentities"]) == {"[parameters('runtimeIdentityId')]"}
-          and set(job["identity"]["userAssignedIdentities"]) == {"[parameters('migrationIdentityId')]"})
+    check("separate_migration_identity", identity_uses(app["identity"], "runtimeIdentityId")
+          and identity_uses(job["identity"], "migrationIdentityId"))
     jcontainers = job["properties"]["template"]["containers"]
     check("migration_database_only_and_no_evidence", len(jcontainers) == 1
           and jcontainers[0]["command"] == contract["migration"]["command"]
@@ -222,7 +232,7 @@ def main():
         checks = inspect_template(template, contract)
     except ValueError as error:
         print(json.dumps({"classification": "static_template_diagnostic", "message": str(error),
-              "resource_types_and_scopes": [{"type": r["type"], "scope": r.get("scope")} for r in leaves(template)]}))
+              "resource_types_and_scopes": [{"type": r["type"], "scope": r.get("scope"), "identity": r.get("identity")} for r in leaves(template)]}))
         raise
     checks["repeat_compile_equal"] = True
     parameter_results = {}
