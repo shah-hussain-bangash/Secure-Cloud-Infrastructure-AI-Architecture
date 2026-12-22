@@ -60,7 +60,11 @@ def identity_uses(identity, parameter):
         return False
     value = identity["userAssignedIdentities"]
     if isinstance(value, dict):
-        return value == {"[parameters('" + parameter + "')]": {}}
+        expected_keys = {
+            "[parameters('" + parameter + "')]",
+            "[format('{0}',parameters('" + parameter + "'))]",
+        }
+        return len(value) == 1 and next(iter(value.values())) == {} and re.sub(r"\s+", "", next(iter(value))) in expected_keys
     expected = "[createObject(parameters('" + parameter + "'),createObject())]"
     return isinstance(value, str) and re.sub(r"\s+", "", value) == expected
 
