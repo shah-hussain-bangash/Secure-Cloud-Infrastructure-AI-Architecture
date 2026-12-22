@@ -1,5 +1,7 @@
 # Deployment readiness and next acceptance
 
+Release checkpoint: [profile-specific hosted OS gates](runtime-profile-os-gates.md) passed 18 assurance tests per profile and completed both fresh scans at revision `3968044`. Each scan recorded 53 HIGH / 19 UNKNOWN blocking matches; OS gates remain red. Current vendor/fix review and accountable release review are pending.
+
 Recovery checkpoint: [fresh-container PostgreSQL image restore](postgres-image-recovery.md) passes 37 hosted image checks with nine-table/audit/receipt parity and new writes. This is a quiesced synthetic logical restore; off-host durable backup and cloud recovery remain pending.
 
 Metadata checkpoint: [read-only Azure preflight](azure-metadata-preflight.md) passes 16 hosted offline tests. Live targets/ownership and actual Azure transport remain unverified; the tool never grants deployment approval.
@@ -22,7 +24,7 @@ This is a focused source inspection, not a new operational acceptance.
 
 | Area | Observed repository state | Evidence limit |
 |---|---|---|
-| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15; #3 targets main | No merge authorized; preserve prerequisite order |
+| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15 -> #16; #3 targets main | No merge authorized; preserve prerequisite order |
 | Working tree | Remote Git objects inspected | Local host unavailable; uncommitted files cannot be inspected or assumed clean |
 | Instructions | No AGENTS.md entry in the inspected recursive Git tree | Untracked local instructions cannot be inspected |
 | Runtime | FastAPI, SQLite default, opt-in PostgreSQL adapter; optional pinned-key bearer access | Local/synthetic reference, not enterprise identity lifecycle |
@@ -33,8 +35,8 @@ This is a focused source inspection, not a new operational acceptance.
 | AI | Deterministic/mock contracts in this reference | No live model, token/cost measurements or model-quality acceptance |
 | Identity/networking | Offline bearer and workspace boundaries; Azure identity/registry role definitions | Federation, revocation, secret rotation, runtime connectivity, DNS/TLS and actual role enforcement remain unverified |
 | Observability | Readiness and bounded app-instance metrics implemented | Counters reset on restart; no durable cloud telemetry or exercised alerts |
-| Release | Historical image scan blocks on 51 HIGH and 20 UNKNOWN matches | Historical scan, not a fresh assessment or an exception approval |
-| Hosted CI | New demo run 50986649536 executed and passed the application, offline adapter and isolated PostgreSQL checks | Previous no-step failures remain historical; other workflows and issue #2 acceptance are not automatically cleared |
+| Release | PR #16 freshly scans both runtime profiles: 53 HIGH / 19 UNKNOWN matches each; provenance/rule checks pass but OS gates fail | Current scanner snapshot, no exception; vendor tracker and required-check enforcement remain unverified; actual NAWA images are outside scope |
+| Hosted CI | All five PR #15 workflows passed; PR #16 executes the new profile OS matrix and its demo workflow passed | OS matrix is red due to completed blocked scans; issue #2 remains open, and current account/billing settings are not inferred |
 | Independent review | Issue #1 remains open | No reviewer appointment or sign-off inferred |
 
 Older architecture/acceptance documents explicitly bind earlier revisions. They
@@ -155,7 +157,8 @@ defaults into a public Azure deployment.
 |---|---|---|
 | P0 Bound database work | Execute six offline checks, full suite and extended isolated lab; confirm SQLSTATE, rollback, isolation and post-failure writes; publish revision-bound sanitized results | Complete for the pinned hosted synthetic run; independent review pending |
 | P0 Restore reproducible execution | Working local Python/Docker runner or actually executing hosted jobs; record tool versions, source revision and observed results | Demo workflow now executes successfully; local device remains offline and other workflows need replay |
-| P0 Resolve release gate | Rebuild from reviewed inputs, rescan fresh image, handle all blocking findings through reviewed remediation or explicit accountable acceptance; preserve original findings | Historical OS blockers remain; no exception granted |
+| P0 Resolve release gate | Rebuild from reviewed inputs, rescan fresh image, handle all blocking findings through reviewed remediation or explicit accountable acceptance; preserve original findings | PR #16 completed fresh scans of both profiles with 72 blocking package/advisory matches each (53 HIGH, 19 UNKNOWN). No fixed-version strings were reported; current vendor/remediation review remains pending. No exception granted |
+| P0 Review current OS remediation | Join fresh image/package/source versions to current vendor records; assess supported base/package changes; rerun functional/recovery and OS gates after justified remediation | Fresh scan results retained; Debian tracker not refreshed in PR #16; do not infer that zero scanner fixed-version strings proves no remedy |
 | P1 PostgreSQL image profile | Separate exact/hash-locked driver profile; binary-only offline installation; exact package/context checks; authenticated disposable DB connectivity, restart, dump/restore and failure recovery | Image/inventory/authentication/restart/outage verified in PR #11; PR #15 verifies owned-source removal and fresh-container logical restore with all nine tables, audit/receipt parity and new writes. Native-engine evidence remains separate; durable off-host backup, PITR and cloud recovery are pending |
 | P1 Fresh-container image recovery | Private logical backup, owned-source removal, empty target, exact image, nine-table parity, authorization, receipt/audit replay, new write and cleanup; measured intervals bound to revision | PR #15 passed 37 hosted image checks; 2.788s from before source DB removal to verified recovery for one quiesced generated case; no RTO/RPO or off-host recovery claim |
 | P1 Select reference workload | Inspect NAWA's actual deployable API/image/auth/model contracts in its existing repository; choose bounded synthetic journey and pin workload revision/image | PR #12 pins consolidated NAWA #50 at ed97ec9 and verifies portable adapters with controlled fixtures; actual NAWA image compatibility remains pending |

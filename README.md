@@ -1,10 +1,12 @@
 # Secure Cloud Infrastructure & AI Architecture
 
+> Current OS gate (22 December 2026): [fresh scans for both runtime profiles](docs/operations/runtime-profile-os-gates.md) completed with **53 HIGH and 19 UNKNOWN matches per profile**. Both gates remain blocked. Actual NAWA images are outside these scans.
+
 > Runtime evidence: [verified PostgreSQL image](docs/operations/postgres-container-profile.md) · [fresh-container restore evidence](docs/operations/postgres-image-recovery.md) · [NAWA hosting contract and tested adapters](workloads/nawa/README.md) · [compiled Azure definitions](infra/azure/workloads/nawa/README.md) · [read-only Azure preflight](docs/operations/azure-metadata-preflight.md) · [Acceptance backlog](docs/operations/deployment-readiness.md). NAWA adapter checks use controlled fixtures; actual NAWA image and cloud deployment acceptance remain pending.
 
-> Vendor review: [Debian triage](docs/100-Debian-Vendor-Status-Triage.md) groups the 71 OS blockers into 35 source/advisory records across nine source packages. All remain vendor-open in the recorded snapshot; the release gate is unchanged.
+> Historical vendor review (21 December): [Debian triage](docs/100-Debian-Vendor-Status-Triage.md) groups the 71 OS blockers into 35 source/advisory records across nine source packages. All remain vendor-open in the recorded snapshot; the release gate is unchanged.
 
-> OS image review: [base refresh and unsigned provenance checks](docs/99-Local-Image-Scan-and-Unsigned-Provenance.md) removed 92 reported package/advisory matches. The OS gate remains blocked by 51 high and 20 unknown matches; see [measured evidence](evidence/image-assurance/verification.md).
+> Historical OS image review (21 December): [base refresh and unsigned provenance checks](docs/99-Local-Image-Scan-and-Unsigned-Provenance.md) removed 92 reported package/advisory matches. That snapshot recorded 51 high and 20 unknown matches; see [measured evidence](evidence/image-assurance/verification.md).
 
 > Hashed runtime dependencies: [Linux/Python 3.12 lock, offline verification and advisory snapshot](docs/98-Hashed-Runtime-Dependencies-and-Advisory-Review.md).
 
