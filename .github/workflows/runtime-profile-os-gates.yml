@@ -38,6 +38,9 @@ jobs:
           uname -m
           docker version
           docker buildx version
+          docker pull moby/buildkit:v0.35.2
+          docker image inspect --format '{{json .RepoDigests}}' moby/buildkit:v0.35.2
+          docker buildx create --name "assurance-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$PROFILE" --driver docker-container --driver-opt image=moby/buildkit:v0.35.2 --use --bootstrap
           docker buildx inspect --bootstrap
       - name: Verify profile contexts and rejection rules
         run: |
@@ -68,3 +71,10 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14
+      - name: Remove this job's temporary builder
+        if: always()
+        run: |
+          builder_name="assurance-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$PROFILE"
+          if docker buildx inspect "$builder_name" >/dev/null 2>&1; then
+            docker buildx rm "$builder_name"
+          fi
