@@ -47,7 +47,7 @@ jobs:
       - name: Build selected profile OCI archive
         run: |
           mkdir -p "$ASSURANCE_WORK"
-          docker buildx build --platform linux/amd64 --file "$DOCKERFILE" --provenance=mode=min,version=v1 --output "type=oci,dest=$ASSURANCE_WORK/runtime.oci.tar" --tag "securecloud-$PROFILE:${{ github.sha }}" .
+          docker buildx build --platform linux/amd64 --file "$DOCKERFILE" --provenance=mode=min,version=v1 --output "type=oci,oci-artifact=true,dest=$ASSURANCE_WORK/runtime.oci.tar" --tag "securecloud-$PROFILE:${{ github.sha }}" .
       - name: Bind selected profile, revision, base and OCI contents
         run: |
           python -m scripts.verify_image_provenance --profile "$PROFILE" --archive "$ASSURANCE_WORK/runtime.oci.tar" --expected-revision "${{ github.sha }}" --materialize-directory "$ASSURANCE_WORK/layout" --output-directory "$ASSURANCE_OUTPUT"
