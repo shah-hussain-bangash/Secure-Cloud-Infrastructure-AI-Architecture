@@ -91,7 +91,18 @@ readiness and the original receipt again. Only created container IDs are removed
 including their owned anonymous volumes if any. No unrelated Docker object is pruned.
 The report fails acceptance on incomplete execution or cleanup failure.
 
-## Recorded acceptance
+## Fresh-container logical recovery
+
+The extended verifier now includes a generated draft/review/audit workload, a private
+logical backup, removal of the owned source containers and restore into a fresh
+database container. It compares all nine tables, checks original retry/audit parity,
+then creates and retries a new case using the exact same application image ID.
+See the [recovery exercise and acceptance criteria](postgres-image-recovery.md).
+This extends image-level functional evidence; off-host durable backup, persistent
+storage, PITR and cloud recovery remain pending. Earlier results below retain their
+original scope and revisions.
+
+## Earlier image acceptance
 
 [Tested revision 34a262e](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/commit/34a262ed4749a947acda2306d237410db9ec21fe)
 passed [hosted run 50988981784](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/50988981784):
@@ -119,10 +130,11 @@ No merge, cloud deployment, OS gate clearance or independent acceptance occurred
 
 ## Operational limits and next gate
 
-This is a bounded synthetic test, not durable database disaster recovery. The
-application restart does not restart the database; pause/unpause is not a network
-partition or a failed image rollout. Existing PostgreSQL dump/restore acceptance
-is separate evidence and must not be relabeled as an image-level backup test.
+This is a bounded synthetic test. Application restart and pause/unpause remain
+separate scenarios from the new logical backup/owned-source removal/fresh-container
+restore. None exercises a network partition, failed image rollout, host loss or
+managed database recovery. The earlier native-engine dump/restore proof remains
+separate and is not relabeled as image-level acceptance.
 
 The runtime login still performs schema initialization; separating migration and
 ordinary runtime privileges remains future deployment work. Database hosting,
@@ -143,7 +155,9 @@ audit tooling. The PostgreSQL image is rebuilt from the pinned base but has no
 fresh OS scan, signed provenance or release acceptance in this milestone.
 Historical 51 HIGH and 20 UNKNOWN OS matches remain unresolved.
 
-Next: select the bounded NAWA portal revision and its API/worker/evidence-storage
-contract, then complete and locally validate Azure workload configuration. Cloud
-inventory, reviewed provider plan, cost/ownership and deployment authorization
-remain separate gates. No cloud resources or paid services are created here.
+Current NAWA [hosting contract](../../workloads/nawa/README.md),
+[compiled workload configuration](../../infra/azure/workloads/nawa/README.md) and
+[read-only metadata preflight](azure-metadata-preflight.md) are now available.
+Actual NAWA image integration, cloud inventory, provider validation, reviewed plan,
+cost/ownership and deployment authorization remain separate gates. No cloud
+resources or paid services are created here.
