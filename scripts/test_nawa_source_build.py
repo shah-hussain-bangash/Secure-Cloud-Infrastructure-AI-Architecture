@@ -1,6 +1,6 @@
 """Source selection and runtime identity checks; no private source or business logic."""
 import unittest
-from scripts.verify_nawa_source_build import selection, check_images, choose_subnet
+from scripts.verify_nawa_source_build import selection, check_images, choose_subnet, overlay_lineage
 
 
 class SourceBuildTests(unittest.TestCase):
@@ -28,6 +28,16 @@ class SourceBuildTests(unittest.TestCase):
     def test_no_available_private_subnet_fails_closed(self):
         with self.assertRaises(RuntimeError):
             choose_subnet(["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"])
+
+    def test_overlay_contains_exact_upstream_layers_and_new_layer(self):
+        self.assertTrue(overlay_lineage(["base", "app"], ["base", "app", "adapter"]))
+
+    def test_unrelated_truncated_or_unchanged_overlay_is_rejected(self):
+        for layers in (["other", "app", "adapter"], ["base"], ["base", "app"]):
+            with self.assertRaises(RuntimeError):
+                overlay_lineage(["base", "app"], layers)
+        with self.assertRaises(RuntimeError):
+            overlay_lineage([], ["adapter"])
 
     def images(self):
         expected = {"api": "one", "worker": "one", "web": "two", "db": "three"}

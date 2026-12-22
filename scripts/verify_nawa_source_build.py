@@ -53,9 +53,16 @@ def choose_subnet(prefixes):
     raise RuntimeError("no_nonoverlapping_owned_lab_subnet")
 
 
+def overlay_lineage(base_layers, overlay_layers):
+    need(bool(base_layers) and overlay_layers[:len(base_layers)] == base_layers
+         and len(overlay_layers) > len(base_layers), "overlay_base_layers_mismatch")
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--hosting-overlays", action="store_true", help="Integrate platform overlays in a local shared network namespace")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     need(not args.output.exists(), "use_new_output_path")
@@ -110,6 +117,11 @@ def main():
         return command([*compose_args, *arguments], timeout=timeout)
     def docker(*arguments, input_text=None, timeout=300):
         return command(["docker", *arguments], input_text=input_text, timeout=timeout)
+    def image(reference):
+        item = json.loads(docker("image", "inspect", reference))[0]
+        return {"image_id": item["Id"], "configured_user": item["Config"]["User"],
+                "os": item["Os"], "architecture": item["Architecture"]}
+    client_name = project + "-client"
     def phase(label):
         print(json.dumps({"phase": label}), flush=True)
     checks = {}
@@ -117,7 +129,10 @@ def main():
               "recorded_utc": datetime.now(timezone.utc).isoformat(), "source_revision": revision,
               "infrastructure_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "source_file_blobs": blobs, "checks": checks, "deployment_authorized": False,
-              "registry_promotion_verified": False, "source_business_logic_copied_to_infrastructure": False}
+              "registry_promotion_verified": False, "source_business_logic_copied_to_infrastructure": False,
+              "hosting_overlays_exercised": args.hosting_overlays}
+    if args.hosting_overlays:
+        report["classification"] = "actual_private_nawa_local_hosting_overlays"
     resources_started = False
     complete = False
     try:
@@ -153,6 +168,38 @@ def main():
                             "os": item["Os"], "architecture": item["Architecture"]}
             need(item["Os"] == "linux" and item["Architecture"] == "amd64", "unexpected_image_platform")
         images["worker"] = dict(images["api"])
+        if args.hosting_overlays:
+            phase("building_actual_application_overlays")
+            report["upstream_images"] = {role: dict(images[role]) for role in ("api", "web")}
+            inputs = ["workloads/nawa/" + value for value in (
+                "Dockerfile.web", "Dockerfile.web.dockerignore", "Dockerfile.worker",
+                "Dockerfile.worker.dockerignore", "nginx.conf", "nginx-main.conf",
+                "proxy-headers.conf", "worker_supervisor.py")]
+            report["overlay_inputs_sha256"] = {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in inputs}
+            for role, source_role, argument in (("web", "web", "NAWA_WEB_IMAGE"), ("worker", "api", "NAWA_API_IMAGE")):
+                # Unique owned local tags are build selectors, never registry release references.
+                before = json.loads(docker("image", "inspect", tags[source_role]))[0]
+                need(before["Id"] == report["upstream_images"][source_role]["image_id"], "overlay_base_changed_before_build")
+                target = project + "-" + role + "-overlay:review"
+                docker("build", "--pull=false", "--build-arg", argument + "=" + tags[source_role],
+                       "-f", ROOT / ("workloads/nawa/Dockerfile." + role), "-t", target, ROOT, timeout=600)
+                after = json.loads(docker("image", "inspect", tags[source_role]))[0]
+                built = json.loads(docker("image", "inspect", target))[0]
+                need(after["Id"] == before["Id"], "overlay_base_changed_during_build")
+                overlay_lineage(before["RootFS"]["Layers"], built["RootFS"]["Layers"])
+                images[role] = image(target)
+            checks["actual_overlay_base_layer_binding"] = True
+            # The API anchors the replica network; only the web port is published.
+            topology = private / "shared-network.yaml"
+            topology.write_text(
+                "services:\n  api:\n    ports:\n      - \"127.0.0.1:" + str(port) + ":8080\"\n"
+                "  web:\n    ports: !reset []\n    network_mode: service:api\n"
+                "  worker:\n    ports: !reset []\n    network_mode: service:api\n"
+                "    command: [\"python\", \"/opt/nawa-worker-supervisor.py\"]\n"
+                "    healthcheck:\n      test: [\"CMD\", \"python\", \"-c\", "
+                "'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:8001/health/ready\", timeout=2)']\n"
+                "      interval: 2s\n      timeout: 3s\n      retries: 60\n      start_period: 10s\n", encoding="utf-8")
+            compose_args.extend(["-f", topology])
         docker("pull", "postgres:17-alpine")
         db_image = json.loads(docker("image", "inspect", "postgres:17-alpine"))[0]
         images["db"] = {"image_id": db_image["Id"], "repo_digests": db_image.get("RepoDigests", [])}
@@ -178,7 +225,13 @@ def main():
             if role != "db":
                 bound[role]["uid"] = int(docker("exec", identifier, "id", "-u"))
         checks["owned_images_and_runtime_uids"] = check_images({r: images[r]["image_id"] for r in services}, bound)
-        binding = compose("port", "web", "8080")
+        if args.hosting_overlays:
+            for role in ("web", "worker"):
+                item = json.loads(docker("container", "inspect", ids[role]))[0]
+                need(item["HostConfig"]["NetworkMode"] == "container:" + ids["api"], "replica_network_not_shared")
+                need(not item["HostConfig"].get("PortBindings"), "sidecar_port_published")
+            checks["shared_replica_network_namespace"] = True
+        binding = compose("port", "api" if args.hosting_overlays else "web", "8080")
         need(binding == "127.0.0.1:" + str(port), "web_must_be_loopback_only")
         checks["loopback_only_published_web"] = True
         api_env = dict(value.split("=", 1) for value in json.loads(docker("container", "inspect", ids["api"]))[0]["Config"]["Env"] if "=" in value)
@@ -189,7 +242,9 @@ def main():
         rehearsal = (source / "portal/scripts/rehearse_quotation.py").read_text(encoding="utf-8")
         def exercise(step, receipt=None):
             bundle = {"source": rehearsal, "phase": step, "origin": origin, "receipt": receipt}
-            output = docker("run", "--rm", "--pull", "never", "--network", "container:" + ids["web"],
+            output = docker("run", "--rm", "--name", client_name,
+                "--label", "securecloud.local-project=" + project, "--pull", "never",
+                "--network", "container:" + ids["api" if args.hosting_overlays else "web"],
                 "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m,mode=1777",
                 "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--memory", "512m",
                 "--cpus", "0.5", "--pids-limit", "64", "--entrypoint", "python", "-i",
@@ -202,9 +257,88 @@ def main():
         (private / "synthetic-receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
         checks["authenticated_bilingual_quotation_workflow"] = True
         report["observed_milliseconds"] = result["milliseconds"]
+        if args.hosting_overlays:
+            def probe(path):
+                code = ("import json,urllib.request,urllib.error\n"
+                        "try:\n r=urllib.request.urlopen('http://127.0.0.1:8001/" + path + "',timeout=2); print(r.status)\n"
+                        "except urllib.error.HTTPError as e: print(e.code)\n"
+                        "except (OSError,urllib.error.URLError): print(0)\n")
+                return int(docker("exec", ids["api"], "python", "-c", code))
+            def wait_ready(seconds=45):
+                deadline = monotonic() + seconds
+                while monotonic() < deadline:
+                    if probe("health/ready") == 200:
+                        return
+                    sleep(.5)
+                raise RuntimeError("actual_worker_probe_recovery_timeout")
+            def signal_child(action):
+                # Discover only a direct child of this owned supervisor; never signal host processes.
+                code = ("import os,pathlib,signal\n"
+                        "found=[]\n"
+                        "for entry in pathlib.Path('/proc').iterdir():\n"
+                        " if entry.name.isdigit():\n"
+                        "  try:\n"
+                        "   status=(entry/'status').read_text(); cmd=(entry/'cmdline').read_bytes().split(b'\\x00')\n"
+                        "   if 'PPid:\\t1\\n' in status and b'uae_ai.worker' in cmd: found.append(int(entry.name))\n"
+                        "  except (OSError,ProcessLookupError): pass\n"
+                        "assert len(found)==1, 'owned_worker_child_not_unique'\n"
+                        "heartbeat=pathlib.Path(os.environ['WORKER_HEARTBEAT_FILE'])\n"
+                        "action=" + repr(action) + "\n"
+                        "if action=='pause':\n"
+                        " os.kill(found[0],signal.SIGSTOP); os.utime(heartbeat,(1,1))\n"
+                        "elif action=='resume': os.kill(found[0],signal.SIGCONT)\n"
+                        "else:\n heartbeat.touch(); os.kill(found[0],signal.SIGKILL)\n")
+                docker("exec", ids["worker"], "python", "-c", code)
+            wait_ready()
+            checks["actual_worker_http_probes_ready"] = probe("health/live") == 200
+            phase("controlled_actual_worker_pause")
+            signal_child("pause")
+            need(probe("health/ready") == 503, "paused_stale_worker_still_ready")
+            checks["paused_worker_stale_heartbeat_not_ready"] = True
+            resumed = monotonic()
+            signal_child("resume")
+            wait_ready()
+            report["worker_resume_to_ready_seconds"] = round(monotonic() - resumed, 3)
+            checks["actual_heartbeat_recovers_after_resume"] = True
+            phase("controlled_actual_worker_child_exit")
+            failed = monotonic()
+            signal_child("kill")
+            deadline = monotonic() + 30
+            while monotonic() < deadline:
+                state = json.loads(docker("container", "inspect", ids["worker"]))[0]["State"]
+                if not state["Running"]:
+                    break
+                sleep(.2)
+            need(not state["Running"] and state["ExitCode"] == 1, "supervisor_masked_actual_child_exit")
+            need(probe("health/ready") == 0, "dead_worker_probe_still_serving")
+            checks["actual_child_exit_fails_supervisor_despite_fresh_heartbeat"] = True
+            # Reads must remain consistent while the worker is down.
+            need(exercise("verify", receipt).get("persisted_report_and_originals_verified") is True,
+                 "report_unavailable_during_worker_outage")
+            checks["report_and_originals_readable_during_worker_outage"] = True
+            compose("up", "-d", "--no-deps", "--no-build", "--pull", "never", "--wait",
+                    "--wait-timeout", "120", "worker", timeout=180)
+            wait_ready()
+            new_work = exercise("exercise")
+            need(new_work.get("workflow_verified") is True, "worker_failed_to_process_after_recovery")
+            checks["new_authenticated_bilingual_workflow_after_worker_failure"] = True
+            report["worker_failure_to_new_verified_workflow_seconds"] = round(monotonic() - failed, 3)
+            phase("graceful_actual_worker_stop")
+            stopped = monotonic()
+            compose("stop", "--timeout", "30", "worker", timeout=60)
+            state = json.loads(docker("container", "inspect", ids["worker"]))[0]["State"]
+            need(not state["Running"] and state["ExitCode"] == 0, "actual_worker_graceful_stop_failed")
+            checks["actual_worker_sigterm_supervisor_exit_zero"] = True
+            report["worker_graceful_stop_seconds"] = round(monotonic() - stopped, 3)
         phase("controlled_api_worker_restart")
         restart_started = monotonic()
-        compose("restart", "--timeout", "20", "api", "worker")
+        if args.hosting_overlays:
+            # Rejoin the anchor namespace when recycling the shared local replica.
+            compose("stop", "--timeout", "30", "web", "worker", timeout=90)
+            compose("restart", "--timeout", "20", "api")
+            report["restart_scope"] = "api_anchor_restart_then_web_worker_namespace_rejoin"
+        else:
+            compose("restart", "--timeout", "20", "api", "worker")
         compose("up", "-d", "--no-build", "--pull", "never", "--wait", "--wait-timeout", "120", timeout=180)
         verified = exercise("verify", receipt)
         need(verified.get("persisted_report_and_originals_verified") is True, "post_restart_data_verification_failed")
@@ -222,11 +356,15 @@ def main():
         cleaned = True
         if resources_started:
             try:
+                clients = docker("ps", "-aq", "--filter", "label=securecloud.local-project=" + project).split()
+                for identifier in clients:
+                    docker("rm", "-f", identifier)
                 compose("down", "--volumes", "--remove-orphans", timeout=180)
                 remaining = docker("ps", "-aq", "--filter", "label=com.docker.compose.project=" + project)
                 volumes = docker("volume", "ls", "-q", "--filter", "label=com.docker.compose.project=" + project)
                 networks = docker("network", "ls", "-q", "--filter", "label=com.docker.compose.project=" + project)
-                cleaned = not remaining and not volumes and not networks
+                clients = docker("ps", "-aq", "--filter", "label=securecloud.local-project=" + project)
+                cleaned = not remaining and not volumes and not networks and not clients
             except Exception:
                 cleaned = False
         env_file.unlink(missing_ok=True)
@@ -242,6 +380,9 @@ def main():
             "Private source/build/rehearsal diagnostics remain under ignored private scratch and are not published; generated credentials are redacted from those logs.",
             "New local application images/build cache remain for private review; no registry push or global prune occurs.",
             "No fresh OS vulnerability scan of these NAWA images or model-quality acceptance is claimed."]
+        if args.hosting_overlays:
+            report["limitations"][1] = "Actual web/worker overlays run in a local shared network namespace; Azure and promoted registry images are not exercised."
+            report["limitations"].append("Worker pause/child exit occur while idle after workflow completion; no interrupted-job lease recovery or network/TLS/OIDC acceptance is claimed.")
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x", encoding="utf-8") as file:
             json.dump(report, file, indent=2)
