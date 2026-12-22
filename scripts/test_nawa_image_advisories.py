@@ -160,7 +160,7 @@ class NawaAdvisoryTests(unittest.TestCase):
             {"VulnerabilityID": "GENERATED-HIGH", "PkgName": "fixture", "InstalledVersion": "1", "Severity": "HIGH"},
             {"VulnerabilityID": "GENERATED-LOW", "PkgName": "fixture", "InstalledVersion": "1", "Severity": "LOW"}]
         image = self.assess(value)
-        return {"scan_execution_passed": True, "images": {role: deepcopy(image) for role in ("api", "web", "worker", "db")}}
+        return {"scan_execution_passed": True, "local_advisory_policy_passed": False, "images": {role: deepcopy(image) for role in ("api", "web", "worker", "db")}}
 
     def test_publication_preserves_all_blocking_role_matches_and_counts(self):
         original = self.publication()
@@ -172,14 +172,16 @@ class NawaAdvisoryTests(unittest.TestCase):
         self.assertNotIn("findings", result["images"]["api"])
 
     def test_incomplete_review_or_changed_publication_counts_are_rejected(self):
-        for field in ("incomplete", "counts", "blockers"):
+        for field in ("incomplete", "counts", "blockers", "policy"):
             value = self.publication()
             if field == "incomplete":
                 value["scan_execution_passed"] = False
             elif field == "counts":
                 value["images"]["api"]["severity_counts"]["LOW"] = 0
-            else:
+            elif field == "blockers":
                 value["images"]["api"]["blocking_matches"] = 0
+            else:
+                value["local_advisory_policy_passed"] = True
             with self.assertRaises(AssuranceError):
                 public_record(value)
 

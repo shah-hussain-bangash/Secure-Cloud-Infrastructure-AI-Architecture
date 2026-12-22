@@ -204,10 +204,14 @@ def public_record(record):
                 and len(rows) == item["advisory_matches"], "Publication inventory/count mismatch")
         require(sum(counts[severity] for severity in ("HIGH", "CRITICAL", "UNKNOWN")) == item["blocking_matches"],
                 "Publication blocker mismatch")
+        require(item["local_advisory_policy_passed"] == (item["blocking_matches"] == 0 and item["os"].get("EOSL") is not True),
+                "Publication image policy mismatch")
         for row in rows:
             if row["severity"] in ("HIGH", "CRITICAL", "UNKNOWN"):
                 key = json.dumps(row, sort_keys=True)
                 grouped.setdefault(key, {**row, "roles": []})["roles"].append(role)
+    require(value["local_advisory_policy_passed"] == all(item["local_advisory_policy_passed"] for item in value["images"].values()),
+            "Publication aggregate policy mismatch")
     value["blocking_findings"] = list(grouped.values())
     value["publication"] = {"blocking_matches_per_role_complete": True, "deduplicated_across_roles": True,
         "lower_severity_detail": "All MEDIUM/LOW counts retained; full raw detail stays private, bound by each raw_scan_sha256."}
@@ -225,8 +229,14 @@ def main():
     if args.publish_existing:
         value = public_record(json.loads(args.publish_existing.read_text(encoding="utf-8")))
         args.output.parent.mkdir(parents=True, exist_ok=True)
+        rows = value.pop("blocking_findings")
+        blockers = args.output.with_name(args.output.stem + "-blockers.jsonl")
+        require(not blockers.exists(), "Use a new blocking-findings path")
+        content = "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows)
+        blockers.write_text(content, encoding="utf-8", newline="\n")
+        value["blocking_findings_file"] = {"name": blockers.name, "rows": len(rows), "sha256": hashlib.sha256(content.encode()).hexdigest()}
         args.output.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
-        print(json.dumps({"unique_blocking_rows": len(value["blocking_findings"]), "local_advisory_policy_passed": value["local_advisory_policy_passed"]}))
+        print(json.dumps({"unique_blocking_rows": len(rows), "local_advisory_policy_passed": value["local_advisory_policy_passed"]}))
         return
     receipt = json.loads(args.receipt.read_text(encoding="utf-8"))
     require(receipt.get("passed") is True and receipt.get("hosting_overlays_exercised") is True,
