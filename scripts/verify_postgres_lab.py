@@ -22,6 +22,61 @@ TABLES=("demo_workspace_binding","demo_case","demo_history","demo_draft","demo_d
         "demo_case_actor","demo_draft_actor","demo_review_actor","demo_case_request")
 
 
+def verify_transaction_timeouts(database, url, require):
+    """Exercise only the fresh cluster created by run_lab, never an operator DSN."""
+    import psycopg
+    from time import perf_counter
+    observations = {}
+    with psycopg.connect(url) as connection:
+        connection.execute("CREATE TABLE securecloud_timeout_probe(id INTEGER PRIMARY KEY, value INTEGER NOT NULL)")
+        connection.execute("INSERT INTO securecloud_timeout_probe VALUES (1,0)")
+    try:
+        with database.connect() as connection:
+            connection.execute("BEGIN")
+            require("timeout_setup_preserves_repeatable_read",
+                    connection.execute("SHOW transaction_isolation").fetchone()[0] == "repeatable read")
+            require("application_statement_and_lock_limits",
+                    connection.execute("SHOW statement_timeout").fetchone()[0] == "5s"
+                    and connection.execute("SHOW lock_timeout").fetchone()[0] == "2s")
+        started = perf_counter()
+        try:
+            with database.connect() as connection:
+                connection.execute("INSERT INTO securecloud_timeout_probe VALUES (2,1)")
+                connection.execute("SELECT pg_sleep(10)")
+        except RuntimeError as error:
+            require("server_statement_timeout", getattr(error.__context__, "sqlstate", None) == "57014")
+            require("timeout_diagnostic_sanitized", str(error) ==
+                    "PostgreSQL operation failed; inspect private database diagnostics")
+        else:
+            require("server_statement_timeout", False)
+        observations["statement_cancel_seconds"] = round(perf_counter() - started, 3)
+        with psycopg.connect(url) as connection:
+            require("timed_out_transaction_rolled_back",
+                    connection.execute("SELECT COUNT(*) FROM securecloud_timeout_probe WHERE id=2").fetchone()[0] == 0)
+        with psycopg.connect(url) as holder:
+            holder.execute("UPDATE securecloud_timeout_probe SET value=1 WHERE id=1")
+            started = perf_counter()
+            try:
+                with database.connect() as waiter:
+                    waiter.execute("UPDATE securecloud_timeout_probe SET value=99 WHERE id=1")
+            except RuntimeError as error:
+                require("server_lock_timeout", getattr(error.__context__, "sqlstate", None) == "55P03")
+            else:
+                require("server_lock_timeout", False)
+            observations["lock_cancel_seconds"] = round(perf_counter() - started, 3)
+        with database.connect() as connection:
+            require("lock_waiter_did_not_write",
+                    connection.execute("SELECT value FROM securecloud_timeout_probe WHERE id=1").fetchone()[0] == 1)
+            connection.execute("UPDATE securecloud_timeout_probe SET value=2 WHERE id=1")
+        with database.connect() as connection:
+            require("new_transaction_recovers_after_timeouts",
+                    connection.execute("SELECT value FROM securecloud_timeout_probe WHERE id=1").fetchone()[0] == 2)
+        return observations
+    finally:
+        with psycopg.connect(url) as connection:
+            connection.execute("DROP TABLE securecloud_timeout_probe")
+
+
 def run_lab(bin_dir,output):
     import psycopg
     from psycopg import sql
@@ -113,6 +168,10 @@ def run_lab(bin_dir,output):
             source.row_factory=sqlite3.Row
             sqlite_rows={table:[dict(row) for row in source.execute("SELECT * FROM "+table)] for table in TABLES}
         pg_app=app_for("securecloud_main")
+        from securecloud.persistence import Database
+        timeout_observations=verify_transaction_timeouts(
+            Database(directory/"unused.sqlite",url=dsn("securecloud_main"),allow_external=True),
+            dsn("securecloud_main"),require)
         with psycopg.connect(dsn("securecloud_main"),row_factory=dict_row) as target:
             require("fresh_target_has_no_cases",target.execute("SELECT COUNT(*) AS n FROM demo_case").fetchone()["n"]==0)
             for table in reversed(TABLES):target.execute(sql.SQL("DELETE FROM {}").format(sql.Identifier(table)))
@@ -176,6 +235,7 @@ def run_lab(bin_dir,output):
     report={"format_version":1,"classification":"isolated_postgresql_acceptance","source_id":source_id,
             "recorded_at":datetime.now(timezone.utc).isoformat(),"python":__import__("platform").python_version(),
             "driver":psycopg.__version__,"engine":engine_version,"checks":checks,"aggregate":aggregate,
+            "timeout_observations":timeout_observations,
             "passed":all(checks.values()) and cleanup,"production_ready":False,"temporary_cluster_retained":not cleanup,
             "existing_database_connections":0,"external_provider_connections":0,
             "scope":"Fresh password-protected loopback cluster and generated records only. No system service, existing PostgreSQL database or active application workspace is used. Local engine/migration/dump-restore evidence is not enterprise deployment or independent approval."}

@@ -73,6 +73,11 @@ class Database:
                 raise RuntimeError("Install requirements-postgres.txt before selecting PostgreSQL") from None
             try:
                 with psycopg.connect(self.url, row_factory=dict_row, connect_timeout=5) as connection:
+                    # Bound application SQL and lock contention separately from connect_timeout.
+                    # SET LOCAL is a utility command: later SET TRANSACTION remains valid.
+                    # These limits apply per statement / lock acquisition, not per HTTP request.
+                    connection.execute("SET LOCAL statement_timeout = '5000ms'")
+                    connection.execute("SET LOCAL lock_timeout = '2000ms'")
                     yield PostgresConnection(connection)
             except psycopg.Error:
                 raise RuntimeError("PostgreSQL operation failed; inspect private database diagnostics") from None
