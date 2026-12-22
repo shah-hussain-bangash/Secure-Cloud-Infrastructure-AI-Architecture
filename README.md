@@ -1,6 +1,6 @@
 # Secure Cloud Infrastructure & AI Architecture
 
-> Vendor checkpoint (22 December 2026): [fresh OCI-bound source-package review](docs/operations/fresh-oci-vendor-review.md) retrieved 112 vendor-open source/advisory records per profile. The 72 blocking matches span 35 records across ten source packages. A reduced public snapshot supports durable offline replay; no finding or exception was cleared.
+> Vendor checkpoint (22 December 2026): [fresh OCI-bound source-package review](docs/operations/fresh-oci-vendor-review.md) retrieved 112 vendor-open source/advisory records per profile. The 72 blocking matches span 35 records across ten source packages. A reduced public snapshot supports durable offline replay; no finding or exception was cleared. [Signed APT candidate review](docs/operations/signed-apt-candidate-review.md) found all 23 selected binary packages already at their configured candidates.
 
 > Current OS gate (22 December 2026): [fresh scans for both runtime profiles](docs/operations/runtime-profile-os-gates.md) completed with **53 HIGH and 19 UNKNOWN matches per profile**. Both gates remain blocked. Actual NAWA images are outside these scans.
 

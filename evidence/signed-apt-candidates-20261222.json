@@ -1,0 +1,811 @@
+{
+  "format_version": 1,
+  "classification": "hosted_signed_apt_candidate_review",
+  "tested_revision": "c31f6a0148cb8529192a88f39b3590b6d27b58fa",
+  "parent_revision": "e0103cda331c6e0ba68faf225d916838fa8d3f46",
+  "workflow_run": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51014334788",
+  "environment": {
+    "runner": "ephemeral GitHub hosted Ubuntu 26.04.1 x64",
+    "python": "3.12.16",
+    "docker": "29.4.2",
+    "buildx": "0.39.1",
+    "buildkit": "0.35.2",
+    "trivy": "0.77.0",
+    "candidate_container_limits": {
+      "cpus": 0.5,
+      "memory_mib": 768,
+      "pids": 64,
+      "tmpfs_mib": 512,
+      "outer_operation_timeout_seconds": 180
+    },
+    "underlying_resources": "not measured"
+  },
+  "observed": {
+    "candidate_tests_per_profile": 12,
+    "vendor_tests_per_profile": 27,
+    "assurance_tests_per_profile": 18,
+    "selected_binary_packages_per_profile": 23,
+    "same_candidate_per_profile": 23,
+    "newer_candidates_per_profile": 0,
+    "actual_dpkg_comparator_controls_per_profile": 3,
+    "live_simulation_exercised": false,
+    "simulation_skip_reason": "No newer candidates selected",
+    "packages_installed": false,
+    "installed_status_unchanged": true
+  },
+  "profiles": {
+    "sqlite": {
+      "job_id": 157498188343,
+      "candidate_observation": {
+        "classification": "disposable_signed_apt_candidate_observation",
+        "recorded_utc": "2026-12-22T08:47:41.458174+00:00",
+        "candidate_packages": [
+          {
+            "binary_package": "bsdutils",
+            "installed_version": "1:2.41.5-0+deb13u1",
+            "candidate_version": "1:2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "dpkg",
+            "installed_version": "1.22.22",
+            "candidate_version": "1.22.22",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libacl1",
+            "installed_version": "2.3.2-2+b1",
+            "candidate_version": "2.3.2-2+b1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libblkid1",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libc-bin",
+            "installed_version": "2.41-12+deb13u6",
+            "candidate_version": "2.41-12+deb13u6",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libc6",
+            "installed_version": "2.41-12+deb13u6",
+            "candidate_version": "2.41-12+deb13u6",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "liblastlog2-2",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "liblzma5",
+            "installed_version": "5.8.1-1+deb13u2",
+            "candidate_version": "5.8.1-1+deb13u2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libmount1",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libncursesw6",
+            "installed_version": "6.5+20250216-2",
+            "candidate_version": "6.5+20250216-2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libseccomp2",
+            "installed_version": "2.6.0-2",
+            "candidate_version": "2.6.0-2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libsmartcols1",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libsqlite3-0",
+            "installed_version": "3.46.1-7+deb13u2",
+            "candidate_version": "3.46.1-7+deb13u2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libsystemd0",
+            "installed_version": "257.13-1~deb13u1",
+            "candidate_version": "257.13-1~deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libtinfo6",
+            "installed_version": "6.5+20250216-2",
+            "candidate_version": "6.5+20250216-2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libudev1",
+            "installed_version": "257.13-1~deb13u1",
+            "candidate_version": "257.13-1~deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libuuid1",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "login",
+            "installed_version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+            "candidate_version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "mount",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "ncurses-base",
+            "installed_version": "6.5+20250216-2",
+            "candidate_version": "6.5+20250216-2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "ncurses-bin",
+            "installed_version": "6.5+20250216-2",
+            "candidate_version": "6.5+20250216-2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "perl-base",
+            "installed_version": "5.40.1-6+deb13u1",
+            "candidate_version": "5.40.1-6+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "util-linux",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          }
+        ],
+        "counts": {
+          "same": 23,
+          "newer": 0,
+          "older": 0,
+          "unavailable": 0
+        },
+        "selected_binary_packages": 23,
+        "release_metadata": [
+          {
+            "name": "deb.debian.org_debian_dists_trixie-updates_InRelease",
+            "sha256": "777cea3672bb28413f66a3a3a6af889b3b2a3b4664b9b9938c8479e8bd06b33a",
+            "codename": "trixie-updates",
+            "date": "Tue, 22 Dec 2026 08:14:08 UTC",
+            "valid_until": "Tue, 29 Dec 2026 08:14:08 UTC"
+          },
+          {
+            "name": "deb.debian.org_debian_dists_trixie_InRelease",
+            "sha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+            "codename": "trixie",
+            "date": "Sat, 21 Nov 2026 09:15:44 UTC",
+            "valid_until": null
+          },
+          {
+            "name": "security.debian.org_debian-security_dists_trixie-security_InRelease",
+            "sha256": "dad345c820259a5d3dc5f95e28804569f84645902d437076d100ebd583e709c1",
+            "codename": "trixie-security",
+            "date": "Tue, 22 Dec 2026 08:27:23 UTC",
+            "valid_until": "Tue, 29 Dec 2026 08:27:23 UTC"
+          }
+        ],
+        "archive_keyring_sha256": "506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017",
+        "authenticated_update_completed": true,
+        "dpkg_comparator_controls_passed": 3,
+        "simulation_performed": false,
+        "simulation_plan": [],
+        "installed_status_sha256_before": "598ccfb2472f590494fa2167a245cebc731667d951e0eaa309bd1ef32f7f1116",
+        "installed_status_sha256_after": "598ccfb2472f590494fa2167a245cebc731667d951e0eaa309bd1ef32f7f1116",
+        "installed_status_unchanged": true,
+        "packages_installed": false,
+        "elapsed_seconds": 3.899,
+        "release_gate_changed": false,
+        "production_ready": false,
+        "source_revision": "c31f6a0148cb8529192a88f39b3590b6d27b58fa",
+        "runtime_profile": "sqlite",
+        "image_manifest_digest": "sha256:8224880595deb6b23e73662edc33a0b5d09c6227e958c6eb7ab4a64c52f8dffd",
+        "image_config_digest": "sha256:2725286637a881a8c41c622f545adbc762f661028e2f43b75b0d59d99170b185",
+        "scan_inputs_sha256": "6ce5bcb6831d89f72feddef04419e1b0f12a62ed167313c1750f8db370197225",
+        "vendor_slice_sha256": "b0f47810712be006c37068b02f8790e6c2415e3c0ce95a44e3725eaa90624136",
+        "owned_candidate_container_removed": true,
+        "package_availability_is_not_vulnerability_remediation": true,
+        "operator_recorded_utc": "2026-12-22T08:47:41.673587+00:00",
+        "probe_sha256": "77297dd10fe5d8a1cb717e01718f894cfed09f0980e0f54d413cb23cc76ef994",
+        "wrapper_sha256": "bb500f02f67c5af17943f85344267b216b2eb3408711957756ec059254ab776f"
+      },
+      "os_scan": {
+        "classification": "local_os_advisory_policy_check",
+        "recorded_utc": "2026-12-22T08:47:33.079893+00:00",
+        "scanner_image": "aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+        "scanner_version": "0.77.0",
+        "network_during_scan": "none",
+        "image_config_digest": "sha256:2725286637a881a8c41c622f545adbc762f661028e2f43b75b0d59d99170b185",
+        "os": {
+          "Family": "debian",
+          "Name": "13.8"
+        },
+        "database": {
+          "Version": 2,
+          "NextUpdate": "2026-12-23T07:12:42.902601946Z",
+          "UpdatedAt": "2026-12-22T07:12:42.902602096Z",
+          "DownloadedAt": "2026-12-22T08:47:28.950670014Z"
+        },
+        "database_age_seconds": 5690.177,
+        "scan_created_at": "2026-12-22T08:47:33.014864935Z",
+        "package_count": 87,
+        "package_advisory_matches": 211,
+        "unique_advisory_ids": 112,
+        "severity_counts": {
+          "CRITICAL": 0,
+          "HIGH": 53,
+          "MEDIUM": 71,
+          "LOW": 68,
+          "UNKNOWN": 19
+        },
+        "matches_with_fixed_version": 0,
+        "local_os_policy_passed": false,
+        "policy": "Block every HIGH/CRITICAL/UNKNOWN match, including findings without a fixed version; no exceptions or suppression file.",
+        "end_of_life_status": "not_reported",
+        "production_ready": false,
+        "limitations": [
+          "Known OS advisory snapshot only; not exploitability, malware, license or full Python/source-built runtime assessment.",
+          "Provenance metadata is local and unsigned; no authenticated remote builder or registry release is established.",
+          "End-of-life is unverified when not explicitly reported. Low/medium findings remain review work."
+        ],
+        "raw_report_sha256": "3bc03934bcc83b7c5e8a36e7658be7e49945ab3f667abf5d5810c48fee174f1a"
+      },
+      "vendor_collection": {
+        "classification": "fresh_verified_oci_vendor_status_collection",
+        "replayed_utc": "2026-12-22T08:47:36.844067+00:00",
+        "vendor_retrieved_utc": "2026-12-22T08:47:33.398733+00:00",
+        "release": "trixie",
+        "image_config_digest": "sha256:2725286637a881a8c41c622f545adbc762f661028e2f43b75b0d59d99170b185",
+        "image_index_digest": null,
+        "image_manifest_digest": "sha256:8224880595deb6b23e73662edc33a0b5d09c6227e958c6eb7ab4a64c52f8dffd",
+        "scanner_match_count": 211,
+        "source_advisory_groups": 112,
+        "blocking_scanner_matches": 72,
+        "blocking_source_advisory_groups": 35,
+        "blocking_source_package_count": 10,
+        "triage_group_counts": {
+          "vendor_open": 112
+        },
+        "vendor_slice_sha256": "b0f47810712be006c37068b02f8790e6c2415e3c0ce95a44e3725eaa90624136",
+        "input_sha256": "6ce5bcb6831d89f72feddef04419e1b0f12a62ed167313c1750f8db370197225",
+        "scanner_gate_changed": false,
+        "exceptions_approved": 0,
+        "production_ready": false,
+        "scope": "Vendor metadata review only. Grouping does not remove package matches, compare Debian versions, determine exploitability or accept risk.",
+        "runtime_profile": "sqlite",
+        "source_revision": "c31f6a0148cb8529192a88f39b3590b6d27b58fa",
+        "inventory_method": "owned networkless dpkg-query container; verified OCI platform manifest",
+        "owned_inventory_container_removed": true,
+        "provenance_signature_verified": false
+      },
+      "artifact_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51014334788/artifacts/17527287726",
+      "candidate_step_passed": true,
+      "artifact_upload_passed": true,
+      "owned_builder_removed": true,
+      "job_conclusion": "failure",
+      "failed_step": "Fresh OS gate on the verified image"
+    },
+    "postgresql": {
+      "job_id": 157498187812,
+      "candidate_observation": {
+        "classification": "disposable_signed_apt_candidate_observation",
+        "recorded_utc": "2026-12-22T08:47:47.583331+00:00",
+        "candidate_packages": [
+          {
+            "binary_package": "bsdutils",
+            "installed_version": "1:2.41.5-0+deb13u1",
+            "candidate_version": "1:2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "dpkg",
+            "installed_version": "1.22.22",
+            "candidate_version": "1.22.22",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libacl1",
+            "installed_version": "2.3.2-2+b1",
+            "candidate_version": "2.3.2-2+b1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libblkid1",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libc-bin",
+            "installed_version": "2.41-12+deb13u6",
+            "candidate_version": "2.41-12+deb13u6",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libc6",
+            "installed_version": "2.41-12+deb13u6",
+            "candidate_version": "2.41-12+deb13u6",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "liblastlog2-2",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "liblzma5",
+            "installed_version": "5.8.1-1+deb13u2",
+            "candidate_version": "5.8.1-1+deb13u2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libmount1",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libncursesw6",
+            "installed_version": "6.5+20250216-2",
+            "candidate_version": "6.5+20250216-2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libseccomp2",
+            "installed_version": "2.6.0-2",
+            "candidate_version": "2.6.0-2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libsmartcols1",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libsqlite3-0",
+            "installed_version": "3.46.1-7+deb13u2",
+            "candidate_version": "3.46.1-7+deb13u2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libsystemd0",
+            "installed_version": "257.13-1~deb13u1",
+            "candidate_version": "257.13-1~deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libtinfo6",
+            "installed_version": "6.5+20250216-2",
+            "candidate_version": "6.5+20250216-2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libudev1",
+            "installed_version": "257.13-1~deb13u1",
+            "candidate_version": "257.13-1~deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "libuuid1",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "login",
+            "installed_version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+            "candidate_version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "mount",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "ncurses-base",
+            "installed_version": "6.5+20250216-2",
+            "candidate_version": "6.5+20250216-2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "ncurses-bin",
+            "installed_version": "6.5+20250216-2",
+            "candidate_version": "6.5+20250216-2",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "perl-base",
+            "installed_version": "5.40.1-6+deb13u1",
+            "candidate_version": "5.40.1-6+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages"
+            ]
+          },
+          {
+            "binary_package": "util-linux",
+            "installed_version": "2.41.5-0+deb13u1",
+            "candidate_version": "2.41.5-0+deb13u1",
+            "ordering": "same",
+            "candidate_in_configured_indexes": true,
+            "origins": [
+              "https://deb.debian.org/debian trixie/main amd64 Packages",
+              "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+            ]
+          }
+        ],
+        "counts": {
+          "same": 23,
+          "newer": 0,
+          "older": 0,
+          "unavailable": 0
+        },
+        "selected_binary_packages": 23,
+        "release_metadata": [
+          {
+            "name": "deb.debian.org_debian_dists_trixie-updates_InRelease",
+            "sha256": "777cea3672bb28413f66a3a3a6af889b3b2a3b4664b9b9938c8479e8bd06b33a",
+            "codename": "trixie-updates",
+            "date": "Tue, 22 Dec 2026 08:14:08 UTC",
+            "valid_until": "Tue, 29 Dec 2026 08:14:08 UTC"
+          },
+          {
+            "name": "deb.debian.org_debian_dists_trixie_InRelease",
+            "sha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+            "codename": "trixie",
+            "date": "Sat, 21 Nov 2026 09:15:44 UTC",
+            "valid_until": null
+          },
+          {
+            "name": "security.debian.org_debian-security_dists_trixie-security_InRelease",
+            "sha256": "dad345c820259a5d3dc5f95e28804569f84645902d437076d100ebd583e709c1",
+            "codename": "trixie-security",
+            "date": "Tue, 22 Dec 2026 08:27:23 UTC",
+            "valid_until": "Tue, 29 Dec 2026 08:27:23 UTC"
+          }
+        ],
+        "archive_keyring_sha256": "506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017",
+        "authenticated_update_completed": true,
+        "dpkg_comparator_controls_passed": 3,
+        "simulation_performed": false,
+        "simulation_plan": [],
+        "installed_status_sha256_before": "598ccfb2472f590494fa2167a245cebc731667d951e0eaa309bd1ef32f7f1116",
+        "installed_status_sha256_after": "598ccfb2472f590494fa2167a245cebc731667d951e0eaa309bd1ef32f7f1116",
+        "installed_status_unchanged": true,
+        "packages_installed": false,
+        "elapsed_seconds": 3.919,
+        "release_gate_changed": false,
+        "production_ready": false,
+        "source_revision": "c31f6a0148cb8529192a88f39b3590b6d27b58fa",
+        "runtime_profile": "postgresql",
+        "image_manifest_digest": "sha256:507040e3c8c7869d32648d0ad8d0acbd83e8973f6c85b967b223806749f2b40b",
+        "image_config_digest": "sha256:f888865a7712db0ebefc2ffcf58635de483af082becc08dc5dbf4dc5705a07e0",
+        "scan_inputs_sha256": "d1f9b0555541a2b58184669f14143e0809ecabb499fd489c5a2bf65c991e1d52",
+        "vendor_slice_sha256": "9cbba61b763cba8814d21d0bbf1b96c358aad3d188a3c75128c77fc4c724f5fb",
+        "owned_candidate_container_removed": true,
+        "package_availability_is_not_vulnerability_remediation": true,
+        "operator_recorded_utc": "2026-12-22T08:47:47.807123+00:00",
+        "probe_sha256": "77297dd10fe5d8a1cb717e01718f894cfed09f0980e0f54d413cb23cc76ef994",
+        "wrapper_sha256": "bb500f02f67c5af17943f85344267b216b2eb3408711957756ec059254ab776f"
+      },
+      "os_scan": {
+        "classification": "local_os_advisory_policy_check",
+        "recorded_utc": "2026-12-22T08:47:38.939314+00:00",
+        "scanner_image": "aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+        "scanner_version": "0.77.0",
+        "network_during_scan": "none",
+        "image_config_digest": "sha256:f888865a7712db0ebefc2ffcf58635de483af082becc08dc5dbf4dc5705a07e0",
+        "os": {
+          "Family": "debian",
+          "Name": "13.8"
+        },
+        "database": {
+          "Version": 2,
+          "NextUpdate": "2026-12-23T07:12:42.902601946Z",
+          "UpdatedAt": "2026-12-22T07:12:42.902602096Z",
+          "DownloadedAt": "2026-12-22T08:47:34.958086261Z"
+        },
+        "database_age_seconds": 5696.037,
+        "scan_created_at": "2026-12-22T08:47:38.875504443Z",
+        "package_count": 87,
+        "package_advisory_matches": 211,
+        "unique_advisory_ids": 112,
+        "severity_counts": {
+          "CRITICAL": 0,
+          "HIGH": 53,
+          "MEDIUM": 71,
+          "LOW": 68,
+          "UNKNOWN": 19
+        },
+        "matches_with_fixed_version": 0,
+        "local_os_policy_passed": false,
+        "policy": "Block every HIGH/CRITICAL/UNKNOWN match, including findings without a fixed version; no exceptions or suppression file.",
+        "end_of_life_status": "not_reported",
+        "production_ready": false,
+        "limitations": [
+          "Known OS advisory snapshot only; not exploitability, malware, license or full Python/source-built runtime assessment.",
+          "Provenance metadata is local and unsigned; no authenticated remote builder or registry release is established.",
+          "End-of-life is unverified when not explicitly reported. Low/medium findings remain review work."
+        ],
+        "raw_report_sha256": "eace5e37efdd2c2f625158b3d7679cbad539c828236ac0124ef81084384a2c9b"
+      },
+      "vendor_collection": {
+        "classification": "fresh_verified_oci_vendor_status_collection",
+        "replayed_utc": "2026-12-22T08:47:42.987761+00:00",
+        "vendor_retrieved_utc": "2026-12-22T08:47:39.401867+00:00",
+        "release": "trixie",
+        "image_config_digest": "sha256:f888865a7712db0ebefc2ffcf58635de483af082becc08dc5dbf4dc5705a07e0",
+        "image_index_digest": null,
+        "image_manifest_digest": "sha256:507040e3c8c7869d32648d0ad8d0acbd83e8973f6c85b967b223806749f2b40b",
+        "scanner_match_count": 211,
+        "source_advisory_groups": 112,
+        "blocking_scanner_matches": 72,
+        "blocking_source_advisory_groups": 35,
+        "blocking_source_package_count": 10,
+        "triage_group_counts": {
+          "vendor_open": 112
+        },
+        "vendor_slice_sha256": "9cbba61b763cba8814d21d0bbf1b96c358aad3d188a3c75128c77fc4c724f5fb",
+        "input_sha256": "d1f9b0555541a2b58184669f14143e0809ecabb499fd489c5a2bf65c991e1d52",
+        "scanner_gate_changed": false,
+        "exceptions_approved": 0,
+        "production_ready": false,
+        "scope": "Vendor metadata review only. Grouping does not remove package matches, compare Debian versions, determine exploitability or accept risk.",
+        "runtime_profile": "postgresql",
+        "source_revision": "c31f6a0148cb8529192a88f39b3590b6d27b58fa",
+        "inventory_method": "owned networkless dpkg-query container; verified OCI platform manifest",
+        "owned_inventory_container_removed": true,
+        "provenance_signature_verified": false
+      },
+      "artifact_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51014334788/artifacts/17527403349",
+      "candidate_step_passed": true,
+      "artifact_upload_passed": true,
+      "owned_builder_removed": true,
+      "job_conclusion": "failure",
+      "failed_step": "Fresh OS gate on the verified image"
+    }
+  },
+  "release_gate_passed": false,
+  "production_ready": false,
+  "operator_actions": [
+    "Inspected PR #17 results and current release backlog",
+    "Added manifest/source/profile-bound disposable candidate probe",
+    "Used fixed HTTPS archives, existing Signed-By keyring and authentication-enforcing APT configuration",
+    "Refreshed three indexes in private tmpfs as non-root; compared exact selected installed/candidate versions with dpkg",
+    "Inspected unchanged status hashes, candidate/cleanup outcomes and still-failing OS policy",
+    "Recorded version/index/keyring/input identities without raw index contents or application/customer data"
+  ],
+  "limitations": [
+    "Package availability is not vulnerability remediation; no package installation, changed-package image, live dependency plan, upgrade/rollback or functional compatibility of updates was exercised.",
+    "No newer selected APT candidate in these archives at this observation does not establish absence of upstream/future fixes.",
+    "The stable-main InRelease supplied no Valid-Until; publisher metadata dates/expiry are preserved without inventing freshness guarantees.",
+    "APT performed authenticated metadata acceptance using the image's existing archive keyring; no independent signature/key-trust audit is claimed.",
+    "Networking is enabled inside the owned candidate container; configured sources are fixed, but no domain-restricted egress enforcement is claimed.",
+    "Candidate plan parsing has controlled tests; no live newer-candidate simulation ran.",
+    "Python wheels, bundled native libraries, actual NAWA images, cloud identity/resources, risk acceptance, merge and deployment remain outside this milestone."
+  ]
+}
