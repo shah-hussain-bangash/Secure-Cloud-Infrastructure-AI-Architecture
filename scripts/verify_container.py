@@ -41,7 +41,7 @@ def bind_loaded_image(image, provenance, revision, run=docker):
     require(bool(re.fullmatch(r"sha256:[0-9a-f]{64}", image_id)), "Unexpected loaded image ID")
     owned = None
     try:
-        owned = run("create", "--platform", "linux/amd64", "--network", "none",
+        owned = run("create", "--pull", "never", "--platform", "linux/amd64", "--network", "none",
                     "--entrypoint", "python", image_id, "-c", "pass")
         require(bool(re.fullmatch(r"[0-9a-f]{64}", owned)), "Unexpected binding container identity")
         require_container_manifest(owned, provenance["image_manifest_digest"], run)
@@ -140,7 +140,7 @@ assert actual==expected,{'unexpected_count':len(actual-expected),'missing_count'
 assert os.getuid()==10001
 print(json.dumps({'selected_files':len(files),'content_id':cid,'uid':os.getuid()}))
 """
-        package = json.loads(docker("run", "--platform", "linux/amd64", "--rm", "--network", "none", "--read-only",
+        package = json.loads(docker("run", "--pull", "never", "--platform", "linux/amd64", "--rm", "--network", "none", "--read-only",
                                    "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m",
                                    runtime_image, "python", "-c", code))
         report["package"] = package
@@ -152,7 +152,7 @@ actual={d.metadata['Name'].lower().replace('_','-'):d.version for d in m.distrib
 assert actual==expected
 print(json.dumps({'distributions':len(actual),'matches_lock':True}))
 """
-        report["runtime_dependencies"] = json.loads(docker("run", "--platform", "linux/amd64", "--rm", "--network", "none", runtime_image, "python", "-c", dependency_code))
+        report["runtime_dependencies"] = json.loads(docker("run", "--pull", "never", "--platform", "linux/amd64", "--rm", "--network", "none", runtime_image, "python", "-c", dependency_code))
         checks["installed_runtime_matches_lock"] = report["runtime_dependencies"]["matches_lock"]
         quality_code = """import json
 from scripts.quality_gate import run_quality_gate
@@ -160,14 +160,14 @@ r=run_quality_gate(require_reference_environment=True)
 assert r['decision']['local_reference_accepted'],r['decision']
 print(json.dumps({'tests':r['tests'],'decision':r['decision'],'environment':r['environment']}))
 """
-        quality = json.loads(docker("run", "--platform", "linux/amd64", "--rm", "--network", "none", "--read-only",
+        quality = json.loads(docker("run", "--pull", "never", "--platform", "linux/amd64", "--rm", "--network", "none", "--read-only",
                                    "--tmpfs", "/tmp:rw,noexec,nosuid,size=128m",
                                    runtime_image, "python", "-c", quality_code))
         report["quality"] = quality
         checks["reference_quality_in_networkless_image"] = True
         create_owned_volume(volume)
         volume_created = True
-        container_id = docker("create", "--platform", "linux/amd64", "--name", name, "--network", "bridge",
+        container_id = docker("create", "--pull", "never", "--platform", "linux/amd64", "--name", name, "--network", "bridge",
                "--publish", "127.0.0.1::8915", "--mount", f"type=volume,src={volume},dst=/app/.local",
                "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m,mode=1777",
                "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
