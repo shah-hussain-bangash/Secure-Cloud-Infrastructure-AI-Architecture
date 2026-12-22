@@ -186,5 +186,25 @@ class NawaAdvisoryTests(unittest.TestCase):
                 public_record(value)
 
 
+    def test_committed_evidence_checksum_runtime_ids_and_all_blocking_roles(self):
+        root = Path(__file__).resolve().parents[1]
+        record = json.loads((root / "evidence/nawa-image-advisories-20261222.json").read_text())
+        runtime = json.loads((root / "evidence/nawa-actual-overlay-recovery-20261222.json").read_text())
+        content = (root / "evidence" / record["blocking_findings_file"]["name"]).read_bytes()
+        self.assertEqual(hashlib.sha256(content).hexdigest(), record["blocking_findings_file"]["sha256"])
+        rows = [json.loads(row) for row in content.splitlines()]
+        self.assertEqual(len(rows), record["blocking_findings_file"]["rows"])
+        self.assertEqual(record["source_revision"], runtime["source_revision"])
+        for role, item in record["images"].items():
+            self.assertEqual(item["artifact_binding"]["tested_engine_image_id"], runtime["images"][role]["image_id"])
+            matches = [row for row in rows if role in row["roles"]]
+            self.assertEqual(len(matches), item["blocking_matches"])
+            for severity in ("HIGH", "CRITICAL", "UNKNOWN"):
+                self.assertEqual(sum(row["severity"] == severity for row in matches), item["severity_counts"][severity])
+        self.assertTrue(record["scan_execution_passed"])
+        self.assertFalse(record["local_advisory_policy_passed"])
+        self.assertFalse(record["production_ready"])
+
+
 if __name__ == "__main__":
     unittest.main()
