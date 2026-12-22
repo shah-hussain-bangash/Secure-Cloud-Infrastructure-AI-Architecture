@@ -1,5 +1,9 @@
 # Deployment readiness and next acceptance
 
+Current packaging checkpoint: [PostgreSQL container profile](postgres-container-profile.md)
+with [hosted image evidence](../../evidence/postgres-image-profile-acceptance.json).
+This adds image-level acceptance; the dated records below retain their tested revisions.
+
 Inspection date: 22 December 2026. Inspected parent:
 `afd5bbc62a27e56927441185018d760863054344` (PR #9).
 This is a focused source inspection, not a new operational acceptance.
@@ -8,12 +12,12 @@ This is a focused source inspection, not a new operational acceptance.
 
 | Area | Observed repository state | Evidence limit |
 |---|---|---|
-| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10; #3 targets main | No merge authorized; preserve prerequisite order |
+| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11; #3 targets main | No merge authorized; preserve prerequisite order |
 | Working tree | Remote Git objects inspected | Local host unavailable; uncommitted files cannot be inspected or assumed clean |
 | Instructions | No AGENTS.md entry in the inspected recursive Git tree | Untracked local instructions cannot be inspected |
 | Runtime | FastAPI, SQLite default, opt-in PostgreSQL adapter; optional pinned-key bearer access | Local/synthetic reference, not enterprise identity lifecycle |
 | PostgreSQL | Isolated lab implements generated case/review, migration, concurrency and dump/restore checks; stored prior acceptance exists | Prior results bind prior source and environment, not this change |
-| Packaging | Exact selected-source context, hashed Linux wheel inventory, non-root container and restart verifier | Default lock/image profile is SQLite; optional PostgreSQL driver remains outside it |
+| Packaging | Exact selected-source context, hashed Linux wheel inventory, non-root container and restart verifier | Default SQLite profile remains; PR #11 adds a separately hash-locked and hosted-verified PostgreSQL image |
 | Azure | Two Bicep modules, six leaf resources, dev/test fixtures and recorded local compilation | No workload/database resource or provider-side deployment acceptance |
 | Cloud inventory | No authenticated Azure inventory was available in this session | Existing resources, subscription, geography and accountable deployment owner are unknown; do not infer an empty account |
 | AI | Deterministic/mock contracts in this reference | No live model, token/cost measurements or model-quality acceptance |
@@ -142,7 +146,7 @@ defaults into a public Azure deployment.
 | P0 Bound database work | Execute six offline checks, full suite and extended isolated lab; confirm SQLSTATE, rollback, isolation and post-failure writes; publish revision-bound sanitized results | Complete for the pinned hosted synthetic run; independent review pending |
 | P0 Restore reproducible execution | Working local Python/Docker runner or actually executing hosted jobs; record tool versions, source revision and observed results | Demo workflow now executes successfully; local device remains offline and other workflows need replay |
 | P0 Resolve release gate | Rebuild from reviewed inputs, rescan fresh image, handle all blocking findings through reviewed remediation or explicit accountable acceptance; preserve original findings | Historical OS blockers remain; no exception granted |
-| P1 PostgreSQL image profile | Separate exact/hash-locked driver profile; binary-only offline installation; exact package/context checks; authenticated disposable DB connectivity, restart, dump/restore and failure recovery | Hosted runner now available; retain SQLite default and selected-source boundaries |
+| P1 PostgreSQL image profile | Separate exact/hash-locked driver profile; binary-only offline installation; exact package/context checks; authenticated disposable DB connectivity, restart, dump/restore and failure recovery | Image, exact inventory, authentication, application restart and DB pause/unpause verified in PR #11; existing native-engine dump/restore remains separate; durable image-level restore is pending |
 | P1 Select reference workload | Inspect NAWA's actual deployable API/image/auth/model contracts in its existing repository; choose bounded synthetic journey and pin workload revision/image | NAWA compatibility not established here; do not copy business logic into this repo |
 | P1 Complete workload/IaC contract | Authenticated managed container service, explicit identity/runtime roles, database secret/rotation and connectivity, ingress/TLS, limits, retention and rollback interfaces; local positive/negative validation | Depends on workload choice; Azure remains primary proposal; no AKS requirement demonstrated |
 | P1 Review real cloud plan | Authorized read-only subscription/resource inventory, confirmed ownership/region/quota/policy, current prices and budget, exact artifact and what-if reviewed | Cloud access, accountable owner and cost/deployment approval unavailable |

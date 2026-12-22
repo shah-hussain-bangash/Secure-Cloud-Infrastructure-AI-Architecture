@@ -1,0 +1,182 @@
+{
+  "format_version": 1,
+  "classification": "hosted_postgresql_container_profile_acceptance",
+  "tested_revision": "34a262ed4749a947acda2306d237410db9ec21fe",
+  "run_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/50988981784",
+  "job_id": 157414731416,
+  "artifact_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/50988981784/artifacts/17518411486",
+  "artifact_retention_days": 14,
+  "environment": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "architecture": "x64",
+    "runner_version": "2.338.2",
+    "runner_image": "ubuntu-26.04",
+    "runner_image_version": "20261214.36.1",
+    "python": "3.12.16",
+    "database": "postgres (PostgreSQL) 18.7 (Debian 18.7-1.pgdg12+5)",
+    "container_limits_each": {
+      "cpus": 1,
+      "memory_mib": 512,
+      "pids": 128
+    },
+    "hardware": "Ephemeral GitHub-hosted runner; underlying vCPU/RAM/disk performance not measured",
+    "permissions": "contents:read; ephemeral hosted runner; no self-hosted runner, deployment credentials or cloud identity"
+  },
+  "operator_actions": [
+    "Fetch exact committed hashes from PyPI and verify the inherited baseline and optional-driver records",
+    "Exercise offline installation, package inventory and negative hash/transitive-pin checks",
+    "Run six new profile-startup contract tests and six existing adapter tests",
+    "Build default SQLite and explicit PostgreSQL images from the same pinned Python base",
+    "Reproduce existing default-image catalog, dependency, networkless quality and restart checks",
+    "Create only fresh disposable Docker containers and synthetic test identities",
+    "Provision a database login without server administration, database creation or role creation rights",
+    "Exercise bearer authentication, role denial, idempotent case creation, application restart and database pause/unpause",
+    "Verify readiness and original receipt after recovery; remove only owned container IDs",
+    "Audit the complete PostgreSQL Python profile with a separate pip-audit 2.10.1 tooling environment"
+  ],
+  "results": {
+    "dependency_verification": {
+      "classification": "offline_target_dependency_verification",
+      "recorded_utc": "2026-12-22T06:18:52.097867+00:00",
+      "target": "CPython 3.12 / Linux amd64",
+      "profile": "postgresql",
+      "python": "3.12.16",
+      "distribution_count": 22,
+      "checks": {
+        "wheel_metadata_and_hashes_match": true,
+        "direct_inputs_match": true,
+        "baseline_lock_bound": true,
+        "baseline_manifest_bound": true,
+        "optional_input_bound": true,
+        "offline_hashed_install": true,
+        "pip_check": true,
+        "direct_requirements_and_extras_already_satisfied": true,
+        "exact_installed_distribution_set": true,
+        "wrong_artifact_hash_rejected": true,
+        "missing_transitive_pin_rejected": true
+      },
+      "lock_sha256": "28d75539afa156ef629334db41939c80dfc89961ec321672cfdf54a1501b1199",
+      "manifest_sha256": "5945e9b0d1618c5fcab365bdfaa424a2e8505e17e2d0fdc94f31855e2cda05ad",
+      "production_ready": false
+    },
+    "offline_startup_and_adapter_tests": {
+      "passed": 12,
+      "failed": 0,
+      "duration_seconds": 0.02
+    },
+    "both_images_built": true,
+    "sqlite_image_verification": {
+      "checks": {
+        "configured_non_root": true,
+        "exact_catalog_and_dependency_records_in_image": true,
+        "installed_runtime_matches_lock": true,
+        "reference_quality_in_networkless_image": true,
+        "readiness_with_runtime_limits": true,
+        "providers_remain_disconnected": true,
+        "create_generated_case": true,
+        "case_survives_container_restart": true,
+        "docker_liveness_healthy": true,
+        "read_only_application_source": true,
+        "all_checks_passed": true
+      },
+      "scope": "Existing verifier asserts exact 20-package inventory and runs the reference quality gate in a network-disabled read-only image; no fresh cloud acceptance inferred"
+    },
+    "postgresql_image_verification": {
+      "classification": "disposable_postgres_image_acceptance",
+      "recorded_at": "2026-12-22T06:19:31.544154+00:00",
+      "source_revision": "34a262ed4749a947acda2306d237410db9ec21fe",
+      "checks": {
+        "runtime_uid_non_root": true,
+        "exact_source_and_22_distribution_inventory": true,
+        "missing_bearer_configuration_fails_closed": true,
+        "runtime_role_has_no_server_admin_or_role_creation": true,
+        "authenticated_postgres_readiness": true,
+        "providers_disconnected": true,
+        "anonymous_api_denied": true,
+        "viewer_write_denied": true,
+        "authenticated_case_created": true,
+        "idempotent_case_replay": true,
+        "receipt_survives_app_restart": true,
+        "database_outage_not_ready": true,
+        "receipt_survives_database_outage": true,
+        "application_source_read_only": true,
+        "owned_containers_removed": true
+      },
+      "observed_seconds": {
+        "app_restart_to_authenticated_readiness": 1.273,
+        "database_unpause_to_authenticated_readiness": 0.022
+      },
+      "production_ready": false,
+      "image_id": "sha256:c3d0847c8b4908cce0400906528684c95ae04232dd677a1886e770f96c1e127a",
+      "database_image": "postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0",
+      "inventory": {
+        "selected_source_id": "6eb41457c18dc043ae5f58fc25bb09db884392de34915d649ca13f61de567a77",
+        "selected_files": 189,
+        "distributions": 22
+      },
+      "database_version": "postgres (PostgreSQL) 18.7 (Debian 18.7-1.pgdg12+5)",
+      "input_sha256": {
+        "Dockerfile.postgres": "28060223ea39cfee3216432137e11695d7569b0c6d638449d97c1c1fb8eea1df",
+        "Dockerfile.postgres.dockerignore": "7e7169a16e16df6f6ae0088838739da7f2afe2e34f6a9e6ad0aaae8132fe54bf",
+        "scripts/postgres_runtime.py": "d2d118f110a90663cfa3da502839e5efa295abf81c3069de83a1ba13e09f28ce",
+        "packaging/requirements-postgres-linux-amd64-py312.lock": "28d75539afa156ef629334db41939c80dfc89961ec321672cfdf54a1501b1199",
+        "packaging/wheels-postgres-linux-amd64-py312.json": "5945e9b0d1618c5fcab365bdfaa424a2e8505e17e2d0fdc94f31855e2cda05ad",
+        "packaging/postgres-lab-image.json": "0f8cfe881475744ca7c1f9ba68867e3aecd1f867ddc3daf0797e6c61d8f2fa07",
+        "scripts/verify_postgres_container.py": "3b2f608b72e5bd4677493e3af24408d61fd66b76d58be8730867c69f0e174480"
+      },
+      "passed": true,
+      "limitations": [
+        "Synthetic loopback Docker lab, not Azure or NAWA deployment, TLS, enterprise identity or production acceptance.",
+        "Pinned-key test identities are generated in memory; secret files exist only in a temporary private host directory.",
+        "Database runtime role can create application tables in its dedicated schema; separate migration/runtime roles remain future work.",
+        "Database state uses disposable tmpfs; restart check restarts only the application. This is not durable database recovery.",
+        "DB outage uses pause/unpause without a network-partition, process crash, failed rollout or backup-restore claim.",
+        "One CPU / 512MiB / 128 PID limits per container are configured, not a capacity benchmark.",
+        "Cancellation/restart observations are not RPO/RTO or service objectives. DB transport TLS is disabled only inside the shared isolated namespace.",
+        "No OS vulnerability gate, image provenance/signature, cloud identity, live model or release acceptance is established."
+      ]
+    },
+    "python_advisory_snapshot": {
+      "classification": "runtime_python_advisory_snapshot",
+      "recorded_utc": "2026-12-22T06:19:49.814191+00:00",
+      "profile": "postgresql",
+      "tool": "pip-audit",
+      "tool_version": "2.10.1",
+      "advisory_service": "PyPI",
+      "lock_sha256": "28d75539afa156ef629334db41939c80dfc89961ec321672cfdf54a1501b1199",
+      "distribution_count": 22,
+      "all_locked_distributions_assessed": true,
+      "known_vulnerability_records": 0,
+      "audit_exit_code": 0,
+      "sbom_exit_code": 0,
+      "limitations": [
+        "Snapshot of known advisories only; no absence-of-vulnerability guarantee.",
+        "Selected profile wheels only; excludes OS packages, base-image tooling, audit tooling, malware and license review. The SQLite profile excludes the optional driver.",
+        "Audit tooling is installed separately and version-pinned, not covered by the runtime wheel lock."
+      ],
+      "production_ready": false
+    }
+  },
+  "attempt_history": [
+    {
+      "revision": "6e7dec01e6304af63a26e8d61591b2b1ff107e5c",
+      "run_id": 50988592826,
+      "result": "Offline checks, both builds and default-image verification passed; PostgreSQL test failed at role setup; audit was skipped in that attempt. No completed PostgreSQL acceptance claimed."
+    },
+    {
+      "revision": "34a262ed4749a947acda2306d237410db9ec21fe",
+      "run_id": 50988981784,
+      "result": "Final TCP startup wait added; all profile job steps passed. Advisory scan runs independently even after a functional failure."
+    }
+  ],
+  "limitations": [
+    "No merge, Azure inventory, cloud resource creation, production change, paid service creation or deployment occurred",
+    "No new OS scan or signed image provenance was performed; historical 51 HIGH and 20 UNKNOWN OS matches remain unresolved",
+    "No numerical cloud pricing, capacity, RPO/RTO, production availability or independent acceptance is asserted",
+    "PostgreSQL image result is application restart and DB pause/unpause acceptance, not durable database restart, network partition, backup restore or failed-rollout acceptance",
+    "Managed identity, OIDC lifecycle, secret rotation, external DB TLS and migration/runtime role separation remain deployment gates",
+    "NAWA business logic and images were not changed or deployed",
+    "Selected application content ID is unchanged from PR #10; new profile entrypoint and packaging are outside that catalog and bound separately to this revision and input hashes",
+    "Tooling and runner operating system are not claimed to be fully hash-locked; Python audit excludes bundled native-library vulnerability completeness"
+  ]
+}
