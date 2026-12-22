@@ -116,6 +116,31 @@ class OciTriageTests(unittest.TestCase):
         summary["raw_report_sha256"] = hashlib.sha256(encoded).hexdigest()
         return encoded, summary, provenance, REVISION, NOW
 
+
+    def oci_replay_fixture(self):
+        inputs, snapshot = fixture()
+        inputs["format_version"] = snapshot["format_version"] = 2
+        del inputs["image_index_digest"]
+        inputs.update({"image_manifest_digest": "sha256:" + "4" * 64,
+                       "source_revision": "a" * 40, "runtime_profile": "postgresql"})
+        snapshot["input_sha256"] = canonical_hash(inputs)
+        return inputs, snapshot
+
+    def test_oci_schema_replay_retains_distinct_config_and_manifest(self):
+        inputs, snapshot = self.oci_replay_fixture()
+        summary, groups = replay(inputs, snapshot)
+        self.assertIsNone(summary["image_index_digest"])
+        self.assertEqual(summary["image_manifest_digest"], inputs["image_manifest_digest"])
+        self.assertEqual(summary["blocking_scanner_matches"], 2)
+        self.assertEqual(len(groups), 1)
+
+    def test_oci_manifest_must_not_be_relabelled_as_index(self):
+        inputs, snapshot = self.oci_replay_fixture()
+        inputs["image_index_digest"] = inputs["image_manifest_digest"]
+        snapshot["input_sha256"] = canonical_hash(inputs)
+        with self.assertRaises(ValueError):
+            replay(inputs, snapshot)
+
     def test_valid_blocked_scan_retains_its_policy_result(self):
         raw, summary, provenance, revision, now = self.intake()
         value = validate_oci_scan(raw, summary, provenance, revision, "postgresql", now)

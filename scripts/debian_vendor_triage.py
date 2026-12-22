@@ -57,7 +57,13 @@ def vendor_status(entry):
 
 
 def replay(inputs, snapshot):
-    require(inputs.get("format_version") == snapshot.get("format_version") == 1, "Unsupported triage schema")
+    version = inputs.get("format_version")
+    require(type(version) is int and version in {1, 2} and snapshot.get("format_version") == version, "Unsupported triage schema")
+    if version == 2:
+        require("image_index_digest" not in inputs, "OCI schema records a manifest, not an index")
+        require(all(re.fullmatch(r"sha256:[0-9a-f]{64}", inputs.get(key, "")) for key in ("image_config_digest", "image_manifest_digest")), "Invalid OCI input identities")
+        require(inputs.get("runtime_profile") in {"sqlite", "postgresql"}
+                and re.fullmatch(r"[0-9a-f]{40}", inputs.get("source_revision", "")), "Invalid OCI source/profile")
     require(inputs.get("release") == snapshot.get("release") == "trixie", "Only explicit trixie evidence is supported")
     require(snapshot.get("input_sha256") == canonical_hash(inputs), "Vendor slice belongs to different scan inputs")
     require(isinstance(inputs.get("findings"), list) and 1 <= len(inputs["findings"]) <= 4096, "Empty or oversized scanner match set")
@@ -92,7 +98,7 @@ def replay(inputs, snapshot):
     summary = {"classification": "offline_vendor_status_snapshot_replay",
         "replayed_utc": datetime.now(timezone.utc).isoformat(), "vendor_retrieved_utc": snapshot["receipt"]["retrieved_utc"],
         "release": "trixie", "image_config_digest": inputs["image_config_digest"],
-        "image_index_digest": inputs["image_index_digest"], "image_manifest_digest": inputs.get("image_manifest_digest"), "scanner_match_count": len(seen),
+        "image_index_digest": inputs.get("image_index_digest"), "image_manifest_digest": inputs.get("image_manifest_digest"), "scanner_match_count": len(seen),
         "source_advisory_groups": len(groups), "blocking_scanner_matches": sum(f["severity"] in BLOCKING for f in inputs["findings"]),
         "blocking_source_advisory_groups": len(blocking), "blocking_source_package_count": len({g["source_package"] for g in blocking}),
         "triage_group_counts": dict(sorted(Counter(g["triage_state"] for g in groups).items())),
@@ -201,6 +207,8 @@ def collect(args):
               "inventory_method": inventory_method,
               "findings": sorted(findings, key=lambda row: (row["source_package"], row["advisory_id"], row["binary_package"]))}
     if manifest_digest is not None:
+        inputs["format_version"] = 2
+        del inputs["image_index_digest"]
         inputs["image_manifest_digest"] = manifest_digest
         inputs["source_revision"] = args.expected_revision
         inputs["runtime_profile"] = args.profile
@@ -215,7 +223,7 @@ def collect(args):
             entry["has_nodsa_annotation"] = "nodsa" in release
             entry["repository_versions"] = release.get("repositories", {})
         entries.append(entry)
-    snapshot = {"format_version": 1, "release": "trixie", "receipt": receipt,
+    snapshot = {"format_version": inputs["format_version"], "release": "trixie", "receipt": receipt,
                 "input_sha256": canonical_hash(inputs), "entries": entries}
     args.output_directory.mkdir(parents=True, exist_ok=True)
     for name, data in (("scan-source-inputs.json", inputs), ("vendor-slice.json", snapshot)):
