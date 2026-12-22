@@ -40,24 +40,29 @@ jobs:
           python -m scripts.container_context
           docker compose config --quiet
       - name: Fetch hash-verified runtime wheels
-        run: python -m pip --isolated download --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r packaging/requirements-linux-amd64-py312.lock --dest "$LEGACY_WORK/runtime-wheels"
+        run: |
+          python -m pip --isolated download --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r packaging/requirements-linux-amd64-py312.lock --dest "$LEGACY_WORK/runtime-wheels"
       - name: Offline install and rejection checks
-        run: python -m scripts.verify_dependencies --wheels "$LEGACY_WORK/runtime-wheels" --output "$LEGACY_OUTPUT/dependency-lock.json"
+        run: |
+          python -m scripts.verify_dependencies --wheels "$LEGACY_WORK/runtime-wheels" --output "$LEGACY_OUTPUT/dependency-lock.json"
       - name: Advisory snapshot and CycloneDX inventory
         run: |
           python -m venv "$LEGACY_WORK/audit-tool"
           "$LEGACY_WORK/audit-tool/bin/pip" --isolated install --index-url https://pypi.org/simple pip-audit==2.10.1
           "$LEGACY_WORK/audit-tool/bin/python" -m scripts.audit_dependencies --output-directory "$LEGACY_OUTPUT/dependency"
       - name: Test runtime identity and owned cleanup
-        run: python -m unittest scripts.test_container_binding -v
+        run: |
+          python -m unittest scripts.test_container_binding -v
       - name: Test vendor triage rules
-        run: python -m scripts.test_debian_vendor_triage --output "$LEGACY_OUTPUT/vendor-rule-tests.json"
+        run: |
+          python -m scripts.test_debian_vendor_triage --output "$LEGACY_OUTPUT/vendor-rule-tests.json"
       - name: Replay frozen vendor snapshots without refreshing status
         run: |
           python -m scripts.debian_vendor_triage replay --inputs evidence/debian-vendor-triage/scan-source-inputs.json --snapshot evidence/debian-vendor-triage/vendor-slice.json --output-directory "$LEGACY_OUTPUT/vendor-v1"
           python -m scripts.debian_vendor_triage replay --inputs evidence/debian-oci-vendor-20261222/sqlite-inputs.json --snapshot evidence/debian-oci-vendor-20261222/sqlite-vendor-slice.json --output-directory "$LEGACY_OUTPUT/vendor-v2"
       - name: Exercise provenance and scan policy rejection rules
-        run: python -m scripts.test_image_assurance --output "$LEGACY_OUTPUT/assurance-rule-tests.json"
+        run: |
+          python -m scripts.test_image_assurance --output "$LEGACY_OUTPUT/assurance-rule-tests.json"
       - name: Build, verify and load one OCI artifact
         run: |
           mkdir -p "$LEGACY_WORK"
@@ -65,9 +70,11 @@ jobs:
           python -m scripts.verify_image_provenance --profile sqlite --archive "$LEGACY_WORK/reference.oci.tar" --expected-revision "${{ github.sha }}" --materialize-directory "$LEGACY_WORK/layout" --output-directory "$LEGACY_OUTPUT/assurance"
           docker load --input "$LEGACY_WORK/reference.oci.tar"
       - name: Bind and exercise verified artifact with network-isolated tests and restart
-        run: python -m scripts.verify_container --image "securecloud-container:${{ github.sha }}" --provenance-summary "$LEGACY_OUTPUT/assurance/image-provenance-summary.json" --output "$LEGACY_OUTPUT/container-results.json"
+        run: |
+          python -m scripts.verify_container --image "securecloud-container:${{ github.sha }}" --provenance-summary "$LEGACY_OUTPUT/assurance/image-provenance-summary.json" --output "$LEGACY_OUTPUT/container-results.json"
       - name: Gate fresh OS findings on that verified artifact
-        run: python -m scripts.scan_os_image --layout "$LEGACY_WORK/layout" --work-directory "$LEGACY_WORK" --provenance-summary "$LEGACY_OUTPUT/assurance/image-provenance-summary.json" --output-directory "$LEGACY_OUTPUT/assurance"
+        run: |
+          python -m scripts.scan_os_image --layout "$LEGACY_WORK/layout" --work-directory "$LEGACY_WORK" --provenance-summary "$LEGACY_OUTPUT/assurance/image-provenance-summary.json" --output-directory "$LEGACY_OUTPUT/assurance"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
