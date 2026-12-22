@@ -1,0 +1,292 @@
+{
+  "format_version": 1,
+  "classification": "review_only_nawa_container_apps_contract",
+  "source": {
+    "repository": "shah-hussain-bangash/nawa-document-intelligence",
+    "revision": "ed97ec91c1a4149f67137cad6dc1e8f6ae8b7d10",
+    "integration_pr": 50,
+    "integration_state": "unmerged_review_candidate",
+    "files": [
+      {
+        "path": "portal/backend/src/uae_ai/core/config.py",
+        "git_blob_sha": "84b82f3f0dbb31322b99f15a58972b0c89bc12e2"
+      },
+      {
+        "path": "portal/backend/src/uae_ai/main.py",
+        "git_blob_sha": "eb23a3dba2b7237ab336bf27cb2f21f42c3fa17e"
+      },
+      {
+        "path": "portal/backend/src/uae_ai/worker.py",
+        "git_blob_sha": "53ac004db15c6c0dab469ffad693ba8d31b9597a"
+      },
+      {
+        "path": "portal/backend/src/uae_ai/worker_status.py",
+        "git_blob_sha": "6234695049eb6df2759111e22cf6535378773b2a"
+      },
+      {
+        "path": "portal/apps/web/nginx.conf",
+        "git_blob_sha": "f86d9fea3f913e8e715dfc99f9e1ff9433c583cf"
+      },
+      {
+        "path": "portal/apps/web/Dockerfile",
+        "git_blob_sha": "e9b56e1281e4c987405d4e3e85535cff31b7abc6"
+      },
+      {
+        "path": "portal/Dockerfile",
+        "git_blob_sha": "f931e33d753506383c142c05ab540c73a8064056"
+      },
+      {
+        "path": "portal/compose.yaml",
+        "git_blob_sha": "e90e4b286c51ae0d91a59cad4c8e5ba3a0720d98"
+      },
+      {
+        "path": "portal/compose.production.yaml",
+        "git_blob_sha": "6d149335e3108efdc234e7bdcf48a46e037f03d0"
+      },
+      {
+        "path": "portal/backend/src/uae_ai/db.py",
+        "git_blob_sha": "9bac88ff39c225415ad079c7c0300e00f9a2fac9"
+      }
+    ],
+    "business_logic_copied": false
+  },
+  "platform": {
+    "cloud": "Azure",
+    "service": "Container Apps",
+    "variant": "regular",
+    "topology": "one_revision_three_containers_shared_network",
+    "replicas": {
+      "min": 1,
+      "max": 1
+    },
+    "ingress": {
+      "container": "web",
+      "target_port": 8080,
+      "tls_required": true,
+      "public_exposure_approved": false,
+      "additional_exposed_ports": []
+    },
+    "termination_grace_seconds": 30
+  },
+  "shared_environment": {
+    "APP_ENV": "production",
+    "AUTH_MODE": "oidc",
+    "SEED_DEMO": "false",
+    "MODEL_MODE": "extractive",
+    "RETRIEVAL_MODE": "lexical",
+    "INLINE_INGESTION": "false",
+    "DATA_DIR": "/app/.data",
+    "OCR_MODE": "auto",
+    "OCR_LANGUAGES": "eng+ara",
+    "OCR_MAX_PAGES": "6",
+    "NAWA_RECOVERY_QUARANTINE": "false"
+  },
+  "configuration_bindings": {
+    "DATABASE_URL": {
+      "kind": "secret_reference",
+      "name": "nawa-database-url",
+      "consumers": [
+        "api",
+        "worker"
+      ]
+    },
+    "OIDC_CLIENT_SECRET": {
+      "kind": "secret_reference",
+      "name": "nawa-oidc-client-secret",
+      "consumers": [
+        "api"
+      ]
+    },
+    "WEB_ORIGIN": {
+      "kind": "https_origin",
+      "approved_value": null
+    },
+    "OIDC_ISSUER": {
+      "kind": "https_issuer",
+      "approved_value": null
+    },
+    "OIDC_CLIENT_ID": {
+      "kind": "identity_registration",
+      "approved_value": null
+    },
+    "OIDC_REDIRECT_URI": {
+      "kind": "same_origin_callback",
+      "path": "/auth/callback",
+      "approved_value": null
+    }
+  },
+  "containers": [
+    {
+      "name": "api",
+      "image": null,
+      "upstream_role": "portal_api",
+      "command": [
+        "python",
+        "-m",
+        "uvicorn",
+        "uae_ai.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000"
+      ],
+      "port": 8000,
+      "resources": {
+        "cpu": 0.5,
+        "memory_gib": 1
+      },
+      "evidence_mount": "read_write",
+      "probes": [
+        {
+          "type": "Startup",
+          "path": "/health/ready",
+          "port": 8000,
+          "period_seconds": 10,
+          "failure_threshold": 30
+        },
+        {
+          "type": "Liveness",
+          "path": "/health/live",
+          "port": 8000,
+          "period_seconds": 10,
+          "failure_threshold": 3
+        },
+        {
+          "type": "Readiness",
+          "path": "/health/ready",
+          "port": 8000,
+          "period_seconds": 10,
+          "failure_threshold": 3
+        }
+      ]
+    },
+    {
+      "name": "web",
+      "image": null,
+      "upstream_role": "portal_web_with_loopback_proxy_overlay",
+      "command": [
+        "nginx",
+        "-g",
+        "daemon off;"
+      ],
+      "port": 8080,
+      "resources": {
+        "cpu": 0.25,
+        "memory_gib": 0.5
+      },
+      "evidence_mount": "none",
+      "probes": [
+        {
+          "type": "Startup",
+          "path": "/health/ready",
+          "port": 8080,
+          "period_seconds": 10,
+          "failure_threshold": 30
+        },
+        {
+          "type": "Liveness",
+          "path": "/health/live",
+          "port": 8080,
+          "period_seconds": 10,
+          "failure_threshold": 3
+        },
+        {
+          "type": "Readiness",
+          "path": "/health/ready",
+          "port": 8080,
+          "period_seconds": 10,
+          "failure_threshold": 3
+        }
+      ]
+    },
+    {
+      "name": "worker",
+      "image": null,
+      "upstream_role": "portal_api_with_process_probe_overlay",
+      "command": [
+        "python",
+        "/opt/nawa-platform/worker_supervisor.py"
+      ],
+      "port": 8001,
+      "resources": {
+        "cpu": 1,
+        "memory_gib": 2
+      },
+      "evidence_mount": "read_write",
+      "environment": {
+        "WORKER_HEARTBEAT_FILE": "/tmp/nawa-worker-heartbeat"
+      },
+      "heartbeat_max_age_seconds": 300,
+      "probes": [
+        {
+          "type": "Startup",
+          "path": "/health/ready",
+          "port": 8001,
+          "period_seconds": 10,
+          "failure_threshold": 32
+        },
+        {
+          "type": "Liveness",
+          "path": "/health/live",
+          "port": 8001,
+          "period_seconds": 10,
+          "failure_threshold": 3
+        },
+        {
+          "type": "Readiness",
+          "path": "/health/ready",
+          "port": 8001,
+          "period_seconds": 10,
+          "failure_threshold": 3
+        }
+      ]
+    }
+  ],
+  "data": {
+    "database": {
+      "engine": "PostgreSQL",
+      "hosting": "external_managed_candidate",
+      "tls_verification_required": true,
+      "approved_resource": null
+    },
+    "evidence": {
+      "mount_path": "/app/.data",
+      "durability": "shared_persistent_filesystem_required",
+      "candidate": "Azure Files",
+      "approved_resource": null,
+      "uid_gid_mount_tested": false
+    },
+    "recovery": {
+      "restore_quarantine_required": true,
+      "access_reconciliation_required_before_reopening": true,
+      "off_host_restore_verified": false
+    }
+  },
+  "migration": {
+    "command": [
+      "python",
+      "-m",
+      "alembic",
+      "upgrade",
+      "head"
+    ],
+    "expected_schema": "c12500000004",
+    "separate_from_runtime": true,
+    "approved_execution": false
+  },
+  "deployment_gates": {
+    "accountable_owner": null,
+    "subscription_resource_inventory_reviewed": false,
+    "identity_registration_verified": false,
+    "images_promoted_and_verified": false,
+    "storage_mount_and_restore_verified": false,
+    "runtime_network_tls_verified": false,
+    "provider_plan_reviewed": false,
+    "cost_approved": false,
+    "os_release_gate_cleared": false,
+    "independent_acceptance": false,
+    "deployment_authorized": false,
+    "database_timeouts_and_roles_verified": false,
+    "proxy_client_ip_policy_verified": false
+  }
+}
