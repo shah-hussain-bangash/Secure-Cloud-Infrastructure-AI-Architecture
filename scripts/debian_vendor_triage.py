@@ -138,8 +138,11 @@ def docker_command(*arguments):
     return result.stdout.strip()
 
 
-def oci_inventory(image, expected_config, run=docker_command):
-    require(bool(re.fullmatch(r"sha256:[0-9a-f]{64}", expected_config)), "Invalid expected config")
+def oci_inventory(image, expected_manifest, run=docker_command):
+    require(bool(re.fullmatch(r"sha256:[0-9a-f]{64}", expected_manifest)), "Invalid expected manifest")
+    def matched_manifest(identifier):
+        descriptor = json.loads(run("container", "inspect", "--format", "{{json .ImageManifestDescriptor}}", identifier))
+        return isinstance(descriptor, dict) and descriptor.get("mediaType") == "application/vnd.oci.image.manifest.v1+json" and descriptor.get("digest") == expected_manifest
     identifier = None
     try:
         identifier = run("create", "--network", "none", "--read-only", "--cap-drop", "ALL",
@@ -147,13 +150,11 @@ def oci_inventory(image, expected_config, run=docker_command):
             "--cpus", "0.25", "--entrypoint", "dpkg-query", image, "-W",
             "-f=${binary:Package}\\t${Version}\\t${source:Package}\\t${source:Version}\\n")
         require(bool(re.fullmatch(r"[0-9a-f]{64}", identifier)), "Unexpected inventory container identity")
-        require(run("container", "inspect", "--format", "{{.Image}}", identifier) == expected_config,
-                "Inventory container config mismatch")
+        require(matched_manifest(identifier), "Inventory container manifest mismatch")
         text = run("start", "--attach", identifier)
         require(run("container", "inspect", "--format", "{{.State.ExitCode}}", identifier) == "0",
                 "Package inventory process failed")
-        require(run("container", "inspect", "--format", "{{.Image}}", identifier) == expected_config,
-                "Inventory container identity changed")
+        require(matched_manifest(identifier), "Inventory container identity changed")
         return parse_inventory(text)
     finally:
         if identifier is not None and re.fullmatch(r"[0-9a-f]{64}", identifier):
@@ -171,10 +172,10 @@ def collect(args):
     if args.command == "collect-oci":
         binding = json.loads(args.provenance_summary.read_text())
         scan = validate_oci_scan(raw_bytes, summary, binding, args.expected_revision, args.profile)
-        inventory = oci_inventory(args.image, binding["image_config_digest"])
+        inventory = oci_inventory(args.image, binding["image_manifest_digest"])
         expected_image = None  # Legacy index field remains null; never relabel a config/manifest as an index.
         manifest_digest = binding["image_manifest_digest"]
-        inventory_method = "owned networkless dpkg-query container; verified OCI config digest"
+        inventory_method = "owned networkless dpkg-query container; verified OCI platform manifest"
     else:
         binding = json.loads(args.binding.read_text())
         require(binding["image_config_digest"] == summary["image_config_digest"], "Artifact binding mismatch")

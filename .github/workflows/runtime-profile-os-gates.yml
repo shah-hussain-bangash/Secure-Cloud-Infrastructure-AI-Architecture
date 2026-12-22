@@ -4,6 +4,9 @@ on:
     branches: [main, ci/runtime-profile-os-gates-20261222, ci/fresh-oci-vendor-triage-20261222]
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: runtime-os-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

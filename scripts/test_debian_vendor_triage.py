@@ -204,10 +204,10 @@ class OciTriageTests(unittest.TestCase):
                 return "example:amd64\t1:2.0-1+b1\texample-source\t2.0-1"
             if "{{.State.ExitCode}}" in args:
                 return exit_code
-            return image or expected
+            return json.dumps({"mediaType": "application/vnd.oci.image.manifest.v1+json", "digest": image or expected})
         return run, calls, expected, identifier
 
-    def test_owned_process_config_and_exact_source_inventory(self):
+    def test_owned_process_manifest_and_exact_source_inventory(self):
         run, calls, expected, identifier = self.runner()
         inventory = oci_inventory("controlled-image", expected, run)
         self.assertEqual(inventory["example"]["installed_source_version"], "2.0-1")
@@ -218,11 +218,41 @@ class OciTriageTests(unittest.TestCase):
         self.assertNotIn("--mount", create)
         self.assertEqual(calls[-1], ("rm", "--force", "--volumes", identifier))
 
-    def test_wrong_config_prevents_process_start_and_still_cleans_up(self):
+    def test_wrong_manifest_prevents_process_start_and_still_cleans_up(self):
         run, calls, expected, identifier = self.runner(image="sha256:" + "9" * 64)
-        with self.assertRaisesRegex(ValueError, "config mismatch"):
+        with self.assertRaisesRegex(ValueError, "manifest mismatch"):
             oci_inventory("controlled-image", expected, run)
         self.assertFalse(any(row[0] == "start" for row in calls))
+        self.assertEqual(calls[-1], ("rm", "--force", "--volumes", identifier))
+
+
+    def test_missing_or_wrong_manifest_descriptor_fails_before_start(self):
+        for descriptor in (None, {"mediaType": "other", "digest": "sha256:" + "2" * 64}):
+            run, calls, expected, identifier = self.runner()
+            def changed(*args):
+                if "{{json .ImageManifestDescriptor}}" in args:
+                    calls.append(args)
+                    return json.dumps(descriptor)
+                return run(*args)
+            with self.assertRaises(ValueError):
+                oci_inventory("controlled-image", expected, changed)
+            self.assertFalse(any(row[0] == "start" for row in calls))
+            self.assertEqual(calls[-1], ("rm", "--force", "--volumes", identifier))
+
+    def test_manifest_rechecked_after_inventory_exit(self):
+        run, calls, expected, identifier = self.runner()
+        seen = 0
+        def changed(*args):
+            nonlocal seen
+            if "{{json .ImageManifestDescriptor}}" in args:
+                seen += 1
+                if seen == 2:
+                    calls.append(args)
+                    return json.dumps({"mediaType": "application/vnd.oci.image.manifest.v1+json",
+                                       "digest": "sha256:" + "9" * 64})
+            return run(*args)
+        with self.assertRaisesRegex(ValueError, "identity changed"):
+            oci_inventory("controlled-image", expected, changed)
         self.assertEqual(calls[-1], ("rm", "--force", "--volumes", identifier))
 
     def test_process_failure_still_cleans_up(self):
