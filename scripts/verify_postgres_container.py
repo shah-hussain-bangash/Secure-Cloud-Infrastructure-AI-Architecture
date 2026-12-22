@@ -44,6 +44,7 @@ def main():
     timings = {}
     owned = []
     completed = False
+    scratch = None
     run_id = uuid4().hex[:12]
     app_name = "securecloud-pg-app-" + run_id
     db_name = "securecloud-pg-db-" + run_id
@@ -67,7 +68,8 @@ def main():
 
     try:
         image = json.loads(command("image", "inspect", args.image).stdout)[0]
-        report["image_id"] = image["Id"]
+        runtime_image = image["Id"]
+        report["image_id"] = runtime_image
         report["database_image"] = database_image
         require("runtime_uid_non_root", image["Config"]["User"] == "10001:10001")
         inventory_code = """import importlib.metadata as m,json,os
@@ -84,9 +86,9 @@ assert os.getuid()==10001
 print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distributions':len(observed)}))
 """
         report["inventory"] = json.loads(command("run", "--rm", "--network", "none", "--read-only",
-            "--tmpfs", "/tmp:rw,nosuid,noexec,size=64m", args.image, "python", "-c", inventory_code).stdout)
+            "--tmpfs", "/tmp:rw,nosuid,noexec,size=64m", runtime_image, "python", "-c", inventory_code).stdout)
         require("exact_source_and_22_distribution_inventory", report["inventory"]["distributions"] == 22)
-        rejected = command("run", "--rm", "--network", "none", args.image, "python", "-c",
+        rejected = command("run", "--rm", "--network", "none", runtime_image, "python", "-c",
                            "from scripts.postgres_runtime import create_app; create_app()", check=False)
         require("missing_bearer_configuration_fails_closed", rejected.returncode != 0
                 and "requires bearer authentication" in rejected.stderr)
@@ -109,29 +111,35 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             def mount(path, target):
                 return ("--mount", "type=bind,src=" + str(path) + ",dst=" + target + ",readonly")
 
-            db_id = create("--name", db_name, "--network", "bridge", "--publish", "127.0.0.1::8915",
-                "--memory", "512m", "--cpus", "1", "--pids-limit", "128",
-                "--tmpfs", "/var/lib/postgresql:rw,nosuid,size=256m,mode=1777",
-                *mount(password_path, "/run/secrets/database-password"),
-                "--env", "POSTGRES_USER=lab_owner", "--env", "POSTGRES_DB=securecloud",
-                "--env", "POSTGRES_PASSWORD_FILE=/run/secrets/database-password",
-                database_image, "-c", "shared_buffers=16MB", "-c", "max_connections=20")
-            # The image init phase has a Unix-socket-only temporary server.
-            # Wait for final TCP service, not that intermediate initialization server.
-            deadline = monotonic() + 45
-            while monotonic() < deadline:
-                if command("exec", db_id, "pg_isready", "-h", "127.0.0.1", "-U", "lab_owner", "-d", "securecloud", check=False).returncode == 0:
-                    break
-                sleep(.3)
-            else:
-                raise RuntimeError("Disposable PostgreSQL did not become ready")
+            def new_database(name):
+                return create("--name", name, "--network", "bridge", "--publish", "127.0.0.1::8915",
+                    "--memory", "512m", "--cpus", "1", "--pids-limit", "128",
+                    "--tmpfs", "/var/lib/postgresql:rw,nosuid,size=256m,mode=1777",
+                    *mount(password_path, "/run/secrets/database-password"),
+                    "--env", "POSTGRES_USER=lab_owner", "--env", "POSTGRES_DB=securecloud",
+                    "--env", "POSTGRES_PASSWORD_FILE=/run/secrets/database-password",
+                    database_image, "-c", "shared_buffers=16MB", "-c", "max_connections=20")
+            def database_ready(identifier):
+                # The image init phase has a Unix-socket-only temporary server.
+                # Wait for final TCP service, not that intermediate initialization server.
+                deadline = monotonic() + 45
+                while monotonic() < deadline:
+                    if command("exec", identifier, "pg_isready", "-h", "127.0.0.1", "-U", "lab_owner", "-d", "securecloud", check=False).returncode == 0:
+                        break
+                    sleep(.3)
+                else:
+                    raise RuntimeError("Disposable PostgreSQL did not become ready")
             sql = ("CREATE ROLE securecloud_app LOGIN PASSWORD '" + app_password + "' NOSUPERUSER NOCREATEDB NOCREATEROLE;\n"
                    "GRANT CONNECT ON DATABASE securecloud TO securecloud_app;\n"
                    "GRANT USAGE,CREATE ON SCHEMA public TO securecloud_app;\n")
-            command("exec", "-i", db_id, "psql", "-v", "ON_ERROR_STOP=1", "-U", "lab_owner", "-d", "securecloud", input_text=sql)
-            role = command("exec", db_id, "psql", "-At", "-U", "lab_owner", "-d", "securecloud", "-c",
-                "SELECT rolsuper OR rolcreatedb OR rolcreaterole FROM pg_roles WHERE rolname='securecloud_app'").stdout.strip()
-            require("runtime_role_has_no_server_admin_or_role_creation", role == "f")
+            def provision_role(identifier):
+                command("exec", "-i", identifier, "psql", "-v", "ON_ERROR_STOP=1", "-U", "lab_owner", "-d", "securecloud", input_text=sql)
+                role = command("exec", identifier, "psql", "-At", "-U", "lab_owner", "-d", "securecloud", "-c",
+                    "SELECT rolsuper OR rolcreatedb OR rolcreaterole FROM pg_roles WHERE rolname='securecloud_app'").stdout.strip()
+                require("runtime_role_has_no_server_admin_or_role_creation", role == "f")
+            db_id = new_database(db_name)
+            database_ready(db_id)
+            provision_role(db_id)
             environment = ["--env", "SECURECLOUD_AUTH_MODE=bearer",
                 "--env", "SECURECLOUD_WORKSPACE_ID=generated-container",
                 "--env", "SECURECLOUD_AUTH_PUBLIC_KEY_FILE=/run/secrets/public-key.pem",
@@ -139,13 +147,16 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
                 "--env", "SECURECLOUD_AUTH_AUDIENCE=container-lab",
                 "--env", "SECURECLOUD_DATABASE_URL_FILE=/run/secrets/application-url",
                 "--env", "SECURECLOUD_ALLOW_EXTERNAL_CONNECTIONS=true"]
-            app_id = create("--name", app_name, "--network", "container:" + db_id,
-                "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m,mode=1777",
-                "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
-                "--memory", "512m", "--cpus", "1", "--pids-limit", "128",
-                *mount(url_path, "/run/secrets/application-url"),
-                *mount(public_path, "/run/secrets/public-key.pem"),
-                *environment, args.image)
+            def new_application(name, database_id):
+                return create("--name", name, "--network", "container:" + database_id,
+                    "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m,mode=1777",
+                    "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+                    "--memory", "512m", "--cpus", "1", "--pids-limit", "128",
+                    *mount(url_path, "/run/secrets/application-url"),
+                    *mount(public_path, "/run/secrets/public-key.pem"),
+                    *environment, runtime_image)
+
+            app_id = new_application(app_name, db_id)
 
             def base():
                 port = command("port", db_id, "8915/tcp").stdout.strip()
@@ -163,11 +174,11 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
                     values["Idempotency-Key"] = request_key
                 return values
 
-            def request(path, auth=None, payload=None):
+            def request(path, auth=None, payload=None, method=None):
                 values = {"Content-Type": "application/json", **(auth or {})}
                 data = None if payload is None else json.dumps(payload).encode()
                 try:
-                    with urlopen(Request(base() + path, headers=values, data=data), timeout=10) as response:
+                    with urlopen(Request(base() + path, headers=values, data=data, method=method), timeout=10) as response:
                         return response.status, json.load(response)
                 except HTTPError as error:
                     try:
@@ -217,6 +228,94 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
                 "import os; assert not os.access('/app/securecloud/app.py',os.W_OK); print('read-only')").stdout.strip()
             require("application_source_read_only", read_only == "read-only")
             report["database_version"] = command("exec", db_id, "postgres", "--version").stdout.strip()
+
+            # All recovery inputs are generated inside this lab, never an existing DSN/backup.
+            require("draft_created_for_restore", request("/api/cases/" + str(case["id"]) + "/drafts",
+                    actor, method="POST")[0] == 201)
+            require("draft_reviewed_for_restore", request("/api/cases/" + str(case["id"]) + "/drafts/1/review",
+                    headers("reviewer"), {"decision": "accepted_demo", "rationale": "Generated recovery review"})[0] == 200)
+            require("case_reviewed_for_restore", request("/api/cases/" + str(case["id"]) + "/demo-review",
+                    headers("reviewer"), {"decision": "approved", "rationale": "Generated recovery review"})[0] == 200)
+            audit_status, original_audit = request("/api/workflow-audit", headers("viewer"))
+            require("source_audit_read_before_backup", audit_status == 200)
+
+            tables = ("demo_workspace_binding", "demo_case", "demo_history", "demo_draft",
+                      "demo_draft_decision", "demo_case_actor", "demo_draft_actor",
+                      "demo_review_actor", "demo_case_request")
+            def rows(identifier):
+                # Identifiers are this fixed allowlist; generated values stay in memory only.
+                query = "SELECT jsonb_build_object(" + ",".join(
+                    "'" + table + "',(SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text),'[]'::jsonb) FROM public."
+                    + table + " AS t)" for table in tables) + ")"
+                return json.loads(command("exec", identifier, "psql", "-At", "-v", "ON_ERROR_STOP=1",
+                    "-U", "lab_owner", "-d", "securecloud", "-c", query).stdout)
+
+            recovery_started = monotonic()
+            command("stop", "--time", "20", app_id)
+            source_rows = rows(db_id)
+            require("all_nine_source_tables_populated", len(source_rows) == 9 and all(source_rows.values()))
+            report["recovery_workload"] = {"tables": len(tables),
+                "source_rows_by_table": {table: len(value) for table, value in source_rows.items()},
+                "backup_kind": "quiesced application, custom-format logical PostgreSQL dump",
+                "failure": "remove only owned source application and database containers, including tmpfs data"}
+            backup_started = monotonic()
+            command("exec", db_id, "pg_dump", "-U", "lab_owner", "-d", "securecloud",
+                    "--format=custom", "--no-owner", "--no-privileges", "--file=/tmp/recovery.dump")
+            backup = scratch / "synthetic-recovery.dump"
+            command("cp", db_id + ":/tmp/recovery.dump", str(backup))
+            backup.chmod(0o600)
+            require("backup_exported_to_private_directory", backup.is_file() and backup.stat().st_size > 0)
+            backup_sha = hashlib.sha256(backup.read_bytes()).hexdigest()
+            timings["logical_backup_and_private_copy"] = round(monotonic() - backup_started, 3)
+
+            def remove_owned(identifier):
+                if identifier not in owned:
+                    raise RuntimeError("Recovery can remove only this run's created container IDs")
+                command("rm", "--force", "--volumes", identifier)
+                owned.remove(identifier)
+                return command("inspect", identifier, check=False).returncode != 0
+
+            require("source_application_removed", remove_owned(app_id))
+            loss_started = monotonic()
+            require("source_database_removed", remove_owned(db_id))
+            original_database_id = db_id
+            db_id = new_database(db_name + "-restored")
+            database_ready(db_id)
+            provision_role(db_id)
+            require("restore_uses_new_database_container", db_id != original_database_id)
+            require("restore_database_initially_has_no_app_tables",
+                    command("exec", db_id, "psql", "-At", "-U", "lab_owner", "-d", "securecloud", "-c",
+                        "SELECT count(*) FROM information_schema.tables WHERE table_schema='public'").stdout.strip() == "0")
+            bad_archive = scratch / "invalid-synthetic.dump"
+            bad_archive.write_bytes(b"invalid synthetic archive\n")
+            command("cp", str(bad_archive), db_id + ":/tmp/invalid.dump")
+            require("invalid_archive_rejected", command("exec", db_id, "pg_restore", "--list",
+                    "/tmp/invalid.dump", check=False).returncode != 0)
+            command("cp", str(backup), db_id + ":/tmp/recovery.dump")
+            copied_sha = command("exec", db_id, "sha256sum", "/tmp/recovery.dump").stdout.split()[0]
+            require("archive_copy_integrity", copied_sha == backup_sha)
+            restore_started = monotonic()
+            command("exec", db_id, "pg_restore", "-U", "lab_owner", "-d", "securecloud",
+                    "--role=securecloud_app", "--no-owner", "--no-privileges", "--no-comments", "--single-transaction",
+                    "--exit-on-error", "/tmp/recovery.dump")
+            timings["logical_restore_command"] = round(monotonic() - restore_started, 3)
+            require("restored_nine_table_content_parity_before_app", rows(db_id) == source_rows)
+            app_id = new_application(app_name + "-restored", db_id)
+            require("restored_application_exact_image", command("inspect", "--format", "{{.Image}}",
+                    app_id).stdout.strip() == runtime_image)
+            ready()
+            require("restored_anonymous_api_denied", request("/api/cases")[0] == 401)
+            require("restored_viewer_write_denied", request("/api/cases", headers("viewer"), payload)[0] == 403)
+            require("restored_receipt_replays_original_response", request("/api/cases", actor, payload) == (200, case))
+            require("restored_audit_matches_source", request("/api/workflow-audit", headers("viewer")) == (200, original_audit))
+            require("restored_content_unchanged_by_startup_and_replay", rows(db_id) == source_rows)
+            after_actor = headers(request_key="generated-after-image-restore")
+            new_status, new_case = request("/api/cases", after_actor, payload)
+            require("restored_sequence_accepts_new_case", new_status == 201 and new_case.get("id") != case["id"])
+            require("restored_new_write_is_retry_safe", request("/api/cases", after_actor, payload) == (200, new_case))
+            timings["source_database_removal_to_verified_recovery"] = round(monotonic() - loss_started, 3)
+            timings["application_quiesce_to_verified_recovery"] = round(monotonic() - recovery_started, 3)
+            report["recovery_verified"] = True
             completed = True
     finally:
         cleanup = True
@@ -224,6 +323,7 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             command("unpause", identifier, check=False)
             cleanup = command("rm", "--force", "--volumes", identifier, check=False).returncode == 0 and cleanup
         checks["owned_containers_removed"] = cleanup
+        checks["private_host_directory_removed"] = scratch is None or not scratch.exists()
         report["input_sha256"] = {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in (
             "Dockerfile.postgres", "Dockerfile.postgres.dockerignore", "scripts/postgres_runtime.py",
             "packaging/requirements-postgres-linux-amd64-py312.lock", "packaging/wheels-postgres-linux-amd64-py312.json",
@@ -233,8 +333,8 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             "Synthetic loopback Docker lab, not Azure or NAWA deployment, TLS, enterprise identity or production acceptance.",
             "Pinned-key test identities are generated in memory; secret files exist only in a temporary private host directory.",
             "Database runtime role can create application tables in its dedicated schema; separate migration/runtime roles remain future work.",
-            "Database state uses disposable tmpfs; restart check restarts only the application. This is not durable database recovery.",
-            "DB outage uses pause/unpause without a network-partition, process crash, failed rollout or backup-restore claim.",
+            "Database state uses disposable tmpfs. Logical restore uses a new owned container after removing the source; persistent disks, remote backup storage, PITR and host loss are not tested.",
+            "Pause/unpause and a separately quiesced logical backup/owned-source removal/restore are exercised; network partitions, abrupt in-flight writes and failed image rollout are not.",
             "One CPU / 512MiB / 128 PID limits per container are configured, not a capacity benchmark.",
             "Cancellation/restart observations are not RPO/RTO or service objectives. DB transport TLS is disabled only inside the shared isolated namespace.",
             "No OS vulnerability gate, image provenance/signature, cloud identity, live model or release acceptance is established."

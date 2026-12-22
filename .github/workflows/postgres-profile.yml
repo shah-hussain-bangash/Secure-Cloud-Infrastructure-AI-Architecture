@@ -2,7 +2,7 @@ name: PostgreSQL image profile
 on:
   workflow_dispatch:
   push:
-    branches: ["main", "build/postgres-runtime-profile-20261222"]
+    branches: ["main", "build/postgres-runtime-profile-20261222", "test/postgres-container-restore-20261222"]
   pull_request:
 permissions:
   contents: read
@@ -36,7 +36,7 @@ jobs:
           docker build --platform linux/amd64 -f Dockerfile.postgres -t securecloud-postgres:check .
       - name: Verify unchanged default SQLite image behavior
         run: python -m scripts.verify_container --image securecloud-sqlite:check --output .local/postgres-profile/sqlite-image.json
-      - name: Verify authenticated PostgreSQL image, restart and dependency outage
+      - name: Verify authenticated image, restart, dependency outage and fresh-container restore
         run: python -m scripts.verify_postgres_container --image securecloud-postgres:check --output .local/postgres-profile/postgres-image.json
       - name: Audit Python wheels separately from runtime
         if: always()
