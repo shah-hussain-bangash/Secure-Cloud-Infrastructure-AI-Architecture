@@ -1,0 +1,129 @@
+"""Generated artifact/advisory rejection tests; no private images or vulnerability reproduction."""
+from copy import deepcopy
+from datetime import datetime, timezone
+import hashlib
+import io
+import json
+from pathlib import Path
+import tarfile
+from tempfile import TemporaryDirectory
+import unittest
+
+from scripts.scan_nawa_images import archive_binding, assess
+from scripts.verify_image_provenance import AssuranceError
+
+NOW = datetime(2026, 12, 22, 10, tzinfo=timezone.utc)
+IMAGE = "sha256:" + "a" * 64
+
+
+def report():
+    return {"SchemaVersion": 2, "ArtifactType": "container_image", "CreatedAt": NOW.isoformat(),
+            "Trivy": {"Version": "0.77.0"}, "Metadata": {"ImageID": IMAGE, "OS": {"Family": "debian", "Name": "13"}},
+            "Results": [{"Class": "os-pkgs", "Type": "debian", "Packages": [{"Name": "fixture"}]},
+                        {"Class": "lang-pkgs", "Type": "python-pkg", "Packages": [{"Name": "fixture-python"}]}]}
+
+
+class NawaAdvisoryTests(unittest.TestCase):
+    def assess(self, value, database=None):
+        return assess(value, database or {"UpdatedAt": NOW.isoformat()}, IMAGE, "api", NOW)
+
+    def test_clean_detected_inventory_does_not_grant_production_approval(self):
+        value = self.assess(report())
+        self.assertTrue(value["local_advisory_policy_passed"])
+        self.assertFalse(value["production_ready"])
+
+    def test_wrong_image_scanner_schema_or_os_rejected(self):
+        for field in ("image", "scanner", "schema", "os"):
+            value = report()
+            if field == "image":
+                value["Metadata"]["ImageID"] = "sha256:" + "b" * 64
+            elif field == "scanner":
+                value["Trivy"]["Version"] = "other"
+            elif field == "schema":
+                value["ArtifactType"] = "filesystem"
+            else:
+                value["Metadata"]["OS"]["Family"] = "alpine"
+            with self.assertRaises(AssuranceError):
+                self.assess(value)
+
+    def test_missing_os_or_python_inventory_rejected(self):
+        for index in (0, 1):
+            value = report()
+            value["Results"][index]["Packages"] = []
+            with self.assertRaises(AssuranceError):
+                self.assess(value)
+
+    def test_stale_future_or_naive_inputs_rejected(self):
+        for stamp in ("2026-12-19T10:00:00+00:00", "2026-12-23T10:00:00+00:00", "2026-12-22T10:00:00"):
+            with self.assertRaises(AssuranceError):
+                self.assess(report(), {"UpdatedAt": stamp})
+            value = report()
+            value["CreatedAt"] = stamp
+            with self.assertRaises(AssuranceError):
+                self.assess(value)
+
+    def test_unfixed_high_critical_unknown_block_across_package_classes(self):
+        for index in (0, 1):
+            for severity in ("HIGH", "CRITICAL", "UNKNOWN"):
+                value = report()
+                value["Results"][index]["Vulnerabilities"] = [{"VulnerabilityID": "GENERATED-TEST",
+                    "PkgName": "fixture", "InstalledVersion": "1", "Severity": severity, "Target": "private-path",
+                    "Description": "not exported", "DataSource": {"URL": "not exported"}}]
+                result = self.assess(value)
+                self.assertFalse(result["local_advisory_policy_passed"])
+                self.assertEqual(result["blocking_matches"], 1)
+                self.assertNotIn("private-path", json.dumps(result))
+                self.assertNotIn("not exported", json.dumps(result))
+
+    def test_unknown_or_incomplete_findings_fail_closed(self):
+        for row in ({"Severity": "HIGH"}, {"VulnerabilityID": "GENERATED-TEST", "PkgName": "fixture",
+                                         "InstalledVersion": "1", "Severity": "new-schema"}):
+            value = report()
+            value["Results"][0]["Vulnerabilities"] = [row]
+            with self.assertRaises(AssuranceError):
+                self.assess(value)
+
+    def test_alpine_and_eol_gate(self):
+        value = report()
+        value["Metadata"]["OS"] = {"Family": "alpine", "Name": "3", "EOSL": True}
+        value["Results"] = [{"Class": "os-pkgs", "Type": "alpine", "Packages": [{"Name": "fixture"}]}]
+        result = assess(value, {"UpdatedAt": NOW.isoformat()}, IMAGE, "web", NOW)
+        self.assertFalse(result["local_advisory_policy_passed"])
+
+    def archive(self, path, changed_config=False, changed_layer=False):
+        layer = b"generated regular layer"
+        digest = "sha256:" + hashlib.sha256(layer).hexdigest()
+        config = json.dumps({"rootfs": {"diff_ids": [digest]}}).encode()
+        identity = "sha256:" + hashlib.sha256(config).hexdigest()
+        files = {"manifest.json": json.dumps([{"Config": "config.json", "Layers": ["layer.tar"]}]).encode(),
+                 "config.json": config + (b" " if changed_config else b""),
+                 "layer.tar": layer + (b"changed" if changed_layer else b"")}
+        with tarfile.open(path, "w") as archive:
+            for name, content in files.items():
+                item = tarfile.TarInfo(name)
+                item.size = len(content)
+                archive.addfile(item, io.BytesIO(content))
+        return identity, [digest]
+
+    def test_export_config_and_layer_binding_without_builder_trust(self):
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "generated.tar"
+            identity, layers = self.archive(path)
+            result = archive_binding(path, identity, layers)
+            self.assertTrue(result["config_and_layer_bytes_match_tested_image"])
+            self.assertFalse(result["builder_identity_authenticated"])
+
+    def test_changed_config_layer_or_expected_inventory_rejected(self):
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "generated.tar"
+            for config, layer in ((True, False), (False, True)):
+                identity, layers = self.archive(path, config, layer)
+                with self.assertRaises(AssuranceError):
+                    archive_binding(path, identity, layers)
+            identity, layers = self.archive(path)
+            with self.assertRaises(AssuranceError):
+                archive_binding(path, identity, ["sha256:" + "0" * 64])
+
+
+if __name__ == "__main__":
+    unittest.main()
