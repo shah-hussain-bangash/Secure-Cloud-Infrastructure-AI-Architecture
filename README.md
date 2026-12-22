@@ -1,6 +1,6 @@
 # Secure Cloud Infrastructure & AI Architecture
 
-> Runtime verification: [PostgreSQL container profile](docs/operations/postgres-container-profile.md) adds a separate 22-package hash lock, authenticated requests, restart and database-outage recovery checks. [Hosted evidence](evidence/postgres-image-profile-acceptance.json) · [Remaining acceptance](docs/operations/deployment-readiness.md). Cloud deployment and image-release approval remain pending.
+> Runtime evidence: [verified PostgreSQL image](docs/operations/postgres-container-profile.md) · [NAWA hosting contract and tested adapters](workloads/nawa/README.md) · [Acceptance backlog](docs/operations/deployment-readiness.md). NAWA adapter checks use controlled fixtures; actual NAWA image and cloud deployment acceptance remain pending.
 
 > Vendor review: [Debian triage](docs/100-Debian-Vendor-Status-Triage.md) groups the 71 OS blockers into 35 source/advisory records across nine source packages. All remain vendor-open in the recorded snapshot; the release gate is unchanged.
 
