@@ -23,6 +23,8 @@ jobs:
         run: python -m unittest scripts.test_nawa_hosting -v
       - name: Check private-source selection and owned local image boundaries
         run: python -m unittest scripts.test_nawa_source_build -v
+      - name: Verify exact-image advisory and publication rejection rules
+        run: python -m unittest scripts.test_nawa_image_advisories -v
       - name: Build overlays and exercise real HTTP proxies with controlled fixtures
         run: python -m scripts.verify_nawa_proxy --output .local/nawa-hosting/proxy-adapters.json
       - name: Retain only sanitized contract and adapter results
