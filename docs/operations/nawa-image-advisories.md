@@ -24,7 +24,8 @@ API/worker share all 152 blocking rows: **293 distinct normalized blocking rows*
 represent 445 role-specific matches. Every blocking row is published with explicit
 role membership. All lower-severity counts remain visible; complete lower-severity
 detail and raw inventories stay private, bound by each raw-report checksum.
-The JSONL checksum in the summary verifies the published rows.
+The JSONL checksum in the summary verifies the published rows. Git attributes pin
+LF for these checksum-bound files on Windows and Linux.
 
 Trivy 0.77.0 was fixed to the repository's existing scanner image digest. The
 database was updated at `2026-12-22T07:12:42.902602096Z`, downloaded at

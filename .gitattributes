@@ -1,0 +1,2 @@
+# Preserve checksum-bound advisory evidence bytes on every checkout.
+evidence/*-blockers.jsonl text eol=lf
