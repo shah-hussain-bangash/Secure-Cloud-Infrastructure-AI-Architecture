@@ -1,3 +1,4 @@
 **
 !workloads/nawa/nginx.conf
 !workloads/nawa/proxy-headers.conf
+!workloads/nawa/nginx-main.conf

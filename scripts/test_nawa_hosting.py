@@ -47,6 +47,10 @@ class ContractTests(unittest.TestCase):
             lambda c: c["data"]["recovery"].update(restore_quarantine_required=False),
             lambda c: c["migration"].update(separate_from_runtime=False),
             lambda c: c["deployment_gates"].update(deployment_authorized=True),
+            lambda c: c["containers"][0]["probes"][0].update(failure_threshold=30),
+            lambda c: c["containers"][2]["probes"][0].update(failure_threshold=32),
+            lambda c: c["containers"][2]["probes"][0].update(period_seconds=241),
+            lambda c: c["containers"][2]["probes"][0].update(initial_delay_seconds=61),
         ]
         for index, mutate in enumerate(mutations):
             candidate = deepcopy(self.contract)

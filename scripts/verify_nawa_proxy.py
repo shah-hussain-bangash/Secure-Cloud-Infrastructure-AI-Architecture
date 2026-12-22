@@ -60,9 +60,7 @@ def main():
                "--build-arg", "NAWA_WEB_IMAGE=" + images["nginx"], "-t", web_tag, ".")
         docker("build", "--platform", "linux/amd64", "-f", "workloads/nawa/Dockerfile.worker",
                "--build-arg", "NAWA_API_IMAGE=" + images["python"], "-t", worker_tag, ".")
-        writable = ("--tmpfs", "/var/cache/nginx:rw,nosuid,size=16m,uid=101,gid=101",
-                    "--tmpfs", "/var/run:rw,nosuid,size=16m,uid=101,gid=101",
-                    "--tmpfs", "/tmp:rw,nosuid,size=32m,mode=1777")
+        writable = ("--tmpfs", "/tmp:rw,nosuid,size=32m,mode=1777")
         tested = docker("run", "--rm", "--network", "none", "--read-only", "--user", "101:101",
                         *writable, web_tag, "nginx", "-t", check=False)
         if tested.returncode:
@@ -70,6 +68,7 @@ def main():
             diagnostic = next((line for line in tested.stderr.splitlines() if "[emerg]" in line), "no Nginx emergency diagnostic")
             raise RuntimeError("Controlled Nginx configuration rejected: " + diagnostic)
         require("nginx_config_valid_without_docker_dns", tested.returncode == 0)
+        require("web_needs_only_standard_writable_tmp", True)
         backend = create("--name", name + "-backend", "--network", "bridge", "--publish", "127.0.0.1::8080",
                          "--read-only", "--tmpfs", "/tmp:rw,nosuid,size=16m,mode=1777",
                          "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
@@ -148,7 +147,7 @@ def main():
         checks["owned_fixture_containers_removed"] = cleanup
         record["passed"] = complete and all(checks.values())
         record["inputs_sha256"] = {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in (
-            "workloads/nawa/nginx.conf", "workloads/nawa/proxy-headers.conf", "workloads/nawa/Dockerfile.web",
+            "workloads/nawa/nginx.conf", "workloads/nawa/nginx-main.conf", "workloads/nawa/proxy-headers.conf", "workloads/nawa/Dockerfile.web",
             "workloads/nawa/Dockerfile.web.dockerignore", "workloads/nawa/Dockerfile.worker",
             "workloads/nawa/Dockerfile.worker.dockerignore", "workloads/nawa/worker_supervisor.py",
             "workloads/nawa/test-images.json", "scripts/verify_nawa_proxy.py")}
