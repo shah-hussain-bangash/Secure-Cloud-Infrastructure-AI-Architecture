@@ -1,7 +1,7 @@
 name: Runtime profile OS gates
 on:
   push:
-    branches: [main, ci/runtime-profile-os-gates-20261222]
+    branches: [main, ci/runtime-profile-os-gates-20261222, ci/fresh-oci-vendor-triage-20261222]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -48,22 +48,37 @@ jobs:
           python -m scripts.container_context
           python -m scripts.container_context --profile postgresql
           python -m scripts.test_image_assurance --output "$ASSURANCE_OUTPUT/rule-tests.json"
+          python -m scripts.test_debian_vendor_triage --output "$ASSURANCE_OUTPUT/vendor-rule-tests.json"
       - name: Build selected profile OCI archive
         run: |
           mkdir -p "$ASSURANCE_WORK"
           docker buildx build --platform linux/amd64 --file "$DOCKERFILE" --provenance=mode=min,version=v1 --output "type=oci,oci-artifact=true,dest=$ASSURANCE_WORK/runtime.oci.tar" --tag "securecloud-$PROFILE:${{ github.sha }}" .
       - name: Bind selected profile, revision, base and OCI contents
+        id: provenance
         run: |
           python -m scripts.verify_image_provenance --profile "$PROFILE" --archive "$ASSURANCE_WORK/runtime.oci.tar" --expected-revision "${{ github.sha }}" --materialize-directory "$ASSURANCE_WORK/layout" --output-directory "$ASSURANCE_OUTPUT"
       - name: Fresh OS gate on the verified image
+        id: os_scan
         run: |
           python -m scripts.scan_os_image --layout "$ASSURANCE_WORK/layout" --work-directory "$ASSURANCE_WORK" --provenance-summary "$ASSURANCE_OUTPUT/image-provenance-summary.json" --output-directory "$ASSURANCE_OUTPUT"
+      - name: Collect fresh vendor status without clearing the OS gate
+        if: ${{ !cancelled() && steps.provenance.outcome == 'success' && (steps.os_scan.outcome == 'success' || steps.os_scan.outcome == 'failure') }}
+        run: |
+          python -m scripts.fetch_debian_tracker --new-directory "$ASSURANCE_WORK/vendor"
+          docker load --input "$ASSURANCE_WORK/runtime.oci.tar"
+          python -m scripts.debian_vendor_triage collect-oci --raw-scan "$ASSURANCE_WORK"/scan-*/os-scan.json --scan-summary "$ASSURANCE_OUTPUT/os-image-summary.json" --provenance-summary "$ASSURANCE_OUTPUT/image-provenance-summary.json" --vendor-json "$ASSURANCE_WORK/vendor/tracker.json" --receipt "$ASSURANCE_WORK/vendor/receipt.json" --image "securecloud-$PROFILE:${{ github.sha }}" --profile "$PROFILE" --expected-revision "${{ github.sha }}" --output-directory "$ASSURANCE_OUTPUT/vendor"
+          python -m scripts.debian_vendor_triage replay --inputs "$ASSURANCE_OUTPUT/vendor/scan-source-inputs.json" --snapshot "$ASSURANCE_OUTPUT/vendor/vendor-slice.json" --output-directory "$ASSURANCE_WORK/vendor-replay"
       - name: Retain public reference results even when blocked
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: runtime-os-${{ matrix.profile }}
           path: |
+            .local/runtime-assurance/vendor-rule-tests.json
+            .local/runtime-assurance/vendor/scan-source-inputs.json
+            .local/runtime-assurance/vendor/vendor-slice.json
+            .local/runtime-assurance/vendor/triage-summary.json
+            .local/runtime-assurance/vendor/triage-groups.json
             .local/runtime-assurance/rule-tests.json
             .local/runtime-assurance/image-provenance-summary.json
             .local/runtime-assurance/image-provenance-statement.json
