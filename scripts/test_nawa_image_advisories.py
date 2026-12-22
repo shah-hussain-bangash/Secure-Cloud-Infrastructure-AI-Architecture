@@ -125,5 +125,34 @@ class NawaAdvisoryTests(unittest.TestCase):
                 archive_binding(path, identity, ["sha256:" + "0" * 64])
 
 
+    def test_containerd_index_binds_selected_manifest_config_and_layers(self):
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "generated.tar"
+            identity, layers = self.archive(path)
+            with tarfile.open(path) as archive:
+                files = {item.name: archive.extractfile(item).read() for item in archive.getmembers()}
+            def descriptor(value, media):
+                content = json.dumps(value).encode()
+                digest = "sha256:" + hashlib.sha256(content).hexdigest()
+                files["blobs/sha256/" + digest[7:]] = content
+                return {"digest": digest, "size": len(content), "mediaType": media}
+            manifest = descriptor({"config": {"digest": identity}, "layers": [{"digest": layers[0]}]},
+                                  "application/vnd.oci.image.manifest.v1+json")
+            manifest["platform"] = {"os": "linux", "architecture": "amd64"}
+            index = descriptor({"manifests": [manifest]}, "application/vnd.oci.image.index.v1+json")
+            files["index.json"] = json.dumps({"manifests": [index]}).encode()
+            with tarfile.open(path, "w") as archive:
+                for name, content in files.items():
+                    item = tarfile.TarInfo(name)
+                    item.size = len(content)
+                    archive.addfile(item, io.BytesIO(content))
+            result = archive_binding(path, index["digest"], layers)
+            self.assertEqual(result["image_config_digest"], identity)
+            self.assertEqual(result["image_manifest_digest"], manifest["digest"])
+            self.assertEqual(result["tested_engine_image_id"], index["digest"])
+            with self.assertRaises(AssuranceError):
+                archive_binding(path, "sha256:" + "0" * 64, layers)
+
+
 if __name__ == "__main__":
     unittest.main()

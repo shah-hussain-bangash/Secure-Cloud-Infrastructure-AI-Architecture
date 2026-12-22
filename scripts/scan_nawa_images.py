@@ -33,27 +33,71 @@ def checksum(stream):
     return "sha256:" + value.hexdigest()
 
 
-def archive_binding(path, expected_id, expected_layers):
-    """Read regular members only; never extract private image bytes to the host."""
+def archive_binding(path, expected_id, expected_layers, expected_revision=None, expected_source=None):
+    """Bind Docker classic config IDs or containerd index IDs to one amd64 image."""
     with tarfile.open(path) as archive:
         members = archive.getmembers()
-        require(len(members) <= 512 and len({m.name for m in members}) == len(members), "Invalid image member inventory")
+        names = {m.name for m in members}
+        require(len(members) <= 512 and len(names) == len(members), "Invalid image member inventory")
         def member(name, maximum):
             info = archive.getmember(name)
             require(info.isfile() and 0 <= info.size <= maximum, "Invalid image member type or size")
             return archive.extractfile(info)
+        def blob(descriptor):
+            digest = descriptor.get("digest", "")
+            require(re.fullmatch(r"sha256:[a-f0-9]{64}", digest), "Unsupported export metadata digest")
+            with member("blobs/sha256/" + digest[7:], 8 * 1024 * 1024) as stream:
+                content = stream.read()
+            require(len(content) == descriptor["size"] and
+                    "sha256:" + hashlib.sha256(content).hexdigest() == digest, "Export metadata digest mismatch")
+            return json.loads(content)
         with member("manifest.json", 1024 * 1024) as stream:
             manifests = json.load(stream)
         require(len(manifests) == 1, "Expected one exported image")
         manifest = manifests[0]
         with member(manifest["Config"], 8 * 1024 * 1024) as stream:
             content = stream.read()
-        require("sha256:" + hashlib.sha256(content).hexdigest() == expected_id, "Exported image config mismatch")
+        config_digest = "sha256:" + hashlib.sha256(content).hexdigest()
         config = json.loads(content)
         require(config.get("rootfs", {}).get("diff_ids") == expected_layers, "Exported root filesystem inventory mismatch")
+        selected, attestations = [], []
+        def visit(descriptor, depth=0):
+            require(depth <= 4, "Export index nesting too deep")
+            value = blob(descriptor)
+            if descriptor.get("annotations", {}).get("vnd.docker.reference.type") == "attestation-manifest":
+                attestations.append((descriptor, value))
+            elif "manifests" in value:
+                require(len(value["manifests"]) <= 64, "Too many export descriptors")
+                for child in value["manifests"]:
+                    platform_value = child.get("platform", {})
+                    is_attestation = child.get("annotations", {}).get("vnd.docker.reference.type") == "attestation-manifest"
+                    if (not platform_value or (platform_value.get("os") == "linux" and platform_value.get("architecture") == "amd64")
+                            or (is_attestation and "blobs/sha256/" + child["digest"][7:] in names)):
+                        visit(child, depth + 1)
+            else:
+                require(value.get("config", {}).get("digest") == config_digest, "Selected manifest/config mismatch")
+                selected.append((descriptor, value))
+        if "index.json" in names:
+            with member("index.json", 1024 * 1024) as stream:
+                roots = json.load(stream)["manifests"]
+            require(len(roots) <= 16, "Too many export roots")
+            if expected_id != config_digest:
+                roots = [item for item in roots if item["digest"] == expected_id]
+                require(len(roots) == 1, "Tested engine image ID absent from export")
+            for descriptor in roots:
+                visit(descriptor)
+            require(len(selected) == 1, "Expected one bound Linux amd64 image")
+        else:
+            require(expected_id == config_digest, "Classic export config ID mismatch")
         require(len(manifest["Layers"]) == len(expected_layers) <= 64, "Image layer count mismatch")
-        for name, expected in zip(manifest["Layers"], expected_layers):
+        oci_layers = selected[0][1]["layers"] if selected else None
+        if oci_layers is not None:
+            require(len(oci_layers) == len(expected_layers), "OCI layer count mismatch")
+        for index, (name, expected) in enumerate(zip(manifest["Layers"], expected_layers)):
             with member(name, 2 * 1024**3) as stream:
+                if oci_layers is not None:
+                    require(checksum(stream) == oci_layers[index]["digest"], "Compressed layer descriptor mismatch")
+                    stream.seek(0)
                 magic = stream.read(2)
                 stream.seek(0)
                 if magic == b"\x1f\x8b":
@@ -62,33 +106,38 @@ def archive_binding(path, expected_id, expected_layers):
                 else:
                     actual = checksum(stream)
             require(actual == expected, "Exported image layer mismatch")
-        attestations = 0
-        def inspect_descriptor(descriptor, depth=0):
-            nonlocal attestations
-            require(depth <= 4, "Export index nesting too deep")
-            digest = descriptor.get("digest", "")
-            require(re.fullmatch(r"sha256:[a-f0-9]{64}", digest), "Unsupported export metadata digest")
-            with member("blobs/sha256/" + digest[7:], 8 * 1024 * 1024) as stream:
-                content = stream.read()
-            require("sha256:" + hashlib.sha256(content).hexdigest() == digest, "Export metadata digest mismatch")
-            value = json.loads(content)
-            if (descriptor.get("annotations", {}).get("vnd.docker.reference.type") == "attestation-manifest"
-                    or value.get("artifactType") == "application/vnd.docker.attestation.manifest.v1+json"):
-                attestations += 1
-            children = value.get("manifests", [])
-            require(len(children) <= 16, "Too many export descriptors")
-            for child in children:
-                inspect_descriptor(child, depth + 1)
-        if "index.json" in {item.name for item in members}:
-            with member("index.json", 1024 * 1024) as stream:
-                index = json.load(stream)
-            require(len(index.get("manifests", [])) <= 16, "Too many export roots")
-            for descriptor in index.get("manifests", []):
-                inspect_descriptor(descriptor)
-        # Docker save may omit attestations: absence is scoped to this export.
-        return {"export_attestation_manifest_count": attestations,"image_config_digest": expected_id, "verified_layer_count": len(expected_layers),
+        image_manifest = selected[0][0]["digest"] if selected else None
+        statements = []
+        for descriptor, value in attestations:
+            if descriptor["annotations"].get("vnd.docker.reference.digest") != image_manifest:
+                continue
+            blob(value["config"])
+            for layer in value.get("layers", []):
+                if layer.get("mediaType") != "application/vnd.in-toto+json":
+                    continue
+                statement = blob(layer)
+                if statement.get("predicateType") != "https://slsa.dev/provenance/v1":
+                    continue
+                require(statement.get("_type") == "https://in-toto.io/Statement/v1" and
+                        statement.get("subject") and all(item.get("digest") == {"sha256": image_manifest[7:]}
+                            for item in statement["subject"]), "Provenance subject mismatch")
+                predicate = statement["predicate"]
+                metadata = predicate.get("runDetails", {}).get("metadata", {})
+                vcs = metadata.get("buildkit_metadata", {}).get("vcs", {})
+                revision = vcs.get("revision", "")
+                statements.append({"predicate_type": statement["predicateType"],
+                    "subject_manifest_matches": True,
+                    "declared_revision": revision if re.fullmatch("[a-f0-9]{40}", revision) else "missing_or_dirty",
+                    "expected_revision_matches": revision == expected_revision if expected_revision else None,
+                    "expected_source_matches": vcs.get("source", "").removesuffix(".git") == expected_source.removesuffix(".git") if expected_source else None,
+                    "resolved_dependencies_complete": metadata.get("buildkit_completeness", {}).get("resolvedDependencies") is True})
+        provenance_matches = bool(expected_revision and len(statements) == 1 and
+                                  statements[0]["expected_revision_matches"] and statements[0]["expected_source_matches"])
+        return {"tested_engine_image_id": expected_id, "image_manifest_digest": image_manifest,
+                "image_config_digest": config_digest, "verified_layer_count": len(expected_layers),
                 "config_and_layer_bytes_match_tested_image": True,
-                "provenance_status": "authenticated_build_provenance_not_established",
+                "export_attestation_manifest_count": len(attestations), "unsigned_provenance_statements": statements,
+                "local_unsigned_provenance_source_matches": provenance_matches,
                 "builder_identity_authenticated": False, "signature_verification": "not_performed"}
 
 
@@ -144,6 +193,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipt", type=Path, default=ROOT / "evidence/nawa-actual-overlay-recovery-20261222.json")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--database-cache", type=Path, help="Reuse only a fresh existing advisory DB; copy into owned scratch")
     args = parser.parse_args()
     require(not args.output.exists(), "Use a new report path")
     receipt = json.loads(args.receipt.read_text(encoding="utf-8"))
@@ -197,8 +247,15 @@ def main():
         # Networked download has no target image/archive mount.
         require("Version: 0.77.0" in run("--version"), "Scanner executable version mismatch")
         print(json.dumps({"phase": "database_download_no_image_mounted"}), flush=True)
-        run("image", "--download-db-only", "--cache-dir", "/cache", "--no-progress", "--timeout", "5m",
-            mounts=[mount(cache, "/cache")], offline=False)
+        if args.database_cache:
+            source_cache = args.database_cache.resolve() / "db"
+            fresh(json.loads((source_cache / "metadata.json").read_text())["UpdatedAt"], datetime.now(timezone.utc), 48 * 3600)
+            (cache / "db").mkdir()
+            for name in ("metadata.json", "trivy.db"):
+                shutil.copyfile(source_cache / name, cache / "db" / name)
+        else:
+            run("image", "--download-db-only", "--cache-dir", "/cache", "--no-progress", "--timeout", "5m",
+                mounts=[mount(cache, "/cache")], offline=False)
         database = json.loads((cache / "db/metadata.json").read_text())
         record["database"] = database
         with (cache / "db/trivy.db").open("rb") as stream:
@@ -212,7 +269,11 @@ def main():
                     "Tested local image unavailable or mismatched")
             require(shutil.disk_usage(work).free >= before["Size"] + 2 * 1024**3, "Insufficient free space for next owned archive")
             command("image", "save", "--output", archive, identifier)
-            binding = archive_binding(archive, identifier, before["RootFS"]["Layers"])
+            revision = receipt["source_revision"] if role == "api" else receipt["infrastructure_revision"]
+            source = ("https://github.com/shah-hussain-bangash/nawa-document-intelligence" if role == "api"
+                      else "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture")
+            binding = archive_binding(archive, identifier, before["RootFS"]["Layers"],
+                                      revision if role != "db" else None, source if role != "db" else None)
             with archive.open("rb") as stream:
                 binding["private_archive_sha256"] = checksum(stream)
             output = work / role
@@ -223,7 +284,7 @@ def main():
                 "--no-progress", "--timeout", "5m",
                 mounts=[mount(cache, "/cache"), mount(archive, "/target.tar", True), mount(output, "/out")])
             raw = (output / "scan.json").read_bytes()
-            assessment = assess(json.loads(raw), database, identifier, role)
+            assessment = assess(json.loads(raw), database, binding["image_config_digest"], role)
             assessment["artifact_binding"] = binding
             assessment["raw_scan_sha256"] = hashlib.sha256(raw).hexdigest()
             after = json.loads(command("image", "inspect", identifier))[0]
