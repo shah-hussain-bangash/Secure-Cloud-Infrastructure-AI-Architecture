@@ -1,0 +1,70 @@
+name: Runtime profile OS gates
+on:
+  push:
+    branches: [main, ci/runtime-profile-os-gates-20261222]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  os-gate:
+    name: OS gate (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: sqlite
+            dockerfile: Dockerfile
+          - profile: postgresql
+            dockerfile: Dockerfile.postgres
+    env:
+      PROFILE: ${{ matrix.profile }}
+      DOCKERFILE: ${{ matrix.dockerfile }}
+      ASSURANCE_WORK: ${{ runner.temp }}/runtime-assurance
+      ASSURANCE_OUTPUT: .local/runtime-assurance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Record execution tools
+        run: |
+          python --version
+          cat /etc/os-release
+          uname -m
+          docker version
+          docker buildx version
+          docker buildx inspect --bootstrap
+      - name: Verify profile contexts and rejection rules
+        run: |
+          python -m scripts.container_context
+          python -m scripts.container_context --profile postgresql
+          python -m scripts.test_image_assurance --output "$ASSURANCE_OUTPUT/rule-tests.json"
+      - name: Build selected profile OCI archive
+        run: |
+          mkdir -p "$ASSURANCE_WORK"
+          docker buildx build --platform linux/amd64 --file "$DOCKERFILE" --provenance=mode=min,version=v1 --output "type=oci,dest=$ASSURANCE_WORK/runtime.oci.tar" --tag "securecloud-$PROFILE:${{ github.sha }}" .
+      - name: Bind selected profile, revision, base and OCI contents
+        run: |
+          python -m scripts.verify_image_provenance --profile "$PROFILE" --archive "$ASSURANCE_WORK/runtime.oci.tar" --expected-revision "${{ github.sha }}" --materialize-directory "$ASSURANCE_WORK/layout" --output-directory "$ASSURANCE_OUTPUT"
+      - name: Fresh OS gate on the verified image
+        run: |
+          python -m scripts.scan_os_image --layout "$ASSURANCE_WORK/layout" --work-directory "$ASSURANCE_WORK" --provenance-summary "$ASSURANCE_OUTPUT/image-provenance-summary.json" --output-directory "$ASSURANCE_OUTPUT"
+      - name: Retain public reference results even when blocked
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: runtime-os-${{ matrix.profile }}
+          path: |
+            .local/runtime-assurance/rule-tests.json
+            .local/runtime-assurance/image-provenance-summary.json
+            .local/runtime-assurance/image-provenance-statement.json
+            .local/runtime-assurance/os-image-summary.json
+            .local/runtime-assurance/os-image-findings.json
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14

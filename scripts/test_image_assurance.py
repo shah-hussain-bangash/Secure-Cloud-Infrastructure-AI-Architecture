@@ -9,7 +9,7 @@ import tarfile
 import tempfile
 import unittest
 
-from scripts.verify_image_provenance import OCIReader, AssuranceError, SOURCE, verify_statement
+from scripts.verify_image_provenance import OCIReader, AssuranceError, SOURCE, PROFILES, profile_inputs, verify_statement
 from scripts.scan_os_image import assess_report
 
 REVISION = "1" * 40
@@ -97,6 +97,70 @@ class AssuranceTests(unittest.TestCase):
             value["Results"][0]["Vulnerabilities"] = [{"VulnerabilityID": "GENERATED-TEST", "PkgName": "example",
                 "InstalledVersion": "1", "Severity": severity}]
             self.assertFalse(self.assess(value)["local_os_policy_passed"])
+
+
+    def profile_root(self, root, sqlite_base=BASE, postgres_base="sha256:" + "7" * 64):
+        for profile, paths in PROFILES.items():
+            for name in paths:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("generated metadata")
+            (root / paths[0]).write_text("FROM python:3.12-slim@" +
+                (sqlite_base if profile == "sqlite" else postgres_base) + "\n")
+
+    def test_profile_selection_uses_its_own_base(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.profile_root(root)
+            default = profile_inputs("sqlite", root)
+            postgres = profile_inputs("postgresql", root)
+            self.assertEqual(default["expected_base"], BASE)
+            self.assertEqual(postgres["expected_base"], "sha256:" + "7" * 64)
+            self.assertNotEqual(default["input_sha256"], postgres["input_sha256"])
+            with self.assertRaises(AssuranceError):
+                verify_statement(statement(), IMAGE, REVISION, postgres["expected_base"])
+
+    def test_profile_input_change_changes_binding(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.profile_root(root)
+            before = profile_inputs("postgresql", root)
+            (root / PROFILES["postgresql"][2]).write_text("changed generated lock")
+            after = profile_inputs("postgresql", root)
+            self.assertNotEqual(before["input_sha256"], after["input_sha256"])
+            self.assertEqual(before["expected_base"], after["expected_base"])
+
+    def test_profile_missing_or_unpinned_inputs_fail_closed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.profile_root(root)
+            dockerfile = root / "Dockerfile.postgres"
+            for content in ("FROM python:3.12-slim@" + BASE + "\n  from python:latest\n", "FROM python:latest\n", "FROM python:3.12-slim@" + BASE + "\nFROM python:3.12-slim@" + BASE + "\n"):
+                dockerfile.write_text(content)
+                with self.assertRaises(AssuranceError):
+                    profile_inputs("postgresql", root)
+            self.profile_root(root)
+            (root / PROFILES["postgresql"][3]).unlink()
+            with self.assertRaises(AssuranceError):
+                profile_inputs("postgresql", root)
+
+
+    def test_same_base_cannot_substitute_another_dockerfile_profile(self):
+        value = statement()
+        definition = value["predicate"]["buildDefinition"]
+        definition["externalParameters"] = {"configSource": {"path": "Dockerfile"}}
+        with self.assertRaises(AssuranceError):
+            verify_statement(value, IMAGE, REVISION, BASE, expected_dockerfile="Dockerfile.postgres")
+        definition["externalParameters"]["configSource"]["path"] = "Dockerfile.postgres"
+        result = verify_statement(value, IMAGE, REVISION, BASE, expected_dockerfile="Dockerfile.postgres")
+        self.assertEqual(result["declared_dockerfile"], "Dockerfile.postgres")
+        del definition["externalParameters"]
+        with self.assertRaises(AssuranceError):
+            verify_statement(value, IMAGE, REVISION, BASE, expected_dockerfile="Dockerfile.postgres")
+
+    def test_unknown_profile_rejected(self):
+        with self.assertRaises(AssuranceError):
+            profile_inputs("../Dockerfile")
 
     def test_changed_blob_bytes_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
