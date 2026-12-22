@@ -79,7 +79,7 @@ def main():
                      "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
                      "--memory", "128m", "--cpus", ".25", web_tag)
         child_code = "from pathlib import Path; import time\np=Path('/tmp/nawa-worker-heartbeat')\nwhile True:\n p.touch(); time.sleep(.1)"
-        boot = ("import runpy,sys; ns=runpy.run_path('/opt/nawa-platform/worker_supervisor.py'); "
+        boot = ("import runpy,sys; ns=runpy.run_path('/opt/nawa-worker-supervisor.py'); "
                 "raise SystemExit(ns['run']([sys.executable,'-c'," + repr(child_code) + "]))")
         worker = create("--name", name + "-worker", "--network", "container:" + backend,
                         "--read-only", "--user", "10001:10001",

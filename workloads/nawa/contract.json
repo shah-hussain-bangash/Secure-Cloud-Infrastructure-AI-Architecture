@@ -205,7 +205,7 @@
       "upstream_role": "portal_api_with_process_probe_overlay",
       "command": [
         "python",
-        "/opt/nawa-platform/worker_supervisor.py"
+        "/opt/nawa-worker-supervisor.py"
       ],
       "port": 8001,
       "resources": {

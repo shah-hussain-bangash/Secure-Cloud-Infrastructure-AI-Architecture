@@ -49,7 +49,7 @@ def validate(value):
     require("separate_start_commands", roles["api"]["command"] == [
         "python", "-m", "uvicorn", "uae_ai.main:app", "--host", "0.0.0.0", "--port", "8000"]
         and roles["web"]["command"] == ["nginx", "-g", "daemon off;"]
-        and roles["worker"]["command"] == ["python", "/opt/nawa-platform/worker_supervisor.py"])
+        and roles["worker"]["command"] == ["python", "/opt/nawa-worker-supervisor.py"])
     require("no_role_environment_downgrade", "environment" not in roles["api"] and "environment" not in roles["web"])
     for name, container in roles.items():
         require(name + "_port_and_probe_contract",
