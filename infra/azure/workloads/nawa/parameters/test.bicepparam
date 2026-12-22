@@ -3,6 +3,7 @@ using '../main.bicep'
 // Compilation examples only. No real image, resource inventory, owner or approval.
 param environmentName = 'test'
 param workloadName = 'nawa-test-review'
+param releaseId = 'review-0001'
 param ownerReference = 'REVIEW-ONLY-NO-OWNER-ASSIGNED'
 param environmentResourceName = 'review-only-environment'
 param runtimeIdentityName = 'review-only-runtime'

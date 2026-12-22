@@ -95,7 +95,8 @@ def inspect_template(template, contract):
           and all(set(s) == {"name", "keyVaultUrl", "identity"} and "SecretVersion" in s["keyVaultUrl"] for s in runtime_secrets))
     body = app["properties"]["template"]
     check("single_replica_and_bounded_termination", body["scale"] == {"minReplicas": 1, "maxReplicas": 1}
-          and body["terminationGracePeriodSeconds"] == contract["platform"]["termination_grace_seconds"])
+          and body["terminationGracePeriodSeconds"] == contract["platform"]["termination_grace_seconds"]
+          and body["revisionSuffix"] == "[parameters(\'releaseId\')]")
     volumes = body["volumes"]
     check("existing_persistent_evidence_with_uid_mapping", len(volumes) == 1 and volumes[0]["storageType"] == "AzureFile"
           and volumes[0]["name"] == "evidence" and volumes[0]["storageName"] == "[parameters('evidenceStorageName')]"
@@ -127,7 +128,7 @@ def inspect_template(template, contract):
                   and container["volumeMounts"] == [{"volumeName": "evidence", "mountPath": "/app/.data"}])
             check(name + "_oidc_origin_interfaces",
                   all(env[key]["value"] == "[parameters('" + param + "')]" for key, param in (
-                      ("WEB_ORIGIN", "webOrigin"), ("OIDC_ISSUER", "oidcIssuer"), ("OIDC_CLIENT_ID", "oidcClientId")))
+                      ("WEB_ORIGIN", "webOrigin"), ("OIDC_ISSUER", "oidcIssuer"), ("OIDC_CLIENT_ID", "oidcClientId"))))
     worker = next(c for c in containers if c["name"] == "worker")
     api = next(c for c in containers if c["name"] == "api")
     check("oidc_secret_not_injected_into_worker", not any(e["name"] == "OIDC_CLIENT_SECRET" for e in worker["env"])
@@ -174,7 +175,8 @@ def parameter_checks(parameters):
         require(value, "Review parameters failed: " + name)
     check("names_and_environment", p["environmentName"] in {"dev", "test"}
           and bool(re.fullmatch("[a-z][a-z0-9-]{2,23}", p["workloadName"]))
-          and len(p["ownerReference"]) >= 3)
+          and len(p["ownerReference"]) >= 3
+          and bool(re.fullmatch("[a-z0-9](?:[a-z0-9-]{0,18}[a-z0-9])?", p["releaseId"])))
     names = [p[k] for k in ("runtimeDatabaseSecretName", "migrationDatabaseSecretName", "oidcSecretName")]
     check("three_distinct_secret_names", len({n.lower() for n in names}) == 3
           and all(re.fullmatch("[A-Za-z0-9-]{1,127}", n) for n in names))

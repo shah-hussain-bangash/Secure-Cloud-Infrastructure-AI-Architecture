@@ -5,6 +5,9 @@ param environmentName string
 @minLength(3)
 @maxLength(24)
 param workloadName string
+@minLength(1)
+@maxLength(20)
+param releaseId string
 @minLength(3)
 @maxLength(64)
 param ownerReference string
@@ -82,6 +85,7 @@ module runtime './runtime.bicep' = {
     tags: tags
     workloadName: workloadName
     environmentResourceName: environmentResourceName
+    releaseId: releaseId
     evidenceStorageName: evidenceStorageName
     runtimeIdentityId: access.outputs.runtimeIdentityId
     migrationIdentityId: access.outputs.migrationIdentityId

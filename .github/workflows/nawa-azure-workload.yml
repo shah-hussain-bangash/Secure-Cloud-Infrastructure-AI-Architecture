@@ -19,6 +19,7 @@ jobs:
           python-version: '3.12'
       - name: Verify contract v2 and platform limit regressions
         run: |
+          python -m py_compile scripts/verify_nawa_azure.py scripts/test_nawa_azure.py
           python -m scripts.verify_nawa_contract --output .local/nawa-azure/contract.json
           python -m unittest scripts.test_nawa_hosting -v
       - name: Fetch the existing hash-pinned standalone Bicep compiler

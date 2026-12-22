@@ -1,6 +1,7 @@
 param location string
 param tags object
 param workloadName string
+param releaseId string
 param environmentResourceName string
 param evidenceStorageName string
 param runtimeIdentityId string
@@ -66,6 +67,7 @@ resource application 'Microsoft.App/containerApps@2025-07-01' = if (enableApplic
       ]
     }
     template: {
+      revisionSuffix: releaseId
       terminationGracePeriodSeconds: 30
       scale: {
         minReplicas: 1
