@@ -1,6 +1,6 @@
 # Secure Cloud Infrastructure & AI Architecture
 
-> Development checkpoint: [deployment readiness and prioritized acceptance](docs/operations/deployment-readiness.md). PostgreSQL statement/lock limits and cancellation/rollback checks are prepared; execution is pending. Existing evidence binds earlier source revisions.
+> Development checkpoint: [deployment readiness and prioritized acceptance](docs/operations/deployment-readiness.md). PostgreSQL statement/lock bounds passed hosted acceptance: 392 application tests, six adapter tests and 38 isolated PostgreSQL checks. [Revision-bound results](evidence/postgres-timeout-hosted-acceptance.json); cloud deployment and image-release acceptance remain pending.
 
 > Vendor review: [Debian triage](docs/100-Debian-Vendor-Status-Triage.md) groups the 71 OS blockers into 35 source/advisory records across nine source packages. All remain vendor-open in the recorded snapshot; the release gate is unchanged.
 
