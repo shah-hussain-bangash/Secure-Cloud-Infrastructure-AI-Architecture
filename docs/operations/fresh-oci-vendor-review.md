@@ -1,5 +1,7 @@
 # Fresh Debian vendor review for verified OCI images
 
+Candidate follow-up: [signed APT review](signed-apt-candidate-review.md) now checks live supported-archive candidates and Debian version ordering. The tested 22 December run found all 23 selected binary packages already at their candidates; no newer package or remediation was identified in that scope. The original vendor collection below retains its source revision.
+
 The [runtime OS matrix](../../.github/workflows/runtime-profile-os-gates.yml) now
 joins each completed scan to exact installed source-package identities and a newly
 retrieved official Debian tracker snapshot. This extends
@@ -145,9 +147,9 @@ requires Docker's platform-manifest descriptor. New tests reject wrong/missing/
 changed descriptors and verify cleanup. A schema-v2 checkpoint avoids confusing a
 manifest/config with the legacy schema-v1 image-index identity.
 
-Next: check supported package-index candidates and vendor patches using established
-Debian tools; only make justified input changes and rerun functional, restore and
-OS checks before claiming remediation. No findings, versions or exceptions were
+The subsequent package-index check linked above completes that metadata follow-up.
+Reassess supported patches/base inputs when candidates or vendor status change,
+then rerun functional, restore and OS checks before claiming remediation. No findings, versions or exceptions were
 cleared by this metadata milestone.
 
 References: [Debian tracker guidance](https://security-team.debian.org/security_tracker.html),
