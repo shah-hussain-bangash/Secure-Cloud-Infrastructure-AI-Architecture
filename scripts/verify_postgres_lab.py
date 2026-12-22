@@ -129,7 +129,7 @@ def run_lab(bin_dir,output):
         command("initdb",["-D",cluster,"--username=securecloud_lab","--pwfile",password_file,
                           "--auth=scram-sha-256","--encoding=UTF8","--no-locale"])
         started=True;stopped=False
-        command("pg_ctl",["-D",cluster,"-l",log,"-o",f"-h 127.0.0.1 -p {port} -c shared_buffers=16MB -c max_connections=20","-w","start"])
+        command("pg_ctl",["-D",cluster,"-l",log,"-o",f"-h 127.0.0.1 -p {port} -c shared_buffers=16MB -c max_connections=20 -c unix_socket_directories=''","-w","start"])
         with psycopg.connect(dsn("postgres"),autocommit=True) as admin:
             for name in ("securecloud_main","securecloud_restored"):
                 admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
