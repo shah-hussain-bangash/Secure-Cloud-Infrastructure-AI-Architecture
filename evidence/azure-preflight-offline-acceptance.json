@@ -1,0 +1,105 @@
+{
+  "format_version": 1,
+  "classification": "synthetic_azure_preflight_hosted_acceptance",
+  "tested_revision": "78a2cde167f2d6401c70a9b506ac263084150ee6",
+  "parent_revision": "9b9433c79b9c6ef1c8854f985e295cd618404ce8",
+  "workflow_run": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51002584057",
+  "job_id": 157459007273,
+  "environment": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "architecture": "x86_64",
+    "python": "3.12.16",
+    "runner": "ephemeral GitHub hosted ubuntu-latest",
+    "hardware_resources": "not measured"
+  },
+  "observed": {
+    "tests_passed": 16,
+    "tests_skipped": 0,
+    "unittest_elapsed_seconds": 0.459,
+    "fixture_metadata_checks": 26,
+    "controlled_cli_shim_operations": 7,
+    "timeout_test_assertion_seconds_less_than": 5,
+    "actual_azure_cli_executed": false,
+    "actual_azure_inventory": false,
+    "deployment": false
+  },
+  "operator_actions": [
+    "Published implementation on isolated branch",
+    "Executed hosted syntax, unit/process tests and synthetic CLI report",
+    "Inspected hosted logs and sanitized report"
+  ],
+  "fixture_report": {
+    "classification": "bounded_azure_metadata_preflight",
+    "observation_mode": "synthetic_fixture",
+    "recorded_at": "2026-12-22T07:41:09.402642+00:00",
+    "checks": {
+      "reader_target_binding": true,
+      "cli_version_shape": true,
+      "explicit_tenant_and_subscription": true,
+      "enabled_public_azure_context": true,
+      "resource_group_id_bound": true,
+      "group_region_and_reference_tags": true,
+      "inventory_not_paginated": true,
+      "bounded_metadata_rows": true,
+      "inventory_ids_scoped_and_unique": true,
+      "environment_metadata_present": true,
+      "environment_type_region_and_tags": true,
+      "runtime_identity_metadata_present": true,
+      "runtime_identity_type_region_and_tags": true,
+      "registry_metadata_present": true,
+      "registry_type_region_and_tags": true,
+      "key_vault_metadata_present": true,
+      "key_vault_type_region_and_tags": true,
+      "application_create_only_name_available": true,
+      "migration_job_create_only_name_available": true,
+      "migration_identity_create_only_name_available": true,
+      "runtime_identity_id_and_tenant": true,
+      "registry_id_bound": true,
+      "registry_authentication_flags": true,
+      "registry_public_cloud_server_metadata": true,
+      "vault_id_and_tenant": true,
+      "vault_rbac_and_deletion_flags": true
+    },
+    "ready_to_deploy": false,
+    "provider_validate_performed": false,
+    "what_if_performed": false,
+    "secret_values_requested": false,
+    "cloud_mutation_performed": false,
+    "collector_sha256": "97c9fc449cf3483580afc054e4f60bcfab7393a026709f19f7803b5a25f1ba29",
+    "target_metadata_fingerprint": "9e01904b877e23b7b54d48b6b55e78803355fe8d8218ded41aafec4962a00dc7",
+    "blockers": [
+      "human_ownership_and_change_review_pending",
+      "effective_roles_groups_pim_and_deny_assignments_not_assessed",
+      "secret_versions_and_data_plane_access_not_read",
+      "environment_storage_registration_and_permissions_not_read",
+      "images_oidc_network_tls_and_database_acceptance_pending",
+      "provider_validation_what_if_cost_and_authorization_pending",
+      "os_release_and_independent_acceptance_pending"
+    ],
+    "azure_cli_version": null,
+    "inventory_counts": {
+      "total": 4,
+      "required_bindings": 4,
+      "other_existing": 0
+    },
+    "other_existing_resources_require_review": false,
+    "metadata_conditions_met": true,
+    "completed_operation_labels": [
+      "cli_version",
+      "account",
+      "resource_group",
+      "inventory",
+      "runtime_identity",
+      "registry",
+      "key_vault"
+    ],
+    "live_inventory_observed": false
+  },
+  "limitations": [
+    "Projected fixtures and a controlled executable do not validate real Azure API/JMESPath compatibility or permissions.",
+    "No Azure session, raw cloud response, deployment, provider validation, what-if, model request or paid service was used.",
+    "Source and fixture hashes correlate evidence; they are not signatures or independent acceptance.",
+    "Read-only target and owner inputs remain unavailable; live collection and cloud review remain pending.",
+    "Historical OS release gate and independent review remain unresolved."
+  ]
+}
