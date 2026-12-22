@@ -1,7 +1,7 @@
 name: Runtime profile OS gates
 on:
   push:
-    branches: [main, ci/runtime-profile-os-gates-20261222, ci/fresh-oci-vendor-triage-20261222]
+    branches: [main, ci/runtime-profile-os-gates-20261222, ci/fresh-oci-vendor-triage-20261222, ci/signed-apt-candidate-review-20261222]
   pull_request:
   workflow_dispatch:
 concurrency:
@@ -52,6 +52,7 @@ jobs:
           python -m scripts.container_context --profile postgresql
           python -m scripts.test_image_assurance --output "$ASSURANCE_OUTPUT/rule-tests.json"
           python -m scripts.test_debian_vendor_triage --output "$ASSURANCE_OUTPUT/vendor-rule-tests.json"
+          python -m unittest scripts.test_apt_candidates -v
       - name: Build selected profile OCI archive
         run: |
           mkdir -p "$ASSURANCE_WORK"
@@ -65,6 +66,7 @@ jobs:
         run: |
           python -m scripts.scan_os_image --layout "$ASSURANCE_WORK/layout" --work-directory "$ASSURANCE_WORK" --provenance-summary "$ASSURANCE_OUTPUT/image-provenance-summary.json" --output-directory "$ASSURANCE_OUTPUT"
       - name: Collect fresh vendor status without clearing the OS gate
+        id: vendor
         if: ${{ !cancelled() && steps.provenance.outcome == 'success' && (steps.os_scan.outcome == 'success' || steps.os_scan.outcome == 'failure') }}
         run: |
           python -m scripts.fetch_debian_tracker --new-directory "$ASSURANCE_WORK/vendor"
@@ -74,12 +76,17 @@ jobs:
           if [ "$PROFILE" = "sqlite" ]; then
             python -c 'import json,os; from pathlib import Path; root=Path(os.environ["ASSURANCE_OUTPUT"])/"vendor"; [print(marker+json.dumps(json.loads((root/name).read_text()),separators=(",",":"))) for marker,name in [("PUBLIC_VENDOR_INPUTS ","scan-source-inputs.json"),("PUBLIC_VENDOR_SLICE ","vendor-slice.json")]]'
           fi
+      - name: Review signed APT candidates in an owned disposable container
+        if: ${{ !cancelled() && steps.vendor.outcome == 'success' }}
+        run: |
+          python -m scripts.review_apt_candidates --inputs "$ASSURANCE_OUTPUT/vendor/scan-source-inputs.json" --snapshot "$ASSURANCE_OUTPUT/vendor/vendor-slice.json" --provenance-summary "$ASSURANCE_OUTPUT/image-provenance-summary.json" --image "securecloud-$PROFILE:${{ github.sha }}" --expected-revision "${{ github.sha }}" --profile "$PROFILE" --output "$ASSURANCE_OUTPUT/apt-candidates.json"
       - name: Retain public reference results even when blocked
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: runtime-os-${{ matrix.profile }}
           path: |
+            .local/runtime-assurance/apt-candidates.json
             .local/runtime-assurance/vendor-rule-tests.json
             .local/runtime-assurance/vendor/scan-source-inputs.json
             .local/runtime-assurance/vendor/vendor-slice.json
