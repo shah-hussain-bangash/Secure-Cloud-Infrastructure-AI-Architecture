@@ -1,5 +1,7 @@
 # Deployment readiness and next acceptance
 
+Legacy CI checkpoint: [one-artifact hosted replay](legacy-container-replay.md) at `5d7935d` passed nine binding/cleanup tests, 392 in-image application tests, six local-reference criteria and 14 runtime/lifecycle checks plus aggregate. Runtime/provenance/scan identities matched; owned resources were removed. Execution completed; the OS policy still rejects 72 matches and no release approval is claimed.
+
 Candidate checkpoint: [signed APT availability review](signed-apt-candidate-review.md) passed 12 candidate tests plus live index/version checks for both profiles at `c31f6a0`. All 23 selected binary packages matched their candidates; no newer candidate or live dependency simulation was observed. Installed status remained unchanged; no remediation or release approval is claimed.
 
 Vendor checkpoint: [fresh OCI/vendor review](fresh-oci-vendor-review.md) passed 27 vendor/intake/lifecycle/schema tests per profile, collected exact dpkg source versions and replayed the normalized snapshots. All 112 source/advisory records per profile are open in the retrieved snapshot; 72 blockers map to 35 records across ten sources. PR #18 now checks supported signed APT candidates/version ordering; all 23 selected packages matched their candidates. No remediation or exception is claimed.
@@ -28,7 +30,7 @@ This is a focused source inspection, not a new operational acceptance.
 
 | Area | Observed repository state | Evidence limit |
 |---|---|---|
-| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15 -> #16 -> #17 -> #18; #3 targets main | No merge authorized; preserve prerequisite order |
+| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15 -> #16 -> #17 -> #18 -> #19; #3 targets main | No merge authorized; preserve prerequisite order |
 | Working tree | Remote Git objects inspected | Local host unavailable; uncommitted files cannot be inspected or assumed clean |
 | Instructions | No AGENTS.md entry in the inspected recursive Git tree | Untracked local instructions cannot be inspected |
 | Runtime | FastAPI, SQLite default, opt-in PostgreSQL adapter; optional pinned-key bearer access | Local/synthetic reference, not enterprise identity lifecycle |
@@ -40,7 +42,7 @@ This is a focused source inspection, not a new operational acceptance.
 | Identity/networking | Offline bearer and workspace boundaries; Azure identity/registry role definitions | Federation, revocation, secret rotation, runtime connectivity, DNS/TLS and actual role enforcement remain unverified |
 | Observability | Readiness and bounded app-instance metrics implemented | Counters reset on restart; no durable cloud telemetry or exercised alerts |
 | Release | PR #16 freshly scans both runtime profiles: 53 HIGH / 19 UNKNOWN matches each; provenance/rule checks pass but OS gates fail | Current scanner snapshot, no exception; PR #17 vendor snapshot records all 112 source/advisory groups open; required-check enforcement remains unverified; actual NAWA images are outside scope |
-| Hosted CI | All five PR #15 workflows passed; PR #16 executes the new profile OS matrix and its demo workflow passed | OS matrix is red due to completed blocked scans; issue #2 remains open, and current account/billing settings are not inferred |
+| Hosted CI | PR #19 completes the legacy same-artifact pipeline; the matrix separately executes current vendor/candidate checks at recorded revisions | OS jobs remain red due to completed policy rejection; other job results retain their own revisions; issue #2 remains open and account/billing settings are not inferred |
 | Independent review | Issue #1 remains open | No reviewer appointment or sign-off inferred |
 
 Older architecture/acceptance documents explicitly bind earlier revisions. They
@@ -167,7 +169,7 @@ defaults into a public Azure deployment.
 | P1 Fresh-container image recovery | Private logical backup, owned-source removal, empty target, exact image, nine-table parity, authorization, receipt/audit replay, new write and cleanup; measured intervals bound to revision | PR #15 passed 37 hosted image checks; 2.788s from before source DB removal to verified recovery for one quiesced generated case; no RTO/RPO or off-host recovery claim |
 | P1 Select reference workload | Inspect NAWA's actual deployable API/image/auth/model contracts in its existing repository; choose bounded synthetic journey and pin workload revision/image | PR #12 pins consolidated NAWA #50 at ed97ec9 and verifies portable adapters with controlled fixtures; actual NAWA image compatibility remains pending |
 | P1 Complete workload/IaC contract | Authenticated managed container service, explicit identity/runtime roles, database secret/rotation and connectivity, ingress/TLS, limits, retention and rollback interfaces; local positive/negative validation | PR #13 compiles seven workload/IAM/manual-job definitions against contract v2; actual image integration, runtime enforcement and provider validation remain pending |
-| P1 Legacy container workflow acceptance | Replay the existing main-target workflow on current hosted tools; verify same-OCI runtime behavior, provenance and OS scan; distinguish policy rejection from execution failure | Not replayed with the new explicitly pinned builder; new matrix success does not establish this separate workflow's acceptance |
+| P1 Legacy container workflow acceptance | Replay the existing main-target workflow on current hosted tools; verify same-OCI runtime behavior, provenance and OS scan; distinguish policy rejection from execution failure | PR #19 completed this separate hosted replay with pinned BuildKit, verified OCI runtime binding, 392 in-image tests and cleanup. Scan completed and retained the red 53 HIGH / 19 UNKNOWN gate; no release acceptance |
 | P1 Collect bounded Azure metadata | Explicit dev/test target, tenant/subscription/region/tag checks, scoped inventory, create-only collision checks, selected identity/registry/vault flags, sanitized report | PR #14 passes offline acceptance; actual Azure transport and target/owner confirmation pending |
 | P1 Review real cloud plan | Authorized read-only subscription/resource inventory, confirmed ownership/region/quota/policy, current prices and budget, exact artifact and what-if reviewed | Cloud access, accountable owner and cost/deployment approval unavailable |
 | P1 Execute deployment journey | Authorized deployment -> authenticated request -> correlated telemetry -> isolated failure -> recovery/rollback with consistent data; measured timings, pinned revisions | Requires preceding gates and explicit deployment authorization; never create paid services implicitly |
