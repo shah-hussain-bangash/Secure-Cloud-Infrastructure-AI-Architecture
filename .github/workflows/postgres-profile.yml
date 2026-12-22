@@ -1,7 +1,8 @@
 name: PostgreSQL image profile
 on:
+  workflow_dispatch:
   push:
-    branches: ["build/postgres-runtime-profile-20261222"]
+    branches: ["main", "build/postgres-runtime-profile-20261222"]
   pull_request:
 permissions:
   contents: read
@@ -38,6 +39,7 @@ jobs:
       - name: Verify authenticated PostgreSQL image, restart and dependency outage
         run: python -m scripts.verify_postgres_container --image securecloud-postgres:check --output .local/postgres-profile/postgres-image.json
       - name: Audit Python wheels separately from runtime
+        if: always()
         run: |
           python -m venv .local/postgres-audit-tool
           .local/postgres-audit-tool/bin/python -m pip install pip-audit==2.10.1

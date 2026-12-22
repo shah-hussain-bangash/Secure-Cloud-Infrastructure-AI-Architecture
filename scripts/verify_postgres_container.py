@@ -116,9 +116,11 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
                 "--env", "POSTGRES_USER=lab_owner", "--env", "POSTGRES_DB=securecloud",
                 "--env", "POSTGRES_PASSWORD_FILE=/run/secrets/database-password",
                 database_image, "-c", "shared_buffers=16MB", "-c", "max_connections=20")
+            # The image init phase has a Unix-socket-only temporary server.
+            # Wait for final TCP service, not that intermediate initialization server.
             deadline = monotonic() + 45
             while monotonic() < deadline:
-                if command("exec", db_id, "pg_isready", "-U", "lab_owner", "-d", "securecloud", check=False).returncode == 0:
+                if command("exec", db_id, "pg_isready", "-h", "127.0.0.1", "-U", "lab_owner", "-d", "securecloud", check=False).returncode == 0:
                     break
                 sleep(.3)
             else:
