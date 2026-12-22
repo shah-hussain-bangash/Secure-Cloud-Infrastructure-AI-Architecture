@@ -71,6 +71,9 @@ jobs:
           docker load --input "$ASSURANCE_WORK/runtime.oci.tar"
           python -m scripts.debian_vendor_triage collect-oci --raw-scan "$ASSURANCE_WORK"/scan-*/os-scan.json --scan-summary "$ASSURANCE_OUTPUT/os-image-summary.json" --provenance-summary "$ASSURANCE_OUTPUT/image-provenance-summary.json" --vendor-json "$ASSURANCE_WORK/vendor/tracker.json" --receipt "$ASSURANCE_WORK/vendor/receipt.json" --image "securecloud-$PROFILE:${{ github.sha }}" --profile "$PROFILE" --expected-revision "${{ github.sha }}" --output-directory "$ASSURANCE_OUTPUT/vendor"
           python -m scripts.debian_vendor_triage replay --inputs "$ASSURANCE_OUTPUT/vendor/scan-source-inputs.json" --snapshot "$ASSURANCE_OUTPUT/vendor/vendor-slice.json" --output-directory "$ASSURANCE_WORK/vendor-replay"
+          if [ "$PROFILE" = "sqlite" ]; then
+            python -c 'import json,os; from pathlib import Path; root=Path(os.environ["ASSURANCE_OUTPUT"])/"vendor"; [print(marker+json.dumps(json.loads((root/name).read_text()),separators=(",",":"))) for marker,name in [("PUBLIC_VENDOR_INPUTS ","scan-source-inputs.json"),("PUBLIC_VENDOR_SLICE ","vendor-slice.json")]]'
+          fi
       - name: Retain public reference results even when blocked
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
