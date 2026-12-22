@@ -27,6 +27,26 @@ def digest_bytes(content):
     return "sha256:" + hashlib.sha256(content).hexdigest()
 
 
+PROFILES = {
+    "sqlite": ("Dockerfile", ".dockerignore", "packaging/requirements-linux-amd64-py312.lock",
+               "packaging/wheels-linux-amd64-py312.json"),
+    "postgresql": ("Dockerfile.postgres", "Dockerfile.postgres.dockerignore",
+                   "packaging/requirements-postgres-linux-amd64-py312.lock",
+                   "packaging/wheels-postgres-linux-amd64-py312.json"),
+}
+
+
+def profile_inputs(profile, root=ROOT):
+    require(profile in PROFILES, "Unsupported runtime profile")
+    paths = PROFILES[profile]
+    require(all((root / path).is_file() for path in paths), "Missing profile input")
+    from_lines = re.findall(r"^\s*FROM\s+.*$", (root / paths[0]).read_text(), re.M | re.I)
+    matches = re.findall(r"^FROM [^\s]+@(sha256:[0-9a-f]{64})$", (root / paths[0]).read_text(), re.M)
+    require(len(matches) == 1 and len(from_lines) == 1, "Selected Dockerfile must have one pinned base")
+    return {"profile": profile, "dockerfile": paths[0], "expected_base": matches[0],
+            "input_sha256": {path: hashlib.sha256((root / path).read_bytes()).hexdigest() for path in paths}}
+
+
 class OCIReader:
     def __init__(self, archive):
         self.tar = tarfile.open(archive)
@@ -75,7 +95,7 @@ class OCIReader:
         return json.loads(self.read(name)) if metadata else None
 
 
-def verify_statement(statement, image_digest, expected_revision, expected_base):
+def verify_statement(statement, image_digest, expected_revision, expected_base, expected_dockerfile=None):
     require(statement.get("_type") == "https://in-toto.io/Statement/v1", "Unsupported provenance statement")
     require(statement.get("predicateType") == "https://slsa.dev/provenance/v1", "Unsupported provenance version")
     subjects = statement.get("subject", [])
@@ -83,20 +103,23 @@ def verify_statement(statement, image_digest, expected_revision, expected_base):
     predicate = statement["predicate"]
     definition = predicate["buildDefinition"]
     require(definition.get("buildType") == "https://github.com/moby/buildkit/blob/master/docs/attestations/slsa-definitions.md", "Unexpected build type")
+    declared_dockerfile = definition.get("externalParameters", {}).get("configSource", {}).get("path")
+    if expected_dockerfile is not None:
+        require(declared_dockerfile == expected_dockerfile, "Provenance Dockerfile profile mismatch")
     metadata = predicate["runDetails"]["metadata"]
     vcs = metadata.get("buildkit_metadata", {}).get("vcs", {})
     require(vcs.get("revision") == expected_revision, "Source revision missing, dirty or mismatched")
     require(vcs.get("source", "").removesuffix(".git") == SOURCE.removesuffix(".git"), "Source repository mismatch")
     resolved = definition.get("resolvedDependencies", [])
     require(any(d.get("uri", "").startswith("pkg:docker/python@") and d.get("digest") == {"sha256": expected_base[7:]} for d in resolved), "Pinned base absent from provenance")
-    return {"declared_revision": vcs["revision"], "declared_source": vcs["source"],
+    return {"declared_dockerfile": declared_dockerfile, "declared_revision": vcs["revision"], "declared_source": vcs["source"],
             "predicate_type": statement["predicateType"], "base_digest": expected_base,
             "build_started": metadata.get("startedOn"), "build_finished": metadata.get("finishedOn"),
             "resolved_dependencies_complete": metadata.get("buildkit_completeness", {}).get("resolvedDependencies") is True,
             "signature_verification": "not_performed", "builder_identity_authenticated": False}
 
 
-def inspect_archive(archive, expected_revision, expected_base, materialize=None):
+def inspect_archive(archive, expected_revision, expected_base, materialize=None, expected_dockerfile=None):
     require(re.fullmatch(r"[0-9a-f]{40}", expected_revision), "Expected a full Git revision")
     reader = OCIReader(archive)
     try:
@@ -132,7 +155,7 @@ def inspect_archive(archive, expected_revision, expected_base, materialize=None)
         reader.blob(attestation["config"])
         require(len(attestation.get("layers", [])) == 1, "Expected one provenance predicate")
         statement = reader.blob(attestation["layers"][0])
-        details = verify_statement(statement, image_digest, expected_revision, expected_base)
+        details = verify_statement(statement, image_digest, expected_revision, expected_base, expected_dockerfile)
         if materialize is not None:
             reader.materialize(materialize)
         return {"classification": "local_unsigned_oci_provenance_check",
@@ -147,14 +170,16 @@ def inspect_archive(archive, expected_revision, expected_base, materialize=None)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", choices=tuple(PROFILES), default="sqlite")
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--expected-revision", required=True)
     parser.add_argument("--output-directory", type=Path, required=True)
     parser.add_argument("--materialize-directory", type=Path)
     args = parser.parse_args()
-    base = re.search(r"^FROM [^\s]+@(sha256:[0-9a-f]{64})$", (ROOT / "Dockerfile").read_text(), re.M)
-    require(base is not None, "Dockerfile must have a pinned base")
-    report, statement = inspect_archive(args.archive, args.expected_revision, base[1], args.materialize_directory)
+    inputs = profile_inputs(args.profile)
+    report, statement = inspect_archive(args.archive, args.expected_revision, inputs["expected_base"], args.materialize_directory,
+                                        expected_dockerfile=inputs["dockerfile"])
+    report["build_inputs"] = inputs
     args.output_directory.mkdir(parents=True, exist_ok=True)
     for name, data in [("image-provenance-summary.json", report), ("image-provenance-statement.json", statement)]:
         (args.output_directory / name).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")

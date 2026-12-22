@@ -1,5 +1,7 @@
 # PostgreSQL container profile
 
+Current release checkpoint: [profile-specific OS assurance](runtime-profile-os-gates.md) now scans this profile's verified OCI image. The 22 December run recorded 53 HIGH and 19 UNKNOWN package/advisory matches; the OS gate remains blocked. This does not scan actual NAWA images.
+
 The default [Dockerfile](../../Dockerfile), its 20-distribution lock and loopback
 SQLite fixture remain the default. [Dockerfile.postgres](../../Dockerfile.postgres)
 is an explicit alternative for the SecureCloud synthetic reference. This image
@@ -151,9 +153,10 @@ the eventual cloud runtime.
 
 The 22-package advisory snapshot covers known Python package records; it is not a
 complete assessment of bundled libpq/OpenSSL, the database image, OS packages or
-audit tooling. The PostgreSQL image is rebuilt from the pinned base but has no
-fresh OS scan, signed provenance or release acceptance in this milestone.
-Historical 51 HIGH and 20 UNKNOWN OS matches remain unresolved.
+audit tooling. The earlier image-profile milestone rebuilt the pinned base without a fresh OS
+scan. The current profile-specific OS checkpoint above adds that scan; signed
+provenance and release acceptance remain unestablished. Older 51 HIGH / 20 UNKNOWN
+records retain their historical scope.
 
 Current NAWA [hosting contract](../../workloads/nawa/README.md),
 [compiled workload configuration](../../infra/azure/workloads/nawa/README.md) and

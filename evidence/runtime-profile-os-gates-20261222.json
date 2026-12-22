@@ -1,0 +1,235 @@
+{
+  "format_version": 1,
+  "classification": "hosted_runtime_profile_os_gate_observation",
+  "tested_revision": "3968044b1d5414f2eabb6337737290df940b3520",
+  "parent_revision": "e797d1602c21b633a9528db330c5911f9f64cfea",
+  "workflow_run": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51008790235",
+  "recorded_date": "2026-12-22",
+  "environment": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "architecture": "x86_64",
+    "python": "3.12.16",
+    "docker": "29.4.2",
+    "buildx": "0.39.1",
+    "buildkit_version": "0.35.2",
+    "buildkit_image": "moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c",
+    "underlying_resources": "not measured"
+  },
+  "implementation_validation": {
+    "profiles_completed": 2,
+    "rule_tests_per_profile": 18,
+    "profile_contexts_passed": true,
+    "oci_builds_and_provenance_checks_passed": true,
+    "os_scans_completed": true
+  },
+  "release_gate_passed": false,
+  "production_ready": false,
+  "profiles": {
+    "sqlite": {
+      "job_id": 157479534013,
+      "rule_tests": 18,
+      "rule_tests_step_passed": true,
+      "provenance": {
+        "classification": "local_unsigned_oci_provenance_check",
+        "recorded_utc": "2026-12-22T08:17:39.096187+00:00",
+        "image_manifest_digest": "sha256:ebec11ed7fda6394d3281cd993d1e7d837b4a9f4ef283326cc5cbcddf25cd131",
+        "image_config_digest": "sha256:95fabb665073591216e71ffc4fd9370b8e609d50bf239950f65a8a4f1bc80449",
+        "verified_blob_count": 15,
+        "verified_layer_count": 9,
+        "archive_sha256": "sha256:0373fac7c260ac81d3e58542cfb35ec5a2eb18ab43ebdbff1919cdafdd97eb67",
+        "provenance": {
+          "declared_dockerfile": "Dockerfile",
+          "declared_revision": "3968044b1d5414f2eabb6337737290df940b3520",
+          "declared_source": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture",
+          "predicate_type": "https://slsa.dev/provenance/v1",
+          "base_digest": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+          "build_started": "2026-12-22T08:17:28.720058069Z",
+          "build_finished": "2026-12-22T08:17:38.618752732Z",
+          "resolved_dependencies_complete": false,
+          "signature_verification": "not_performed",
+          "builder_identity_authenticated": false
+        },
+        "local_structure_and_content_match": true,
+        "production_ready": false,
+        "build_inputs": {
+          "profile": "sqlite",
+          "dockerfile": "Dockerfile",
+          "expected_base": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+          "input_sha256": {
+            "Dockerfile": "aa387d5bbaff3ab381e3f5d4ff821ebaf9a607bba2f7b10c922a36466c073f70",
+            ".dockerignore": "2c19016fead9c498e0628b77f6bc3e57167cd1210dceff48a1d65d15664c10b4",
+            "packaging/requirements-linux-amd64-py312.lock": "28a08d60838ad148e8f8901ff48ecedc1ad4081587e0369a890e32b11880f6d3",
+            "packaging/wheels-linux-amd64-py312.json": "92ac27674a158a0058b0f50688d6efc5e824b78f91e7e87345cdb9af649e6551"
+          }
+        }
+      },
+      "os_scan": {
+        "classification": "local_os_advisory_policy_check",
+        "recorded_utc": "2026-12-22T08:17:59.434456+00:00",
+        "scanner_image": "aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+        "scanner_version": "0.77.0",
+        "network_during_scan": "none",
+        "image_config_digest": "sha256:95fabb665073591216e71ffc4fd9370b8e609d50bf239950f65a8a4f1bc80449",
+        "os": {
+          "Family": "debian",
+          "Name": "13.8"
+        },
+        "database": {
+          "Version": 2,
+          "NextUpdate": "2026-12-23T07:12:42.902601946Z",
+          "UpdatedAt": "2026-12-22T07:12:42.902602096Z",
+          "DownloadedAt": "2026-12-22T08:17:48.797972364Z"
+        },
+        "database_age_seconds": 3916.532,
+        "scan_created_at": "2026-12-22T08:17:59.363656247Z",
+        "package_count": 87,
+        "package_advisory_matches": 211,
+        "unique_advisory_ids": 112,
+        "severity_counts": {
+          "CRITICAL": 0,
+          "HIGH": 53,
+          "MEDIUM": 71,
+          "LOW": 68,
+          "UNKNOWN": 19
+        },
+        "matches_with_fixed_version": 0,
+        "local_os_policy_passed": false,
+        "policy": "Block every HIGH/CRITICAL/UNKNOWN match, including findings without a fixed version; no exceptions or suppression file.",
+        "end_of_life_status": "not_reported",
+        "production_ready": false,
+        "limitations": [
+          "Known OS advisory snapshot only; not exploitability, malware, license or full Python/source-built runtime assessment.",
+          "Provenance metadata is local and unsigned; no authenticated remote builder or registry release is established.",
+          "End-of-life is unverified when not explicitly reported. Low/medium findings remain review work."
+        ],
+        "raw_report_sha256": "c9815acda56f737c9048573013a5c661f84c7183fcd5b596fe1cc2221dd00872"
+      },
+      "artifact_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51008790235/artifacts/17525318183",
+      "job_conclusion": "failure",
+      "expected_failure_step": "Fresh OS gate on the verified image",
+      "artifact_upload_passed": true,
+      "owned_builder_cleanup_passed": true
+    },
+    "postgresql": {
+      "job_id": 157479533766,
+      "rule_tests": 18,
+      "rule_tests_step_passed": true,
+      "provenance": {
+        "classification": "local_unsigned_oci_provenance_check",
+        "recorded_utc": "2026-12-22T08:17:27.378916+00:00",
+        "image_manifest_digest": "sha256:b18148fb2ed467712eaad52b0cab76d2ff1c195a4daea0855f93011a344e0c0c",
+        "image_config_digest": "sha256:1a516d8069b969e24e6ab74deea29cbf52cdd49b8dc69cb1053911f73d28ea2b",
+        "verified_blob_count": 15,
+        "verified_layer_count": 9,
+        "archive_sha256": "sha256:ef002b17fceac1fc7cccfd1c841199c6cde411eb9ed8e2b0f001c6a18c66f523",
+        "provenance": {
+          "declared_dockerfile": "Dockerfile.postgres",
+          "declared_revision": "3968044b1d5414f2eabb6337737290df940b3520",
+          "declared_source": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture",
+          "predicate_type": "https://slsa.dev/provenance/v1",
+          "base_digest": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+          "build_started": "2026-12-22T08:17:17.318648253Z",
+          "build_finished": "2026-12-22T08:17:26.866045425Z",
+          "resolved_dependencies_complete": false,
+          "signature_verification": "not_performed",
+          "builder_identity_authenticated": false
+        },
+        "local_structure_and_content_match": true,
+        "production_ready": false,
+        "build_inputs": {
+          "profile": "postgresql",
+          "dockerfile": "Dockerfile.postgres",
+          "expected_base": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+          "input_sha256": {
+            "Dockerfile.postgres": "28060223ea39cfee3216432137e11695d7569b0c6d638449d97c1c1fb8eea1df",
+            "Dockerfile.postgres.dockerignore": "7e7169a16e16df6f6ae0088838739da7f2afe2e34f6a9e6ad0aaae8132fe54bf",
+            "packaging/requirements-postgres-linux-amd64-py312.lock": "28d75539afa156ef629334db41939c80dfc89961ec321672cfdf54a1501b1199",
+            "packaging/wheels-postgres-linux-amd64-py312.json": "5945e9b0d1618c5fcab365bdfaa424a2e8505e17e2d0fdc94f31855e2cda05ad"
+          }
+        }
+      },
+      "os_scan": {
+        "classification": "local_os_advisory_policy_check",
+        "recorded_utc": "2026-12-22T08:17:39.456466+00:00",
+        "scanner_image": "aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+        "scanner_version": "0.77.0",
+        "network_during_scan": "none",
+        "image_config_digest": "sha256:1a516d8069b969e24e6ab74deea29cbf52cdd49b8dc69cb1053911f73d28ea2b",
+        "os": {
+          "Family": "debian",
+          "Name": "13.8"
+        },
+        "database": {
+          "Version": 2,
+          "NextUpdate": "2026-12-23T07:12:42.902601946Z",
+          "UpdatedAt": "2026-12-22T07:12:42.902602096Z",
+          "DownloadedAt": "2026-12-22T08:17:35.297135509Z"
+        },
+        "database_age_seconds": 3896.554,
+        "scan_created_at": "2026-12-22T08:17:39.386243246Z",
+        "package_count": 87,
+        "package_advisory_matches": 211,
+        "unique_advisory_ids": 112,
+        "severity_counts": {
+          "CRITICAL": 0,
+          "HIGH": 53,
+          "MEDIUM": 71,
+          "LOW": 68,
+          "UNKNOWN": 19
+        },
+        "matches_with_fixed_version": 0,
+        "local_os_policy_passed": false,
+        "policy": "Block every HIGH/CRITICAL/UNKNOWN match, including findings without a fixed version; no exceptions or suppression file.",
+        "end_of_life_status": "not_reported",
+        "production_ready": false,
+        "limitations": [
+          "Known OS advisory snapshot only; not exploitability, malware, license or full Python/source-built runtime assessment.",
+          "Provenance metadata is local and unsigned; no authenticated remote builder or registry release is established.",
+          "End-of-life is unverified when not explicitly reported. Low/medium findings remain review work."
+        ],
+        "raw_report_sha256": "8018457ee6cc8deebf80bd98bc97c0cea2d0a9066782da6956fbdb9b5c98fbfe"
+      },
+      "artifact_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51008790235/artifacts/17525807232",
+      "job_conclusion": "failure",
+      "expected_failure_step": "Fresh OS gate on the verified image",
+      "artifact_upload_passed": true,
+      "owned_builder_cleanup_passed": true
+    }
+  },
+  "operator_actions": [
+    "Inspected completed PR #15 workflows and existing main-target scan coverage",
+    "Added all-target pull-request OS gates for both existing profiles",
+    "Bound selected Dockerfile, dependency inputs, base, revision and OCI image contents",
+    "Resolved hosted exporter/provenance compatibility without relaxing verifier or scan policy",
+    "Recorded the official builder image digest and reran the pinned builder",
+    "Inspected both fresh blocked scan summaries, retained normalized artifacts and verified builder cleanup"
+  ],
+  "earlier_attempts": [
+    {
+      "run": 51007537867,
+      "result": "workflow invalid; zero jobs; no scan claim"
+    },
+    {
+      "run": 51007744067,
+      "result": "rule tests/builds passed; manifest platform/attestation-shape rejection; no scan"
+    },
+    {
+      "run": 51008135807,
+      "result": "explicit OCI-artifact storage advanced to unsupported provenance-statement rejection on embedded BuildKit 0.29.0; no scan"
+    },
+    {
+      "run": 51008449233,
+      "revision": "9059b2960fc47dcc90bcfef1cadfcd12f98cbefe",
+      "result": "selected versioned BuildKit passed strict verification; both completed OS scans blocked; builder digest recorded before final pinned rerun"
+    }
+  ],
+  "limitations": [
+    "Known OS advisory snapshot, not exploitability, full Python/native-library assessment or absence-of-vulnerability proof.",
+    "Provenance remains unsigned; builder identity is not authenticated; Docker/Buildx host tools are recorded, not pinned.",
+    "Separately rebuilt functional test images have their own IDs; no same-artifact registry promotion acceptance is claimed.",
+    "Required-check repository rules were not verified.",
+    "Fresh scanner fixed-version count is zero; no fresh vendor tracker review or claim of unavailable upstream remedies.",
+    "Historical results remain bound to their own revisions; aggregate changes are not pairwise remediation evidence.",
+    "No cloud resources, model calls, paid services, risk exception, merge or deployment."
+  ]
+}
