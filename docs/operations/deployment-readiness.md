@@ -1,5 +1,7 @@
 # Deployment readiness and next acceptance
 
+NAWA local checkpoint: [actual private-source image rehearsal](nawa-actual-source-local.md) at `773e4c4` passed seven regression tests and eleven runtime/cleanup checks. Authenticated synthetic English/Arabic processing, API/worker restart, persisted report/original/withdrawal verification and owned cleanup passed. This establishes upstream local demo-mode acceptance; Azure overlays, production OIDC and registry promotion remain pending.
+
 Legacy CI checkpoint: [one-artifact hosted replay](legacy-container-replay.md) at `5d7935d` passed nine binding/cleanup tests, 392 in-image application tests, six local-reference criteria and 14 runtime/lifecycle checks plus aggregate. Runtime/provenance/scan identities matched; owned resources were removed. Execution completed; the OS policy still rejects 72 matches and no release approval is claimed.
 
 Candidate checkpoint: [signed APT availability review](signed-apt-candidate-review.md) passed 12 candidate tests plus live index/version checks for both profiles at `c31f6a0`. All 23 selected binary packages matched their candidates; no newer candidate or live dependency simulation was observed. Installed status remained unchanged; no remediation or release approval is claimed.
@@ -16,7 +18,7 @@ Azure configuration checkpoint: [compiled workload definitions and static accept
 Contract v2 fixes provider-invalid probe counts; cloud inventory/what-if and deployment remain pending.
 
 NAWA hosting checkpoint: [source-pinned contract and tested adapters](../../workloads/nawa/README.md).
-Controlled fixtures passed; actual NAWA image and Azure acceptance remain pending.
+Controlled adapter fixtures and the separate actual upstream image/local workflow passed; application-overlay integration and Azure acceptance remain pending.
 
 Current packaging checkpoint: [PostgreSQL container profile](postgres-container-profile.md)
 with [hosted image evidence](../../evidence/postgres-image-profile-acceptance.json).
@@ -30,8 +32,8 @@ This is a focused source inspection, not a new operational acceptance.
 
 | Area | Observed repository state | Evidence limit |
 |---|---|---|
-| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15 -> #16 -> #17 -> #18 -> #19; #3 targets main | No merge authorized; preserve prerequisite order |
-| Working tree | Remote Git objects inspected | Local host unavailable; uncommitted files cannot be inspected or assumed clean |
+| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15 -> #16 -> #17 -> #18 -> #19 -> #20; #3 targets main | No merge authorized; preserve prerequisite order |
+| Working tree | Isolated public infrastructure and exact private NAWA checkouts inspected on the connected Windows host; private checkout clean before/after | Original user worktrees were not inspected or altered; their cleanliness is not inferred |
 | Instructions | No AGENTS.md entry in the inspected recursive Git tree | Untracked local instructions cannot be inspected |
 | Runtime | FastAPI, SQLite default, opt-in PostgreSQL adapter; optional pinned-key bearer access | Local/synthetic reference, not enterprise identity lifecycle |
 | PostgreSQL | Isolated lab implements generated case/review, migration, concurrency and dump/restore checks; stored prior acceptance exists | Prior results bind prior source and environment, not this change |
@@ -140,34 +142,30 @@ older content-ID-bound evidence must not be reused for this revision.
 
 ## Reference workload inspection
 
-NAWA remains the preferred candidate, with a source-selection decision still
-required. The inspected [NAWA main revision](https://github.com/shah-hussain-bangash/nawa-document-intelligence/tree/66b0024749a7eee081d7630b191a9e72859b55a0)
-contains a Python 3.11 local demo Dockerfile, loopback Compose service and optional
-PostgreSQL overlay. Its README distinguishes that demo from the full portal.
+The original inspection compared older main/portal snapshots. PR #12 subsequently
+selected private NAWA PR #50 at `ed97ec91c1a4149f67137cad6dc1e8f6ae8b7d10`
+and defined its hosting contract. PR #13 added compiled Azure definitions.
+PR #20 now builds that exact clean source and verifies the actual upstream local
+API/web/worker/PostgreSQL quotation and restart workflow. See
+[revision-bound results](nawa-actual-source-local.md).
 
-The separately linked [portal snapshot](https://github.com/shah-hussain-bangash/nawa-document-intelligence/tree/092cae08086777c99dbdfd0037784435e0c2e923/portal)
-has API, web and ingestion-worker services, PostgreSQL and a separate evidence
-volume. Its local Compose file uses demo authentication and extractive processing.
-A single HTTP container would omit the worker and evidence-storage contract.
-No cloud compatibility or current hosted-preview health was tested here.
-
-Before writing workload resources, choose the intended portal revision, verify its
-actual authenticated synthetic workflow and image interfaces in the NAWA repository,
-then define API/worker/storage/identity deployment contracts here. Preserve NAWA's
-business logic and tests in that repository. Do not promote its local Compose
-defaults into a public Azure deployment.
+The local configuration uses demo authentication and extractive processing.
+It does not establish the proposed production/OIDC contract or actual Azure
+overlay integration. Keep application business logic in NAWA and hosting
+patterns/evidence here; do not publish the local demo configuration to Azure.
 
 ## Prioritized backlog
 
 | Priority / scope | Acceptance criteria | Dependency / state |
 |---|---|---|
 | P0 Bound database work | Execute six offline checks, full suite and extended isolated lab; confirm SQLSTATE, rollback, isolation and post-failure writes; publish revision-bound sanitized results | Complete for the pinned hosted synthetic run; independent review pending |
-| P0 Restore reproducible execution | Working local Python/Docker runner or actually executing hosted jobs; record tool versions, source revision and observed results | Demo workflow now executes successfully; local device remains offline and other workflows need replay |
+| P0 Restore reproducible execution | Working local Python/Docker runner or actually executing hosted jobs; record tool versions, source revision and observed results | Hosted demo and PR #19 legacy replay execute; local Windows/Docker runner is now online and actual NAWA rehearsal passed. Original offline-host assessment is historical |
 | P0 Resolve release gate | Rebuild from reviewed inputs, rescan fresh image, handle all blocking findings through reviewed remediation or explicit accountable acceptance; preserve original findings | PR #16 completed fresh scans of both profiles with 72 blocking package/advisory matches each (53 HIGH, 19 UNKNOWN). No fixed-version strings were reported; current vendor/remediation review remains pending. No exception granted |
 | P0 Review current OS remediation | Join fresh image/package/source versions to current vendor records; assess supported base/package changes; rerun functional/recovery and OS gates after justified remediation | PR #17 joined exact installed source versions to newly retrieved trixie records and retained a v2 offline checkpoint; all records open. PR #18 used signed main/updates/security indexes and dpkg ordering: all 23 selected binary packages match candidates. No newer selected candidate or remediation identified in that scope; changed-package image/functional acceptance was not exercised |
 | P1 PostgreSQL image profile | Separate exact/hash-locked driver profile; binary-only offline installation; exact package/context checks; authenticated disposable DB connectivity, restart, dump/restore and failure recovery | Image/inventory/authentication/restart/outage verified in PR #11; PR #15 verifies owned-source removal and fresh-container logical restore with all nine tables, audit/receipt parity and new writes. Native-engine evidence remains separate; durable off-host backup, PITR and cloud recovery are pending |
 | P1 Fresh-container image recovery | Private logical backup, owned-source removal, empty target, exact image, nine-table parity, authorization, receipt/audit replay, new write and cleanup; measured intervals bound to revision | PR #15 passed 37 hosted image checks; 2.788s from before source DB removal to verified recovery for one quiesced generated case; no RTO/RPO or off-host recovery claim |
-| P1 Select reference workload | Inspect NAWA's actual deployable API/image/auth/model contracts in its existing repository; choose bounded synthetic journey and pin workload revision/image | PR #12 pins consolidated NAWA #50 at ed97ec9 and verifies portable adapters with controlled fixtures; actual NAWA image compatibility remains pending |
+| P1 Select reference workload | Inspect NAWA's actual deployable API/image/auth/model contracts in its existing repository; choose bounded synthetic journey and pin workload revision/image | PR #12 pins consolidated NAWA #50 at ed97ec9 and verifies portable adapters with controlled fixtures; PR #20 now builds upstream images and verifies actual local demo-mode quotation/restart behavior; production overlays and registry promotion remain pending |
+| P1 Actual workload overlay acceptance | Build existing web/worker overlays against the actual private images; exercise routing, real worker heartbeat/failure/recovery, graceful termination and owned cleanup; retain source/image-bound sanitized evidence | Highest unblocked next task. Upstream local Compose passed in PR #20; use disposable synthetic data, no cloud or registry publication |
 | P1 Complete workload/IaC contract | Authenticated managed container service, explicit identity/runtime roles, database secret/rotation and connectivity, ingress/TLS, limits, retention and rollback interfaces; local positive/negative validation | PR #13 compiles seven workload/IAM/manual-job definitions against contract v2; actual image integration, runtime enforcement and provider validation remain pending |
 | P1 Legacy container workflow acceptance | Replay the existing main-target workflow on current hosted tools; verify same-OCI runtime behavior, provenance and OS scan; distinguish policy rejection from execution failure | PR #19 completed this separate hosted replay with pinned BuildKit, verified OCI runtime binding, 392 in-image tests and cleanup. Scan completed and retained the red 53 HIGH / 19 UNKNOWN gate; no release acceptance |
 | P1 Collect bounded Azure metadata | Explicit dev/test target, tenant/subscription/region/tag checks, scoped inventory, create-only collision checks, selected identity/registry/vault flags, sanitized report | PR #14 passes offline acceptance; actual Azure transport and target/owner confirmation pending |

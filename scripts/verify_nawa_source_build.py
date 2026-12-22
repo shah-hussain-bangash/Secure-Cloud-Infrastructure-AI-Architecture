@@ -1,0 +1,253 @@
+"""Build/rehearse the pinned private NAWA source locally; publish sanitized metadata only."""
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import ipaddress
+import os
+from pathlib import Path
+import platform
+import re
+import secrets
+import socket
+import subprocess
+from time import monotonic, sleep
+from urllib.request import urlopen
+from uuid import uuid4
+
+ROOT = Path(__file__).resolve().parents[1]
+BOOTSTRAP = "import json,sys\nbundle=json.load(sys.stdin)\nnamespace={\"__name__\":\"upstream_rehearsal\"}\nexec(compile(bundle[\"source\"],\"upstream-rehearsal\",\"exec\"),namespace)\nhttpx=namespace[\"httpx\"]\noptions={\"base_url\":\"http://127.0.0.1:8080\",\"trust_env\":False,\"headers\":{\"Origin\":bundle[\"origin\"],\"Host\":bundle[\"origin\"].split(\"://\",1)[1]}}\nif bundle[\"phase\"]==\"exercise\":\n    with httpx.Client(**options) as analyst,httpx.Client(**options) as reviewer,httpx.Client(**options) as other,httpx.Client(**options) as anonymous,httpx.Client(**options) as admin:\n        receipt=namespace[\"exercise\"](analyst,reviewer,other,anonymous,admin)\n    print(json.dumps({\"workflow_verified\":True,\"receipt\":receipt,\"milliseconds\":receipt[\"milliseconds\"]}))\nelse:\n    with httpx.Client(**options) as reviewer:\n        namespace[\"sign_in\"](reviewer,\"reviewer\")\n        namespace[\"verify_report\"](reviewer,bundle[\"receipt\"])\n    print(json.dumps({\"persisted_report_and_originals_verified\":True}))\n"
+
+
+def need(condition, code):
+    if not condition:
+        raise RuntimeError(code)
+
+
+def selection(contract, revision, tree_blobs, dirty):
+    need(revision == contract["source"]["revision"], "private_source_revision_mismatch")
+    need(not dirty, "private_source_requires_clean_checkout")
+    for item in contract["source"]["files"]:
+        need(tree_blobs.get(item["path"]) == item["git_blob_sha"], "private_source_file_pin_mismatch")
+    return True
+
+
+def check_images(expected, services):
+    need(set(services) == {"api", "web", "worker", "db"}, "unexpected_service_inventory")
+    for role, row in services.items():
+        need(row["image_id"] == expected[role], "runtime_image_identity_mismatch")
+        if role in {"api", "worker", "web"}:
+            need(type(row["uid"]) is int and row["uid"] > 0, "application_not_nonroot")
+    need(services["api"]["uid"] == services["worker"]["uid"] == 10001, "api_worker_uid_mismatch")
+    return True
+
+
+def choose_subnet(prefixes):
+    occupied = [ipaddress.ip_network(value, strict=False) for value in prefixes if value != "0.0.0.0/0"]
+    candidates = [f"10.253.{part}.0/28" for part in range(240, 256)]
+    candidates += ["172.31.240.0/28", "192.168.254.0/28"]
+    for value in candidates:
+        network = ipaddress.ip_network(value)
+        if not any(network.overlaps(other) for other in occupied if other.version == 4):
+            return value
+    raise RuntimeError("no_nonoverlapping_owned_lab_subnet")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    need(not args.output.exists(), "use_new_output_path")
+    source = args.source.resolve()
+    contract = json.loads((ROOT / "workloads/nawa/contract.json").read_text())
+    local = ROOT / ".local"
+    local.mkdir(exist_ok=True)
+    private = local / ("nawa-source-" + uuid4().hex)
+    private.mkdir(mode=0o700)
+    if os.name == "nt":
+        principal = subprocess.check_output(["whoami"], text=True).strip()
+        acl = subprocess.run(["icacls", str(private), "/inheritance:r", "/grant:r", principal + ":(OI)(CI)F"],
+                             capture_output=True, text=True)
+        need(acl.returncode == 0, "private_work_directory_acl_failed")
+    password = secrets.token_hex(24)
+    sequence = 0
+    def command(arguments, *, cwd=None, input_text=None, timeout=300):
+        nonlocal sequence
+        sequence += 1
+        result = subprocess.run(list(map(str, arguments)), cwd=cwd, input=input_text,
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+        log = (result.stdout + "\n" + result.stderr).replace(password, "<redacted>")
+        (private / ("operation-" + str(sequence) + ".log")).write_text(log, encoding="utf-8")
+        need(result.returncode == 0, "private_operation_failed_" + str(sequence))
+        return result.stdout.strip()
+    def git(*arguments):
+        return command(["git", "-C", source, *arguments], timeout=60)
+    revision = git("rev-parse", "HEAD")
+    blobs = {}
+    for item in contract["source"]["files"]:
+        row = git("ls-tree", "HEAD", "--", item["path"])
+        need(bool(row), "private_source_file_missing")
+        blobs[item["path"]] = row.split()[2]
+    selection(contract, revision, blobs, git("status", "--porcelain", "--untracked-files=normal"))
+    started = monotonic()
+    project = "nawa-source-" + uuid4().hex[:12]
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+    origin = "http://localhost:" + str(port)
+    env_file, override = private / "compose.env", private / "bounded.json"
+    tags = {"api": project + "-api:review", "worker": project + "-api:review", "web": project + "-web:review"}
+    services = {
+        "api": {"image": tags["api"], "mem_limit": "1g", "cpus": 1, "pids_limit": 128, "restart": "no"},
+        "worker": {"image": tags["worker"], "mem_limit": "1g", "cpus": 1, "pids_limit": 128, "restart": "no"},
+        "web": {"image": tags["web"], "mem_limit": "256m", "cpus": 0.25, "pids_limit": 128, "restart": "no"},
+        "db": {"mem_limit": "512m", "cpus": 0.5, "pids_limit": 128, "restart": "no"}}
+    override.write_text(json.dumps({"services": services}), encoding="utf-8")
+    compose_args = ["docker", "compose", "--project-name", project, "--env-file", env_file,
+                    "-f", source / "portal/compose.yaml", "-f", override]
+    def compose(*arguments, timeout=300):
+        return command([*compose_args, *arguments], timeout=timeout)
+    def docker(*arguments, input_text=None, timeout=300):
+        return command(["docker", *arguments], input_text=input_text, timeout=timeout)
+    def phase(label):
+        print(json.dumps({"phase": label}), flush=True)
+    checks = {}
+    report = {"classification": "actual_private_nawa_local_image_rehearsal",
+              "recorded_utc": datetime.now(timezone.utc).isoformat(), "source_revision": revision,
+              "infrastructure_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+              "source_file_blobs": blobs, "checks": checks, "deployment_authorized": False,
+              "registry_promotion_verified": False, "source_business_logic_copied_to_infrastructure": False}
+    resources_started = False
+    complete = False
+    try:
+        env_file.write_text("POSTGRES_PASSWORD=" + password + "\nNAWA_LOCAL_PORT=" + str(port) + "\n", encoding="utf-8")
+        env_file.chmod(0o600)
+        prefixes = []
+        for identifier in docker("network", "ls", "--quiet").split():
+            configs = json.loads(docker("network", "inspect", "--format", "{{json .IPAM.Config}}", identifier))
+            prefixes.extend(row["Subnet"] for row in (configs or []) if row.get("Subnet"))
+        if os.name == "nt":
+            routes = json.loads(command(["powershell", "-NoProfile", "-Command",
+                "ConvertTo-Json -Compress -InputObject @(Get-NetRoute -AddressFamily IPv4 | Select-Object -ExpandProperty DestinationPrefix)"]))
+            prefixes.extend(routes)
+        else:
+            routes = json.loads(command(["ip", "-j", "-4", "route", "show", "table", "all"]))
+            prefixes.extend(row["dst"] for row in routes if row.get("dst") not in (None, "default"))
+        subnet = choose_subnet(prefixes)
+        override_model = {"services": services, "networks": {"default": {"ipam": {"config": [{"subnet": subnet}]}}}}
+        override.write_text(json.dumps(override_model), encoding="utf-8")
+        checks["dedicated_subnet_overlap_checked"] = True
+        phase("configuration")
+        compose("config", "--quiet")
+        report["tools"] = {"host_python": platform.python_version(), "host_os": platform.platform(),
+                           "docker_server": docker("version", "--format", "{{.Server.Version}}"),
+                           "compose": docker("compose", "version", "--short")}
+        phase("actual_private_images_building")
+        compose("build", "api", "web", timeout=1200)
+        phase("images_built")
+        images = {}
+        for role in ("api", "web"):
+            item = json.loads(docker("image", "inspect", tags[role]))[0]
+            images[role] = {"image_id": item["Id"], "configured_user": item["Config"]["User"],
+                            "os": item["Os"], "architecture": item["Architecture"]}
+            need(item["Os"] == "linux" and item["Architecture"] == "amd64", "unexpected_image_platform")
+        images["worker"] = dict(images["api"])
+        docker("pull", "postgres:17-alpine")
+        db_image = json.loads(docker("image", "inspect", "postgres:17-alpine"))[0]
+        images["db"] = {"image_id": db_image["Id"], "repo_digests": db_image.get("RepoDigests", [])}
+        report["images"] = images
+        for role in services:
+            services[role]["image"] = images[role]["image_id"]
+            services[role]["pull_policy"] = "never"
+        override.write_text(json.dumps(override_model), encoding="utf-8")
+        checks["actual_private_api_and_web_images_built"] = True
+        resources_started = True
+        phase("owned_stack_starting")
+        compose("up", "-d", "--no-build", "--pull", "never", "--wait", "--wait-timeout", "180", timeout=300)
+        phase("owned_stack_ready")
+        bound = {}
+        ids = {}
+        for role in services:
+            identifier = compose("ps", "--quiet", role)
+            need(bool(re.fullmatch(r"[a-f0-9]{64}", identifier)), "unexpected_owned_container_identity")
+            item = json.loads(docker("container", "inspect", identifier))[0]
+            need(item["Config"]["Labels"].get("com.docker.compose.project") == project, "container_ownership_mismatch")
+            ids[role] = identifier
+            bound[role] = {"image_id": item["Image"]}
+            if role != "db":
+                bound[role]["uid"] = int(docker("exec", identifier, "id", "-u"))
+        checks["owned_images_and_runtime_uids"] = check_images({r: images[r]["image_id"] for r in services}, bound)
+        binding = compose("port", "web", "8080")
+        need(binding == "127.0.0.1:" + str(port), "web_must_be_loopback_only")
+        checks["loopback_only_published_web"] = True
+        api_env = dict(value.split("=", 1) for value in json.loads(docker("container", "inspect", ids["api"]))[0]["Config"]["Env"] if "=" in value)
+        checks["synthetic_extractive_queued_mode"] = (
+            api_env.get("AUTH_MODE") == "demo" and api_env.get("MODEL_MODE") == "extractive"
+            and api_env.get("INLINE_INGESTION") == "false")
+        need(checks["synthetic_extractive_queued_mode"], "unexpected_lab_workload_mode")
+        rehearsal = (source / "portal/scripts/rehearse_quotation.py").read_text(encoding="utf-8")
+        def exercise(step, receipt=None):
+            bundle = {"source": rehearsal, "phase": step, "origin": origin, "receipt": receipt}
+            output = docker("run", "--rm", "--pull", "never", "--network", "container:" + ids["web"],
+                "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m,mode=1777",
+                "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--memory", "512m",
+                "--cpus", "0.5", "--pids-limit", "64", "--entrypoint", "python", "-i",
+                images["api"]["image_id"], "-c", BOOTSTRAP, input_text=json.dumps(bundle), timeout=180)
+            return json.loads(output)
+        phase("authenticated_upstream_quotation_rehearsal")
+        result = exercise("exercise")
+        need(result.get("workflow_verified") is True, "upstream_workflow_not_verified")
+        receipt = result["receipt"]
+        (private / "synthetic-receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
+        checks["authenticated_bilingual_quotation_workflow"] = True
+        report["observed_milliseconds"] = result["milliseconds"]
+        phase("controlled_api_worker_restart")
+        restart_started = monotonic()
+        compose("restart", "--timeout", "20", "api", "worker")
+        compose("up", "-d", "--no-build", "--pull", "never", "--wait", "--wait-timeout", "120", timeout=180)
+        verified = exercise("verify", receipt)
+        need(verified.get("persisted_report_and_originals_verified") is True, "post_restart_data_verification_failed")
+        checks["persisted_approved_report_and_originals_after_restart"] = True
+        report["restart_to_verified_report_seconds"] = round(monotonic() - restart_started, 3)
+        queue = json.loads(compose("exec", "-T", "worker", "python", "-m", "uae_ai.worker_status", "queue"))
+        report["worker_queue_integer_observations"] = {k: v for k, v in queue.items() if type(v) is int and re.fullmatch(r"[a-z_]{1,48}", k)}
+        checks["worker_queue_command_succeeded"] = True
+        checks["source_checkout_remained_clean"] = not git("status", "--porcelain", "--untracked-files=normal")
+        need(checks["source_checkout_remained_clean"], "private_checkout_changed")
+        report["runtime_uids"] = {r: bound[r]["uid"] for r in ("api", "web", "worker")}
+        complete = True
+    finally:
+        phase("owned_cleanup")
+        cleaned = True
+        if resources_started:
+            try:
+                compose("down", "--volumes", "--remove-orphans", timeout=180)
+                remaining = docker("ps", "-aq", "--filter", "label=com.docker.compose.project=" + project)
+                volumes = docker("volume", "ls", "-q", "--filter", "label=com.docker.compose.project=" + project)
+                networks = docker("network", "ls", "-q", "--filter", "label=com.docker.compose.project=" + project)
+                cleaned = not remaining and not volumes and not networks
+            except Exception:
+                cleaned = False
+        env_file.unlink(missing_ok=True)
+        checks["owned_stack_volumes_and_network_removed"] = cleaned
+        checks["generated_credential_file_removed"] = not env_file.exists()
+        report["passed"] = complete and all(checks.values())
+        report["elapsed_seconds"] = round(monotonic() - started, 3)
+        report["limitations"] = [
+            "Actual private NAWA source and images, but local synthetic demo sessions, not Azure, OIDC or enterprise acceptance.",
+            "Two upstream application images and three application services; Container Apps overlays and registry promotion are not exercised.",
+            "Mutable upstream base tags and unpinned APT selections remain; local image IDs are fixed for execution, not reproducible registry release references.",
+            "Restart occurs after the generated workflow; no in-flight worker lease recovery, off-host restore or RPO/RTO is established.",
+            "Private source/build/rehearsal diagnostics remain under ignored private scratch and are not published; generated credentials are redacted from those logs.",
+            "New local application images/build cache remain for private review; no registry push or global prune occurs.",
+            "No fresh OS vulnerability scan of these NAWA images or model-quality acceptance is claimed."]
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with args.output.open("x", encoding="utf-8") as file:
+            json.dump(report, file, indent=2)
+        print(json.dumps(report), flush=True)
+    need(report["passed"], "actual_private_nawa_rehearsal_failed")
+
+
+if __name__ == "__main__":
+    main()

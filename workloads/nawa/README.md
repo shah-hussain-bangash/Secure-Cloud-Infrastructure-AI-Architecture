@@ -1,5 +1,7 @@
 # NAWA hosting contract and platform adapters
 
+Current application checkpoint: [actual private-source local image rehearsal](../../docs/operations/nawa-actual-source-local.md) built the upstream images and passed authenticated bilingual synthetic processing and post-restart report/original verification. This is upstream Compose with demo sessions; the Azure overlays and OIDC remain unverified against actual application images. Historical fixture results below retain their original scope.
+
 Current Azure definitions and contract v2 checks are in the
 [compiled workload guide](../../infra/azure/workloads/nawa/README.md).
 Version 2 corrects the earlier review contract's provider-invalid startup counts;
