@@ -1,0 +1,135 @@
+{
+  "format_version": 1,
+  "classification": "hosted_disposable_postgresql_timeout_acceptance",
+  "tested_revision": "d30ddd77c3f76d0f87f140b9f807b79ea2d3e157",
+  "run_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/50986649536",
+  "job_id": 157407136597,
+  "environment": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "architecture": "x64",
+    "runner_version": "2.338.2",
+    "runner_image": "ubuntu-26.04",
+    "runner_image_version": "20261214.36.1",
+    "python": "3.12.16",
+    "postgresql": "18.7 (Ubuntu 18.7-1.pgdg26.04+5)",
+    "psycopg": "3.3.6",
+    "hardware": "GitHub-hosted ephemeral runner; vCPU, RAM and disk performance not measured",
+    "permissions": "contents:read; checkout persist-credentials:false; no cloud credentials"
+  },
+  "operator_actions": [
+    "Run the existing 392-test application suite",
+    "Run six offline adapter boundary tests",
+    "Install binary psycopg 3.3.6 lab driver",
+    "Initialize a fresh password-protected loopback-only PostgreSQL cluster with Unix sockets disabled",
+    "Exercise statement cancellation, rollback, lock contention and new transaction recovery",
+    "Reproduce existing migration, auth, concurrency and dump/restore acceptance",
+    "Stop and remove only the owned temporary cluster; retain only sanitized JSON"
+  ],
+  "results": {
+    "application_tests": {
+      "passed": 392,
+      "failed": 0,
+      "duration_seconds": 8.462
+    },
+    "offline_adapter_tests": {
+      "passed": 6,
+      "failed": 0,
+      "duration_seconds": 0.005
+    },
+    "isolated_lab_checks": {
+      "passed": 38,
+      "failed": 0
+    },
+    "lab": {
+      "format_version": 1,
+      "classification": "isolated_postgresql_acceptance",
+      "source_id": "6eb41457c18dc043ae5f58fc25bb09db884392de34915d649ca13f61de567a77",
+      "recorded_at": "2026-12-22T06:04:41.599716+00:00",
+      "python": "3.12.16",
+      "driver": "3.3.6",
+      "engine": "18.7 (Ubuntu 18.7-1.pgdg26.04+5)",
+      "checks": {
+        "case_creation_sqlite-source": true,
+        "case_retry_sqlite-source": true,
+        "payload_conflict_sqlite-source": true,
+        "draft_creation_sqlite-source": true,
+        "self_review_denied_sqlite-source": true,
+        "draft_review_sqlite-source": true,
+        "case_review_sqlite-source": true,
+        "timeout_setup_preserves_repeatable_read": true,
+        "application_statement_and_lock_limits": true,
+        "server_statement_timeout": true,
+        "timeout_diagnostic_sanitized": true,
+        "timed_out_transaction_rolled_back": true,
+        "server_lock_timeout": true,
+        "lock_waiter_did_not_write": true,
+        "new_transaction_recovers_after_timeouts": true,
+        "fresh_target_has_no_cases": true,
+        "sqlite_migration_parity": true,
+        "selected_postgres_readiness": true,
+        "audit_parity": true,
+        "migrated_receipt_replays": true,
+        "case_creation_postgres-case": true,
+        "case_retry_postgres-case": true,
+        "payload_conflict_postgres-case": true,
+        "draft_creation_postgres-case": true,
+        "self_review_denied_postgres-case": true,
+        "draft_review_postgres-case": true,
+        "case_review_postgres-case": true,
+        "bound_workspace_enforced": true,
+        "viewer_write_denied": true,
+        "case_retry_parity": true,
+        "separate_review_enforced": true,
+        "wrong_deployment_cannot_reopen": true,
+        "concurrent_request_receipt": true,
+        "dump_restore_parity": true,
+        "restored_receipt_and_audit": true,
+        "restored_sequence_accepts_new_case": true,
+        "source_unchanged_by_restore": true,
+        "selected_source_unchanged": true
+      },
+      "aggregate": {
+        "tables": 9,
+        "source_cases": 3,
+        "source_receipts": 3
+      },
+      "timeout_observations": {
+        "statement_cancel_seconds": 5.005,
+        "lock_cancel_seconds": 2.005
+      },
+      "passed": true,
+      "production_ready": false,
+      "temporary_cluster_retained": false,
+      "existing_database_connections": 0,
+      "external_provider_connections": 0,
+      "scope": "Fresh password-protected loopback cluster and generated records only. No system service, existing PostgreSQL database or active application workspace is used. Local engine/migration/dump-restore evidence is not enterprise deployment or independent approval."
+    }
+  },
+  "limitations": [
+    "No Azure account, existing cloud resource, paid service or production environment was accessed",
+    "No authenticated NAWA deployment or live model was exercised",
+    "Per-statement/per-lock server limits are not an end-to-end request deadline",
+    "Measured cancellation observations are not RPO/RTO, uptime, service objectives or total HTTP recovery time",
+    "No application image rebuild, fresh OS scan, actionlint, Bicep replay or six-criterion quality-gate execution is claimed for this revision",
+    "Hosted test inputs use existing direct requirements and a pinned optional driver; runner OS/tooling and all transitive dependencies are not represented as a complete immutable runtime profile",
+    "Windows execution and uncommitted local files remain unavailable",
+    "Historical image-release blockers and independent acceptance remain unresolved"
+  ],
+  "attempt_history": [
+    {
+      "revision": "6145bbdc577be2055902cd35c732d0aefeaec155",
+      "run_id": 50986286485,
+      "result": "Workflow YAML invalid; no jobs; corrected pip command to a block scalar"
+    },
+    {
+      "revision": "223b0c19c355fe63c4d2e7a792318e5736b39d75",
+      "run_id": 50986398694,
+      "result": "392 application and six offline tests passed; isolated lab failed at pg_ctl startup; no engine acceptance claimed"
+    },
+    {
+      "revision": "d30ddd77c3f76d0f87f140b9f807b79ea2d3e157",
+      "run_id": 50986649536,
+      "result": "All recorded checks passed with explicit TCP-only lab configuration"
+    }
+  ]
+}

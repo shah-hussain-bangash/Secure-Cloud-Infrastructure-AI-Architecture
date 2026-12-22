@@ -1,0 +1,161 @@
+# Deployment readiness and next acceptance
+
+Inspection date: 22 December 2026. Inspected parent:
+`afd5bbc62a27e56927441185018d760863054344` (PR #9).
+This is a focused source inspection, not a new operational acceptance.
+
+## Current boundaries
+
+| Area | Observed repository state | Evidence limit |
+|---|---|---|
+| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10; #3 targets main | No merge authorized; preserve prerequisite order |
+| Working tree | Remote Git objects inspected | Local host unavailable; uncommitted files cannot be inspected or assumed clean |
+| Instructions | No AGENTS.md entry in the inspected recursive Git tree | Untracked local instructions cannot be inspected |
+| Runtime | FastAPI, SQLite default, opt-in PostgreSQL adapter; optional pinned-key bearer access | Local/synthetic reference, not enterprise identity lifecycle |
+| PostgreSQL | Isolated lab implements generated case/review, migration, concurrency and dump/restore checks; stored prior acceptance exists | Prior results bind prior source and environment, not this change |
+| Packaging | Exact selected-source context, hashed Linux wheel inventory, non-root container and restart verifier | Default lock/image profile is SQLite; optional PostgreSQL driver remains outside it |
+| Azure | Two Bicep modules, six leaf resources, dev/test fixtures and recorded local compilation | No workload/database resource or provider-side deployment acceptance |
+| Cloud inventory | No authenticated Azure inventory was available in this session | Existing resources, subscription, geography and accountable deployment owner are unknown; do not infer an empty account |
+| AI | Deterministic/mock contracts in this reference | No live model, token/cost measurements or model-quality acceptance |
+| Identity/networking | Offline bearer and workspace boundaries; Azure identity/registry role definitions | Federation, revocation, secret rotation, runtime connectivity, DNS/TLS and actual role enforcement remain unverified |
+| Observability | Readiness and bounded app-instance metrics implemented | Counters reset on restart; no durable cloud telemetry or exercised alerts |
+| Release | Historical image scan blocks on 51 HIGH and 20 UNKNOWN matches | Historical scan, not a fresh assessment or an exception approval |
+| Hosted CI | New demo run 50986649536 executed and passed the application, offline adapter and isolated PostgreSQL checks | Previous no-step failures remain historical; other workflows and issue #2 acceptance are not automatically cleared |
+| Independent review | Issue #1 remains open | No reviewer appointment or sign-off inferred |
+
+Older architecture/acceptance documents explicitly bind earlier revisions. They
+are historical records and must not override newer source or be silently relabeled
+as a fresh evaluation.
+
+## Selected correctness milestone: bound PostgreSQL work
+
+Source inspection found `connect_timeout=5` in `Database.connect`, with no default
+statement or lock-wait limit in that adapter. The readiness probe already has a
+narrower one-second statement timeout; it did not protect ordinary workflow SQL.
+
+The adapter now applies transaction-local `statement_timeout=5000ms` and
+`lock_timeout=2000ms` before exposing the connection. A failure to install either
+limit fails the connection scope. Existing driver-error sanitization and driver
+transaction rollback remain in place. SQLite behavior is unchanged.
+
+These are initial bounds for this small synthetic workflow, not measured production
+settings. They bound each statement / lock acquisition, not an entire request,
+all statements in a transaction, network stalls or connection establishment.
+The connect-timeout parameter is not an end-to-end deadline (for example,
+multi-host connection strings may entail multiple attempts). No automatic retry
+is added: callers must resolve ambiguous writes through existing idempotency
+receipts rather than blindly repeat operations.
+
+SET LOCAL is used instead of a preliminary SELECT set_config call so that the
+adapter's later SET TRANSACTION REPEATABLE READ occurs before any data query.
+The readiness probe may retain its narrower one-second statement limit.
+
+## Acceptance and reproduction
+
+Six offline checks in `scripts/test_postgres_timeouts.py` cover setup before
+application work, fail-closed setup, sanitized driver/connection failures,
+preserved business exceptions and SQLite independence. The existing unprivileged
+demo workflow invokes them separately. They use a fake driver and cannot establish
+server timeout behavior.
+
+The existing isolated lab now additionally checks real PostgreSQL behavior:
+
+1. REPEATABLE READ still works after limit setup.
+2. SHOW reports the expected statement and lock limits.
+3. A ten-second pg_sleep is cancelled with SQLSTATE 57014.
+4. Public failure text stays sanitized.
+5. A write preceding cancellation is rolled back.
+6. A blocked writer is cancelled with SQLSTATE 55P03.
+7. The cancelled waiter does not overwrite the lock holder's value.
+8. A new transaction writes and reads successfully after both failures.
+
+Elapsed cancellation observations are recorded only after execution. They are not
+RTO, request-latency objectives or proof of production recovery. The probe table
+exists only inside the fresh password-protected loopback cluster created by the
+lab, is dropped in finally, and is never directed at an operator-supplied database.
+
+With the documented Python 3.12 environment and dependencies installed:
+
+```powershell
+py -3.12 -m unittest scripts.test_postgres_timeouts -v
+py -3.12 -m unittest discover -s tests -q
+py -3.12 -m scripts.verify_postgres_lab --bin-dir <reviewed-local-postgres-bin> --output .local/postgres-timeouts/results.json
+```
+
+The lab requires the optional PostgreSQL driver and local PostgreSQL tools from
+[the existing lab guide](../90-Isolated-PostgreSQL-Acceptance-Lab.md).
+Use a new output path. Do not publish its temporary cluster, credentials, backups
+or raw diagnostic logs.
+
+## Observed hosted acceptance
+
+[Tested revision d30ddd7](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/commit/d30ddd77c3f76d0f87f140b9f807b79ea2d3e157)
+passed [run 50986649536](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/50986649536):
+392 application tests, six offline adapter tests and 38 isolated PostgreSQL checks
+(including the eight new timeout checks). Environment: Ubuntu 26.04.1 x64,
+Python 3.12.16, PostgreSQL 18.7 and psycopg 3.3.6 on an ephemeral GitHub runner.
+vCPU/RAM and disk performance were not measured.
+
+Statement cancellation was observed at **5.005 seconds** and lock cancellation at
+**2.005 seconds** in this one run. SQLSTATE, rollback, isolation, preserved lock-holder
+data and successful new writes were checked. These are cancellation observations,
+not end-to-end recovery times or service objectives. The broader lab also verified
+migration, authenticated workflow restrictions, concurrent request receipts and
+dump/restore parity across nine tables. The owned temporary cluster was removed;
+no existing database or cloud/model provider was contacted.
+
+[Sanitized revision-bound results](../../evidence/postgres-timeout-hosted-acceptance.json)
+record the generated workload, operator actions, runner identity and limitations.
+The first added hosted lab attempt failed at PostgreSQL startup. Explicitly disabling
+Unix sockets removed reliance on the runner's system socket directory; the final
+TCP-only lab passed. No raw server diagnostics or database backups are published.
+
+No image rebuild, fresh OS scan, actionlint, Bicep replay or six-criterion quality
+gate is claimed here. Local Windows execution and its uncommitted files remain
+unavailable, but the demo workflow is demonstrably executing. Other workflows and
+issue #2 still require their own acceptance. The selected application source changed;
+older content-ID-bound evidence must not be reused for this revision.
+
+## Reference workload inspection
+
+NAWA remains the preferred candidate, with a source-selection decision still
+required. The inspected [NAWA main revision](https://github.com/shah-hussain-bangash/nawa-document-intelligence/tree/66b0024749a7eee081d7630b191a9e72859b55a0)
+contains a Python 3.11 local demo Dockerfile, loopback Compose service and optional
+PostgreSQL overlay. Its README distinguishes that demo from the full portal.
+
+The separately linked [portal snapshot](https://github.com/shah-hussain-bangash/nawa-document-intelligence/tree/092cae08086777c99dbdfd0037784435e0c2e923/portal)
+has API, web and ingestion-worker services, PostgreSQL and a separate evidence
+volume. Its local Compose file uses demo authentication and extractive processing.
+A single HTTP container would omit the worker and evidence-storage contract.
+No cloud compatibility or current hosted-preview health was tested here.
+
+Before writing workload resources, choose the intended portal revision, verify its
+actual authenticated synthetic workflow and image interfaces in the NAWA repository,
+then define API/worker/storage/identity deployment contracts here. Preserve NAWA's
+business logic and tests in that repository. Do not promote its local Compose
+defaults into a public Azure deployment.
+
+## Prioritized backlog
+
+| Priority / scope | Acceptance criteria | Dependency / state |
+|---|---|---|
+| P0 Bound database work | Execute six offline checks, full suite and extended isolated lab; confirm SQLSTATE, rollback, isolation and post-failure writes; publish revision-bound sanitized results | Complete for the pinned hosted synthetic run; independent review pending |
+| P0 Restore reproducible execution | Working local Python/Docker runner or actually executing hosted jobs; record tool versions, source revision and observed results | Demo workflow now executes successfully; local device remains offline and other workflows need replay |
+| P0 Resolve release gate | Rebuild from reviewed inputs, rescan fresh image, handle all blocking findings through reviewed remediation or explicit accountable acceptance; preserve original findings | Historical OS blockers remain; no exception granted |
+| P1 PostgreSQL image profile | Separate exact/hash-locked driver profile; binary-only offline installation; exact package/context checks; authenticated disposable DB connectivity, restart, dump/restore and failure recovery | Hosted runner now available; retain SQLite default and selected-source boundaries |
+| P1 Select reference workload | Inspect NAWA's actual deployable API/image/auth/model contracts in its existing repository; choose bounded synthetic journey and pin workload revision/image | NAWA compatibility not established here; do not copy business logic into this repo |
+| P1 Complete workload/IaC contract | Authenticated managed container service, explicit identity/runtime roles, database secret/rotation and connectivity, ingress/TLS, limits, retention and rollback interfaces; local positive/negative validation | Depends on workload choice; Azure remains primary proposal; no AKS requirement demonstrated |
+| P1 Review real cloud plan | Authorized read-only subscription/resource inventory, confirmed ownership/region/quota/policy, current prices and budget, exact artifact and what-if reviewed | Cloud access, accountable owner and cost/deployment approval unavailable |
+| P1 Execute deployment journey | Authorized deployment -> authenticated request -> correlated telemetry -> isolated failure -> recovery/rollback with consistent data; measured timings, pinned revisions | Requires preceding gates and explicit deployment authorization; never create paid services implicitly |
+| P2 Operational adoption | Exercised alerts and runbooks, access removal/rotation, approved data retention, reproducible five-minute walkthrough and independent review | Depends on actual runtime; no invented adoption, uptime or leadership claims |
+
+Public/private endpoint choices must follow the selected workload's data and
+connectivity requirements. Private networking alone is not security acceptance.
+Do not publish numerical cost estimates before checking current regional pricing.
+No Azure resources, deployment identity, paid service, production changes, merges
+or destructive cleanup are included in this milestone.
+
+References: PostgreSQL
+[SET LOCAL](https://www.postgresql.org/docs/18/sql-set.html),
+[transaction isolation](https://www.postgresql.org/docs/18/sql-set-transaction.html)
+and [statement/lock timeouts](https://www.postgresql.org/docs/18/runtime-config-client.html).
