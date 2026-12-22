@@ -1,5 +1,7 @@
 # Deployment readiness and next acceptance
 
+Recovery checkpoint: [fresh-container PostgreSQL image restore](postgres-image-recovery.md) passes 37 hosted image checks with nine-table/audit/receipt parity and new writes. This is a quiesced synthetic logical restore; off-host durable backup and cloud recovery remain pending.
+
 Metadata checkpoint: [read-only Azure preflight](azure-metadata-preflight.md) passes 16 hosted offline tests. Live targets/ownership and actual Azure transport remain unverified; the tool never grants deployment approval.
 
 Azure configuration checkpoint: [compiled workload definitions and static acceptance](../../infra/azure/workloads/nawa/README.md).
@@ -20,7 +22,7 @@ This is a focused source inspection, not a new operational acceptance.
 
 | Area | Observed repository state | Evidence limit |
 |---|---|---|
-| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14; #3 targets main | No merge authorized; preserve prerequisite order |
+| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15; #3 targets main | No merge authorized; preserve prerequisite order |
 | Working tree | Remote Git objects inspected | Local host unavailable; uncommitted files cannot be inspected or assumed clean |
 | Instructions | No AGENTS.md entry in the inspected recursive Git tree | Untracked local instructions cannot be inspected |
 | Runtime | FastAPI, SQLite default, opt-in PostgreSQL adapter; optional pinned-key bearer access | Local/synthetic reference, not enterprise identity lifecycle |
@@ -154,7 +156,8 @@ defaults into a public Azure deployment.
 | P0 Bound database work | Execute six offline checks, full suite and extended isolated lab; confirm SQLSTATE, rollback, isolation and post-failure writes; publish revision-bound sanitized results | Complete for the pinned hosted synthetic run; independent review pending |
 | P0 Restore reproducible execution | Working local Python/Docker runner or actually executing hosted jobs; record tool versions, source revision and observed results | Demo workflow now executes successfully; local device remains offline and other workflows need replay |
 | P0 Resolve release gate | Rebuild from reviewed inputs, rescan fresh image, handle all blocking findings through reviewed remediation or explicit accountable acceptance; preserve original findings | Historical OS blockers remain; no exception granted |
-| P1 PostgreSQL image profile | Separate exact/hash-locked driver profile; binary-only offline installation; exact package/context checks; authenticated disposable DB connectivity, restart, dump/restore and failure recovery | Image, exact inventory, authentication, application restart and DB pause/unpause verified in PR #11; existing native-engine dump/restore remains separate; durable image-level restore is pending |
+| P1 PostgreSQL image profile | Separate exact/hash-locked driver profile; binary-only offline installation; exact package/context checks; authenticated disposable DB connectivity, restart, dump/restore and failure recovery | Image/inventory/authentication/restart/outage verified in PR #11; PR #15 verifies owned-source removal and fresh-container logical restore with all nine tables, audit/receipt parity and new writes. Native-engine evidence remains separate; durable off-host backup, PITR and cloud recovery are pending |
+| P1 Fresh-container image recovery | Private logical backup, owned-source removal, empty target, exact image, nine-table parity, authorization, receipt/audit replay, new write and cleanup; measured intervals bound to revision | PR #15 passed 37 hosted image checks; 2.788s from before source DB removal to verified recovery for one quiesced generated case; no RTO/RPO or off-host recovery claim |
 | P1 Select reference workload | Inspect NAWA's actual deployable API/image/auth/model contracts in its existing repository; choose bounded synthetic journey and pin workload revision/image | PR #12 pins consolidated NAWA #50 at ed97ec9 and verifies portable adapters with controlled fixtures; actual NAWA image compatibility remains pending |
 | P1 Complete workload/IaC contract | Authenticated managed container service, explicit identity/runtime roles, database secret/rotation and connectivity, ingress/TLS, limits, retention and rollback interfaces; local positive/negative validation | PR #13 compiles seven workload/IAM/manual-job definitions against contract v2; actual image integration, runtime enforcement and provider validation remain pending |
 | P1 Collect bounded Azure metadata | Explicit dev/test target, tenant/subscription/region/tag checks, scoped inventory, create-only collision checks, selected identity/registry/vault flags, sanitized report | PR #14 passes offline acceptance; actual Azure transport and target/owner confirmation pending |

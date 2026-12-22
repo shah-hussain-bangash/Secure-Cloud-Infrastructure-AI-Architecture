@@ -1,6 +1,6 @@
 # Secure Cloud Infrastructure & AI Architecture
 
-> Runtime evidence: [verified PostgreSQL image](docs/operations/postgres-container-profile.md) · [NAWA hosting contract and tested adapters](workloads/nawa/README.md) · [compiled Azure definitions](infra/azure/workloads/nawa/README.md) · [read-only Azure preflight](docs/operations/azure-metadata-preflight.md) · [Acceptance backlog](docs/operations/deployment-readiness.md). NAWA adapter checks use controlled fixtures; actual NAWA image and cloud deployment acceptance remain pending.
+> Runtime evidence: [verified PostgreSQL image](docs/operations/postgres-container-profile.md) · [fresh-container restore evidence](docs/operations/postgres-image-recovery.md) · [NAWA hosting contract and tested adapters](workloads/nawa/README.md) · [compiled Azure definitions](infra/azure/workloads/nawa/README.md) · [read-only Azure preflight](docs/operations/azure-metadata-preflight.md) · [Acceptance backlog](docs/operations/deployment-readiness.md). NAWA adapter checks use controlled fixtures; actual NAWA image and cloud deployment acceptance remain pending.
 
 > Vendor review: [Debian triage](docs/100-Debian-Vendor-Status-Triage.md) groups the 71 OS blockers into 35 source/advisory records across nine source packages. All remain vendor-open in the recorded snapshot; the release gate is unchanged.
 

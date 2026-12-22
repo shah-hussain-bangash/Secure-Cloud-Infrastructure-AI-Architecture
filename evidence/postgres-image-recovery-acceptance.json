@@ -1,0 +1,156 @@
+{
+  "format_version": 1,
+  "classification": "hosted_synthetic_postgres_image_recovery",
+  "tested_revision": "188740a4b6aaf9d4fa56e69481951f607c535e4e",
+  "parent_revision": "12dc9826fea28d188dc71ca9f9691e5e193e9c4b",
+  "workflow_run": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51003957800",
+  "job_id": 157463509549,
+  "environment": {
+    "runner": "ephemeral GitHub hosted ubuntu-latest",
+    "os": "Ubuntu 26.04.1 LTS",
+    "architecture": "x86_64",
+    "runner_image": "ubuntu-26.04",
+    "runner_image_version": "20261214.36.1",
+    "python": "3.12.16",
+    "configured_per_container": {
+      "cpus": 1,
+      "memory_mib": 512,
+      "pid_limit": 128,
+      "database_tmpfs_mib": 256,
+      "application_tmpfs_mib": 64
+    },
+    "underlying_hardware_performance": "not measured"
+  },
+  "operator_actions": [
+    "Extended existing verifier on focused branch",
+    "Built both exact runtime profiles in hosted CI",
+    "Generated authenticated case, draft, independent review and audit records",
+    "Quiesced source application; exported logical backup into private temporary host directory",
+    "Removed owned source application/database containers and ephemeral data",
+    "Created fresh owned database, restored archive, compared nine tables and exercised authenticated image behavior",
+    "Inspected sanitized report and verified container/private-host-directory cleanup"
+  ],
+  "observed": {
+    "image_checks_passed": 37,
+    "offline_startup_adapter_tests_passed": 12,
+    "both_image_builds_passed": true,
+    "existing_sqlite_image_checks_passed": true,
+    "python_advisory_snapshot": {
+      "assessed_distributions": 22,
+      "known_records": 0,
+      "recorded_utc": "2026-12-22T07:51:25.863123+00:00",
+      "scope": "Pinned Python profile only; no OS/native-library clearance"
+    }
+  },
+  "baseline": {
+    "run": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51003957677",
+    "application_tests_passed": 392,
+    "adapter_checks_passed": 6,
+    "separate_native_postgresql_checks_passed": 38
+  },
+  "image_report": {
+    "classification": "disposable_postgres_image_acceptance",
+    "recorded_at": "2026-12-22T07:51:05.057178+00:00",
+    "source_revision": "188740a4b6aaf9d4fa56e69481951f607c535e4e",
+    "checks": {
+      "runtime_uid_non_root": true,
+      "exact_source_and_22_distribution_inventory": true,
+      "missing_bearer_configuration_fails_closed": true,
+      "runtime_role_has_no_server_admin_or_role_creation": true,
+      "authenticated_postgres_readiness": true,
+      "providers_disconnected": true,
+      "anonymous_api_denied": true,
+      "viewer_write_denied": true,
+      "authenticated_case_created": true,
+      "idempotent_case_replay": true,
+      "receipt_survives_app_restart": true,
+      "database_outage_not_ready": true,
+      "receipt_survives_database_outage": true,
+      "application_source_read_only": true,
+      "draft_created_for_restore": true,
+      "draft_reviewed_for_restore": true,
+      "case_reviewed_for_restore": true,
+      "source_audit_read_before_backup": true,
+      "all_nine_source_tables_populated": true,
+      "backup_exported_to_private_directory": true,
+      "source_application_removed": true,
+      "source_database_removed": true,
+      "restore_uses_new_database_container": true,
+      "restore_database_initially_has_no_app_tables": true,
+      "invalid_archive_rejected": true,
+      "archive_copy_integrity": true,
+      "restored_nine_table_content_parity_before_app": true,
+      "restored_application_exact_image": true,
+      "restored_anonymous_api_denied": true,
+      "restored_viewer_write_denied": true,
+      "restored_receipt_replays_original_response": true,
+      "restored_audit_matches_source": true,
+      "restored_content_unchanged_by_startup_and_replay": true,
+      "restored_sequence_accepts_new_case": true,
+      "restored_new_write_is_retry_safe": true,
+      "owned_containers_removed": true,
+      "private_host_directory_removed": true
+    },
+    "observed_seconds": {
+      "app_restart_to_authenticated_readiness": 1.344,
+      "database_unpause_to_authenticated_readiness": 0.022,
+      "logical_backup_and_private_copy": 0.111,
+      "logical_restore_command": 0.072,
+      "source_database_removal_to_verified_recovery": 2.788,
+      "application_quiesce_to_verified_recovery": 3.262
+    },
+    "production_ready": false,
+    "image_id": "sha256:5c2d9a27ca15c4249e79018516d7728df109a80081fb857081ec3bcc954317b0",
+    "database_image": "postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0",
+    "inventory": {
+      "selected_source_id": "6eb41457c18dc043ae5f58fc25bb09db884392de34915d649ca13f61de567a77",
+      "selected_files": 189,
+      "distributions": 22
+    },
+    "database_version": "postgres (PostgreSQL) 18.7 (Debian 18.7-1.pgdg12+5)",
+    "recovery_workload": {
+      "tables": 9,
+      "source_rows_by_table": {
+        "demo_case": 1,
+        "demo_draft": 1,
+        "demo_history": 2,
+        "demo_case_actor": 1,
+        "demo_draft_actor": 1,
+        "demo_case_request": 1,
+        "demo_review_actor": 2,
+        "demo_draft_decision": 1,
+        "demo_workspace_binding": 1
+      },
+      "backup_kind": "quiesced application, custom-format logical PostgreSQL dump",
+      "failure": "remove only owned source application and database containers, including tmpfs data"
+    },
+    "recovery_verified": true,
+    "input_sha256": {
+      "Dockerfile.postgres": "28060223ea39cfee3216432137e11695d7569b0c6d638449d97c1c1fb8eea1df",
+      "Dockerfile.postgres.dockerignore": "7e7169a16e16df6f6ae0088838739da7f2afe2e34f6a9e6ad0aaae8132fe54bf",
+      "scripts/postgres_runtime.py": "d2d118f110a90663cfa3da502839e5efa295abf81c3069de83a1ba13e09f28ce",
+      "packaging/requirements-postgres-linux-amd64-py312.lock": "28d75539afa156ef629334db41939c80dfc89961ec321672cfdf54a1501b1199",
+      "packaging/wheels-postgres-linux-amd64-py312.json": "5945e9b0d1618c5fcab365bdfaa424a2e8505e17e2d0fdc94f31855e2cda05ad",
+      "packaging/postgres-lab-image.json": "0f8cfe881475744ca7c1f9ba68867e3aecd1f867ddc3daf0797e6c61d8f2fa07",
+      "scripts/verify_postgres_container.py": "a7ab057be9a4b9484edcbb9a6f580b9f1c611af6b74e1291644baac7d05584b3"
+    },
+    "passed": true,
+    "limitations": [
+      "Synthetic loopback Docker lab, not Azure or NAWA deployment, TLS, enterprise identity or production acceptance.",
+      "Pinned-key test identities are generated in memory; secret files exist only in a temporary private host directory.",
+      "Database runtime role can create application tables in its dedicated schema; separate migration/runtime roles remain future work.",
+      "Database state uses disposable tmpfs. Logical restore uses a new owned container after removing the source; persistent disks, remote backup storage, PITR and host loss are not tested.",
+      "Pause/unpause and a separately quiesced logical backup/owned-source removal/restore are exercised; network partitions, abrupt in-flight writes and failed image rollout are not.",
+      "One CPU / 512MiB / 128 PID limits per container are configured, not a capacity benchmark.",
+      "Cancellation/restart observations are not RPO/RTO or service objectives. DB transport TLS is disabled only inside the shared isolated namespace.",
+      "No OS vulnerability gate, image provenance/signature, cloud identity, live model or release acceptance is established."
+    ]
+  },
+  "limitations": [
+    "Small, generated, quiesced workload; no continuous or in-flight write-loss scenario.",
+    "Private on-host copy survives source-container removal only; off-host durable backup, host/region loss, persistent disks, PITR and managed database recovery remain untested.",
+    "Observed elapsed intervals are not service objectives, RPO or RTO.",
+    "Matching copy hash is supplemented by full nine-table parity, audit/receipt comparison and post-restore writes; no signature/provenance claim.",
+    "No Azure/NAWA/model deployment, paid cloud resource, production database, merge, release clearance or independent acceptance."
+  ]
+}
