@@ -1,0 +1,273 @@
+{
+  "classification": "actual_nawa_image_advisory_review",
+  "recorded_utc": "2026-12-22T10:04:23.514150+00:00",
+  "infrastructure_revision": "70c187211ac6bdad9e9dabb6218b064d218e19ca",
+  "runtime_infrastructure_revision": "88f1050fd0baa1ac5af787cb1dd83d1ad8de0ad2",
+  "source_revision": "ed97ec91c1a4149f67137cad6dc1e8f6ae8b7d10",
+  "runtime_receipt_canonical_json_sha256": "32a91684bdce7d9f021bc7a5471419a918932bb15e83c05ced03ab674c93928b",
+  "scanner_image": "aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+  "images": {
+    "api": {
+      "image_config_digest": "sha256:1f671db625b05dde1933a75ff1d9675f191dedd1e97eeb30de7ca8be69606ed2",
+      "os": {
+        "Family": "debian",
+        "Name": "13.8"
+      },
+      "scan_created_at": "2026-12-22T10:06:02.99872543Z",
+      "inventories": [
+        {
+          "class": "os-pkgs",
+          "type": "debian",
+          "packages": 181
+        },
+        {
+          "class": "lang-pkgs",
+          "type": "python-pkg",
+          "packages": 57
+        }
+      ],
+      "severity_counts": {
+        "CRITICAL": 3,
+        "HIGH": 128,
+        "MEDIUM": 272,
+        "LOW": 265,
+        "UNKNOWN": 21
+      },
+      "blocking_matches": 152,
+      "advisory_matches": 689,
+      "matches_with_fixed_version": 74,
+      "local_advisory_policy_passed": false,
+      "production_ready": false,
+      "artifact_binding": {
+        "tested_engine_image_id": "sha256:1e8912e2daeb2db3b3da34ca38748f93e24c9cf64d2af8184601c9eb628686c6",
+        "image_manifest_digest": "sha256:9af86fbc15f99716769a5a9eebc3b746798a1273eb2235fa96320d429da31f75",
+        "image_config_digest": "sha256:1f671db625b05dde1933a75ff1d9675f191dedd1e97eeb30de7ca8be69606ed2",
+        "verified_layer_count": 13,
+        "config_and_layer_bytes_match_tested_image": true,
+        "export_attestation_manifest_count": 1,
+        "unsigned_provenance_statements": [
+          {
+            "predicate_type": "https://slsa.dev/provenance/v1",
+            "subject_manifest_matches": true,
+            "declared_revision": "ed97ec91c1a4149f67137cad6dc1e8f6ae8b7d10",
+            "expected_revision_matches": true,
+            "expected_source_matches": true,
+            "resolved_dependencies_complete": false
+          }
+        ],
+        "local_unsigned_provenance_source_matches": true,
+        "builder_identity_authenticated": false,
+        "signature_verification": "not_performed",
+        "private_archive_sha256": "sha256:a2539b94942e25a9014311512b5e84812d2f84272b7697ac4f9af55eb0a0a57b"
+      },
+      "raw_scan_sha256": "92f76002a22e18d0cec98a89915ecc7589915284351388393833c40bafe2b499"
+    },
+    "web": {
+      "image_config_digest": "sha256:6a9b24326813e3dc764dd9303aedc26d415bd53d5886b1b49b9a57f84cd01783",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.23.3"
+      },
+      "scan_created_at": "2026-12-22T10:06:21.986376825Z",
+      "inventories": [
+        {
+          "class": "os-pkgs",
+          "type": "alpine",
+          "packages": 72
+        }
+      ],
+      "severity_counts": {
+        "CRITICAL": 8,
+        "HIGH": 97,
+        "MEDIUM": 127,
+        "LOW": 112,
+        "UNKNOWN": 2
+      },
+      "blocking_matches": 107,
+      "advisory_matches": 346,
+      "matches_with_fixed_version": 346,
+      "local_advisory_policy_passed": false,
+      "production_ready": false,
+      "artifact_binding": {
+        "tested_engine_image_id": "sha256:f3f0e47dc87441904528877c6a591ee485ca4852a4b270432c44d3bbd1ed86d3",
+        "image_manifest_digest": "sha256:1a514a05d6c26e9cee816d674fdc38e94e234e50c10f5c344b90bd92a35f8977",
+        "image_config_digest": "sha256:6a9b24326813e3dc764dd9303aedc26d415bd53d5886b1b49b9a57f84cd01783",
+        "verified_layer_count": 13,
+        "config_and_layer_bytes_match_tested_image": true,
+        "export_attestation_manifest_count": 1,
+        "unsigned_provenance_statements": [
+          {
+            "predicate_type": "https://slsa.dev/provenance/v1",
+            "subject_manifest_matches": true,
+            "declared_revision": "88f1050fd0baa1ac5af787cb1dd83d1ad8de0ad2",
+            "expected_revision_matches": true,
+            "expected_source_matches": true,
+            "resolved_dependencies_complete": false
+          }
+        ],
+        "local_unsigned_provenance_source_matches": true,
+        "builder_identity_authenticated": false,
+        "signature_verification": "not_performed",
+        "private_archive_sha256": "sha256:64b7576457bc0b2ee0741cf7e54d3e40c903ca2962f911e0d71a59a4df1ef692"
+      },
+      "raw_scan_sha256": "e72b709c3ba37a4fb9d592067ddecc38df037daa6a43ffe9ae8c55a48bcb9586"
+    },
+    "worker": {
+      "image_config_digest": "sha256:38a5a58734858dd088607a314ef38fe0baf6c3e04a9757da20dd0693fc282d60",
+      "os": {
+        "Family": "debian",
+        "Name": "13.8"
+      },
+      "scan_created_at": "2026-12-22T10:07:02.959983096Z",
+      "inventories": [
+        {
+          "class": "os-pkgs",
+          "type": "debian",
+          "packages": 181
+        },
+        {
+          "class": "lang-pkgs",
+          "type": "python-pkg",
+          "packages": 57
+        }
+      ],
+      "severity_counts": {
+        "CRITICAL": 3,
+        "HIGH": 128,
+        "MEDIUM": 272,
+        "LOW": 265,
+        "UNKNOWN": 21
+      },
+      "blocking_matches": 152,
+      "advisory_matches": 689,
+      "matches_with_fixed_version": 74,
+      "local_advisory_policy_passed": false,
+      "production_ready": false,
+      "artifact_binding": {
+        "tested_engine_image_id": "sha256:d223e3d29960d90d75a7163b122f5a7f65f70a65caf14c15b2d7bf5db1f86b6f",
+        "image_manifest_digest": "sha256:ad85181f952316896de1dd8438eb486153b1c96dc20f01c94c83b077d8403a85",
+        "image_config_digest": "sha256:38a5a58734858dd088607a314ef38fe0baf6c3e04a9757da20dd0693fc282d60",
+        "verified_layer_count": 14,
+        "config_and_layer_bytes_match_tested_image": true,
+        "export_attestation_manifest_count": 1,
+        "unsigned_provenance_statements": [
+          {
+            "predicate_type": "https://slsa.dev/provenance/v1",
+            "subject_manifest_matches": true,
+            "declared_revision": "88f1050fd0baa1ac5af787cb1dd83d1ad8de0ad2",
+            "expected_revision_matches": true,
+            "expected_source_matches": true,
+            "resolved_dependencies_complete": false
+          }
+        ],
+        "local_unsigned_provenance_source_matches": true,
+        "builder_identity_authenticated": false,
+        "signature_verification": "not_performed",
+        "private_archive_sha256": "sha256:40bf079aa3d5d5105a84ca79631e4041abd2f9ac43f091ccbc17d4560c39844d"
+      },
+      "raw_scan_sha256": "bb2555c3569aaeb477bbe28e7cfa3c9e0dea5af6c788681d46b638fb9e5df484"
+    },
+    "db": {
+      "image_config_digest": "sha256:14ade0acda6af2a51c3d6710bc2b8a16f12e58eb147907ec754ae7c332cb8178",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.25.1"
+      },
+      "scan_created_at": "2026-12-22T10:07:30.913332097Z",
+      "inventories": [
+        {
+          "class": "os-pkgs",
+          "type": "alpine",
+          "packages": 45
+        },
+        {
+          "class": "lang-pkgs",
+          "type": "gobinary",
+          "packages": 4
+        }
+      ],
+      "severity_counts": {
+        "CRITICAL": 1,
+        "HIGH": 32,
+        "MEDIUM": 38,
+        "LOW": 7,
+        "UNKNOWN": 1
+      },
+      "blocking_matches": 34,
+      "advisory_matches": 79,
+      "matches_with_fixed_version": 79,
+      "local_advisory_policy_passed": false,
+      "production_ready": false,
+      "artifact_binding": {
+        "tested_engine_image_id": "sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+        "image_manifest_digest": "sha256:a14efa697bb582f59212a4f2005ba9429e8d5d1211c0473420c5355b81413006",
+        "image_config_digest": "sha256:14ade0acda6af2a51c3d6710bc2b8a16f12e58eb147907ec754ae7c332cb8178",
+        "verified_layer_count": 9,
+        "config_and_layer_bytes_match_tested_image": true,
+        "export_attestation_manifest_count": 1,
+        "unsigned_provenance_statements": [],
+        "local_unsigned_provenance_source_matches": false,
+        "builder_identity_authenticated": false,
+        "signature_verification": "not_performed",
+        "private_archive_sha256": "sha256:ff83dc3ce2b245d3ccc90eb4cc82c307c09fb691b31ab66f0110026773b57c92"
+      },
+      "raw_scan_sha256": "dfc4ed35bfa38bf3451ca29283a1ed12ad29118044f6be4a4af71f96477afc86"
+    }
+  },
+  "scan_execution_passed": true,
+  "registry_promotion_verified": false,
+  "production_ready": false,
+  "deployment_authorized": false,
+  "host_python": "3.14.8",
+  "host_os": "Windows-11-10.0.26300-SP0",
+  "database": {
+    "Version": 2,
+    "NextUpdate": "2026-12-23T07:12:42.902601946Z",
+    "UpdatedAt": "2026-12-22T07:12:42.902602096Z",
+    "DownloadedAt": "2026-12-22T10:00:29.441353986Z"
+  },
+  "database_sha256": "sha256:5244259f66d4e10452110c89e5d5a3f97f5ef34bc06fb1e9b751035f5ee882e0",
+  "owned_scanner_containers_removed": true,
+  "private_image_archive_removed": true,
+  "local_advisory_policy_passed": false,
+  "limitations": [
+    "Offline advisory snapshot of detected OS and installed library packages; bundled JavaScript, unrecognized packages and source-built binaries may be absent.",
+    "Image ID/config/layer binding is local artifact verification, not signed build provenance or authenticated builder identity.",
+    "No ignore-unfixed filter, severity suppression or exception; every HIGH/CRITICAL/UNKNOWN match blocks local policy.",
+    "No exploitability testing, malware/license review, registry publication, cloud deployment or model-quality acceptance.",
+    "Raw inventories/logs and the advisory cache stay in ACL-restricted ignored scratch; private image archives are removed."
+  ],
+  "publication": {
+    "blocking_matches_per_role_complete": true,
+    "deduplicated_across_roles": true,
+    "lower_severity_detail": "All MEDIUM/LOW counts retained; full raw detail stays private, bound by each raw_scan_sha256."
+  },
+  "blocking_findings_file": {
+    "name": "nawa-image-advisories-20261222-blockers.jsonl",
+    "rows": 293,
+    "sha256": "3f525883c8281b664c2ee0d17b0fd2869e9aa09727e0302fa833b7ecc142db54"
+  },
+  "execution": {
+    "host_shell_exit_code": 1,
+    "python_policy_exit_defined_by_code": 2,
+    "host_wrapper_elapsed_seconds": 192.35,
+    "scanner_version": "0.77.0",
+    "docker_engine": "29.8.2",
+    "scanner_container_limits": {
+      "cpus": 2,
+      "memory_mib": 2048,
+      "pids": 256,
+      "tmpfs_mib": 1024
+    },
+    "scan_network": "none",
+    "docker_socket_mounted": false,
+    "database_bytes_and_metadata_unchanged": true,
+    "scan_revision_rule_tests_passed": 10,
+    "publication_rule_tests": {
+      "revision": "76f14bc396ccd27f6ddc374e8c106ced5b00f193",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    }
+  }
+}
