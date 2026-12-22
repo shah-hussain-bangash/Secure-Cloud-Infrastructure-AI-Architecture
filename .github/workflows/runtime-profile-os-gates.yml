@@ -22,6 +22,7 @@ jobs:
     env:
       PROFILE: ${{ matrix.profile }}
       DOCKERFILE: ${{ matrix.dockerfile }}
+      BUILDKIT_IMAGE: moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
       ASSURANCE_WORK: /tmp/securecloud-runtime-assurance
       ASSURANCE_OUTPUT: .local/runtime-assurance
     steps:
@@ -38,9 +39,9 @@ jobs:
           uname -m
           docker version
           docker buildx version
-          docker pull moby/buildkit:v0.35.2
-          docker image inspect --format '{{json .RepoDigests}}' moby/buildkit:v0.35.2
-          docker buildx create --name "assurance-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$PROFILE" --driver docker-container --driver-opt image=moby/buildkit:v0.35.2 --use --bootstrap
+          docker pull "$BUILDKIT_IMAGE"
+          docker image inspect --format '{{json .RepoDigests}}' "$BUILDKIT_IMAGE"
+          docker buildx create --name "assurance-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$PROFILE" --driver docker-container --driver-opt "image=$BUILDKIT_IMAGE" --use --bootstrap
           docker buildx inspect --bootstrap
       - name: Verify profile contexts and rejection rules
         run: |
