@@ -1,0 +1,22 @@
+using '../main.bicep'
+
+// Compilation examples only. No real image, resource inventory, owner or approval.
+param environmentName = 'dev'
+param workloadName = 'nawa-dev-review'
+param releaseId = 'review-0001'
+param ownerReference = 'REVIEW-ONLY-NO-OWNER-ASSIGNED'
+param environmentResourceName = 'review-only-environment'
+param runtimeIdentityName = 'review-only-runtime'
+param registryName = 'reviewonly'
+param keyVaultName = 'review-only-vault'
+param evidenceStorageName = 'review-only-evidence'
+param runtimeDatabaseSecretVersion = '00000000000000000000000000000000'
+param migrationDatabaseSecretVersion = '11111111111111111111111111111111'
+param oidcSecretVersion = '22222222222222222222222222222222'
+param apiImage = 'reviewonly.azurecr.io/nawa-api@sha256:0000000000000000000000000000000000000000000000000000000000000000'
+param webImage = 'reviewonly.azurecr.io/nawa-web-overlay@sha256:1111111111111111111111111111111111111111111111111111111111111111'
+param workerImage = 'reviewonly.azurecr.io/nawa-worker-overlay@sha256:2222222222222222222222222222222222222222222222222222222222222222'
+param webOrigin = 'https://nawa.example.invalid'
+param oidcIssuer = 'https://issuer.example.invalid/tenant'
+param oidcClientId = 'REVIEW-ONLY-NOT-A-REGISTERED-CLIENT'
+param enableApplication = false

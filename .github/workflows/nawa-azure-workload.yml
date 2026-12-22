@@ -1,0 +1,51 @@
+name: NAWA Azure workload definitions
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main", "infra/nawa-azure-workload-20261222"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Verify contract v2 and platform limit regressions
+        run: |
+          python -m py_compile scripts/verify_nawa_azure.py scripts/test_nawa_azure.py
+          python -m scripts.verify_nawa_contract --output .local/nawa-azure/contract.json
+          python -m unittest scripts.test_nawa_hosting -v
+      - name: Fetch the existing hash-pinned standalone Bicep compiler
+        run: python -m scripts.fetch_bicep_compiler --new-directory .local/nawa-bicep
+      - name: Compile workload and validate emitted boundaries
+        run: python -m scripts.verify_nawa_azure --compiler .local/nawa-bicep/bicep --output-directory .local/nawa-azure/compiled --evidence .local/nawa-azure/validation.json
+      - name: Exercise negative ARM and parameter mutations
+        env:
+          NAWA_COMPILED_TEMPLATE: .local/nawa-azure/compiled/main.json
+          NAWA_COMPILED_PARAMETERS: .local/nawa-azure/compiled/dev.parameters.json
+        run: python -m unittest scripts.test_nawa_azure -v
+      - name: Recheck web and worker overlays using standard writable tmp only
+        run: python -m scripts.verify_nawa_proxy --output .local/nawa-azure/adapters.json
+      - name: Retain fixture-only compiled review artifact and sanitized results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nawa-azure-static-review
+          path: |
+            .local/nawa-azure/contract.json
+            .local/nawa-azure/validation.json
+            .local/nawa-azure/adapters.json
+            .local/nawa-azure/compiled/main.json
+            .local/nawa-azure/compiled/dev.parameters.json
+            .local/nawa-azure/compiled/test.parameters.json
+          archive: true
+          retention-days: 14
+          include-hidden-files: true
+          if-no-files-found: ignore

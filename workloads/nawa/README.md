@@ -1,5 +1,10 @@
 # NAWA hosting contract and platform adapters
 
+Current Azure definitions and contract v2 checks are in the
+[compiled workload guide](../../infra/azure/workloads/nawa/README.md).
+Version 2 corrects the earlier review contract's provider-invalid startup counts;
+older acceptance below remains bound to its recorded revision.
+
 This directory owns hosting integration, not NAWA business logic. The selected
 source is the unmerged consolidated [NAWA PR #50](https://github.com/shah-hussain-bangash/nawa-document-intelligence/pull/50)
 at `ed97ec91c1a4149f67137cad6dc1e8f6ae8b7d10`. Its source repository is private.
@@ -66,7 +71,7 @@ supplied forwarded client chains with the observed proxy peer. The actual Azure
 client-IP/rate-limit policy must be verified; per-user IP attribution is not claimed.
 The adapter itself does not terminate or verify TLS.
 
-[Dockerfile.web](Dockerfile.web) overlays these two configuration files onto an
+[Dockerfile.web](Dockerfile.web) overlays the proxy/header/global configuration files onto an
 explicitly supplied reviewed NAWA web image. Its dedicated Docker ignore file admits
 only those exact files, not the repository or any secret directory.
 
@@ -108,9 +113,9 @@ semantics. It performs no Azure or private-source API call. The explicit
 `--require-deployable` mode exits 2: this milestone never authorizes deployment.
 Source pin syntax checks do not replay the separately recorded source inspection.
 
-The tests mutate 19 unsafe settings, including demo identity, provider connection,
+The tests mutate 23 unsafe settings, including demo identity, provider connection,
 scale-to-zero, exposed API ingress, mutable images, inline credentials, ephemeral
-evidence storage and deployment authorization. Real subprocess tests cover missing,
+evidence storage, unsupported probe ranges and deployment authorization. Real subprocess tests cover missing,
 stale and future heartbeat data, child exit, startup grace, signal forwarding and
 supervisor exit status.
 
@@ -122,7 +127,7 @@ loopback HTTP is published; owned fixture containers are removed. No NAWA applic
 OIDC service, PostgreSQL server, OCR engine or real quotation runs in this harness.
 The test-base image pins are not registry promotion or NAWA release digests.
 
-## Recorded adapter acceptance
+## Historical adapter acceptance
 
 [Tested infrastructure revision ef60a0f](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/commit/ef60a0f8fc2ff2b37a7283203fe273642214edb5)
 passed [hosted run 50992721792](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/50992721792):
@@ -148,8 +153,9 @@ untested in this milestone.** Structural validity deliberately leaves deployment
 1. Review the chosen NAWA candidate and promote/verify actual API, web-overlay and
    worker-overlay registry images. The current contract deliberately leaves all
    three image references null. No private-repository credential is injected into CI.
-2. Complete and compile the Azure workload resources against this contract. This
-   directory is not a Bicep deployment template, Azure what-if or approved provider plan.
+2. Review the [compiled Azure workload definitions](../../infra/azure/workloads/nawa/README.md)
+   against actual provider state. Compilation is recorded; provider validate, what-if
+   and approved deployment planning remain pending.
 3. Provide an authorized cloud inventory and accountable owner; choose region, network,
    durable PostgreSQL/filesystem, approved OIDC registration and secret lifecycle.
 4. Run schema migration separately before API/worker startup, review expected schema

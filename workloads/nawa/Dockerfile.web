@@ -3,3 +3,4 @@ ARG NAWA_WEB_IMAGE
 FROM ${NAWA_WEB_IMAGE}
 COPY --chmod=644 workloads/nawa/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --chmod=644 workloads/nawa/proxy-headers.conf /etc/nginx/conf.d/nawa-proxy-headers.inc
+COPY --chmod=644 workloads/nawa/nginx-main.conf /etc/nginx/nginx.conf

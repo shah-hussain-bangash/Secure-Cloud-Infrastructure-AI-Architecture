@@ -13,7 +13,7 @@ def validate(value):
         checks[name] = bool(condition)
         if not condition:
             raise ValueError("NAWA hosting contract failed: " + name)
-    require("version_and_review_scope", type(value.get("format_version")) is int and value["format_version"] == 1
+    require("version_and_review_scope", type(value.get("format_version")) is int and value["format_version"] == 2
             and value.get("classification") == "review_only_nawa_container_apps_contract")
     source = value["source"]
     require("source_pin_and_ownership", source["repository"] == "shah-hussain-bangash/nawa-document-intelligence"
@@ -56,10 +56,14 @@ def validate(value):
                 container["port"] == {"api": 8000, "web": 8080, "worker": 8001}[name]
                 and {p["type"] for p in container["probes"]} == {"Startup", "Liveness", "Readiness"}
                 and len(container["probes"]) == 3
-                and all(set(p) == {"type", "path", "port", "period_seconds", "failure_threshold"}
+                and all(set(p) == ({"type", "path", "port", "period_seconds", "failure_threshold"} |
+                                     ({"initial_delay_seconds"} if p["type"] == "Startup" else set()))
                         and p["port"] == container["port"] and p["path"] ==
                         ("/health/live" if p["type"] == "Liveness" else "/health/ready")
-                        and p["period_seconds"] == 10 and p["failure_threshold"] >= 3 for p in container["probes"]))
+                        and 1 <= p["period_seconds"] <= 240 and 1 <= p["failure_threshold"] <= 10
+                        and (1 <= p["initial_delay_seconds"] <= 60 if p["type"] == "Startup"
+                             else p["period_seconds"] == 10 and p["failure_threshold"] >= 3)
+                        for p in container["probes"]))
         require(name + "_bounded_resources", 0 < container["resources"]["cpu"] <= 1
                 and container["resources"]["memory_gib"] == container["resources"]["cpu"] * 2)
         image = container["image"]
@@ -67,7 +71,10 @@ def validate(value):
                 bool(re.fullmatch(r"[a-z0-9][a-z0-9./_-]+@sha256:[a-f0-9]{64}", image)))
     require("worker_heartbeat_and_startup_window", roles["worker"]["heartbeat_max_age_seconds"] == 300
             and roles["worker"]["environment"] == {"WORKER_HEARTBEAT_FILE": "/tmp/nawa-worker-heartbeat"}
-            and next(p for p in roles["worker"]["probes"] if p["type"] == "Startup")["failure_threshold"] >= 32)
+            and all(next(p for p in roles[name]["probes"] if p["type"] == "Startup")["initial_delay_seconds"]
+                    + (next(p for p in roles[name]["probes"] if p["type"] == "Startup")["failure_threshold"] - 1)
+                    * next(p for p in roles[name]["probes"] if p["type"] == "Startup")["period_seconds"]
+                    >= (320 if name == "worker" else 300) for name in roles))
     require("least_storage_exposure", roles["api"]["evidence_mount"] == "read_write"
             and roles["worker"]["evidence_mount"] == "read_write" and roles["web"]["evidence_mount"] == "none")
     data = value["data"]
