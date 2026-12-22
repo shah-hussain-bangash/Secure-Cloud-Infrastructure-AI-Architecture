@@ -1,61 +1,92 @@
 name: Local container reference
 on:
+  push:
+    branches: [main, ci/legacy-container-replay-20261222]
   pull_request:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: legacy-container-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   container:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      LEGACY_OUTPUT: .local/legacy-container
+      LEGACY_WORK: /tmp/securecloud-legacy-container
+      BUILDKIT_IMAGE: moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
+      - name: Record and select compatible OCI toolchain
+        run: |
+          python --version
+          cat /etc/os-release
+          uname -m
+          docker version
+          docker buildx version
+          docker pull "$BUILDKIT_IMAGE"
+          docker buildx create --name "legacy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --driver docker-container --driver-opt "image=$BUILDKIT_IMAGE" --use --bootstrap
+          docker buildx inspect --bootstrap
       - name: Validate selected context and local configuration
         run: |
           python -m scripts.container_context
           docker compose config --quiet
       - name: Fetch hash-verified runtime wheels
-        run: |
-          python -m pip --isolated download --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r packaging/requirements-linux-amd64-py312.lock --dest "${{ runner.temp }}/runtime-wheels"
+        run: python -m pip --isolated download --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r packaging/requirements-linux-amd64-py312.lock --dest "$LEGACY_WORK/runtime-wheels"
       - name: Offline install and rejection checks
-        run: python -m scripts.verify_dependencies --wheels "${{ runner.temp }}/runtime-wheels" --output evidence/dependency-lock-ci.json
+        run: python -m scripts.verify_dependencies --wheels "$LEGACY_WORK/runtime-wheels" --output "$LEGACY_OUTPUT/dependency-lock.json"
       - name: Advisory snapshot and CycloneDX inventory
         run: |
-          python -m venv "${{ runner.temp }}/audit-tool"
-          "${{ runner.temp }}/audit-tool/bin/pip" --isolated install --index-url https://pypi.org/simple pip-audit==2.10.1
-          "${{ runner.temp }}/audit-tool/bin/python" -m scripts.audit_dependencies --output-directory evidence/dependency-ci
+          python -m venv "$LEGACY_WORK/audit-tool"
+          "$LEGACY_WORK/audit-tool/bin/pip" --isolated install --index-url https://pypi.org/simple pip-audit==2.10.1
+          "$LEGACY_WORK/audit-tool/bin/python" -m scripts.audit_dependencies --output-directory "$LEGACY_OUTPUT/dependency"
+      - name: Test runtime identity and owned cleanup
+        run: python -m unittest scripts.test_container_binding -v
       - name: Test vendor triage rules
-        run: python -m scripts.test_debian_vendor_triage --output evidence/debian-triage-ci/rule-tests.json
-      - name: Replay frozen vendor snapshot (historical)
-        run: python -m scripts.debian_vendor_triage replay --inputs evidence/debian-vendor-triage/scan-source-inputs.json --snapshot evidence/debian-vendor-triage/vendor-slice.json --output-directory evidence/debian-triage-ci
-      - name: Exercise provenance and scan policy rejection rules
-        run: python -m scripts.test_image_assurance --output evidence/image-assurance-ci/rule-tests.json
-      - name: Build local OCI image with provenance
+        run: python -m scripts.test_debian_vendor_triage --output "$LEGACY_OUTPUT/vendor-rule-tests.json"
+      - name: Replay frozen vendor snapshots without refreshing status
         run: |
-          mkdir -p "${{ runner.temp }}/image-assurance"
-          docker buildx build --platform linux/amd64 --provenance=mode=min --output type=oci,dest="${{ runner.temp }}/image-assurance/reference.oci.tar" --metadata-file "${{ runner.temp }}/image-assurance/build-metadata.json" --tag securecloud-container:${{ github.sha }} .
-          python -m scripts.verify_image_provenance --archive "${{ runner.temp }}/image-assurance/reference.oci.tar" --expected-revision "${{ github.sha }}" --materialize-directory "${{ runner.temp }}/image-assurance/layout" --output-directory evidence/image-assurance-ci
-          docker load --input "${{ runner.temp }}/image-assurance/reference.oci.tar"
-      - name: Network-isolated tests and disposable restart replay
-        run: python -m scripts.verify_container --image securecloud-container:${{ github.sha }} --output evidence/container-ci-results.json
-      - name: Gate known OS findings on the same image
-        run: python -m scripts.scan_os_image --layout "${{ runner.temp }}/image-assurance/layout" --work-directory "${{ runner.temp }}/image-assurance" --provenance-summary evidence/image-assurance-ci/image-provenance-summary.json --output-directory evidence/image-assurance-ci
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          python -m scripts.debian_vendor_triage replay --inputs evidence/debian-vendor-triage/scan-source-inputs.json --snapshot evidence/debian-vendor-triage/vendor-slice.json --output-directory "$LEGACY_OUTPUT/vendor-v1"
+          python -m scripts.debian_vendor_triage replay --inputs evidence/debian-oci-vendor-20261222/sqlite-inputs.json --snapshot evidence/debian-oci-vendor-20261222/sqlite-vendor-slice.json --output-directory "$LEGACY_OUTPUT/vendor-v2"
+      - name: Exercise provenance and scan policy rejection rules
+        run: python -m scripts.test_image_assurance --output "$LEGACY_OUTPUT/assurance-rule-tests.json"
+      - name: Build, verify and load one OCI artifact
+        run: |
+          mkdir -p "$LEGACY_WORK"
+          docker buildx build --platform linux/amd64 --file Dockerfile --provenance=mode=min,version=v1 --output "type=oci,oci-artifact=true,dest=$LEGACY_WORK/reference.oci.tar" --tag "securecloud-container:${{ github.sha }}" .
+          python -m scripts.verify_image_provenance --profile sqlite --archive "$LEGACY_WORK/reference.oci.tar" --expected-revision "${{ github.sha }}" --materialize-directory "$LEGACY_WORK/layout" --output-directory "$LEGACY_OUTPUT/assurance"
+          docker load --input "$LEGACY_WORK/reference.oci.tar"
+      - name: Bind and exercise verified artifact with network-isolated tests and restart
+        run: python -m scripts.verify_container --image "securecloud-container:${{ github.sha }}" --provenance-summary "$LEGACY_OUTPUT/assurance/image-provenance-summary.json" --output "$LEGACY_OUTPUT/container-results.json"
+      - name: Gate fresh OS findings on that verified artifact
+        run: python -m scripts.scan_os_image --layout "$LEGACY_WORK/layout" --work-directory "$LEGACY_WORK" --provenance-summary "$LEGACY_OUTPUT/assurance/image-provenance-summary.json" --output-directory "$LEGACY_OUTPUT/assurance"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: container-and-dependency-results
+          name: legacy-container-reference
           path: |
-            evidence/container-ci-results.json
-            evidence/dependency-lock-ci.json
-            evidence/dependency-ci/
-            evidence/image-assurance-ci/
-            evidence/debian-triage-ci/
+            .local/legacy-container/container-results.json
+            .local/legacy-container/dependency-lock.json
+            .local/legacy-container/dependency/
+            .local/legacy-container/assurance/
+            .local/legacy-container/vendor-rule-tests.json
+            .local/legacy-container/vendor-v1/
+            .local/legacy-container/vendor-v2/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14
-          archive: true
+      - name: Remove this job's owned builder
+        if: always()
+        run: |
+          builder_name="legacy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if docker buildx inspect "$builder_name" >/dev/null 2>&1; then
+            docker buildx rm "$builder_name"
+          fi
