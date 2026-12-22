@@ -1,0 +1,5 @@
+ARG TEST_PYTHON_IMAGE
+FROM ${TEST_PYTHON_IMAGE}
+COPY --chmod=644 workloads/nawa/tests/proxy_backend.py /fixture.py
+USER 10001:10001
+CMD ["python","/fixture.py"]

@@ -1,0 +1,37 @@
+name: NAWA hosting contract
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main", "infra/nawa-hosting-contract-20261222"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Validate the review-only contract
+        run: python -m scripts.verify_nawa_contract --output .local/nawa-hosting/contract.json
+      - name: Exercise unsafe configuration mutations and worker process lifecycle
+        run: python -m unittest scripts.test_nawa_hosting -v
+      - name: Build overlays and exercise real HTTP proxies with controlled fixtures
+        run: python -m scripts.verify_nawa_proxy --output .local/nawa-hosting/proxy-adapters.json
+      - name: Retain only sanitized contract and adapter results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nawa-hosting-adapter-acceptance
+          path: |
+            .local/nawa-hosting/contract.json
+            .local/nawa-hosting/proxy-adapters.json
+          archive: true
+          retention-days: 14
+          include-hidden-files: true
+          if-no-files-found: ignore
