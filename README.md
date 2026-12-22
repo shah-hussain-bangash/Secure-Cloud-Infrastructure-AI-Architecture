@@ -1,5 +1,7 @@
 # Secure Cloud Infrastructure & AI Architecture
 
+> Vendor checkpoint (22 December 2026): [fresh OCI-bound source-package review](docs/operations/fresh-oci-vendor-review.md) retrieved 112 vendor-open source/advisory records per profile. The 72 blocking matches span 35 records across ten source packages. A reduced public snapshot supports durable offline replay; no finding or exception was cleared.
+
 > Current OS gate (22 December 2026): [fresh scans for both runtime profiles](docs/operations/runtime-profile-os-gates.md) completed with **53 HIGH and 19 UNKNOWN matches per profile**. Both gates remain blocked. Actual NAWA images are outside these scans.
 
 > Runtime evidence: [verified PostgreSQL image](docs/operations/postgres-container-profile.md) · [fresh-container restore evidence](docs/operations/postgres-image-recovery.md) · [NAWA hosting contract and tested adapters](workloads/nawa/README.md) · [compiled Azure definitions](infra/azure/workloads/nawa/README.md) · [read-only Azure preflight](docs/operations/azure-metadata-preflight.md) · [Acceptance backlog](docs/operations/deployment-readiness.md). NAWA adapter checks use controlled fixtures; actual NAWA image and cloud deployment acceptance remain pending.

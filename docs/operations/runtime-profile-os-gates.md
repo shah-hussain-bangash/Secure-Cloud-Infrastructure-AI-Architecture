@@ -1,5 +1,7 @@
 # Runtime profile OS release gates
 
+Vendor follow-up: [fresh OCI/source-package review](fresh-oci-vendor-review.md) now collects and replays official tracker snapshots after each completed scan. Its 27 tests per profile pass; vendor status does not clear the OS gate. The original scan results below retain their source revision.
+
 The [hosted matrix](../../.github/workflows/runtime-profile-os-gates.yml) builds and
 scans the SQLite and PostgreSQL runtime profiles independently. It runs for every
 pull-request target, plus main and the focused implementation branch. This closes
@@ -122,7 +124,7 @@ unique cross-profile exposure. The scanner database was updated at
 2026-12-22T07:12:42Z. These fresh counts supersede the older 51 HIGH / 20 UNKNOWN
 snapshot for these tested profiles; no pairwise remediation/reclassification claim
 is made. Zero reported fixed versions does not prove no upstream remedy exists.
-The Debian vendor tracker was not refreshed in this milestone.
+The Debian vendor tracker was not refreshed in that PR #16 run; the follow-up linked above records a separate collection.
 
 Environment: Ubuntu 26.04.1 x64, Python 3.12.16, Docker 29.4.2, Buildx 0.39.1,
 digest-pinned BuildKit 0.35.2 and digest-pinned Trivy 0.77.0. CPU/RAM/disk performance

@@ -1,0 +1,561 @@
+{
+  "format_version": 1,
+  "classification": "fresh_oci_vendor_status_review",
+  "tested_revision": "e4790d5ed95ed9cf51c6bf5dc5d0707640d8d5a2",
+  "parent_revision": "87cb554c427bdcdef0b3fb8f972c616ad5c7001f",
+  "workflow_run": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51011794292",
+  "environment": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "architecture": "x86_64",
+    "python": "3.12.16",
+    "docker": "29.4.2",
+    "buildx": "0.39.1",
+    "buildkit": "0.35.2",
+    "trivy": "0.77.0",
+    "inventory_limits": {
+      "cpus": 0.25,
+      "memory_mib": 128,
+      "pids": 32,
+      "operation_deadline_seconds": 60
+    },
+    "underlying_resources": "not measured"
+  },
+  "observed": {
+    "profiles_collected": 2,
+    "assurance_tests_per_profile": 18,
+    "vendor_tests_per_profile": 27,
+    "offline_replay_succeeded": true,
+    "source_advisory_records_per_profile": 112,
+    "vendor_open_records_per_profile": 112,
+    "blocking_scanner_matches_per_profile": 72,
+    "blocking_source_advisory_records_per_profile": 35,
+    "blocking_source_packages_per_profile": 10
+  },
+  "release_gate_passed": false,
+  "exceptions_approved": 0,
+  "profiles": {
+    "sqlite": {
+      "job_id": 157489689017,
+      "rule_tests": {
+        "assurance": 18,
+        "vendor_triage": 27
+      },
+      "oci_provenance": {
+        "classification": "local_unsigned_oci_provenance_check",
+        "recorded_utc": "2026-12-22T08:33:45.760627+00:00",
+        "image_manifest_digest": "sha256:6f1bbedc4d8bc3c990edec19f442170b7611584116ca1d7a69ff44782f5737ba",
+        "image_config_digest": "sha256:fe812a70033ca571e034da00f70b4dac580bcf00dc5d063eb822b9c777b64b26",
+        "verified_blob_count": 15,
+        "verified_layer_count": 9,
+        "archive_sha256": "sha256:a61f9eefeaa070ad33f11a9e9eab68c595b6aff0064da30a2068d6cd28ea8fde",
+        "provenance": {
+          "declared_dockerfile": "Dockerfile",
+          "declared_revision": "e4790d5ed95ed9cf51c6bf5dc5d0707640d8d5a2",
+          "declared_source": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture",
+          "predicate_type": "https://slsa.dev/provenance/v1",
+          "base_digest": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+          "build_started": "2026-12-22T08:33:36.88323388Z",
+          "build_finished": "2026-12-22T08:33:45.299037429Z",
+          "resolved_dependencies_complete": false,
+          "signature_verification": "not_performed",
+          "builder_identity_authenticated": false
+        },
+        "local_structure_and_content_match": true,
+        "production_ready": false,
+        "build_inputs": {
+          "profile": "sqlite",
+          "dockerfile": "Dockerfile",
+          "expected_base": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+          "input_sha256": {
+            "Dockerfile": "aa387d5bbaff3ab381e3f5d4ff821ebaf9a607bba2f7b10c922a36466c073f70",
+            ".dockerignore": "2c19016fead9c498e0628b77f6bc3e57167cd1210dceff48a1d65d15664c10b4",
+            "packaging/requirements-linux-amd64-py312.lock": "28a08d60838ad148e8f8901ff48ecedc1ad4081587e0369a890e32b11880f6d3",
+            "packaging/wheels-linux-amd64-py312.json": "92ac27674a158a0058b0f50688d6efc5e824b78f91e7e87345cdb9af649e6551"
+          }
+        }
+      },
+      "os_scan": {
+        "classification": "local_os_advisory_policy_check",
+        "recorded_utc": "2026-12-22T08:33:57.917738+00:00",
+        "scanner_image": "aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+        "scanner_version": "0.77.0",
+        "network_during_scan": "none",
+        "image_config_digest": "sha256:fe812a70033ca571e034da00f70b4dac580bcf00dc5d063eb822b9c777b64b26",
+        "os": {
+          "Family": "debian",
+          "Name": "13.8"
+        },
+        "database": {
+          "Version": 2,
+          "NextUpdate": "2026-12-23T07:12:42.902601946Z",
+          "UpdatedAt": "2026-12-22T07:12:42.902602096Z",
+          "DownloadedAt": "2026-12-22T08:33:53.786311716Z"
+        },
+        "database_age_seconds": 4875.015,
+        "scan_created_at": "2026-12-22T08:33:57.847145951Z",
+        "package_count": 87,
+        "package_advisory_matches": 211,
+        "unique_advisory_ids": 112,
+        "severity_counts": {
+          "CRITICAL": 0,
+          "HIGH": 53,
+          "MEDIUM": 71,
+          "LOW": 68,
+          "UNKNOWN": 19
+        },
+        "matches_with_fixed_version": 0,
+        "local_os_policy_passed": false,
+        "policy": "Block every HIGH/CRITICAL/UNKNOWN match, including findings without a fixed version; no exceptions or suppression file.",
+        "end_of_life_status": "not_reported",
+        "production_ready": false,
+        "limitations": [
+          "Known OS advisory snapshot only; not exploitability, malware, license or full Python/source-built runtime assessment.",
+          "Provenance metadata is local and unsigned; no authenticated remote builder or registry release is established.",
+          "End-of-life is unverified when not explicitly reported. Low/medium findings remain review work."
+        ],
+        "raw_report_sha256": "0984d59c4319be64b5a7f912876cb7226d9497701d7ceed42f4541c43b230809"
+      },
+      "vendor_collection": {
+        "classification": "fresh_verified_oci_vendor_status_collection",
+        "replayed_utc": "2026-12-22T08:34:01.739325+00:00",
+        "vendor_retrieved_utc": "2026-12-22T08:33:58.245132+00:00",
+        "release": "trixie",
+        "image_config_digest": "sha256:fe812a70033ca571e034da00f70b4dac580bcf00dc5d063eb822b9c777b64b26",
+        "image_index_digest": null,
+        "image_manifest_digest": "sha256:6f1bbedc4d8bc3c990edec19f442170b7611584116ca1d7a69ff44782f5737ba",
+        "scanner_match_count": 211,
+        "source_advisory_groups": 112,
+        "blocking_scanner_matches": 72,
+        "blocking_source_advisory_groups": 35,
+        "blocking_source_package_count": 10,
+        "triage_group_counts": {
+          "vendor_open": 112
+        },
+        "vendor_slice_sha256": "1e72bfdb58717233b1900c6039ba8d5af4c2083a28bf9dfcd48709502f40af32",
+        "input_sha256": "11191a86eb4105da97c7112e8be9956ed230fbeedfbdf28cdb0b3c9690457c2f",
+        "scanner_gate_changed": false,
+        "exceptions_approved": 0,
+        "production_ready": false,
+        "scope": "Vendor metadata review only. Grouping does not remove package matches, compare Debian versions, determine exploitability or accept risk.",
+        "runtime_profile": "sqlite",
+        "source_revision": "e4790d5ed95ed9cf51c6bf5dc5d0707640d8d5a2",
+        "inventory_method": "owned networkless dpkg-query container; verified OCI platform manifest",
+        "owned_inventory_container_removed": true,
+        "provenance_signature_verified": false
+      },
+      "offline_replay": {
+        "classification": "offline_vendor_status_snapshot_replay",
+        "replayed_utc": "2026-12-22T08:34:01.822461+00:00",
+        "vendor_retrieved_utc": "2026-12-22T08:33:58.245132+00:00",
+        "release": "trixie",
+        "image_config_digest": "sha256:fe812a70033ca571e034da00f70b4dac580bcf00dc5d063eb822b9c777b64b26",
+        "image_index_digest": null,
+        "image_manifest_digest": "sha256:6f1bbedc4d8bc3c990edec19f442170b7611584116ca1d7a69ff44782f5737ba",
+        "scanner_match_count": 211,
+        "source_advisory_groups": 112,
+        "blocking_scanner_matches": 72,
+        "blocking_source_advisory_groups": 35,
+        "blocking_source_package_count": 10,
+        "triage_group_counts": {
+          "vendor_open": 112
+        },
+        "vendor_slice_sha256": "1e72bfdb58717233b1900c6039ba8d5af4c2083a28bf9dfcd48709502f40af32",
+        "input_sha256": "11191a86eb4105da97c7112e8be9956ed230fbeedfbdf28cdb0b3c9690457c2f",
+        "scanner_gate_changed": false,
+        "exceptions_approved": 0,
+        "production_ready": false,
+        "scope": "Vendor metadata review only. Grouping does not remove package matches, compare Debian versions, determine exploitability or accept risk."
+      },
+      "artifact_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51011794292/artifacts/17527111124",
+      "collection_step_passed": true,
+      "artifact_upload_passed": true,
+      "owned_builder_removed": true,
+      "job_conclusion": "failure",
+      "failure_step": "Fresh OS gate on the verified image"
+    },
+    "postgresql": {
+      "job_id": 157489689856,
+      "rule_tests": {
+        "assurance": 18,
+        "vendor_triage": 27
+      },
+      "oci_provenance": {
+        "classification": "local_unsigned_oci_provenance_check",
+        "recorded_utc": "2026-12-22T08:33:53.960139+00:00",
+        "image_manifest_digest": "sha256:df125afd6c1863682e42689abe2f2f4a581615487ddc7a3cd6ebcfc5740950a3",
+        "image_config_digest": "sha256:bc5b10d975a01b3a5b22cd7f440eeb36fa0efe21ffddc5e21247311e2cd7e64d",
+        "verified_blob_count": 15,
+        "verified_layer_count": 9,
+        "archive_sha256": "sha256:47f47bf04746a8d46fdec1cef7c0ab6cf8c5c1a6e6411a7680daa3671f7bf4ca",
+        "provenance": {
+          "declared_dockerfile": "Dockerfile.postgres",
+          "declared_revision": "e4790d5ed95ed9cf51c6bf5dc5d0707640d8d5a2",
+          "declared_source": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture",
+          "predicate_type": "https://slsa.dev/provenance/v1",
+          "base_digest": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+          "build_started": "2026-12-22T08:33:42.335836Z",
+          "build_finished": "2026-12-22T08:33:53.434461067Z",
+          "resolved_dependencies_complete": false,
+          "signature_verification": "not_performed",
+          "builder_identity_authenticated": false
+        },
+        "local_structure_and_content_match": true,
+        "production_ready": false,
+        "build_inputs": {
+          "profile": "postgresql",
+          "dockerfile": "Dockerfile.postgres",
+          "expected_base": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+          "input_sha256": {
+            "Dockerfile.postgres": "28060223ea39cfee3216432137e11695d7569b0c6d638449d97c1c1fb8eea1df",
+            "Dockerfile.postgres.dockerignore": "7e7169a16e16df6f6ae0088838739da7f2afe2e34f6a9e6ad0aaae8132fe54bf",
+            "packaging/requirements-postgres-linux-amd64-py312.lock": "28d75539afa156ef629334db41939c80dfc89961ec321672cfdf54a1501b1199",
+            "packaging/wheels-postgres-linux-amd64-py312.json": "5945e9b0d1618c5fcab365bdfaa424a2e8505e17e2d0fdc94f31855e2cda05ad"
+          }
+        }
+      },
+      "os_scan": {
+        "classification": "local_os_advisory_policy_check",
+        "recorded_utc": "2026-12-22T08:34:14.177330+00:00",
+        "scanner_image": "aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+        "scanner_version": "0.77.0",
+        "network_during_scan": "none",
+        "image_config_digest": "sha256:bc5b10d975a01b3a5b22cd7f440eeb36fa0efe21ffddc5e21247311e2cd7e64d",
+        "os": {
+          "Family": "debian",
+          "Name": "13.8"
+        },
+        "database": {
+          "Version": 2,
+          "NextUpdate": "2026-12-23T07:12:42.902601946Z",
+          "UpdatedAt": "2026-12-22T07:12:42.902602096Z",
+          "DownloadedAt": "2026-12-22T08:34:03.99398497Z"
+        },
+        "database_age_seconds": 4891.275,
+        "scan_created_at": "2026-12-22T08:34:14.103562474Z",
+        "package_count": 87,
+        "package_advisory_matches": 211,
+        "unique_advisory_ids": 112,
+        "severity_counts": {
+          "CRITICAL": 0,
+          "HIGH": 53,
+          "MEDIUM": 71,
+          "LOW": 68,
+          "UNKNOWN": 19
+        },
+        "matches_with_fixed_version": 0,
+        "local_os_policy_passed": false,
+        "policy": "Block every HIGH/CRITICAL/UNKNOWN match, including findings without a fixed version; no exceptions or suppression file.",
+        "end_of_life_status": "not_reported",
+        "production_ready": false,
+        "limitations": [
+          "Known OS advisory snapshot only; not exploitability, malware, license or full Python/source-built runtime assessment.",
+          "Provenance metadata is local and unsigned; no authenticated remote builder or registry release is established.",
+          "End-of-life is unverified when not explicitly reported. Low/medium findings remain review work."
+        ],
+        "raw_report_sha256": "2fe2fa25ff1cf053ca02d2b39b79809097e24adf76ac23c461f8b9b002911833"
+      },
+      "vendor_collection": {
+        "classification": "fresh_verified_oci_vendor_status_collection",
+        "replayed_utc": "2026-12-22T08:34:19.351799+00:00",
+        "vendor_retrieved_utc": "2026-12-22T08:34:14.618188+00:00",
+        "release": "trixie",
+        "image_config_digest": "sha256:bc5b10d975a01b3a5b22cd7f440eeb36fa0efe21ffddc5e21247311e2cd7e64d",
+        "image_index_digest": null,
+        "image_manifest_digest": "sha256:df125afd6c1863682e42689abe2f2f4a581615487ddc7a3cd6ebcfc5740950a3",
+        "scanner_match_count": 211,
+        "source_advisory_groups": 112,
+        "blocking_scanner_matches": 72,
+        "blocking_source_advisory_groups": 35,
+        "blocking_source_package_count": 10,
+        "triage_group_counts": {
+          "vendor_open": 112
+        },
+        "vendor_slice_sha256": "9edf0412c19c1f17c3c575099435c0a69c560381a0e4530696a5eaa246edb9fa",
+        "input_sha256": "939dd47487952ed597a0c4766c4a8344ed462c879990ca4323a84045df17b984",
+        "scanner_gate_changed": false,
+        "exceptions_approved": 0,
+        "production_ready": false,
+        "scope": "Vendor metadata review only. Grouping does not remove package matches, compare Debian versions, determine exploitability or accept risk.",
+        "runtime_profile": "postgresql",
+        "source_revision": "e4790d5ed95ed9cf51c6bf5dc5d0707640d8d5a2",
+        "inventory_method": "owned networkless dpkg-query container; verified OCI platform manifest",
+        "owned_inventory_container_removed": true,
+        "provenance_signature_verified": false
+      },
+      "offline_replay": {
+        "classification": "offline_vendor_status_snapshot_replay",
+        "replayed_utc": "2026-12-22T08:34:19.424878+00:00",
+        "vendor_retrieved_utc": "2026-12-22T08:34:14.618188+00:00",
+        "release": "trixie",
+        "image_config_digest": "sha256:bc5b10d975a01b3a5b22cd7f440eeb36fa0efe21ffddc5e21247311e2cd7e64d",
+        "image_index_digest": null,
+        "image_manifest_digest": "sha256:df125afd6c1863682e42689abe2f2f4a581615487ddc7a3cd6ebcfc5740950a3",
+        "scanner_match_count": 211,
+        "source_advisory_groups": 112,
+        "blocking_scanner_matches": 72,
+        "blocking_source_advisory_groups": 35,
+        "blocking_source_package_count": 10,
+        "triage_group_counts": {
+          "vendor_open": 112
+        },
+        "vendor_slice_sha256": "9edf0412c19c1f17c3c575099435c0a69c560381a0e4530696a5eaa246edb9fa",
+        "input_sha256": "939dd47487952ed597a0c4766c4a8344ed462c879990ca4323a84045df17b984",
+        "scanner_gate_changed": false,
+        "exceptions_approved": 0,
+        "production_ready": false,
+        "scope": "Vendor metadata review only. Grouping does not remove package matches, compare Debian versions, determine exploitability or accept risk."
+      },
+      "artifact_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51011794292/artifacts/17527008091",
+      "collection_step_passed": true,
+      "artifact_upload_passed": true,
+      "owned_builder_removed": true,
+      "job_conclusion": "failure",
+      "failure_step": "Fresh OS gate on the verified image"
+    }
+  },
+  "blocking_package_review": [
+    {
+      "source": "acl",
+      "source_versions": [
+        "2.3.2-2"
+      ],
+      "scanner_matches": 1,
+      "advisories": [
+        "CVE-2026-54369"
+      ],
+      "vendor_states": [
+        "open"
+      ],
+      "repository_versions": [
+        "2.3.2-2"
+      ],
+      "installed_version_exactly_listed": true
+    },
+    {
+      "source": "dpkg",
+      "source_versions": [
+        "1.22.22"
+      ],
+      "scanner_matches": 1,
+      "advisories": [
+        "CVE-2026-91094"
+      ],
+      "vendor_states": [
+        "open"
+      ],
+      "repository_versions": [
+        "1.22.22"
+      ],
+      "installed_version_exactly_listed": true
+    },
+    {
+      "source": "glibc",
+      "source_versions": [
+        "2.41-12+deb13u6"
+      ],
+      "scanner_matches": 2,
+      "advisories": [
+        "CVE-2026-146838"
+      ],
+      "vendor_states": [
+        "open"
+      ],
+      "repository_versions": [
+        "2.41-12+deb13u5",
+        "2.41-12+deb13u6"
+      ],
+      "installed_version_exactly_listed": true
+    },
+    {
+      "source": "libseccomp",
+      "source_versions": [
+        "2.6.0-2"
+      ],
+      "scanner_matches": 7,
+      "advisories": [
+        "TEMP-0000000-402D17",
+        "TEMP-0000000-414660",
+        "TEMP-0000000-43231F",
+        "TEMP-0000000-AE2C66",
+        "TEMP-0000000-ED49F3",
+        "TEMP-0000000-F88C7E",
+        "TEMP-0000000-FCA4C0"
+      ],
+      "vendor_states": [
+        "open"
+      ],
+      "repository_versions": [
+        "2.6.0-2"
+      ],
+      "installed_version_exactly_listed": true
+    },
+    {
+      "source": "ncurses",
+      "source_versions": [
+        "6.5+20250216-2"
+      ],
+      "scanner_matches": 4,
+      "advisories": [
+        "CVE-2025-69720"
+      ],
+      "vendor_states": [
+        "open"
+      ],
+      "repository_versions": [
+        "6.5+20250216-2"
+      ],
+      "installed_version_exactly_listed": true
+    },
+    {
+      "source": "perl",
+      "source_versions": [
+        "5.40.1-6+deb13u1"
+      ],
+      "scanner_matches": 1,
+      "advisories": [
+        "CVE-2026-9538"
+      ],
+      "vendor_states": [
+        "open"
+      ],
+      "repository_versions": [
+        "5.40.1-6+deb13u1"
+      ],
+      "installed_version_exactly_listed": true
+    },
+    {
+      "source": "sqlite3",
+      "source_versions": [
+        "3.46.1-7+deb13u2"
+      ],
+      "scanner_matches": 15,
+      "advisories": [
+        "CVE-2026-119373",
+        "CVE-2026-119374",
+        "CVE-2026-119379",
+        "CVE-2026-119586",
+        "CVE-2026-154739",
+        "CVE-2026-154740",
+        "CVE-2026-156327",
+        "CVE-2026-156328",
+        "CVE-2026-156329",
+        "CVE-2026-156330",
+        "CVE-2026-156331",
+        "CVE-2026-156332",
+        "CVE-2026-156333",
+        "CVE-2026-156334",
+        "CVE-2026-156335"
+      ],
+      "vendor_states": [
+        "open"
+      ],
+      "repository_versions": [
+        "3.46.1-7+deb13u2"
+      ],
+      "installed_version_exactly_listed": true
+    },
+    {
+      "source": "systemd",
+      "source_versions": [
+        "257.13-1~deb13u1"
+      ],
+      "scanner_matches": 2,
+      "advisories": [
+        "CVE-2026-16742"
+      ],
+      "vendor_states": [
+        "open"
+      ],
+      "repository_versions": [
+        "257.13-1~deb13u1"
+      ],
+      "installed_version_exactly_listed": true
+    },
+    {
+      "source": "util-linux",
+      "source_versions": [
+        "2.41.5-0+deb13u1"
+      ],
+      "scanner_matches": 36,
+      "advisories": [
+        "CVE-2026-76642",
+        "CVE-2026-78408",
+        "CVE-2026-78409",
+        "CVE-2026-78410"
+      ],
+      "vendor_states": [
+        "open"
+      ],
+      "repository_versions": [
+        "2.41.5-0+deb13u1"
+      ],
+      "installed_version_exactly_listed": true
+    },
+    {
+      "source": "xz-utils",
+      "source_versions": [
+        "5.8.1-1+deb13u2"
+      ],
+      "scanner_matches": 3,
+      "advisories": [
+        "TEMP-0000000-071C74",
+        "TEMP-0000000-6EAC3E",
+        "TEMP-0000000-BA0480"
+      ],
+      "vendor_states": [
+        "open"
+      ],
+      "repository_versions": [
+        "5.8.1-1+deb13u2"
+      ],
+      "installed_version_exactly_listed": true
+    }
+  ],
+  "frozen_replay": {
+    "profile": "sqlite",
+    "inputs": "evidence/debian-oci-vendor-20261222/sqlite-inputs.json",
+    "snapshot": "evidence/debian-oci-vendor-20261222/sqlite-vendor-slice.json",
+    "parsed_objects_unchanged_from_hosted_checkpoint": true,
+    "input_sha256": "11191a86eb4105da97c7112e8be9956ed230fbeedfbdf28cdb0b3c9690457c2f",
+    "vendor_slice_sha256": "1e72bfdb58717233b1900c6039ba8d5af4c2083a28bf9dfcd48709502f40af32",
+    "receipt": {
+      "url": "https://security-tracker.debian.org/tracker/data/json",
+      "retrieved_utc": "2026-12-22T08:33:58.245132+00:00",
+      "bytes": 102988432,
+      "sha256": "419a64f8b3a8a7b46973b48791ee59f5fe4eb153fd52aa78c98efcfec4e81ed1",
+      "headers": {
+        "last_modified": "Tue, 22 Dec 2026 07:30:01 GMT",
+        "date": "Tue, 22 Dec 2026 08:33:58 GMT",
+        "content_type": "application/json"
+      }
+    }
+  },
+  "operator_actions": [
+    "Inspected PR #16 outcomes and existing vendor collector",
+    "Implemented verified OCI scan intake and owned manifest-bound package inventory",
+    "Versioned new OCI inputs separately from legacy index-based inputs",
+    "Ran hosted builds/scans, exact dpkg mapping, official tracker acquisition and offline replay",
+    "Inspected job phase outcomes and retained one normalized public replay checkpoint",
+    "Recorded per-source blocking matrix without reducing matches or granting exceptions"
+  ],
+  "earlier_attempts": [
+    {
+      "revision": "6c353dad558f3a58d5e1655561eaf2a2086ef88d",
+      "run": 51010451705,
+      "observation": "inventory rejected a container .Image/config-digest mismatch; no accepted collection claimed"
+    },
+    {
+      "revision": "1d5b1212b47d176d1bf84a91c9362ddfa3822041",
+      "run": 51011189228,
+      "observation": "platform-manifest binding passed, both collections/replays succeeded; later checkpoint-export revision retained separately"
+    }
+  ],
+  "limitations": [
+    "Retrieved vendor metadata is time-bound and unsigned; local acquisition receipts are not independent attestations.",
+    "All listed records were open in the retrieved trixie snapshot; no APT candidate audit or Debian version ordering was performed.",
+    "An installed source-version string appearing in repository metadata is not proof no upstream remedy exists.",
+    "Manifest binding requires Docker's multi-platform image store and ImageManifestDescriptor; missing descriptors fail without tag fallback.",
+    "The preceding OCI verification summary is trusted as workflow input, not independently reverified or signed by the collector.",
+    "No base/package/dependency remediation, OS gate clearance, risk owner, exception, cloud/model request, actual NAWA image acceptance, merge or deployment is claimed."
+  ]
+}
