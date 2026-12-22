@@ -24,7 +24,7 @@ class ContractTests(unittest.TestCase):
         report = validate(self.contract)
         self.assertTrue(all(report["checks"].values()))
         self.assertFalse(report["ready_to_deploy"])
-        self.assertIn("actual_nawa_image_integration_not_replayed", report["blockers"])
+        self.assertIn("production_oidc_image_integration_pending", report["blockers"])
 
     def test_unsafe_mutations_are_rejected(self):
         mutations = [
