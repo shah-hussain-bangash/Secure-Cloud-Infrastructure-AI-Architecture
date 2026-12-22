@@ -1,0 +1,18 @@
+name: NAWA hosting contract
+on:
+  push:
+    branches: ["infra/nawa-hosting-contract-20261222"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve existing Nginx runtime for controlled adapter testing
+        run: |
+          docker pull nginx:1.28-alpine
+          docker image inspect nginx:1.28-alpine --format 'NGINX_TEST_IMAGE={{json .RepoDigests}}'
