@@ -64,7 +64,11 @@ def main():
                     "--tmpfs", "/var/run:rw,nosuid,size=16m,uid=101,gid=101",
                     "--tmpfs", "/tmp:rw,nosuid,size=32m,mode=1777")
         tested = docker("run", "--rm", "--network", "none", "--read-only", "--user", "101:101",
-                        *writable, web_tag, "nginx", "-t")
+                        *writable, web_tag, "nginx", "-t", check=False)
+        if tested.returncode:
+            # This controlled image has no credentials; publish only its Nginx config error.
+            diagnostic = next((line for line in tested.stderr.splitlines() if "[emerg]" in line), "no Nginx emergency diagnostic")
+            raise RuntimeError("Controlled Nginx configuration rejected: " + diagnostic)
         require("nginx_config_valid_without_docker_dns", tested.returncode == 0)
         backend = create("--name", name + "-backend", "--network", "bridge", "--publish", "127.0.0.1::8080",
                          "--read-only", "--tmpfs", "/tmp:rw,nosuid,size=16m,mode=1777",
