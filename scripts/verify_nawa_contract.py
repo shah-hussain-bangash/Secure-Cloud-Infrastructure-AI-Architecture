@@ -90,7 +90,7 @@ def validate(value):
     # This milestone never accepts a contract as deployment authorization.
     require("no_deployment_authorization", value["deployment_gates"]["deployment_authorized"] is False
             and ingress["public_exposure_approved"] is False)
-    blockers = ["deployment_authorization_pending", "actual_nawa_image_integration_not_replayed"]
+    blockers = ["deployment_authorization_pending", "production_oidc_image_integration_pending"]
     blockers += ["image_promotion_pending:" + c["name"] for c in containers if c["image"] is None]
     blockers += ["configuration_pending:" + name for name in ("WEB_ORIGIN", "OIDC_ISSUER", "OIDC_CLIENT_ID", "OIDC_REDIRECT_URI")
                  if bindings[name].get("approved_value") is None]
