@@ -4,7 +4,7 @@
 
 > Current OS gate (22 December 2026): [fresh scans for both runtime profiles](docs/operations/runtime-profile-os-gates.md) completed with **53 HIGH and 19 UNKNOWN matches per profile**. Both gates remain blocked. Actual NAWA images are outside these scans.
 
-> Runtime evidence: [verified PostgreSQL image](docs/operations/postgres-container-profile.md) · [fresh-container restore evidence](docs/operations/postgres-image-recovery.md) · [NAWA hosting contract and tested adapters](workloads/nawa/README.md) · [compiled Azure definitions](infra/azure/workloads/nawa/README.md) · [read-only Azure preflight](docs/operations/azure-metadata-preflight.md) · [Acceptance backlog](docs/operations/deployment-readiness.md). NAWA adapter checks use controlled fixtures; actual NAWA image and cloud deployment acceptance remain pending.
+> Runtime evidence: [one-artifact legacy CI replay](docs/operations/legacy-container-replay.md) · [verified PostgreSQL image](docs/operations/postgres-container-profile.md) · [fresh-container restore evidence](docs/operations/postgres-image-recovery.md) · [NAWA hosting contract and tested adapters](workloads/nawa/README.md) · [compiled Azure definitions](infra/azure/workloads/nawa/README.md) · [read-only Azure preflight](docs/operations/azure-metadata-preflight.md) · [Acceptance backlog](docs/operations/deployment-readiness.md). NAWA adapter checks use controlled fixtures; actual NAWA image and cloud deployment acceptance remain pending.
 
 > Historical vendor review (21 December): [Debian triage](docs/100-Debian-Vendor-Status-Triage.md) groups the 71 OS blockers into 35 source/advisory records across nine source packages. All remain vendor-open in the recorded snapshot; the release gate is unchanged.
 
