@@ -9,6 +9,8 @@ import re
 import subprocess
 
 from scripts.fetch_debian_tracker import URL, MAX_BYTES
+from scripts.scan_os_image import assess_report
+from scripts.verify_image_provenance import SOURCE
 
 BLOCKING = {"HIGH", "CRITICAL", "UNKNOWN"}
 PACKAGE = re.compile(r"[a-z0-9][a-z0-9+.-]{0,127}")
@@ -55,7 +57,13 @@ def vendor_status(entry):
 
 
 def replay(inputs, snapshot):
-    require(inputs.get("format_version") == snapshot.get("format_version") == 1, "Unsupported triage schema")
+    version = inputs.get("format_version")
+    require(type(version) is int and version in {1, 2} and snapshot.get("format_version") == version, "Unsupported triage schema")
+    if version == 2:
+        require("image_index_digest" not in inputs, "OCI schema records a manifest, not an index")
+        require(all(re.fullmatch(r"sha256:[0-9a-f]{64}", inputs.get(key, "")) for key in ("image_config_digest", "image_manifest_digest")), "Invalid OCI input identities")
+        require(inputs.get("runtime_profile") in {"sqlite", "postgresql"}
+                and re.fullmatch(r"[0-9a-f]{40}", inputs.get("source_revision", "")), "Invalid OCI source/profile")
     require(inputs.get("release") == snapshot.get("release") == "trixie", "Only explicit trixie evidence is supported")
     require(snapshot.get("input_sha256") == canonical_hash(inputs), "Vendor slice belongs to different scan inputs")
     require(isinstance(inputs.get("findings"), list) and 1 <= len(inputs["findings"]) <= 4096, "Empty or oversized scanner match set")
@@ -90,7 +98,7 @@ def replay(inputs, snapshot):
     summary = {"classification": "offline_vendor_status_snapshot_replay",
         "replayed_utc": datetime.now(timezone.utc).isoformat(), "vendor_retrieved_utc": snapshot["receipt"]["retrieved_utc"],
         "release": "trixie", "image_config_digest": inputs["image_config_digest"],
-        "image_index_digest": inputs["image_index_digest"], "scanner_match_count": len(seen),
+        "image_index_digest": inputs.get("image_index_digest"), "image_manifest_digest": inputs.get("image_manifest_digest"), "scanner_match_count": len(seen),
         "source_advisory_groups": len(groups), "blocking_scanner_matches": sum(f["severity"] in BLOCKING for f in inputs["findings"]),
         "blocking_source_advisory_groups": len(blocking), "blocking_source_package_count": len({g["source_package"] for g in blocking}),
         "triage_group_counts": dict(sorted(Counter(g["triage_state"] for g in groups).items())),
@@ -100,6 +108,59 @@ def replay(inputs, snapshot):
     return summary, groups
 
 
+
+def validate_oci_scan(raw_bytes, summary, provenance, expected_revision, expected_profile, now=None):
+    require(hashlib.sha256(raw_bytes).hexdigest() == summary["raw_report_sha256"], "Raw scan is not the published scan")
+    require(re.fullmatch(r"[0-9a-f]{40}", expected_revision), "Expected full source revision")
+    require(expected_profile in {"sqlite", "postgresql"}, "Unsupported profile")
+    require(provenance.get("classification") == "local_unsigned_oci_provenance_check"
+            and provenance.get("local_structure_and_content_match") is True, "Verified OCI summary required")
+    declared = provenance["provenance"]
+    require(declared["declared_revision"] == expected_revision
+            and declared["declared_source"].removesuffix(".git") == SOURCE.removesuffix(".git"), "OCI source mismatch")
+    expected_file = "Dockerfile" if expected_profile == "sqlite" else "Dockerfile.postgres"
+    require(provenance["build_inputs"]["profile"] == expected_profile
+            and declared["declared_dockerfile"] == expected_file, "OCI profile mismatch")
+    for key in ("image_config_digest", "image_manifest_digest"):
+        require(bool(re.fullmatch(r"sha256:[0-9a-f]{64}", provenance[key])), "Invalid OCI identity")
+    scan = json.loads(raw_bytes)
+    calculated = assess_report(scan, summary["database"], provenance, now)
+    for key in ("image_config_digest", "os", "scan_created_at", "package_count", "package_advisory_matches",
+                "unique_advisory_ids", "severity_counts", "local_os_policy_passed"):
+        require(calculated[key] == summary[key], "Published scan summary differs from raw scan")
+    require(calculated["os"]["Name"].startswith("13."), "Expected Debian 13")
+    return scan
+
+
+def docker_command(*arguments):
+    result = subprocess.run(["docker", *arguments], capture_output=True, text=True, timeout=60)
+    require(result.returncode == 0, "Owned inventory operation failed")
+    return result.stdout.strip()
+
+
+def oci_inventory(image, expected_manifest, run=docker_command):
+    require(bool(re.fullmatch(r"sha256:[0-9a-f]{64}", expected_manifest)), "Invalid expected manifest")
+    def matched_manifest(identifier):
+        descriptor = json.loads(run("container", "inspect", "--format", "{{json .ImageManifestDescriptor}}", identifier))
+        return isinstance(descriptor, dict) and descriptor.get("mediaType") == "application/vnd.oci.image.manifest.v1+json" and descriptor.get("digest") == expected_manifest
+    identifier = None
+    try:
+        identifier = run("create", "--network", "none", "--read-only", "--cap-drop", "ALL",
+            "--security-opt", "no-new-privileges:true", "--pids-limit", "32", "--memory", "128m",
+            "--cpus", "0.25", "--entrypoint", "dpkg-query", image, "-W",
+            "-f=${binary:Package}\\t${Version}\\t${source:Package}\\t${source:Version}\\n")
+        require(bool(re.fullmatch(r"[0-9a-f]{64}", identifier)), "Unexpected inventory container identity")
+        require(matched_manifest(identifier), "Inventory container manifest mismatch")
+        text = run("start", "--attach", identifier)
+        require(run("container", "inspect", "--format", "{{.State.ExitCode}}", identifier) == "0",
+                "Package inventory process failed")
+        require(matched_manifest(identifier), "Inventory container identity changed")
+        return parse_inventory(text)
+    finally:
+        if identifier is not None and re.fullmatch(r"[0-9a-f]{64}", identifier):
+            run("rm", "--force", "--volumes", identifier)
+
+
 def collect(args):
     raw_bytes = args.raw_scan.read_bytes()
     summary = json.loads(args.scan_summary.read_text())
@@ -107,17 +168,27 @@ def collect(args):
     scan = json.loads(raw_bytes)
     require(scan["Metadata"]["ImageID"] == summary["image_config_digest"], "Scan image mismatch")
     require(scan["Metadata"]["OS"]["Family"] == "debian" and scan["Metadata"]["OS"]["Name"].startswith("13."), "Expected Debian 13")
-    binding = json.loads(args.binding.read_text())
-    require(binding["image_config_digest"] == summary["image_config_digest"], "Artifact binding mismatch")
-    def docker(*arguments):
-        result = subprocess.run(["docker", *arguments], capture_output=True, text=True, timeout=60)
-        require(result.returncode == 0, "Local image identity/inventory operation failed")
-        return result.stdout.strip()
-    expected_image = binding["image_index_digest"]
-    require(docker("image", "inspect", "--format", "{{.Id}}", args.image) == expected_image, "Local image tag changed")
-    inventory = parse_inventory(docker("run", "--rm", "--network", "none", args.image, "dpkg-query", "-W",
-        "-f=${binary:Package}\\t${Version}\\t${source:Package}\\t${source:Version}\\n"))
-    require(docker("image", "inspect", "--format", "{{.Id}}", args.image) == expected_image, "Local image tag changed during query")
+    manifest_digest = None
+    if args.command == "collect-oci":
+        binding = json.loads(args.provenance_summary.read_text())
+        scan = validate_oci_scan(raw_bytes, summary, binding, args.expected_revision, args.profile)
+        inventory = oci_inventory(args.image, binding["image_manifest_digest"])
+        expected_image = None  # Legacy index field remains null; never relabel a config/manifest as an index.
+        manifest_digest = binding["image_manifest_digest"]
+        inventory_method = "owned networkless dpkg-query container; verified OCI platform manifest"
+    else:
+        binding = json.loads(args.binding.read_text())
+        require(binding["image_config_digest"] == summary["image_config_digest"], "Artifact binding mismatch")
+        def docker(*arguments):
+            result = subprocess.run(["docker", *arguments], capture_output=True, text=True, timeout=60)
+            require(result.returncode == 0, "Local image identity/inventory operation failed")
+            return result.stdout.strip()
+        expected_image = binding["image_index_digest"]
+        require(docker("image", "inspect", "--format", "{{.Id}}", args.image) == expected_image, "Local image tag changed")
+        inventory = parse_inventory(docker("run", "--rm", "--network", "none", args.image, "dpkg-query", "-W",
+            "-f=${binary:Package}\\t${Version}\\t${source:Package}\\t${source:Version}\\n"))
+        require(docker("image", "inspect", "--format", "{{.Id}}", args.image) == expected_image, "Local image tag changed during query")
+        inventory_method = "networkless dpkg-query on index-pinned local image"
     receipt = json.loads(args.receipt.read_text())
     vendor_bytes = args.vendor_json.read_bytes()
     require(receipt.get("url") == URL and len(vendor_bytes) <= MAX_BYTES, "Invalid vendor snapshot origin or size")
@@ -134,8 +205,14 @@ def collect(args):
         findings.append({**package, "advisory_id": row["VulnerabilityID"], "severity": row["Severity"]})
     inputs = {"format_version": 1, "release": "trixie", "image_index_digest": expected_image,
               "image_config_digest": summary["image_config_digest"], "scan_sha256": summary["raw_report_sha256"],
-              "inventory_method": "networkless dpkg-query on index-pinned local image",
+              "inventory_method": inventory_method,
               "findings": sorted(findings, key=lambda row: (row["source_package"], row["advisory_id"], row["binary_package"]))}
+    if manifest_digest is not None:
+        inputs["format_version"] = 2
+        del inputs["image_index_digest"]
+        inputs["image_manifest_digest"] = manifest_digest
+        inputs["source_revision"] = args.expected_revision
+        inputs["runtime_profile"] = args.profile
     entries = []
     for source, issue in sorted({(f["source_package"], f["advisory_id"]) for f in findings}):
         item = vendor.get(source, {}).get(issue)
@@ -147,7 +224,7 @@ def collect(args):
             entry["has_nodsa_annotation"] = "nodsa" in release
             entry["repository_versions"] = release.get("repositories", {})
         entries.append(entry)
-    snapshot = {"format_version": 1, "release": "trixie", "receipt": receipt,
+    snapshot = {"format_version": inputs["format_version"], "release": "trixie", "receipt": receipt,
                 "input_sha256": canonical_hash(inputs), "entries": entries}
     args.output_directory.mkdir(parents=True, exist_ok=True)
     for name, data in (("scan-source-inputs.json", inputs), ("vendor-slice.json", snapshot)):
@@ -163,16 +240,30 @@ def main():
         acquire.add_argument("--" + flag, type=Path, required=True)
     acquire.add_argument("--image", required=True)
     acquire.add_argument("--output-directory", type=Path, required=True)
+    oci = sub.add_parser("collect-oci")
+    for flag in ("raw-scan", "scan-summary", "provenance-summary", "vendor-json", "receipt"):
+        oci.add_argument("--" + flag, type=Path, required=True)
+    oci.add_argument("--image", required=True)
+    oci.add_argument("--expected-revision", required=True)
+    oci.add_argument("--profile", choices=("sqlite", "postgresql"), required=True)
+    oci.add_argument("--output-directory", type=Path, required=True)
     offline = sub.add_parser("replay")
     offline.add_argument("--inputs", type=Path, required=True)
     offline.add_argument("--snapshot", type=Path, required=True)
     offline.add_argument("--output-directory", type=Path, required=True)
     args = parser.parse_args()
-    if args.command == "collect":
+    if args.command in {"collect", "collect-oci"}:
         inputs, snapshot = collect(args)
     else:
         inputs, snapshot = json.loads(args.inputs.read_text()), json.loads(args.snapshot.read_text())
     summary, groups = replay(inputs, snapshot)
+    if args.command == "collect-oci":
+        summary["classification"] = "fresh_verified_oci_vendor_status_collection"
+        summary["runtime_profile"] = args.profile
+        summary["source_revision"] = args.expected_revision
+        summary["inventory_method"] = inputs["inventory_method"]
+        summary["owned_inventory_container_removed"] = True
+        summary["provenance_signature_verified"] = False
     args.output_directory.mkdir(parents=True, exist_ok=True)
     for name, data in (("triage-summary.json", summary), ("triage-groups.json", {"classification": summary["classification"], "groups": groups})):
         (args.output_directory / name).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
