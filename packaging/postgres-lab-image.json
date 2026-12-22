@@ -1,0 +1,8 @@
+{
+  "format_version": 1,
+  "scope": "Disposable CI database only; not a production database or OS acceptance",
+  "image": "postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0",
+  "resolved_from": "docker.io/library/postgres:18-bookworm",
+  "resolved_in_run": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/50988067282",
+  "recorded_date": "2026-12-22"
+}

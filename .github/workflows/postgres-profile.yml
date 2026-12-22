@@ -16,13 +16,43 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Fetch exact baseline and optional driver wheels
+      - name: Download the committed hashed PostgreSQL wheel profile
         run: |
-          python -m pip download --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r packaging/requirements-linux-amd64-py312.lock -d .local/postgres-wheels
-          python -m pip download --index-url https://pypi.org/simple --only-binary=:all: --no-deps psycopg==3.3.6 psycopg-binary==3.3.6 -d .local/postgres-wheels
-      - name: Produce reviewable wheel profile
-        run: python -m scripts.lock_postgres_profile --wheels .local/postgres-wheels --write --emit
-      - name: Resolve disposable database image for review
+          python -m pip download --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r packaging/requirements-postgres-linux-amd64-py312.lock -d .local/postgres-wheels
+      - name: Verify inherited wheels and offline installation
         run: |
-          docker pull postgres:18-bookworm
-          docker image inspect postgres:18-bookworm --format 'DATABASE_IMAGE={{json .RepoDigests}}'
+          python -m scripts.lock_postgres_profile --wheels .local/postgres-wheels
+          python -m scripts.verify_dependencies --profile postgresql --wheels .local/postgres-wheels --output .local/postgres-profile/dependency-verification.json
+          python -m pip install --no-index --find-links .local/postgres-wheels --require-hashes -r packaging/requirements-postgres-linux-amd64-py312.lock
+      - name: Check profile entry point and exact context allowlists
+        run: |
+          python -m unittest scripts.test_postgres_runtime scripts.test_postgres_timeouts -v
+          python -m scripts.container_context
+          python -m scripts.container_context --profile postgresql
+      - name: Build both runtime profiles
+        run: |
+          docker build --platform linux/amd64 -t securecloud-sqlite:check .
+          docker build --platform linux/amd64 -f Dockerfile.postgres -t securecloud-postgres:check .
+      - name: Verify unchanged default SQLite image behavior
+        run: python -m scripts.verify_container --image securecloud-sqlite:check --output .local/postgres-profile/sqlite-image.json
+      - name: Verify authenticated PostgreSQL image, restart and dependency outage
+        run: python -m scripts.verify_postgres_container --image securecloud-postgres:check --output .local/postgres-profile/postgres-image.json
+      - name: Audit Python wheels separately from runtime
+        run: |
+          python -m venv .local/postgres-audit-tool
+          .local/postgres-audit-tool/bin/python -m pip install pip-audit==2.10.1
+          .local/postgres-audit-tool/bin/python -m scripts.audit_dependencies --profile postgresql --output-directory .local/postgres-profile/audit
+      - name: Retain only sanitized profile results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: postgres-image-profile-acceptance
+          path: |
+            .local/postgres-profile/dependency-verification.json
+            .local/postgres-profile/sqlite-image.json
+            .local/postgres-profile/postgres-image.json
+            .local/postgres-profile/audit/dependency-audit-summary.json
+          retention-days: 14
+          archive: true
+          include-hidden-files: true
+          if-no-files-found: ignore
