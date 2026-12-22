@@ -1,6 +1,6 @@
 """Source selection and runtime identity checks; no private source or business logic."""
 import unittest
-from scripts.verify_nawa_source_build import selection, check_images
+from scripts.verify_nawa_source_build import selection, check_images, choose_subnet
 
 
 class SourceBuildTests(unittest.TestCase):
@@ -21,6 +21,13 @@ class SourceBuildTests(unittest.TestCase):
         for blobs in ({}, {"private-file": "c" * 40}):
             with self.assertRaises(RuntimeError):
                 selection(self.contract, "a" * 40, blobs, "")
+
+    def test_subnet_avoids_existing_networks_and_routes(self):
+        self.assertEqual(choose_subnet(["10.253.240.0/24", "0.0.0.0/0"]), "10.253.241.0/28")
+
+    def test_no_available_private_subnet_fails_closed(self):
+        with self.assertRaises(RuntimeError):
+            choose_subnet(["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"])
 
     def images(self):
         expected = {"api": "one", "worker": "one", "web": "two", "db": "three"}

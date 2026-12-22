@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import ipaddress
 import os
 from pathlib import Path
 import platform
@@ -39,6 +40,17 @@ def check_images(expected, services):
             need(type(row["uid"]) is int and row["uid"] > 0, "application_not_nonroot")
     need(services["api"]["uid"] == services["worker"]["uid"] == 10001, "api_worker_uid_mismatch")
     return True
+
+
+def choose_subnet(prefixes):
+    occupied = [ipaddress.ip_network(value, strict=False) for value in prefixes if value != "0.0.0.0/0"]
+    candidates = [f"10.253.{part}.0/28" for part in range(240, 256)]
+    candidates += ["172.31.240.0/28", "192.168.254.0/28"]
+    for value in candidates:
+        network = ipaddress.ip_network(value)
+        if not any(network.overlaps(other) for other in occupied if other.version == 4):
+            return value
+    raise RuntimeError("no_nonoverlapping_owned_lab_subnet")
 
 
 def main():
@@ -85,8 +97,6 @@ def main():
         port = listener.getsockname()[1]
     origin = "http://localhost:" + str(port)
     env_file, override = private / "compose.env", private / "bounded.json"
-    env_file.write_text("POSTGRES_PASSWORD=" + password + "\nNAWA_LOCAL_PORT=" + str(port) + "\n", encoding="utf-8")
-    env_file.chmod(0o600)
     tags = {"api": project + "-api:review", "worker": project + "-api:review", "web": project + "-web:review"}
     services = {
         "api": {"image": tags["api"], "mem_limit": "1g", "cpus": 1, "pids_limit": 128, "restart": "no"},
@@ -111,6 +121,23 @@ def main():
     resources_started = False
     complete = False
     try:
+        env_file.write_text("POSTGRES_PASSWORD=" + password + "\nNAWA_LOCAL_PORT=" + str(port) + "\n", encoding="utf-8")
+        env_file.chmod(0o600)
+        prefixes = []
+        for identifier in docker("network", "ls", "--quiet").split():
+            configs = json.loads(docker("network", "inspect", "--format", "{{json .IPAM.Config}}", identifier))
+            prefixes.extend(row["Subnet"] for row in (configs or []) if row.get("Subnet"))
+        if os.name == "nt":
+            routes = json.loads(command(["powershell", "-NoProfile", "-Command",
+                "ConvertTo-Json -Compress -InputObject @(Get-NetRoute -AddressFamily IPv4 | Select-Object -ExpandProperty DestinationPrefix)"]))
+            prefixes.extend(routes)
+        else:
+            routes = json.loads(command(["ip", "-j", "-4", "route", "show", "table", "all"]))
+            prefixes.extend(row["dst"] for row in routes if row.get("dst") not in (None, "default"))
+        subnet = choose_subnet(prefixes)
+        override_model = {"services": services, "networks": {"default": {"ipam": {"config": [{"subnet": subnet}]}}}}
+        override.write_text(json.dumps(override_model), encoding="utf-8")
+        checks["dedicated_subnet_overlap_checked"] = True
         phase("configuration")
         compose("config", "--quiet")
         report["tools"] = {"host_python": platform.python_version(), "host_os": platform.platform(),
@@ -133,7 +160,7 @@ def main():
         for role in services:
             services[role]["image"] = images[role]["image_id"]
             services[role]["pull_policy"] = "never"
-        override.write_text(json.dumps({"services": services}), encoding="utf-8")
+        override.write_text(json.dumps(override_model), encoding="utf-8")
         checks["actual_private_api_and_web_images_built"] = True
         resources_started = True
         phase("owned_stack_starting")
@@ -198,11 +225,12 @@ def main():
                 compose("down", "--volumes", "--remove-orphans", timeout=180)
                 remaining = docker("ps", "-aq", "--filter", "label=com.docker.compose.project=" + project)
                 volumes = docker("volume", "ls", "-q", "--filter", "label=com.docker.compose.project=" + project)
-                cleaned = not remaining and not volumes
+                networks = docker("network", "ls", "-q", "--filter", "label=com.docker.compose.project=" + project)
+                cleaned = not remaining and not volumes and not networks
             except Exception:
                 cleaned = False
         env_file.unlink(missing_ok=True)
-        checks["owned_stack_and_volumes_removed"] = cleaned
+        checks["owned_stack_volumes_and_network_removed"] = cleaned
         checks["generated_credential_file_removed"] = not env_file.exists()
         report["passed"] = complete and all(checks.values())
         report["elapsed_seconds"] = round(monotonic() - started, 3)
