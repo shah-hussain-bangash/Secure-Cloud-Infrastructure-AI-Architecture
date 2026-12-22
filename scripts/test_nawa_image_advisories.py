@@ -9,7 +9,7 @@ import tarfile
 from tempfile import TemporaryDirectory
 import unittest
 
-from scripts.scan_nawa_images import archive_binding, assess
+from scripts.scan_nawa_images import archive_binding, assess, public_record
 from scripts.verify_image_provenance import AssuranceError
 
 NOW = datetime(2026, 12, 22, 10, tzinfo=timezone.utc)
@@ -152,6 +152,36 @@ class NawaAdvisoryTests(unittest.TestCase):
             self.assertEqual(result["tested_engine_image_id"], index["digest"])
             with self.assertRaises(AssuranceError):
                 archive_binding(path, "sha256:" + "0" * 64, layers)
+
+
+    def publication(self):
+        value = report()
+        value["Results"][0]["Vulnerabilities"] = [
+            {"VulnerabilityID": "GENERATED-HIGH", "PkgName": "fixture", "InstalledVersion": "1", "Severity": "HIGH"},
+            {"VulnerabilityID": "GENERATED-LOW", "PkgName": "fixture", "InstalledVersion": "1", "Severity": "LOW"}]
+        image = self.assess(value)
+        return {"scan_execution_passed": True, "images": {role: deepcopy(image) for role in ("api", "web", "worker", "db")}}
+
+    def test_publication_preserves_all_blocking_role_matches_and_counts(self):
+        original = self.publication()
+        result = public_record(original)
+        self.assertEqual(len(result["blocking_findings"]), 1)
+        self.assertEqual(result["blocking_findings"][0]["roles"], ["api", "web", "worker", "db"])
+        self.assertEqual(result["images"]["api"]["severity_counts"]["LOW"], 1)
+        self.assertIn("findings", original["images"]["api"])
+        self.assertNotIn("findings", result["images"]["api"])
+
+    def test_incomplete_review_or_changed_publication_counts_are_rejected(self):
+        for field in ("incomplete", "counts", "blockers"):
+            value = self.publication()
+            if field == "incomplete":
+                value["scan_execution_passed"] = False
+            elif field == "counts":
+                value["images"]["api"]["severity_counts"]["LOW"] = 0
+            else:
+                value["images"]["api"]["blocking_matches"] = 0
+            with self.assertRaises(AssuranceError):
+                public_record(value)
 
 
 if __name__ == "__main__":

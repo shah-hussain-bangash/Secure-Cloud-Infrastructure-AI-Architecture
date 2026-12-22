@@ -189,13 +189,45 @@ def assess(report, database, expected_id, role, now=None):
             "production_ready": False, "findings": findings}
 
 
+
+def public_record(record):
+    """Retain all blocking matches once with explicit role membership; never suppress scan policy."""
+    value = json.loads(json.dumps(record))
+    require(value.get("scan_execution_passed") is True and set(value["images"]) == set(ROLES),
+            "Only completed four-image reviews can be published")
+    grouped = {}
+    for role in ROLES:
+        item = value["images"][role]
+        rows = item.pop("findings")
+        counts = Counter(row["severity"] for row in rows)
+        require({severity: counts[severity] for severity in SEVERITIES} == item["severity_counts"]
+                and len(rows) == item["advisory_matches"], "Publication inventory/count mismatch")
+        require(sum(counts[severity] for severity in ("HIGH", "CRITICAL", "UNKNOWN")) == item["blocking_matches"],
+                "Publication blocker mismatch")
+        for row in rows:
+            if row["severity"] in ("HIGH", "CRITICAL", "UNKNOWN"):
+                key = json.dumps(row, sort_keys=True)
+                grouped.setdefault(key, {**row, "roles": []})["roles"].append(role)
+    value["blocking_findings"] = list(grouped.values())
+    value["publication"] = {"blocking_matches_per_role_complete": True, "deduplicated_across_roles": True,
+        "lower_severity_detail": "All MEDIUM/LOW counts retained; full raw detail stays private, bound by each raw_scan_sha256."}
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipt", type=Path, default=ROOT / "evidence/nawa-actual-overlay-recovery-20261222.json")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--publish-existing", type=Path, help="Publish deduplicated blocking findings from a completed saved review; no Docker execution")
     parser.add_argument("--database-cache", type=Path, help="Reuse only a fresh existing advisory DB; copy into owned scratch")
     args = parser.parse_args()
     require(not args.output.exists(), "Use a new report path")
+    if args.publish_existing:
+        value = public_record(json.loads(args.publish_existing.read_text(encoding="utf-8")))
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(json.dumps({"unique_blocking_rows": len(value["blocking_findings"]), "local_advisory_policy_passed": value["local_advisory_policy_passed"]}))
+        return
     receipt = json.loads(args.receipt.read_text(encoding="utf-8"))
     require(receipt.get("passed") is True and receipt.get("hosting_overlays_exercised") is True,
             "Successful actual workload receipt required")
