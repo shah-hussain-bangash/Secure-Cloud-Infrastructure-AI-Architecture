@@ -1,5 +1,7 @@
 # Deployment readiness and next acceptance
 
+Metadata checkpoint: [read-only Azure preflight](azure-metadata-preflight.md) passes 16 hosted offline tests. Live targets/ownership and actual Azure transport remain unverified; the tool never grants deployment approval.
+
 Azure configuration checkpoint: [compiled workload definitions and static acceptance](../../infra/azure/workloads/nawa/README.md).
 Contract v2 fixes provider-invalid probe counts; cloud inventory/what-if and deployment remain pending.
 
@@ -18,14 +20,14 @@ This is a focused source inspection, not a new operational acceptance.
 
 | Area | Observed repository state | Evidence limit |
 |---|---|---|
-| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13; #3 targets main | No merge authorized; preserve prerequisite order |
+| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14; #3 targets main | No merge authorized; preserve prerequisite order |
 | Working tree | Remote Git objects inspected | Local host unavailable; uncommitted files cannot be inspected or assumed clean |
 | Instructions | No AGENTS.md entry in the inspected recursive Git tree | Untracked local instructions cannot be inspected |
 | Runtime | FastAPI, SQLite default, opt-in PostgreSQL adapter; optional pinned-key bearer access | Local/synthetic reference, not enterprise identity lifecycle |
 | PostgreSQL | Isolated lab implements generated case/review, migration, concurrency and dump/restore checks; stored prior acceptance exists | Prior results bind prior source and environment, not this change |
 | Packaging | Exact selected-source context, hashed Linux wheel inventory, non-root container and restart verifier | Default SQLite profile remains; PR #11 adds a separately hash-locked and hosted-verified PostgreSQL image |
-| Azure | Two Bicep modules, six leaf resources, dev/test fixtures and recorded local compilation | No workload/database resource or provider-side deployment acceptance |
-| Cloud inventory | No authenticated Azure inventory was available in this session | Existing resources, subscription, geography and accountable deployment owner are unknown; do not infer an empty account |
+| Azure | Foundation plus PR #13's seven workload/IAM/manual-job leaf definitions and contract-v2 hosted compilation | No provider validation or deployment; existing database/storage prerequisites remain external |
+| Cloud inventory | PR #14 adds a bounded read-only collector with 16 hosted fixture/process tests; no authenticated Azure collection | Existing resources, subscription, geography and accountable deployment owner remain unknown; do not infer an empty account |
 | AI | Deterministic/mock contracts in this reference | No live model, token/cost measurements or model-quality acceptance |
 | Identity/networking | Offline bearer and workspace boundaries; Azure identity/registry role definitions | Federation, revocation, secret rotation, runtime connectivity, DNS/TLS and actual role enforcement remain unverified |
 | Observability | Readiness and bounded app-instance metrics implemented | Counters reset on restart; no durable cloud telemetry or exercised alerts |
@@ -155,6 +157,7 @@ defaults into a public Azure deployment.
 | P1 PostgreSQL image profile | Separate exact/hash-locked driver profile; binary-only offline installation; exact package/context checks; authenticated disposable DB connectivity, restart, dump/restore and failure recovery | Image, exact inventory, authentication, application restart and DB pause/unpause verified in PR #11; existing native-engine dump/restore remains separate; durable image-level restore is pending |
 | P1 Select reference workload | Inspect NAWA's actual deployable API/image/auth/model contracts in its existing repository; choose bounded synthetic journey and pin workload revision/image | PR #12 pins consolidated NAWA #50 at ed97ec9 and verifies portable adapters with controlled fixtures; actual NAWA image compatibility remains pending |
 | P1 Complete workload/IaC contract | Authenticated managed container service, explicit identity/runtime roles, database secret/rotation and connectivity, ingress/TLS, limits, retention and rollback interfaces; local positive/negative validation | PR #13 compiles seven workload/IAM/manual-job definitions against contract v2; actual image integration, runtime enforcement and provider validation remain pending |
+| P1 Collect bounded Azure metadata | Explicit dev/test target, tenant/subscription/region/tag checks, scoped inventory, create-only collision checks, selected identity/registry/vault flags, sanitized report | PR #14 passes offline acceptance; actual Azure transport and target/owner confirmation pending |
 | P1 Review real cloud plan | Authorized read-only subscription/resource inventory, confirmed ownership/region/quota/policy, current prices and budget, exact artifact and what-if reviewed | Cloud access, accountable owner and cost/deployment approval unavailable |
 | P1 Execute deployment journey | Authorized deployment -> authenticated request -> correlated telemetry -> isolated failure -> recovery/rollback with consistent data; measured timings, pinned revisions | Requires preceding gates and explicit deployment authorization; never create paid services implicitly |
 | P2 Operational adoption | Exercised alerts and runbooks, access removal/rotation, approved data retention, reproducible five-minute walkthrough and independent review | Depends on actual runtime; no invented adoption, uptime or leadership claims |

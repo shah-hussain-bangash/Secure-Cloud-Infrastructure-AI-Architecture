@@ -5,6 +5,8 @@ It maps the [NAWA contract v2](../../../../workloads/nawa/contract.json) to two
 local modules: [access](access.bicep) and [runtime](runtime.bicep).
 This is configuration for review, not a provider-validated plan or deployed service.
 
+The next review prerequisite is the [bounded read-only Azure metadata preflight](../../../../docs/operations/azure-metadata-preflight.md). Its 16 hosted tests use synthetic fixtures and a controlled CLI shim; actual cloud metadata and ownership remain unverified.
+
 ## Declared resources and inputs
 
 | Definition | Scope and behavior |
