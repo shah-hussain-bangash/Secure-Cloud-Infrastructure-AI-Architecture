@@ -39,11 +39,11 @@ def leaves(template):
     variables = template.get("variables", {})
     resources = template.get("resources", [])
     for original in resources.values() if isinstance(resources, dict) else resources:
-        resource = expand(original, variables)
-        if resource["type"] == "Microsoft.Resources/deployments":
-            yield from leaves(resource["properties"]["template"])
+        if original["type"] == "Microsoft.Resources/deployments":
+            # Nested deployments have their own variable namespace.
+            yield from leaves(original["properties"]["template"])
         else:
-            yield resource
+            yield expand(original, variables)
 
 
 def numeric(value):
@@ -155,15 +155,16 @@ def inspect_template(template, contract):
     secret_roles = [r for r in roles if "4633458b-17de-408a-b874-0445c86b69e6" in r["properties"]["roleDefinitionId"]]
     pull_roles = [r for r in roles if "7f951dda-4ed3-4680-a7ca-43fe172d538d" in r["properties"]["roleDefinitionId"]]
     check("only_three_secret_scopes_and_one_registry_pull", len(secret_roles) == 3 and len(pull_roles) == 1
-          and all("Microsoft.KeyVault/vaults/secrets" in r["scope"] for r in secret_roles)
+          and all("Microsoft.KeyVault/vaults/secrets" in r["scope"] or "Microsoft.KeyVault/vaults/{0}/secrets/{1}" in r["scope"] for r in secret_roles)
           and "Microsoft.ContainerRegistry/registries" in pull_roles[0]["scope"]
           and all(r["properties"]["principalType"] == "ServicePrincipal" for r in roles))
     check("migration_and_runtime_secret_access_separate",
           sum("runtimeIdentityName" in r["properties"]["principalId"] for r in secret_roles) == 2
           and sum("userAssignedIdentities" in r["properties"]["principalId"] and "runtimeIdentityName" not in r["properties"]["principalId"] for r in secret_roles) == 1)
-    check("review_outputs_never_approve_deployment", template["outputs"]["deploymentApproved"]["value"] is False
-          and template["outputs"]["sourceRevision"]["value"] == contract["source"]["revision"]
-          and set(template["outputs"]) == {"migrationJobId", "applicationCreationEnabled", "sourceRevision", "deploymentApproved"})
+    outputs = expand(template["outputs"], template.get("variables", {}))
+    check("review_outputs_never_approve_deployment", outputs["deploymentApproved"]["value"] is False
+          and outputs["sourceRevision"]["value"] == contract["source"]["revision"]
+          and set(outputs) == {"migrationJobId", "applicationCreationEnabled", "sourceRevision", "deploymentApproved"})
     return checks
 
 
