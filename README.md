@@ -1,6 +1,6 @@
 # Secure Cloud Infrastructure & AI Architecture
 
-> NAWA (22 December 2026): [real application overlays and worker recovery](docs/operations/nawa-actual-overlay-recovery.md) passed twenty runtime/cleanup checks. [Fresh scans of those exact images](docs/operations/nawa-image-advisories.md) completed but block every image: API/worker 152 matches each, web 107, DB 34. Unsigned source declarations match; builder identity, production OIDC and Azure acceptance remain pending.
+> NAWA remediation (23 December 2026): [pinned web runtime candidate](docs/operations/nawa-web-runtime-refresh.md) preserves the existing frontend/proxy bytes, passes twenty runtime/cleanup checks and reduces same-database web blockers **107 -> 0** (8 critical -> 0). One medium web match remains. API/worker retain 161 blockers each and DB 34; the overall release, registry promotion and Azure deployment remain blocked.
 
 > Vendor checkpoint (22 December 2026): [fresh OCI-bound source-package review](docs/operations/fresh-oci-vendor-review.md) retrieved 112 vendor-open source/advisory records per profile. The 72 blocking matches span 35 records across ten source packages. A reduced public snapshot supports durable offline replay; no finding or exception was cleared. [Signed APT candidate review](docs/operations/signed-apt-candidate-review.md) found all 23 selected binary packages already at their configured candidates.
 
@@ -276,7 +276,7 @@ These are sequential in-process timings using tiny synthetic data, not network/l
 
 ## Run locally
 
-Python 3.12 is required. Clone this private repository with your authorized GitHub account. Windows PowerShell inside the repository:
+Python 3.12 is required. Clone this repository. Private NAWA access is required only for its separate application rehearsals. Windows PowerShell inside the repository:
 
 ```powershell
 py -3.12 -m venv .venv

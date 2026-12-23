@@ -1,0 +1,155 @@
+{
+  "classification": "actual_private_nawa_local_hosting_overlays",
+  "recorded_utc": "2026-12-23T05:53:05.988188+00:00",
+  "source_revision": "ed97ec91c1a4149f67137cad6dc1e8f6ae8b7d10",
+  "infrastructure_revision": "3e31ea6d0141d4eaca5b3b07b44fdc75d3025702",
+  "source_file_blobs": {
+    "portal/backend/src/uae_ai/core/config.py": "84b82f3f0dbb31322b99f15a58972b0c89bc12e2",
+    "portal/backend/src/uae_ai/main.py": "eb23a3dba2b7237ab336bf27cb2f21f42c3fa17e",
+    "portal/backend/src/uae_ai/worker.py": "53ac004db15c6c0dab469ffad693ba8d31b9597a",
+    "portal/backend/src/uae_ai/worker_status.py": "6234695049eb6df2759111e22cf6535378773b2a",
+    "portal/apps/web/nginx.conf": "f86d9fea3f913e8e715dfc99f9e1ff9433c583cf",
+    "portal/apps/web/Dockerfile": "e9b56e1281e4c987405d4e3e85535cff31b7abc6",
+    "portal/Dockerfile": "f931e33d753506383c142c05ab540c73a8064056",
+    "portal/compose.yaml": "e90e4b286c51ae0d91a59cad4c8e5ba3a0720d98",
+    "portal/compose.production.yaml": "6d149335e3108efdc234e7bdcf48a46e037f03d0",
+    "portal/backend/src/uae_ai/db.py": "9bac88ff39c225415ad079c7c0300e00f9a2fac9"
+  },
+  "checks": {
+    "dedicated_subnet_overlap_checked": true,
+    "recorded_images_reused_without_application_rebuild": true,
+    "web_payload_and_proxy_configuration_unchanged": true,
+    "owned_images_and_runtime_uids": true,
+    "shared_replica_network_namespace": true,
+    "loopback_only_published_web": true,
+    "synthetic_extractive_queued_mode": true,
+    "authenticated_bilingual_quotation_workflow": true,
+    "actual_worker_http_probes_ready": true,
+    "paused_worker_stale_heartbeat_not_ready": true,
+    "actual_heartbeat_recovers_after_resume": true,
+    "actual_child_exit_fails_supervisor_despite_fresh_heartbeat": true,
+    "report_and_originals_readable_during_worker_outage": true,
+    "new_authenticated_bilingual_workflow_after_worker_failure": true,
+    "actual_worker_sigterm_supervisor_exit_zero": true,
+    "persisted_approved_report_and_originals_after_restart": true,
+    "worker_queue_command_succeeded": true,
+    "source_checkout_remained_clean": true,
+    "owned_stack_volumes_and_network_removed": true,
+    "generated_credential_file_removed": true
+  },
+  "deployment_authorized": false,
+  "registry_promotion_verified": false,
+  "source_business_logic_copied_to_infrastructure": false,
+  "hosting_overlays_exercised": true,
+  "tools": {
+    "host_python": "3.14.8",
+    "host_os": "Windows-11-10.0.26300-SP0",
+    "docker_server": "29.8.2",
+    "compose": "5.6.0"
+  },
+  "candidate": {
+    "baseline_web_image_id": "sha256:f3f0e47dc87441904528877c6a591ee485ca4852a4b270432c44d3bbd1ed86d3",
+    "candidate_web_image_id": "sha256:fe82a62bbab6346f4d66a42ff4b22675bc766036ac480ce9cc4df885a1d08178",
+    "baseline_runtime_revision": "88f1050fd0baa1ac5af787cb1dd83d1ad8de0ad2",
+    "payload_and_proxy_manifest_sha256": "7220484785b8f7582d4b3d15f8a0906317be1df10615b958ad6e7bd04706ca89",
+    "unchanged_roles": [
+      "api",
+      "worker",
+      "db"
+    ]
+  },
+  "images": {
+    "api": {
+      "image_id": "sha256:1e8912e2daeb2db3b3da34ca38748f93e24c9cf64d2af8184601c9eb628686c6",
+      "configured_user": "10001:10001",
+      "os": "linux",
+      "architecture": "amd64"
+    },
+    "web": {
+      "image_id": "sha256:fe82a62bbab6346f4d66a42ff4b22675bc766036ac480ce9cc4df885a1d08178",
+      "configured_user": "nginx",
+      "os": "linux",
+      "architecture": "amd64"
+    },
+    "worker": {
+      "image_id": "sha256:d223e3d29960d90d75a7163b122f5a7f65f70a65caf14c15b2d7bf5db1f86b6f",
+      "configured_user": "10001:10001",
+      "os": "linux",
+      "architecture": "amd64"
+    },
+    "db": {
+      "image_id": "sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+      "repo_digests": [
+        "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
+      ],
+      "configured_user": "",
+      "os": "linux",
+      "architecture": "amd64"
+    }
+  },
+  "observed_milliseconds": {
+    "english_upload_to_ready": 1079.4,
+    "arabic_upload_to_ready": 2137.3,
+    "comparison_http": 110
+  },
+  "worker_resume_to_ready_seconds": 1.16,
+  "worker_failure_to_new_verified_workflow_seconds": 15.71,
+  "worker_graceful_stop_seconds": 0.451,
+  "restart_scope": "api_anchor_restart_then_web_worker_namespace_rejoin",
+  "restart_to_verified_report_seconds": 48.549,
+  "worker_queue_integer_observations": {
+    "queued": 0,
+    "processing": 0,
+    "expired_processing_leases": 0,
+    "failed": 0,
+    "failed_with_multiple_attempts": 0,
+    "processing_stop_events_last_hour": 0
+  },
+  "runtime_uids": {
+    "api": 10001,
+    "web": 101,
+    "worker": 10001
+  },
+  "passed": true,
+  "elapsed_seconds": 122.999,
+  "limitations": [
+    "Actual private NAWA source and images, but local synthetic demo sessions, not Azure, OIDC or enterprise acceptance.",
+    "Actual web/worker overlays run in a local shared network namespace; Azure and promoted registry images are not exercised.",
+    "Mutable upstream base tags and unpinned APT selections remain; local image IDs are fixed for execution, not reproducible registry release references.",
+    "Restart occurs after the generated workflow; no in-flight worker lease recovery, off-host restore or RPO/RTO is established.",
+    "Private source/build/rehearsal diagnostics remain under ignored private scratch and are not published; generated credentials are redacted from those logs.",
+    "New local application images/build cache remain for private review; no registry push or global prune occurs.",
+    "No fresh OS vulnerability scan of these NAWA images or model-quality acceptance is claimed.",
+    "Only the web runtime is replaced; original frontend/config bytes and API/worker/DB image IDs are retained. Other image advisory blockers are not remediated by this candidate.",
+    "Worker pause/child exit occur while idle after workflow completion; no interrupted-job lease recovery or network/TLS/OIDC acceptance is claimed."
+  ],
+  "execution": {
+    "tested_revision": "3e31ea6d0141d4eaca5b3b07b44fdc75d3025702",
+    "process_exit_code": 0,
+    "host_wrapper_seconds": 128.88,
+    "unit_rule_tests_at_revision": "7a38155fa2bbea408eb4920b308247bdccb8b8b2",
+    "unit_rule_tests_passed": 27,
+    "configured_service_limits": {
+      "api": {
+        "cpus": 1,
+        "memory_mib": 1024,
+        "pids": 128
+      },
+      "worker": {
+        "cpus": 1,
+        "memory_mib": 1024,
+        "pids": 128
+      },
+      "web": {
+        "cpus": 0.25,
+        "memory_mib": 256,
+        "pids": 128
+      },
+      "db": {
+        "cpus": 0.5,
+        "memory_mib": 512,
+        "pids": 128
+      }
+    }
+  }
+}

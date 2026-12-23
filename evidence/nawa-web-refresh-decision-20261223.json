@@ -1,0 +1,71 @@
+{
+  "classification": "nawa_web_runtime_candidate_selection",
+  "recorded_date": "2026-12-23",
+  "baseline_web_image_id": "sha256:f3f0e47dc87441904528877c6a591ee485ca4852a4b270432c44d3bbd1ed86d3",
+  "preflight": {
+    "scope": "Operator CLI observation in disposable read-only source-image containers; APK database/repositories copied into temporary memory for update/simulation.",
+    "apk_tools": "3.0.3-r1",
+    "repositories": [
+      "https://dl-cdn.alpinelinux.org/alpine/v3.23/main",
+      "https://dl-cdn.alpinelinux.org/alpine/v3.23/community"
+    ],
+    "index_descriptions": [
+      "v3.23.8-216-gba7aae098dd",
+      "v3.23.8-212-gb615c301717"
+    ],
+    "installed_pins": {
+      "nginx": "1.28.3-r1",
+      "nginx-module-acme": "1.28.3.0.3.1-r1",
+      "nginx-module-geoip": "1.28.3-r1",
+      "nginx-module-image-filter": "1.28.3-r1",
+      "nginx-module-njs": "1.28.3.0.9.6-r1",
+      "nginx-module-xslt": "1.28.3-r1"
+    },
+    "configured_repository_candidates": {
+      "brotli-libs": "1.2.1-r0",
+      "libcrypto3": "3.5.10-r0",
+      "libssl3": "3.5.10-r0",
+      "nginx": "1.28.3-r12"
+    },
+    "matching_module_candidates_observed": false,
+    "general_upgrade_simulation_left_nginx_pinned": true,
+    "rejected_alternative": "Do not mix the installed vendor Nginx module set with a different distribution Nginx package based only on a higher package revision.",
+    "source_images_changed": false,
+    "probe_containers_removed": true
+  },
+  "selected_runtime": {
+    "source_tag_for_discovery_only": "nginx:stable-alpine",
+    "platform": "linux/amd64",
+    "base_image": "nginx@sha256:e34b30a4e3653605a212b827a52133b54fb40b187547e5899ecd5f0cbe5f9e90",
+    "declared_version": "1.30.9-alpine",
+    "observed_nginx_version": "1.30.9",
+    "upstream_source_revision": "0f97ccfcfb9b2c1947583e741d33ee2535953ffa",
+    "upstream_created_utc": "2026-12-09T21:18:32Z",
+    "decision": "Use the complete official stable runtime by immutable platform digest; preserve the tested compiled frontend and proxy configuration from the private image."
+  },
+  "references": [
+    "https://nginx.org/en/download.html",
+    "https://docs.alpinelinux.org/user-handbook/0.1a/Working/apk.html"
+  ],
+  "production_approved": false,
+  "deployment_authorized": false,
+  "application_source_changed": false,
+  "follow_up_patch": {
+    "intermediate_image_id": "sha256:9004b83e2be42a5866656144489e187eb8bc92fa2adfdf9bb4d71c23912d7408",
+    "intermediate_blockers": 9,
+    "intermediate_critical": 0,
+    "os_branch": "3.24",
+    "apk_index_descriptions": [
+      "v3.24.4-397-gaace2a19aed",
+      "v3.24.4-394-g854a1ff0000"
+    ],
+    "verified_available_and_simulated_pins": {
+      "busybox": "1.37.0-r35",
+      "busybox-binsh": "1.37.0-r35",
+      "ssl_client": "1.37.0-r35"
+    },
+    "solver_scope": "Exactly three package upgrades in the copied installed database; no install/purge or Nginx/module substitution was observed.",
+    "actual_installed_pins_verified_from_bound_raw_scan": true
+  },
+  "final_candidate_image_id": "sha256:fe82a62bbab6346f4d66a42ff4b22675bc766036ac480ce9cc4df885a1d08178"
+}

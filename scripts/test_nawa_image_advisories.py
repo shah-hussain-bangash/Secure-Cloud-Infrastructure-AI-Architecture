@@ -225,5 +225,26 @@ class NawaAdvisoryTests(unittest.TestCase):
             scan_targets({}, True)
 
 
+    def test_web_refresh_evidence_preserves_unchanged_roles_and_red_global_gate(self):
+        root = Path(__file__).resolve().parents[1] / "evidence"
+        runtime = json.loads((root / "nawa-web-refresh-runtime-20261223.json").read_text())
+        scan = json.loads((root / "nawa-web-refresh-advisories-20261223.json").read_text())
+        original = json.loads((root / "nawa-actual-overlay-recovery-20261222.json").read_text())
+        self.assertTrue(runtime["passed"])
+        self.assertTrue(runtime["checks"]["web_payload_and_proxy_configuration_unchanged"])
+        for role in ("api", "worker", "db"):
+            self.assertEqual(runtime["images"][role]["image_id"], original["images"][role]["image_id"])
+        self.assertTrue(scan["web_comparison"]["same_unchanged_database"])
+        self.assertEqual(scan["web_comparison"]["baseline_blocking_matches"], scan["baseline_web_comparison"]["blocking_matches"])
+        self.assertEqual(scan["web_comparison"]["candidate_blocking_matches"], 0)
+        self.assertTrue(scan["images"]["web"]["local_advisory_policy_passed"])
+        self.assertFalse(scan["local_advisory_policy_passed"])
+        content=(root / scan["blocking_findings_file"]["name"]).read_bytes()
+        self.assertEqual(hashlib.sha256(content).hexdigest(),scan["blocking_findings_file"]["sha256"])
+        rows=[json.loads(row) for row in content.splitlines()]
+        for role,item in scan["images"].items():
+            self.assertEqual(sum(role in row["roles"] for row in rows),item["blocking_matches"])
+
+
 if __name__ == "__main__":
     unittest.main()
