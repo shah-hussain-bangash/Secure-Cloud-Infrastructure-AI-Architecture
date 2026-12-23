@@ -93,8 +93,9 @@ no local Docker command or service restart. No merge, registry push, paid-servic
 creation or deployment occurred; existing hosted checks use isolated runners. The earlier unresponsive-engine observation remains a separate
 [runner limitation](nawa-runner-readiness.md).
 
-Next: verify valid callback/logout ordering and session removal with an isolated
-native PostgreSQL instance; then validate a real approved issuer, TLS and identity
-lifecycle. Complete NAWA container/database-candidate integration, infrastructure
+Subsequent [native PostgreSQL ordering acceptance](nawa-postgres-identity.md)
+passes six controlled callback/logout orderings on PostgreSQL 18.6. This earlier
+SQLite receipt remains unchanged. Next: actual selected-container integration and
+a real approved issuer, TLS and identity lifecycle. Complete NAWA container/database-candidate integration, infrastructure
 advisory gates, trusted provenance and Azure owner/plan/cost acceptance remain open.
 The earlier public database candidate's zero-blocker result does not change those gates.

@@ -74,6 +74,28 @@ class PostgresIdentityRunnerTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(RuntimeError):
                 validate_observation(observation, "callback_first")
 
+    def test_published_receipt_binds_source_repeats_scope_and_cleanup(self):
+        record = json.loads((ROOT / "evidence/nawa-postgres-identity-20261223.json").read_text())
+        plan, base, deployment, *unused = self.candidate()
+        self.assertTrue(record["passed"] and all(record["checks"].values()))
+        self.assertTrue(record["infrastructure_checkout_clean"])
+        self.assertEqual(record["application_revision"], deployment["source"]["revision"])
+        self.assertEqual(record["test_revision"], plan["source"]["test_revision"])
+        self.assertEqual(record["source_file_blobs"], self.candidate()[6])
+        self.assertEqual(len(record["cases"]), 6)
+        for scenario in plan["scenarios"]:
+            cases = [row for row in record["cases"] if row["scenario"] == scenario]
+            self.assertEqual(sorted(row["iteration"] for row in cases), [1, 2, 3])
+            for row in cases:
+                self.assertTrue(validate_observation(row, scenario))
+                self.assertEqual(len(row["junit_sha256"]), 64)
+        for key in ("docker_used", "existing_database_url_accepted", "external_identity_provider_verified",
+                    "tls_handshake_verified", "deployment_authorized"):
+            self.assertIs(record[key], False)
+        self.assertTrue(record["environment"]["platform_lock_versions_match"])
+        self.assertTrue(record["postgres_version"].startswith("postgres (PostgreSQL) 18."))
+        self.assertEqual(record["limits"]["listen_address"], "127.0.0.1")
+
 
 if __name__ == "__main__":
     unittest.main()
