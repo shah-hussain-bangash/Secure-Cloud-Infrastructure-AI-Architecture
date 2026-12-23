@@ -102,6 +102,37 @@ class PostgresRecoveryTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 validate_recovery_result(result)
 
+    def test_published_receipts_bind_the_same_verifier_and_preserve_scope(self):
+        from scripts.verify_nawa_pg_identity import validate_observation
+        recovery = json.loads((ROOT / "evidence/nawa-postgres-recovery-20261223.json").read_text())
+        identity = json.loads((ROOT / "evidence/nawa-postgres-ordering-regression-20261223.json").read_text())
+        candidate = self.candidate()
+        plan, parent = candidate[:2]
+        deployment = json.loads((ROOT / "workloads/nawa/contract.json").read_text())
+        self.assertEqual(recovery["classification"], "actual_private_owned_postgres_logical_recovery")
+        self.assertEqual(recovery["authentication"], "synthetic_demo")
+        self.assertEqual(recovery["test_revision"], plan["source"]["test_revision"])
+        self.assertEqual(recovery["source_file_blobs"], candidate[5])
+        self.assertTrue(validate_recovery_result(recovery["recovery"]))
+        self.assertEqual(recovery["recovery"]["snapshot"]["sequence_count"], 0)
+        self.assertEqual(identity["source_file_blobs"], candidate[6])
+        self.assertEqual(identity["test_revision"], parent["source"]["test_revision"])
+        self.assertEqual(len(identity["cases"]), 6)
+        for scenario in parent["scenarios"]:
+            cases = [row for row in identity["cases"] if row["scenario"] == scenario]
+            self.assertEqual(sorted(row["iteration"] for row in cases), [1, 2, 3])
+            for row in cases:
+                self.assertTrue(validate_observation(row, scenario))
+        self.assertEqual(recovery["infrastructure_revision"], identity["infrastructure_revision"])
+        for record in (recovery, identity):
+            self.assertTrue(record["passed"] and all(record["checks"].values()))
+            self.assertTrue(record["infrastructure_checkout_clean"])
+            self.assertEqual(record["application_revision"], deployment["source"]["revision"])
+            self.assertTrue(record["environment"]["platform_lock_versions_match"])
+            for key in ("docker_used", "existing_database_url_accepted", "external_identity_provider_verified",
+                        "tls_handshake_verified", "deployment_authorized"):
+                self.assertIs(record[key], False)
+
 
 if __name__ == "__main__":
     unittest.main()

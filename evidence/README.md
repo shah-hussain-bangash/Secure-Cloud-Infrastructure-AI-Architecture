@@ -4,6 +4,8 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 | Evidence | Method / provenance |
 |---|---|
+| [NAWA native PostgreSQL recovery](nawa-postgres-recovery-20261223.json) | Actual private workflow: 17 tables / 63 originals restored, quarantine and session clearing, new writes across app restart; same-host native/demo scope |
+| [OIDC ordering runner regression](nawa-postgres-ordering-regression-20261223.json) | Six actual cases replayed with the extended recovery-capable native runner; controlled issuer, no TLS |
 | [NAWA native PostgreSQL OIDC ordering](nawa-postgres-identity-20261223.json) | Six actual private application cases on a fresh PG18.6 cluster; both valid-request orderings, server lock waits, session removal and owned cleanup; controlled issuer only |
 | [Phase 3](phase3-local-verification.md) | 7 local tests |
 | [Phase 4](phase4-local-verification.md) | 11 local tests |

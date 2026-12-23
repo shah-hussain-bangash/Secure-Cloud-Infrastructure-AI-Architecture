@@ -1,5 +1,7 @@
 # Secure Cloud Infrastructure & AI Architecture
 
+> NAWA recovery checkpoint (23 December 2026): [actual native PostgreSQL restore](docs/operations/nawa-native-postgres-recovery.md) recovers 17 tables and 63 original files, clears four restored sessions under quarantine and verifies fresh sign-in plus persistent new writes. Selected-container, production identity and Azure acceptance remain pending.
+
 > NAWA identity checkpoint (23 December 2026): [six actual callback/logout orderings on native PostgreSQL](docs/operations/nawa-postgres-identity.md) passed with database-observed lock waits, revoked-session removal and preserved unrelated sessions. Controlled issuer only; real IdP/TLS, selected-container integration and cloud acceptance remain pending.
 
 > NAWA database candidate (23 December 2026): [same-engine helper/OS remediation and fresh-volume restore](docs/operations/nawa-database-runtime-refresh.md) pass 17 hosted checks and reduce database blockers **34 -> 0** (one LOW remains). This is a public SQL fixture; integration with the private NAWA workload is pending local Docker recovery. The prior [native API/worker journey](docs/operations/nawa-native-source-alignment.md) passed 22 checks and retains 154 blockers per API/worker. Release and Azure deployment remain blocked.
