@@ -7,6 +7,11 @@ This is configuration for review, not a provider-validated plan or deployed serv
 
 The next review prerequisite is the [bounded read-only Azure metadata preflight](../../../../docs/operations/azure-metadata-preflight.md). Its 16 hosted tests use synthetic fixtures and a controlled CLI shim; actual cloud metadata and ownership remain unverified.
 
+The [offline bootstrap what-if intake](../../../../docs/operations/nawa-plan-intake.md)
+now checks a capture against exact source/artifact/target bindings and the six
+create-only scopes when enableApplication=false. It does not contact Azure or
+approve provider coverage, IAM properties, ownership, cost or deployment.
+
 ## Declared resources and inputs
 
 | Definition | Scope and behavior |

@@ -1,0 +1,123 @@
+{
+  "classification": "local_nawa_azure_workload_compilation",
+  "recorded_at": "2026-12-23T11:08:31.578512+00:00",
+  "source_revision": "3cef24626c4ae2356ff38cef5549fecc3b87451c",
+  "nawa_source_revision": "3965fd12d1e3aba82e8a95b7e34ea5784fc58bd0",
+  "host": "Windows",
+  "python": "3.14.8",
+  "compiler_sha256": "866f25afc761a77099ca560ce185f07954b588056a6d71b1e7bc973f60275f4f",
+  "compiler_version": "Bicep CLI version 0.50.24 (5c5b830cbb)",
+  "checks": {
+    "identity_module_wiring": true,
+    "exact_seven_leaf_definitions": true,
+    "no_existing_service_recreation": true,
+    "app_default_disabled_and_conditional": true,
+    "dev_test_only_and_explicit_owner": true,
+    "no_secret_values_or_cloud_key_fetches": true,
+    "internal_tls_web_ingress_only": true,
+    "managed_registry_pull_without_password": true,
+    "versioned_key_vault_references_only": true,
+    "single_replica_and_bounded_termination": true,
+    "existing_persistent_evidence_with_uid_mapping": true,
+    "exact_three_container_roles": true,
+    "api_command_and_image_interface": true,
+    "api_resource_mapping": true,
+    "api_http_probe_mapping": true,
+    "api_provider_probe_bounds": true,
+    "api_production_and_disconnected_environment": true,
+    "api_oidc_origin_interfaces": true,
+    "web_command_and_image_interface": true,
+    "web_resource_mapping": true,
+    "web_http_probe_mapping": true,
+    "web_provider_probe_bounds": true,
+    "web_has_no_secrets_or_evidence_mount": true,
+    "worker_command_and_image_interface": true,
+    "worker_resource_mapping": true,
+    "worker_http_probe_mapping": true,
+    "worker_provider_probe_bounds": true,
+    "worker_production_and_disconnected_environment": true,
+    "worker_oidc_origin_interfaces": true,
+    "oidc_secret_not_injected_into_worker": true,
+    "runtime_secret_identity_and_version_bindings": true,
+    "manual_bounded_migration_no_retries": true,
+    "separate_migration_identity": true,
+    "migration_database_only_and_no_evidence": true,
+    "only_three_secret_scopes_and_one_registry_pull": true,
+    "migration_and_runtime_secret_access_separate": true,
+    "review_outputs_never_approve_deployment": true,
+    "repeat_compile_equal": true,
+    "six_invalid_literal_parameters_rejected": true
+  },
+  "parameter_checks": {
+    "dev": {
+      "names_and_environment": true,
+      "three_distinct_secret_names": true,
+      "versioned_secret_ids": true,
+      "separate_identity_names": true,
+      "registry_immutable_images": true,
+      "https_oidc_and_clean_origin": true,
+      "explicit_app_creation_boolean": true
+    },
+    "test": {
+      "names_and_environment": true,
+      "three_distinct_secret_names": true,
+      "versioned_secret_ids": true,
+      "separate_identity_names": true,
+      "registry_immutable_images": true,
+      "https_oidc_and_clean_origin": true,
+      "explicit_app_creation_boolean": true
+    }
+  },
+  "negative_compiler_cases": [
+    {
+      "parameter": "environmentName",
+      "compiler_rejected": true
+    },
+    {
+      "parameter": "ownerReference",
+      "compiler_rejected": true
+    },
+    {
+      "parameter": "workloadName",
+      "compiler_rejected": true
+    },
+    {
+      "parameter": "runtimeDatabaseSecretVersion",
+      "compiler_rejected": true
+    },
+    {
+      "parameter": "apiImage",
+      "compiler_rejected": true
+    },
+    {
+      "parameter": "webOrigin",
+      "compiler_rejected": true
+    }
+  ],
+  "compiled_canonical_sha256": "184dc6e0c0d1fd82fc45f42a441ed3dd02d2bd9937f6b54020246cebff2f1edd",
+  "leaf_definition_count": 7,
+  "inputs_sha256": {
+    "infra/azure/workloads/nawa/access.bicep": "c56fb682bfed741760ec7c27c46caa42c5d98031dc0fbde2936bd06da371072b",
+    "infra/azure/workloads/nawa/main.bicep": "020d037b56c5b47105e5fa329b48f82e83434bf8a377ba3e46851a5b91b4a274",
+    "infra/azure/workloads/nawa/parameters/dev.bicepparam": "0596f5950e2e610ffddb88d2255b80cf176acd2b2c9b7c1a96c6407a397c02b1",
+    "infra/azure/workloads/nawa/parameters/test.bicepparam": "7559123a4578ce8e79fdec1f1cc9ad67158d46d7ca89fb6a94ab1e0866960acb",
+    "infra/azure/workloads/nawa/preflight-target.example.json": "78be293238a92ea4abb694d992782dd01681411d07606e8ddf12a8b8c5337c5a",
+    "infra/azure/workloads/nawa/README.md": "e1d864b2deedde9a61a169c72b42d499b23c6f3c77a0ee2f2674935104c58676",
+    "infra/azure/workloads/nawa/runtime.bicep": "ff5967442e81e43ba44532563849ab8ef824be43c476d96a73b38ef433193d47"
+  },
+  "azure_sign_in_performed": false,
+  "provider_validate_performed": false,
+  "what_if_performed": false,
+  "migration_executed": false,
+  "resources_deployed": false,
+  "ready_to_deploy": false,
+  "blockers": [
+    "actual_owner_inventory_region_quota_and_policy_pending",
+    "promoted_nawa_images_and_oidc_pending",
+    "existing_storage_registration_and_mount_permissions_unverified",
+    "key_vault_rbac_secret_versions_and_access_unverified",
+    "migration_and_runtime_db_roles_tls_and_timeouts_unverified",
+    "provider_plan_cost_review_and_explicit_authorization_pending"
+  ],
+  "scope": "Standalone compiler/linter, parameter and emitted-template checks only. No Azure API, role enforcement, image pull, TLS, storage, migration or application acceptance."
+}

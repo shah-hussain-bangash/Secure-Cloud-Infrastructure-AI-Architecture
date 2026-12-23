@@ -1,0 +1,48 @@
+{
+  "classification": "nawa_bootstrap_what_if_scope_intake",
+  "observation_mode": "synthetic_fixture",
+  "recorded_utc": "2026-12-23T11:08:33.159253+00:00",
+  "source_revision": "3cef24626c4ae2356ff38cef5549fecc3b87451c",
+  "checks": {
+    "capture_schema": true,
+    "capture_scope": true,
+    "capture_freshness": true,
+    "source_and_target_binding": true,
+    "exact_artifact_bytes_bound": true,
+    "bootstrap_only": true,
+    "target_matches_parameters": true,
+    "exact_bootstrap_scope_set": true
+  },
+  "scope_conditions_met": true,
+  "provider_origin_authenticated": false,
+  "complete_provider_coverage_verified": false,
+  "iam_properties_reviewed": false,
+  "cloud_mutation_performed": false,
+  "provider_what_if_invoked": false,
+  "what_if_review_approved": false,
+  "deployment_authorized": false,
+  "ready_to_deploy": false,
+  "blockers": [
+    "provider_origin_and_coverage_not_authenticated",
+    "iam_property_review_pending",
+    "live_inventory_ownership_cost_and_release_gates_pending",
+    "human_review_and_deployment_authorization_pending"
+  ],
+  "nawa_source_revision": "3965fd12d1e3aba82e8a95b7e34ea5784fc58bd0",
+  "change_counts": {
+    "migration_database_role": 1,
+    "migration_identity": 1,
+    "migration_job": 1,
+    "migration_registry_role": 1,
+    "runtime_database_role": 1,
+    "runtime_oidc_role": 1
+  },
+  "artifact_sha256": {
+    "template": "92a02ab0a673f05ce79678cbc7c6d4874993defad5a2a77a6dd29eb6f0f768b2",
+    "parameters": "37bb61a274b6a5d76e8b5d5649d9d8ac870beab130ccb8d80cc23d1d25366a34",
+    "what_if": "32d4bde8317ff9542a449828707df69347c719f9100b4090ba1df256598adaad"
+  },
+  "target_fingerprint": "43a268dc6cad1f6fd8b655fe16c00e4f7fce76bbe5a9b4b73da1ec10b27d4623",
+  "host": "Windows",
+  "python": "3.14.8"
+}
