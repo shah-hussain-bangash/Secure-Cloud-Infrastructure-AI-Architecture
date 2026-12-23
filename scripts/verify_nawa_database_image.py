@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
 import secrets
@@ -171,7 +172,11 @@ def main():
         report["passed"] = bool(report.get("candidate_database_advisory_gate_passed")) and all(checks.values())
         report["elapsed_seconds"] = round(monotonic() - started, 3)
         report["environment"] = {"host_system": platform.system(), "host_python": platform.python_version(),
-                                 "docker": docker("version", "--format", "{{.Server.Version}}")}
+                                 "docker": docker("version", "--format", "{{.Server.Version}}"),
+                                 "platform": platform.platform(), "visible_cpus": os.cpu_count(),
+                                 "visible_memory_bytes": os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") if platform.system() == "Linux" else None,
+                                 "database_limits": {"cpu": 0.5, "memory_mib": 512, "pids": 128},
+                                 "scanner_limits": {"cpu": 2, "memory_mib": 2048, "pids": 256}}
         report["limitations"] = ["Public PostgreSQL image and synthetic SQL fixtures only; private NAWA workload is not exercised.",
             "Quiesced logical backup and empty-volume restore are on one disposable host; no off-host durability, PITR or RPO/RTO.",
             "SQL SET ROLE checks are not network identity/OIDC acceptance; no database port is published.",

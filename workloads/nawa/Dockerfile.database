@@ -1,7 +1,7 @@
 # Existing PostgreSQL engine/entrypoint; bounded OS fixes and same-source helper rebuild.
 ARG NAWA_DATABASE_IMAGE=postgres@sha256:a14efa697bb582f59212a4f2005ba9429e8d5d1211c0473420c5355b81413006
 FROM ${NAWA_DATABASE_IMAGE}
-RUN apk upgrade --no-cache busybox=1.38.0-r12 busybox-binsh=1.38.0-r12 ssl_client=1.38.0-r12 krb5-libs=1.22.5-r0
+RUN apk add --upgrade --no-cache busybox=1.38.0-r12 busybox-binsh=1.38.0-r12 ssl_client=1.38.0-r12 krb5-libs=1.22.5-r0
 COPY --from=gosu-artifact --chmod=755 /gosu /usr/local/bin/gosu
 ARG GOSU_SHA256
 RUN test -n "$GOSU_SHA256" && echo "$GOSU_SHA256  /usr/local/bin/gosu" | sha256sum -c - \
