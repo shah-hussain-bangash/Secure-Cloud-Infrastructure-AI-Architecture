@@ -9,7 +9,7 @@ import tarfile
 from tempfile import TemporaryDirectory
 import unittest
 
-from scripts.scan_nawa_images import archive_binding, assess, public_record
+from scripts.scan_nawa_images import archive_binding, assess, public_record, scan_targets
 from scripts.verify_image_provenance import AssuranceError
 
 NOW = datetime(2026, 12, 22, 10, tzinfo=timezone.utc)
@@ -204,6 +204,25 @@ class NawaAdvisoryTests(unittest.TestCase):
         self.assertTrue(record["scan_execution_passed"])
         self.assertFalse(record["local_advisory_policy_passed"])
         self.assertFalse(record["production_ready"])
+
+
+    def test_comparison_preserves_reused_worker_revision_and_exact_web_ids(self):
+        receipt = {"source_revision": "a" * 40, "infrastructure_revision": "b" * 40,
+                   "images": {role: {"image_id": "sha256:" + str(i) * 64}
+                              for i, role in enumerate(("api", "web", "worker", "db"), 1)},
+                   "candidate": {"baseline_runtime_revision": "c" * 40,
+                                 "baseline_web_image_id": "sha256:" + "5" * 64}}
+        rows = {row[0]: row for row in scan_targets(receipt, True)}
+        self.assertEqual(set(rows), {"api", "web", "worker", "db", "baseline_web"})
+        self.assertEqual(rows["api"][3], "a" * 40)
+        self.assertEqual(rows["web"][3], "b" * 40)
+        self.assertEqual(rows["worker"][3], "c" * 40)
+        self.assertEqual(rows["baseline_web"][1:4], ("web", "sha256:" + "5" * 64, "c" * 40))
+        self.assertIsNone(rows["db"][3])
+
+    def test_baseline_comparison_rejects_a_non_candidate_receipt(self):
+        with self.assertRaises(AssuranceError):
+            scan_targets({}, True)
 
 
 if __name__ == "__main__":

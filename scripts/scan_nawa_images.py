@@ -218,6 +218,25 @@ def public_record(record):
     return value
 
 
+
+def scan_targets(receipt, include_baseline=False):
+    require(not include_baseline or bool(receipt.get("candidate")), "Comparison requires a web candidate receipt")
+    result = []
+    for key in (*ROLES, "baseline_web") if include_baseline else ROLES:
+        role = "web" if key == "baseline_web" else key
+        identifier = (receipt["candidate"]["baseline_web_image_id"] if key == "baseline_web"
+                      else receipt["images"][key]["image_id"])
+        require(re.fullmatch(r"sha256:[a-f0-9]{64}", identifier), "Invalid comparison image identity")
+        revision = receipt["source_revision"] if role == "api" else receipt["infrastructure_revision"]
+        if key in ("worker", "baseline_web") and receipt.get("candidate"):
+            revision = receipt["candidate"]["baseline_runtime_revision"]
+        require(re.fullmatch(r"[a-f0-9]{40}", revision), "Invalid expected source revision")
+        source = ("https://github.com/shah-hussain-bangash/nawa-document-intelligence" if role == "api"
+                  else "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture")
+        result.append((key, role, identifier, None if role == "db" else revision, None if role == "db" else source))
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipt", type=Path, default=ROOT / "evidence/nawa-actual-overlay-recovery-20261222.json")
@@ -304,24 +323,14 @@ def main():
         with (cache / "db/trivy.db").open("rb") as stream:
             db_digest = checksum(stream)
         record["database_sha256"] = db_digest
-        targets = (*ROLES, "baseline_web") if args.compare_baseline_web else ROLES
-        for role in targets:
+        for role, workload_role, identifier, revision, source in scan_targets(receipt, args.compare_baseline_web):
             print(json.dumps({"phase": "offline_exact_image_scan", "role": role}), flush=True)
-            identifier = (receipt["candidate"]["baseline_web_image_id"] if role == "baseline_web"
-                          else receipt["images"][role]["image_id"])
-            require(re.fullmatch(r"sha256:[a-f0-9]{64}", identifier), "Invalid comparison image identity")
             before = json.loads(command("image", "inspect", identifier))[0]
             require(before["Id"] == identifier and before["Os"] == "linux" and before["Architecture"] == "amd64",
                     "Tested local image unavailable or mismatched")
             require(shutil.disk_usage(work).free >= before["Size"] + 2 * 1024**3, "Insufficient free space for next owned archive")
             command("image", "save", "--output", archive, identifier)
-            revision = receipt["source_revision"] if role == "api" else receipt["infrastructure_revision"]
-            if role in ("worker", "baseline_web") and receipt.get("candidate"):
-                revision = receipt["candidate"]["baseline_runtime_revision"]
-            source = ("https://github.com/shah-hussain-bangash/nawa-document-intelligence" if role == "api"
-                      else "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture")
-            binding = archive_binding(archive, identifier, before["RootFS"]["Layers"],
-                                      revision if role != "db" else None, source if role != "db" else None)
+            binding = archive_binding(archive, identifier, before["RootFS"]["Layers"], revision, source)
             with archive.open("rb") as stream:
                 binding["private_archive_sha256"] = checksum(stream)
             output = work / role
@@ -332,7 +341,7 @@ def main():
                 "--no-progress", "--timeout", "5m",
                 mounts=[mount(cache, "/cache"), mount(archive, "/target.tar", True), mount(output, "/out")])
             raw = (output / "scan.json").read_bytes()
-            assessment = assess(json.loads(raw), database, binding["image_config_digest"], "web" if role == "baseline_web" else role)
+            assessment = assess(json.loads(raw), database, binding["image_config_digest"], workload_role)
             assessment["artifact_binding"] = binding
             assessment["raw_scan_sha256"] = hashlib.sha256(raw).hexdigest()
             after = json.loads(command("image", "inspect", identifier))[0]
