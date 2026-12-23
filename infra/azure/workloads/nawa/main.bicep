@@ -62,7 +62,7 @@ var tags = {
   purpose: 'synthetic-reference'
 }
 // Bind the reviewed source output to the same versioned deployment contract.
-var nawaSourceRevision = loadJsonContent('../../../../workloads/nawa/contract.json').source.revision
+var nawaSourceRevision = loadJsonContent('../../../../workloads/nawa/contract.json', '$.source.revision')
 
 module access './access.bicep' = {
   name: 'nawa-access-${environmentName}'
