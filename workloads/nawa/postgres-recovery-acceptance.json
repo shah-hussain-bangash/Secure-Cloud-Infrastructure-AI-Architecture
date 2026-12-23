@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "classification": "owned_native_postgres_logical_recovery",
+  "source": {
+    "repository": "shah-hussain-bangash/nawa-document-intelligence",
+    "parent_revision": "0ee6485d0b4bed9db13305bd6f1380fa20a2c720",
+    "test_revision": "6657a7e69b658dd466271b66904724342027ebee",
+    "test_pr": 62,
+    "added_test_path": "portal/tests/integration/test_postgres_logical_recovery.py",
+    "test_git_blob_sha": "583d00c4c5bba349f9f0d223764136437dde58c1"
+  },
+  "postgres_major": 18,
+  "phases": [
+    "prepare",
+    "advance",
+    "verify"
+  ],
+  "authentication": "synthetic_demo",
+  "loopback_only": true,
+  "deployment_authorized": false
+}

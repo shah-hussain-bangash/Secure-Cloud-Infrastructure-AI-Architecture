@@ -19,7 +19,7 @@ jobs:
           python-version: '3.12'
       - name: Check bounded runner failures and actual scanner mount permissions
         run: |
-          python -m unittest scripts.test_nawa_runner scripts.test_nawa_identity_runner scripts.test_nawa_pg_identity_runner -v
+          python -m unittest scripts.test_nawa_runner scripts.test_nawa_identity_runner scripts.test_nawa_pg_identity_runner scripts.test_nawa_pg_recovery -v
           python -m scripts.verify_nawa_scanner_io --output .local/nawa-hosting/scanner-io.json
       - name: Validate the review-only contract
         run: python -m scripts.verify_nawa_contract --output .local/nawa-hosting/contract.json
