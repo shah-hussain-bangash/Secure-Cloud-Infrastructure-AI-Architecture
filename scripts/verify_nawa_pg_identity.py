@@ -71,12 +71,14 @@ def main():
     parser.add_argument("--bin-dir", type=Path, required=True)
     parser.add_argument("--scratch", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--acceptance", choices=("identity-ordering", "logical-recovery", "worker-interruption"), default="identity-ordering")
+    parser.add_argument("--acceptance", choices=("identity-ordering", "logical-recovery", "worker-interruption", "database-tls"), default="identity-ordering")
     args = parser.parse_args()
-    recovery, worker_plan = None, None
-    if args.acceptance == "worker-interruption":
+    recovery, worker_plan, tls_plan, tls_profile = None, None, None, None
+    if args.acceptance == "database-tls":
+        tls_plan = json.loads((ROOT / "workloads/nawa/postgres-tls-acceptance.json").read_text())
+    if args.acceptance in {"worker-interruption", "database-tls"}:
         worker_plan = json.loads((ROOT / "workloads/nawa/postgres-worker-acceptance.json").read_text())
-    if args.acceptance in {"logical-recovery", "worker-interruption"}:
+    if args.acceptance in {"logical-recovery", "worker-interruption", "database-tls"}:
         recovery = json.loads((ROOT / "workloads/nawa/postgres-recovery-acceptance.json").read_text())
     need(not args.output.exists(), "use_new_output_path")
     plan = json.loads((ROOT / "workloads/nawa/postgres-identity-acceptance.json").read_text())
@@ -91,17 +93,19 @@ def main():
         paths.append(recovery["source"]["added_test_path"])
     if worker_plan:
         paths.append(worker_plan["source"]["added_test_path"])
+    if tls_plan:
+        paths.append(tls_plan["source"]["added_test_path"])
     blobs = {}
     for path in paths:
         row = git("ls-tree", "HEAD", "--", path)
         need(row, "reviewed_private_source_file_missing")
         blobs[path] = row.split()[2]
     lifecycle = plan["source"]["lifecycle_revision"]
-    baseline_blobs = {path: value for path, value in blobs.items() if path not in {plan["source"]["added_test_path"], recovery["source"]["added_test_path"] if recovery else "", worker_plan["source"]["added_test_path"] if worker_plan else ""}}
+    baseline_blobs = {path: value for path, value in blobs.items() if path not in {plan["source"]["added_test_path"], recovery["source"]["added_test_path"] if recovery else "", worker_plan["source"]["added_test_path"] if worker_plan else "", tls_plan["source"]["added_test_path"] if tls_plan else ""}}
     validate_selection(base, deployment, lifecycle, git("rev-parse", lifecycle + "^"),
                        git("diff", "--name-status", lifecycle + "^", lifecycle).splitlines(), baseline_blobs, "")
     ordering_blobs = {path: value for path, value in blobs.items()
-                      if path not in {recovery["source"]["added_test_path"] if recovery else "", worker_plan["source"]["added_test_path"] if worker_plan else ""}}
+                      if path not in {recovery["source"]["added_test_path"] if recovery else "", worker_plan["source"]["added_test_path"] if worker_plan else "", tls_plan["source"]["added_test_path"] if tls_plan else ""}}
     selected_revision = plan["source"]["test_revision"] if recovery else git("rev-parse", "HEAD")
     validate_candidate(plan, base, deployment, selected_revision,
                        git("merge-base", lifecycle, selected_revision),
@@ -110,7 +114,7 @@ def main():
     if recovery:
         from scripts.nawa_pg_recovery import validate_recovery_candidate
         recovery_blobs = {path: value for path, value in blobs.items()
-                          if not worker_plan or path != worker_plan["source"]["added_test_path"]}
+                          if path not in {worker_plan["source"]["added_test_path"] if worker_plan else "", tls_plan["source"]["added_test_path"] if tls_plan else ""}}
         recovery_revision = recovery["source"]["test_revision"] if worker_plan else git("rev-parse", "HEAD")
         validate_recovery_candidate(recovery, plan, recovery_revision,
             git("merge-base", selected_revision, recovery_revision),
@@ -118,10 +122,19 @@ def main():
             git("status", "--porcelain", "--untracked-files=normal"))
         if worker_plan:
             from scripts.nawa_pg_worker import validate_worker_candidate
-            validate_worker_candidate(worker_plan, recovery, git("rev-parse", "HEAD"),
-                git("merge-base", recovery_revision, "HEAD"),
-                git("diff", "--name-status", recovery_revision, "HEAD").splitlines(), blobs, recovery_blobs,
+            worker_blobs = {path: value for path, value in blobs.items()
+                            if not tls_plan or path != tls_plan["source"]["added_test_path"]}
+            worker_revision = worker_plan["source"]["test_revision"] if tls_plan else git("rev-parse", "HEAD")
+            validate_worker_candidate(worker_plan, recovery, worker_revision,
+                git("merge-base", recovery_revision, worker_revision),
+                git("diff", "--name-status", recovery_revision, worker_revision).splitlines(), worker_blobs, recovery_blobs,
                 git("status", "--porcelain", "--untracked-files=normal"))
+            if tls_plan:
+                from scripts.nawa_pg_tls import validate_tls_candidate
+                validate_tls_candidate(tls_plan, worker_plan, git("rev-parse", "HEAD"),
+                    git("merge-base", worker_revision, "HEAD"),
+                    git("diff", "--name-status", worker_revision, "HEAD").splitlines(), blobs, worker_blobs,
+                    git("status", "--porcelain", "--untracked-files=normal"))
     # Use the application's already hash-locked Python environment, never install/upgrade here.
     import psycopg
     from psycopg import sql
@@ -176,13 +189,16 @@ def main():
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
     def uri(database, user, password, driver=False, application="nawa_identity_observer"):
+        if tls_profile:
+            from scripts.nawa_pg_tls import database_uri
+            return database_uri(database, user, password, port, tls_profile, driver=driver, application=application)
         protocol = "postgresql+psycopg" if driver else "postgresql"
         return f"{protocol}://{user}:{password}@127.0.0.1:{port}/{database}?sslmode=disable&connect_timeout=2&application_name={application}"
-    report = {"classification": "actual_private_owned_postgres_worker_interruption" if worker_plan else "actual_private_owned_postgres_logical_recovery" if recovery else "actual_private_oidc_owned_postgres_ordering",
+    report = {"classification": "actual_private_owned_postgres_database_tls" if tls_plan else "actual_private_owned_postgres_worker_interruption" if worker_plan else "actual_private_owned_postgres_logical_recovery" if recovery else "actual_private_oidc_owned_postgres_ordering",
               "recorded_utc": datetime.now(timezone.utc).isoformat(),
               "infrastructure_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-              "application_revision": deployment["source"]["revision"], "test_revision": (worker_plan or recovery or plan)["source"]["test_revision"],
-              "test_pr": (worker_plan or recovery or plan)["source"]["test_pr"], "source_file_blobs": blobs,
+              "application_revision": deployment["source"]["revision"], "test_revision": (tls_plan or worker_plan or recovery or plan)["source"]["test_revision"],
+              "test_pr": (tls_plan or worker_plan or recovery or plan)["source"].get("test_pr"), "source_file_blobs": blobs,
               "infrastructure_checkout_clean": not subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal"], cwd=ROOT, text=True).strip(),
               "checks": {"reviewed_test_only_source": True}, "cases": [], "docker_used": False,
               "existing_database_url_accepted": False, "external_identity_provider_verified": False,
@@ -203,6 +219,10 @@ def main():
         password_file.unlink()
         with (cluster / "postgresql.conf").open("a", encoding="utf-8") as configuration:
             configuration.write("\nunix_socket_directories = ''\n")
+        if tls_plan:
+            from scripts.nawa_pg_tls import prepare_tls
+            tls_profile = prepare_tls(private, cluster)
+            report["database_tls_profile"] = tls_profile["metadata"]
         attempted = True
         options = (f"-h 127.0.0.1 -p {port} -c shared_buffers=16MB -c max_connections=24 "
                    "-c log_min_error_statement=panic -c log_statement=none")
@@ -213,7 +233,15 @@ def main():
             admin.execute("ALTER ROLE nawa_identity_app SET statement_timeout='15s'")
             admin.execute("ALTER ROLE nawa_identity_app SET lock_timeout='8s'")
             admin.execute("ALTER ROLE nawa_identity_app SET idle_in_transaction_session_timeout='20s'")
-            if worker_plan:
+            if tls_plan:
+                from scripts.nawa_pg_tls import run_tls, validate_tls_result
+                report["database_tls"] = run_tls(source=source, deployment=deployment, private=private, admin=admin,
+                    uri=uri, command=command, child_environment=child_environment, admin_password=admin_password,
+                    app_password=app_password, profile=tls_profile)
+                checks["actual_database_tls_passed"] = validate_tls_result(report["database_tls"])
+                report["tls_handshake_verified"] = checks["actual_database_tls_passed"]
+                report["inbound_tls_handshake_verified"] = False
+            elif worker_plan:
                 from scripts.nawa_pg_worker import run_worker, validate_worker_result
                 report["worker"] = run_worker(source=source, deployment=deployment, private=private, admin=admin,
                     uri=uri, command=command, child_environment=child_environment,
@@ -281,8 +309,13 @@ def main():
             owned_path(private, volatile)
             shutil.rmtree(volatile)
         checks["owned_database_and_temporary_state_removed"] = stopped and not cluster.exists() and not volatile.exists()
+        if tls_plan and stopped:
+            certificate_directory = owned_path(private, private / "tls")
+            if certificate_directory.exists():
+                shutil.rmtree(certificate_directory)
+            checks["ephemeral_tls_material_removed"] = not certificate_directory.exists()
         checks["plaintext_password_file_removed"] = not password_file.exists()
-        report["passed"] = all(checks.values()) and (checks.get("actual_worker_interruption_passed", False) if worker_plan else checks.get("actual_workload_logical_restore_passed", False) if recovery else len(report["cases"]) == 6)
+        report["passed"] = all(checks.values()) and (checks.get("actual_database_tls_passed", False) if tls_plan else checks.get("actual_worker_interruption_passed", False) if worker_plan else checks.get("actual_workload_logical_restore_passed", False) if recovery else len(report["cases"]) == 6)
         report["elapsed_seconds"] = round(monotonic() - started, 3)
         report["limits"] = {"listen_address": "127.0.0.1", "shared_buffers_mib": 16, "max_connections": 24,
                             "application_statement_timeout_seconds": 15, "application_lock_timeout_seconds": 8,
@@ -299,6 +332,10 @@ def main():
         if worker_plan:
             report["limitations"][0] = ("Current native worker interruption before parser launch, natural lease expiry, actual replacement module/TXT parser "
                 "and synthetic demo authentication; not mid-parser crash, cloud scheduling, selected-container qualification, external identity/TLS or production RTO.")
+        if tls_plan:
+            report["limitations"][0] = ("Actual application database connections over a synthetic lab certificate chain with libpq verify-full; "
+                "not Azure endpoint/certificate acceptance, browser/API TLS, external IdP, certificate renewal, failover or production readiness.")
+            report["authentication"] = "controlled_oidc_fixture"
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report), flush=True)

@@ -1,5 +1,7 @@
 # Secure Cloud Infrastructure & AI Architecture
 
+> NAWA database TLS checkpoint (23 December 2026): [actual application connection on native PostgreSQL](docs/operations/nawa-native-database-tls.md) passes verify-full with an explicit lab CA, restricted runtime role and session lifecycle checks. Six identity cases and three restore stages also pass. Inbound/API TLS, real IdP, Azure endpoint and production PKI acceptance remain pending.
+
 > Azure plan intake: [source-bound offline scope review](docs/operations/nawa-plan-intake.md) checks exact capture/artifact/target bindings and six create-only bootstrap scopes. Synthetic verification passes; provider origin, IAM properties, ownership/cost review and deployment authorization remain pending.
 
 > NAWA worker checkpoint (23 December 2026): [current-source interruption replay](docs/operations/nawa-native-worker-interruption.md) verifies natural lease expiry, the actual replacement worker/parser, consistent originals and one persisted success audit on native PostgreSQL. Historical Linux evidence is preserved; selected-container and cloud acceptance remain pending.

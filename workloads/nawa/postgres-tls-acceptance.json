@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "classification": "owned_native_postgres_database_tls",
+  "source": {
+    "repository": "shah-hussain-bangash/nawa-document-intelligence",
+    "parent_revision": "c892057d2216a547ed2ff359932d4f494a3fabcb",
+    "test_revision": "f31583af7eb3ec2ccaf169aab50e5741f8110320",
+    "added_test_path": "portal/tests/integration/test_postgres_database_tls.py",
+    "test_git_blob_sha": "47ca51e9c9446edd5a75ef10244059666d7368a5"
+  },
+  "postgres_major": 18,
+  "sslmode": "verify-full",
+  "server_hostssl_only": true,
+  "system_trust_store_modified": false,
+  "deployment_authorized": false
+}
