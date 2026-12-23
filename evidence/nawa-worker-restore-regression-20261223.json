@@ -1,0 +1,149 @@
+{
+  "classification": "actual_private_owned_postgres_logical_recovery",
+  "recorded_utc": "2026-12-23T10:43:53.269560+00:00",
+  "infrastructure_revision": "bd3aae833a16fe2aec88118106a972e262acb9f7",
+  "application_revision": "3965fd12d1e3aba82e8a95b7e34ea5784fc58bd0",
+  "test_revision": "6657a7e69b658dd466271b66904724342027ebee",
+  "test_pr": 62,
+  "source_file_blobs": {
+    "portal/backend/src/uae_ai/core/config.py": "84b82f3f0dbb31322b99f15a58972b0c89bc12e2",
+    "portal/backend/src/uae_ai/main.py": "eb23a3dba2b7237ab336bf27cb2f21f42c3fa17e",
+    "portal/backend/src/uae_ai/worker.py": "53ac004db15c6c0dab469ffad693ba8d31b9597a",
+    "portal/backend/src/uae_ai/worker_status.py": "6234695049eb6df2759111e22cf6535378773b2a",
+    "portal/apps/web/nginx.conf": "f86d9fea3f913e8e715dfc99f9e1ff9433c583cf",
+    "portal/apps/web/Dockerfile": "e9b56e1281e4c987405d4e3e85535cff31b7abc6",
+    "portal/Dockerfile": "f931e33d753506383c142c05ab540c73a8064056",
+    "portal/compose.yaml": "e90e4b286c51ae0d91a59cad4c8e5ba3a0720d98",
+    "portal/compose.production.yaml": "6d149335e3108efdc234e7bdcf48a46e037f03d0",
+    "portal/backend/src/uae_ai/db.py": "9bac88ff39c225415ad079c7c0300e00f9a2fac9",
+    "portal/pyproject.toml": "2c3deaca1e0d208f93ced2e1e5d462fd3b512ff6",
+    "portal/requirements.lock": "09e7d94472517d1510a6c3777d487279b41b4ffe",
+    "portal/requirements-dev.lock": "8cfb124b92781b267a692076335f9a89d2eddb91",
+    "portal/tests/integration/test_oidc_lifecycle.py": "cc4e1dc0bd6c507aa754052baae5b8f1f7ec8bb1",
+    "portal/tests/integration/test_oidc_postgres_ordering.py": "7b1c5adc2434c2f65730b7abe121aab37c69f7e9",
+    "portal/tests/integration/test_postgres_logical_recovery.py": "583d00c4c5bba349f9f0d223764136437dde58c1"
+  },
+  "infrastructure_checkout_clean": true,
+  "checks": {
+    "reviewed_test_only_source": true,
+    "actual_workload_logical_restore_passed": true,
+    "private_checkout_remains_clean": true,
+    "owned_cluster_stopped": true,
+    "owned_database_and_temporary_state_removed": true,
+    "plaintext_password_file_removed": true
+  },
+  "cases": [],
+  "docker_used": false,
+  "existing_database_url_accepted": false,
+  "external_identity_provider_verified": false,
+  "tls_handshake_verified": false,
+  "deployment_authorized": false,
+  "passed": true,
+  "environment": {
+    "python": "3.12.15",
+    "sqlite": "3.53.1",
+    "logical_cpus": 24,
+    "host_system": "Windows",
+    "host_platform": "Windows-11-10.0.26300-SP0",
+    "native_process_limits": "not_configured",
+    "locked_distribution_count": 64,
+    "pyjwt": "2.15.1",
+    "pytest": "8.4.2",
+    "fastapi": "0.141.1",
+    "sqlalchemy": "2.0.44",
+    "platform_lock_versions_match": true
+  },
+  "postgres_version": "postgres (PostgreSQL) 18.6",
+  "backup_tool_versions": {
+    "pg_dump": "pg_dump (PostgreSQL) 18.6",
+    "pg_restore": "pg_restore (PostgreSQL) 18.6"
+  },
+  "binary_sha256": {
+    "postgres": "8b8bf5d400487159e3e117053d3f5a89fad0c740b310a3ac69e5720ce4f818e1",
+    "initdb": "d59423ea6106821670ea7289b6d5476feb8741d5fdc8537de25f22dda1f13532",
+    "pg_ctl": "329daca106cab8f02abe15b3a2ea9d833c60f94995d57a54161c218a940f9193",
+    "pg_dump": "9414dac0554065aa6edf739d7126b6e6e6d6fc3b56b9706b72cee47cee45b22c",
+    "pg_restore": "94c2b545fb870c08414dcf03cd93723f78662e1d489a0272150b40a0267f0d55"
+  },
+  "recovery": {
+    "phases": [
+      {
+        "phase": "prepare",
+        "application_checks_passed": true,
+        "approved_report_and_originals_verified": true,
+        "active_sessions_at_capture": 4,
+        "junit_sha256": "29256b1e7c4461c97acc0010da95c872fcf745f20a75e67ad32c40ac08af43b2"
+      },
+      {
+        "phase": "advance",
+        "application_checks_passed": true,
+        "post_snapshot_logout_verified": true,
+        "authoritative_registers_exported": true,
+        "junit_sha256": "a906e56260e7c635a88ba9257907935024b4467d4065e08e05c4b229cfec5468"
+      },
+      {
+        "phase": "verify",
+        "application_checks_passed": true,
+        "quarantine_enforced": true,
+        "stale_sessions_detected_and_cleared": true,
+        "all_old_cookies_rejected": true,
+        "restored_readiness_passed": true,
+        "approved_report_and_originals_verified": true,
+        "new_write_survives_restart": true,
+        "restored_active_original_versions": 33,
+        "junit_sha256": "51ca26666d4015dee19a83d6cadca3684c4c757602d7e571cf022b7fe7eee121"
+      }
+    ],
+    "checks": {
+      "source_database_and_originals_removed": true,
+      "empty_replacement_database_verified": true,
+      "all_table_sequence_and_original_state_equal_before_reconciliation": true,
+      "actual_application_quarantine_and_reopen_passed": true,
+      "private_recovery_material_removed": true
+    },
+    "snapshot": {
+      "table_row_counts": {
+        "alembic_version": 1,
+        "approvals": 11,
+        "audit_events": 45,
+        "case_assignments": 103,
+        "cases": 21,
+        "document_versions": 64,
+        "documents": 63,
+        "extraction_reviews": 2,
+        "extractions": 2,
+        "login_sessions": 4,
+        "oauth_states": 0,
+        "oidc_session_order": 0,
+        "tenants": 2,
+        "tickets": 12,
+        "users": 10,
+        "workflow_assessments": 0,
+        "workflow_runs": 11
+      },
+      "table_data_sha256": "2647202a10e71941f7257c86c8878775f607fc10611b704a53622a91d43c2799",
+      "sequence_count": 0,
+      "sequence_state_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "original_files": 63,
+      "original_inventory_sha256": "d95a78c678c8fcf2c4cbdbbf656302a28de47b19268ada124afe17c2a794590b"
+    },
+    "logical_recovery_seconds": 3.547
+  },
+  "elapsed_seconds": 19.266,
+  "limits": {
+    "listen_address": "127.0.0.1",
+    "shared_buffers_mib": 16,
+    "max_connections": 24,
+    "application_statement_timeout_seconds": 15,
+    "application_lock_timeout_seconds": 8,
+    "native_cpu_memory_limits": "not_configured"
+  },
+  "limitations": [
+    "Quiesced native PostgreSQL logical restore with synthetic demo authentication and original files; not production OIDC, selected-container qualification, point-in-time recovery, off-host backup or exhaustive failure testing.",
+    "The selected database container is PostgreSQL 17.12; native 18 evidence does not qualify that image or deployment.",
+    "The test observer/migrator has only this disposable cluster's administrator credentials; actual application connections use the checked DML role. This is not a production credential-separation or OS-sandbox proof.",
+    "Installed binary hashes are recorded, not authenticated against publisher signatures. Application/lock source stays unchanged; raw diagnostics/JUnit remain private with passwords redacted.",
+    "Existing Docker and PostgreSQL services are not controlled; only this UUID-owned cluster is started/stopped. All deployment, advisory, cloud-owner and independent release gates remain separate."
+  ],
+  "authentication": "synthetic_demo"
+}

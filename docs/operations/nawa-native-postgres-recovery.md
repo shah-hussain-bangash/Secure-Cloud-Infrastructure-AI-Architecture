@@ -80,6 +80,10 @@ Raw diagnostics/JUnit remain private; only sanitized summaries/hashes are publis
 One existing LangGraph deprecation warning remains. Existing local Docker and
 PostgreSQL services stay running; no Docker command, merge or deployment is performed.
 
+Subsequent [worker interruption replay](nawa-native-worker-interruption.md)
+qualifies the current source with natural lease expiry on native Windows/PG18;
+this prior restore receipt stays unchanged.
+
 Next: replay the selected PostgreSQL 17.12 candidate and private workload restore
 on an available isolated container runner. The local engine fault and private
 hosted jobs failing before runner steps remain separate blockers. Image advisory/

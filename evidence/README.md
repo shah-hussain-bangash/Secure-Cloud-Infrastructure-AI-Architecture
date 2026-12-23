@@ -4,6 +4,10 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 | Evidence | Method / provenance |
 |---|---|
+| [Fresh local runner recheck](nawa-runner-recheck-20261223.json) | Scratch checks pass; Docker version times out at ten seconds; no service restart or internal-storage diagnosis |
+| [Current-source worker interruption](nawa-worker-interruption-20261223.json) | Actual owned-process stop, natural lease expiry, real replacement/parser, queue/original/audit checks and cleanup; native Windows/PG18 demo scope |
+| [Worker-mode OIDC regression](nawa-worker-identity-regression-20261223.json) | Six actual ordering cases on the extended verifier; controlled issuer only |
+| [Worker-mode restore regression](nawa-worker-restore-regression-20261223.json) | Three actual logical-recovery stages on the extended verifier; same-host native/demo scope |
 | [NAWA native PostgreSQL recovery](nawa-postgres-recovery-20261223.json) | Actual private workflow: 17 tables / 63 originals restored, quarantine and session clearing, new writes across app restart; same-host native/demo scope |
 | [OIDC ordering runner regression](nawa-postgres-ordering-regression-20261223.json) | Six actual cases replayed with the extended recovery-capable native runner; controlled issuer, no TLS |
 | [NAWA native PostgreSQL OIDC ordering](nawa-postgres-identity-20261223.json) | Six actual private application cases on a fresh PG18.6 cluster; both valid-request orderings, server lock waits, session removal and owned cleanup; controlled issuer only |

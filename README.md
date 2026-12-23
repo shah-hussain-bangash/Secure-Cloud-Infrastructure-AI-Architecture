@@ -1,5 +1,7 @@
 # Secure Cloud Infrastructure & AI Architecture
 
+> NAWA worker checkpoint (23 December 2026): [current-source interruption replay](docs/operations/nawa-native-worker-interruption.md) verifies natural lease expiry, the actual replacement worker/parser, consistent originals and one persisted success audit on native PostgreSQL. Historical Linux evidence is preserved; selected-container and cloud acceptance remain pending.
+
 > NAWA recovery checkpoint (23 December 2026): [actual native PostgreSQL restore](docs/operations/nawa-native-postgres-recovery.md) recovers 17 tables and 63 original files, clears four restored sessions under quarantine and verifies fresh sign-in plus persistent new writes. Selected-container, production identity and Azure acceptance remain pending.
 
 > NAWA identity checkpoint (23 December 2026): [six actual callback/logout orderings on native PostgreSQL](docs/operations/nawa-postgres-identity.md) passed with database-observed lock waits, revoked-session removal and preserved unrelated sessions. Controlled issuer only; real IdP/TLS, selected-container integration and cloud acceptance remain pending.
