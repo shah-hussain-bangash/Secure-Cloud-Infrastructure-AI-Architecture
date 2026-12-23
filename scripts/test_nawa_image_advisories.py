@@ -9,7 +9,7 @@ import tarfile
 from tempfile import TemporaryDirectory
 import unittest
 
-from scripts.scan_nawa_images import archive_binding, assess, public_record
+from scripts.scan_nawa_images import archive_binding, assess, public_record, scan_targets
 from scripts.verify_image_provenance import AssuranceError
 
 NOW = datetime(2026, 12, 22, 10, tzinfo=timezone.utc)
@@ -204,6 +204,47 @@ class NawaAdvisoryTests(unittest.TestCase):
         self.assertTrue(record["scan_execution_passed"])
         self.assertFalse(record["local_advisory_policy_passed"])
         self.assertFalse(record["production_ready"])
+
+
+    def test_comparison_preserves_reused_worker_revision_and_exact_web_ids(self):
+        receipt = {"source_revision": "a" * 40, "infrastructure_revision": "b" * 40,
+                   "images": {role: {"image_id": "sha256:" + str(i) * 64}
+                              for i, role in enumerate(("api", "web", "worker", "db"), 1)},
+                   "candidate": {"baseline_runtime_revision": "c" * 40,
+                                 "baseline_web_image_id": "sha256:" + "5" * 64}}
+        rows = {row[0]: row for row in scan_targets(receipt, True)}
+        self.assertEqual(set(rows), {"api", "web", "worker", "db", "baseline_web"})
+        self.assertEqual(rows["api"][3], "a" * 40)
+        self.assertEqual(rows["web"][3], "b" * 40)
+        self.assertEqual(rows["worker"][3], "c" * 40)
+        self.assertEqual(rows["baseline_web"][1:4], ("web", "sha256:" + "5" * 64, "c" * 40))
+        self.assertIsNone(rows["db"][3])
+
+    def test_baseline_comparison_rejects_a_non_candidate_receipt(self):
+        with self.assertRaises(AssuranceError):
+            scan_targets({}, True)
+
+
+    def test_web_refresh_evidence_preserves_unchanged_roles_and_red_global_gate(self):
+        root = Path(__file__).resolve().parents[1] / "evidence"
+        runtime = json.loads((root / "nawa-web-refresh-runtime-20261223.json").read_text())
+        scan = json.loads((root / "nawa-web-refresh-advisories-20261223.json").read_text())
+        original = json.loads((root / "nawa-actual-overlay-recovery-20261222.json").read_text())
+        self.assertTrue(runtime["passed"])
+        self.assertEqual(hashlib.sha256(json.dumps(runtime,sort_keys=True,separators=(",", ":")).encode()).hexdigest(),scan["runtime_receipt_canonical_json_sha256"])
+        self.assertTrue(runtime["checks"]["web_payload_and_proxy_configuration_unchanged"])
+        for role in ("api", "worker", "db"):
+            self.assertEqual(runtime["images"][role]["image_id"], original["images"][role]["image_id"])
+        self.assertTrue(scan["web_comparison"]["same_unchanged_database"])
+        self.assertEqual(scan["web_comparison"]["baseline_blocking_matches"], scan["baseline_web_comparison"]["blocking_matches"])
+        self.assertEqual(scan["web_comparison"]["candidate_blocking_matches"], 0)
+        self.assertTrue(scan["images"]["web"]["local_advisory_policy_passed"])
+        self.assertFalse(scan["local_advisory_policy_passed"])
+        content=(root / scan["blocking_findings_file"]["name"]).read_bytes()
+        self.assertEqual(hashlib.sha256(content).hexdigest(),scan["blocking_findings_file"]["sha256"])
+        rows=[json.loads(row) for row in content.splitlines()]
+        for role,item in scan["images"].items():
+            self.assertEqual(sum(role in row["roles"] for row in rows),item["blocking_matches"])
 
 
 if __name__ == "__main__":

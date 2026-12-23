@@ -59,13 +59,36 @@ def overlay_lineage(base_layers, overlay_layers):
     return True
 
 
+def image_metadata(item):
+    return {"image_id": item["Id"], "configured_user": item.get("Config", {}).get("User", ""),
+            "os": item["Os"], "architecture": item["Architecture"]}
+
+
+def reuse_images(receipt, source_revision, candidate):
+    need(receipt.get("passed") is True and receipt.get("hosting_overlays_exercised") is True,
+         "successful_overlay_receipt_required")
+    need(receipt["source_revision"] == source_revision and set(receipt["images"]) == {"api", "web", "worker", "db"},
+         "reuse_source_or_role_mismatch")
+    need(receipt.get("checks") and all(receipt["checks"].values()), "incomplete_reuse_receipt")
+    images = json.loads(json.dumps(receipt["images"]))
+    need(re.fullmatch(r"sha256:[a-f0-9]{64}", candidate) is not None, "candidate_must_be_local_immutable_image_id")
+    for role in images:
+        need(re.fullmatch(r"sha256:[a-f0-9]{64}", images[role]["image_id"]) is not None, "invalid_reused_image_id")
+    images["web"]["image_id"] = candidate
+    return images
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--hosting-overlays", action="store_true", help="Integrate platform overlays in a local shared network namespace")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--reuse-images", type=Path, help="Reuse exact images from a successful local overlay receipt")
+    parser.add_argument("--web-image", help="Immutable replacement web image; payload/config must match the receipt")
     args = parser.parse_args()
     need(not args.output.exists(), "use_new_output_path")
+    need(bool(args.reuse_images) == bool(args.web_image), "reuse_and_web_candidate_must_be_supplied_together")
+    need(not args.reuse_images or args.hosting_overlays, "reuse_requires_shared_network_overlays")
     source = args.source.resolve()
     contract = json.loads((ROOT / "workloads/nawa/contract.json").read_text())
     local = ROOT / ".local"
@@ -119,8 +142,7 @@ def main():
         return command(["docker", *arguments], input_text=input_text, timeout=timeout)
     def image(reference):
         item = json.loads(docker("image", "inspect", reference))[0]
-        return {"image_id": item["Id"], "configured_user": item["Config"]["User"],
-                "os": item["Os"], "architecture": item["Architecture"]}
+        return image_metadata(item)
     client_name = project + "-client"
     def phase(label):
         print(json.dumps({"phase": label}), flush=True)
@@ -158,37 +180,70 @@ def main():
         report["tools"] = {"host_python": platform.python_version(), "host_os": platform.platform(),
                            "docker_server": docker("version", "--format", "{{.Server.Version}}"),
                            "compose": docker("compose", "version", "--short")}
-        phase("actual_private_images_building")
-        compose("build", "api", "web", timeout=1200)
-        phase("images_built")
-        images = {}
-        for role in ("api", "web"):
-            item = json.loads(docker("image", "inspect", tags[role]))[0]
-            images[role] = {"image_id": item["Id"], "configured_user": item["Config"]["User"],
-                            "os": item["Os"], "architecture": item["Architecture"]}
-            need(item["Os"] == "linux" and item["Architecture"] == "amd64", "unexpected_image_platform")
-        images["worker"] = dict(images["api"])
+        if args.reuse_images:
+            phase("reusing_recorded_images_with_web_candidate")
+            previous = json.loads(args.reuse_images.read_text(encoding="utf-8"))
+            images = reuse_images(previous, revision, args.web_image)
+            for role in images:
+                actual = image(images[role]["image_id"])
+                need(actual["image_id"] == images[role]["image_id"] and actual["os"] == "linux"
+                     and actual["architecture"] == "amd64", "reused_image_identity_mismatch")
+                images[role].update(actual)
+            def web_payload(reference):
+                code = ("find /usr/share/nginx/html -type f -exec sha256sum {} \\; ; "
+                        "sha256sum /etc/nginx/nginx.conf /etc/nginx/conf.d/default.conf "
+                        "/etc/nginx/conf.d/nawa-proxy-headers.inc")
+                manifest = docker("run", "--rm", "--name", client_name,
+                    "--label", "securecloud.local-project=" + project, "--network", "none",
+                    "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+                    "--memory", "128m", "--cpus", "0.5", "--pids-limit", "64",
+                    "--entrypoint", "/bin/sh", reference, "-ec", code)
+                rows = sorted(manifest.splitlines())
+                need(len(rows) >= 4, "web_payload_manifest_empty")
+                return "\n".join(rows)
+            # Include early disposable audit clients in finally cleanup if a timeout occurs.
+            resources_started = True
+            before_payload = web_payload(previous["images"]["web"]["image_id"])
+            need(web_payload(args.web_image) == before_payload, "candidate_changed_frontend_or_proxy_configuration")
+            report["candidate"] = {"baseline_web_image_id": previous["images"]["web"]["image_id"],
+                "candidate_web_image_id": args.web_image, "baseline_runtime_revision": previous["infrastructure_revision"],
+                "payload_and_proxy_manifest_sha256": hashlib.sha256(before_payload.encode()).hexdigest(),
+                "unchanged_roles": ["api", "worker", "db"]}
+            checks["recorded_images_reused_without_application_rebuild"] = True
+            checks["web_payload_and_proxy_configuration_unchanged"] = True
+        else:
+            phase("actual_private_images_building")
+            compose("build", "api", "web", timeout=1200)
+            phase("images_built")
+            images = {}
+            for role in ("api", "web"):
+                item = json.loads(docker("image", "inspect", tags[role]))[0]
+                images[role] = {"image_id": item["Id"], "configured_user": item["Config"]["User"],
+                                "os": item["Os"], "architecture": item["Architecture"]}
+                need(item["Os"] == "linux" and item["Architecture"] == "amd64", "unexpected_image_platform")
+            images["worker"] = dict(images["api"])
+            if args.hosting_overlays:
+                phase("building_actual_application_overlays")
+                report["upstream_images"] = {role: dict(images[role]) for role in ("api", "web")}
+                inputs = ["workloads/nawa/" + value for value in (
+                    "Dockerfile.web", "Dockerfile.web.dockerignore", "Dockerfile.worker",
+                    "Dockerfile.worker.dockerignore", "nginx.conf", "nginx-main.conf",
+                    "proxy-headers.conf", "worker_supervisor.py")]
+                report["overlay_inputs_sha256"] = {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in inputs}
+                for role, source_role, argument in (("web", "web", "NAWA_WEB_IMAGE"), ("worker", "api", "NAWA_API_IMAGE")):
+                    # Unique owned local tags are build selectors, never registry release references.
+                    before = json.loads(docker("image", "inspect", tags[source_role]))[0]
+                    need(before["Id"] == report["upstream_images"][source_role]["image_id"], "overlay_base_changed_before_build")
+                    target = project + "-" + role + "-overlay:review"
+                    docker("build", "--pull=false", "--build-arg", argument + "=" + tags[source_role],
+                           "-f", ROOT / ("workloads/nawa/Dockerfile." + role), "-t", target, ROOT, timeout=600)
+                    after = json.loads(docker("image", "inspect", tags[source_role]))[0]
+                    built = json.loads(docker("image", "inspect", target))[0]
+                    need(after["Id"] == before["Id"], "overlay_base_changed_during_build")
+                    overlay_lineage(before["RootFS"]["Layers"], built["RootFS"]["Layers"])
+                    images[role] = image(target)
+                checks["actual_overlay_base_layer_binding"] = True
         if args.hosting_overlays:
-            phase("building_actual_application_overlays")
-            report["upstream_images"] = {role: dict(images[role]) for role in ("api", "web")}
-            inputs = ["workloads/nawa/" + value for value in (
-                "Dockerfile.web", "Dockerfile.web.dockerignore", "Dockerfile.worker",
-                "Dockerfile.worker.dockerignore", "nginx.conf", "nginx-main.conf",
-                "proxy-headers.conf", "worker_supervisor.py")]
-            report["overlay_inputs_sha256"] = {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in inputs}
-            for role, source_role, argument in (("web", "web", "NAWA_WEB_IMAGE"), ("worker", "api", "NAWA_API_IMAGE")):
-                # Unique owned local tags are build selectors, never registry release references.
-                before = json.loads(docker("image", "inspect", tags[source_role]))[0]
-                need(before["Id"] == report["upstream_images"][source_role]["image_id"], "overlay_base_changed_before_build")
-                target = project + "-" + role + "-overlay:review"
-                docker("build", "--pull=false", "--build-arg", argument + "=" + tags[source_role],
-                       "-f", ROOT / ("workloads/nawa/Dockerfile." + role), "-t", target, ROOT, timeout=600)
-                after = json.loads(docker("image", "inspect", tags[source_role]))[0]
-                built = json.loads(docker("image", "inspect", target))[0]
-                need(after["Id"] == before["Id"], "overlay_base_changed_during_build")
-                overlay_lineage(before["RootFS"]["Layers"], built["RootFS"]["Layers"])
-                images[role] = image(target)
-            checks["actual_overlay_base_layer_binding"] = True
             # The API anchors the replica network; only the web port is published.
             topology = private / "shared-network.yaml"
             topology.write_text(
@@ -200,15 +255,17 @@ def main():
                 "'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:8001/health/ready\", timeout=2)']\n"
                 "      interval: 2s\n      timeout: 3s\n      retries: 60\n      start_period: 10s\n", encoding="utf-8")
             compose_args.extend(["-f", topology])
-        docker("pull", "postgres:17-alpine")
-        db_image = json.loads(docker("image", "inspect", "postgres:17-alpine"))[0]
-        images["db"] = {"image_id": db_image["Id"], "repo_digests": db_image.get("RepoDigests", [])}
+        if not args.reuse_images:
+            docker("pull", "postgres:17-alpine")
+            db_image = json.loads(docker("image", "inspect", "postgres:17-alpine"))[0]
+            images["db"] = {"image_id": db_image["Id"], "repo_digests": db_image.get("RepoDigests", [])}
         report["images"] = images
         for role in services:
             services[role]["image"] = images[role]["image_id"]
             services[role]["pull_policy"] = "never"
         override.write_text(json.dumps(override_model), encoding="utf-8")
-        checks["actual_private_api_and_web_images_built"] = True
+        if not args.reuse_images:
+            checks["actual_private_api_and_web_images_built"] = True
         resources_started = True
         phase("owned_stack_starting")
         compose("up", "-d", "--no-build", "--pull", "never", "--wait", "--wait-timeout", "180", timeout=300)
@@ -380,6 +437,8 @@ def main():
             "Private source/build/rehearsal diagnostics remain under ignored private scratch and are not published; generated credentials are redacted from those logs.",
             "New local application images/build cache remain for private review; no registry push or global prune occurs.",
             "No fresh OS vulnerability scan of these NAWA images or model-quality acceptance is claimed."]
+        if args.reuse_images:
+            report["limitations"].append("Only the web runtime is replaced; original frontend/config bytes and API/worker/DB image IDs are retained. Other image advisory blockers are not remediated by this candidate.")
         if args.hosting_overlays:
             report["limitations"][1] = "Actual web/worker overlays run in a local shared network namespace; Azure and promoted registry images are not exercised."
             report["limitations"].append("Worker pause/child exit occur while idle after workflow completion; no interrupted-job lease recovery or network/TLS/OIDC acceptance is claimed.")

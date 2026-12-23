@@ -1,6 +1,6 @@
 # NAWA hosting contract and platform adapters
 
-Current evidence: [actual overlay/worker recovery](../../docs/operations/nawa-actual-overlay-recovery.md) passed locally. [Fresh scans and provenance review](../../docs/operations/nawa-image-advisories.md) bind the exact tested images and block all four advisory gates. API/overlay unsigned source declarations match their expected revisions; no authenticated builder, registry promotion, production OIDC or Azure acceptance is established. Historical fixture results retain their recorded scope.
+Current evidence: [web runtime remediation candidate](../../docs/operations/nawa-web-runtime-refresh.md) preserves the compiled frontend/proxy bytes, passes twenty actual runtime/cleanup checks and reduces same-DB web blockers from 107 to zero. One medium web finding and the API/worker/DB blocking findings remain. This is local demo-mode candidate acceptance; registry promotion, trusted provenance, production identity and Azure remain pending.
 
 Current Azure definitions and contract v2 checks are in the
 [compiled workload guide](../../infra/azure/workloads/nawa/README.md).
