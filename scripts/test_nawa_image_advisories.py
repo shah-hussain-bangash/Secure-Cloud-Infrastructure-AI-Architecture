@@ -247,5 +247,25 @@ class NawaAdvisoryTests(unittest.TestCase):
             self.assertEqual(sum(role in row["roles"] for row in rows),item["blocking_matches"])
 
 
+    def test_app_comparison_uses_each_original_and_candidate_build_source(self):
+        public="https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture"
+        private="https://github.com/shah-hussain-bangash/nawa-document-intelligence"
+        receipt={"source_revision":"a"*40,"infrastructure_revision":"b"*40,
+                 "images":{role:{"image_id":"sha256:"+str(i)*64} for i,role in enumerate(("api","web","worker","db"),1)},
+                 "image_build_sources":{"api":{"revision":"b"*40,"repository":public},"worker":{"revision":"b"*40,"repository":public},
+                    "web":{"revision":"c"*40,"repository":public},"db":None},
+                 "candidate":{"baseline_runtime_revision":"c"*40,
+                    "baseline_images":{"api":{"image_id":"sha256:"+"5"*64},"worker":{"image_id":"sha256:"+"6"*64}},
+                    "baseline_image_build_sources":{"api":{"revision":"a"*40,"repository":private},
+                                                   "worker":{"revision":"d"*40,"repository":public}}}}
+        rows={row[0]:row for row in scan_targets(receipt,False,True)}
+        self.assertEqual(len(rows),6)
+        self.assertEqual(rows["api"][3:5],("b"*40,public))
+        self.assertEqual(rows["baseline_api"][3:5],("a"*40,private))
+        self.assertEqual(rows["worker"][3],"b"*40)
+        self.assertEqual(rows["baseline_worker"][3],"d"*40)
+        self.assertEqual(rows["web"][3],"c"*40)
+
+
 if __name__ == "__main__":
     unittest.main()
