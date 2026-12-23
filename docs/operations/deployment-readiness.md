@@ -32,7 +32,7 @@ This is a focused source inspection, not a new operational acceptance.
 
 | Area | Observed repository state | Evidence limit |
 |---|---|---|
-| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15 -> #16 -> #17 -> #18 -> #19 -> #20 -> #21 -> #22 -> #23 -> #24 -> #25 -> #26; #3 targets main | No merge authorized; preserve prerequisite order |
+| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15 -> #16 -> #17 -> #18 -> #19 -> #20 -> #21 -> #22 -> #23 -> #24 -> #25 -> #26 -> #27; #3 targets main | No merge authorized; preserve prerequisite order |
 | Working tree | Isolated public infrastructure and exact private NAWA checkouts inspected on the connected Windows host; private checkout clean before/after | Original user worktrees were not inspected or altered; their cleanliness is not inferred |
 | Instructions | No AGENTS.md entry in the inspected recursive Git tree | Untracked local instructions cannot be inspected |
 | Runtime | FastAPI, SQLite default, opt-in PostgreSQL adapter; optional pinned-key bearer access | Local/synthetic reference, not enterprise identity lifecycle |
@@ -158,6 +158,8 @@ The current contract selects private dependency-alignment PR #57 at
 `3965fd12d1e3aba82e8a95b7e34ea5784fc58bd0`, a three-file child of PR #50.
 Prior NAWA receipts retain their original source revisions. No earlier acceptance
 is silently relabeled as evidence for this source.
+
+Runner checkpoint (23 December): [bounded readiness and scanner ownership](nawa-runner-readiness.md) records a local Docker timeout despite sufficient scratch space, plus a successful six-check hosted pinned-scanner mount probe and 53 hosted unit/process tests. Docker restart authorization is pending because other local containers cannot be inventoried. This does not update application deployment or recovery acceptance.
 
 ## Prioritized backlog
 
