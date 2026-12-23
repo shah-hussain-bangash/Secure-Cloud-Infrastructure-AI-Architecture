@@ -1,0 +1,59 @@
+name: NAWA database candidate
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'workloads/nawa/Dockerfile.database*'
+      - 'workloads/nawa/database-build-inputs.json'
+      - 'scripts/*nawa_database*.py'
+      - 'scripts/verify_nawa_source_build.py'
+      - '.github/workflows/nawa-database-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BUILDKIT_IMAGE: moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Test bounded patch, source selection, advisory and volume ownership rules
+        run: python -m unittest scripts.test_nawa_database_patch scripts.test_nawa_source_build scripts.test_nawa_image_advisories scripts.test_nawa_dependency_alignment -v
+      - name: Rebuild exact gosu source twice with the hash-pinned current Go SDK
+        run: python -m scripts.build_nawa_database_helper --new-directory .local/database-helper
+      - name: Build one local database candidate with the existing pinned OCI builder
+        run: |
+          docker buildx create --name "nawa-db-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --driver docker-container --driver-opt "image=$BUILDKIT_IMAGE" --use --bootstrap
+          helper_sha=$(python -c 'import json; print(json.load(open(".local/database-helper/build-receipt.json"))["artifact_sha256"])')
+          docker buildx build --platform linux/amd64 --provenance=mode=max --build-context gosu-artifact=.local/database-helper/artifact --build-arg "GOSU_SHA256=$helper_sha" -f workloads/nawa/Dockerfile.database --output type=oci,oci-artifact=true,dest=.local/database-candidate.oci.tar -t nawa-database:candidate .
+          docker load --input .local/database-candidate.oci.tar
+      - name: Verify engine, privilege drop, destructive isolated restore, new writes and exact-image scans
+        run: python -m scripts.verify_nawa_database_image --image nawa-database:candidate --build-receipt .local/database-helper/build-receipt.json --output .local/database-candidate-acceptance.json
+      - name: Print only sanitized review receipts
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for label, name in (("NAWA_DB_RECEIPT", ".local/database-candidate-acceptance.json"), ("NAWA_GOSU_RECEIPT", ".local/database-helper/build-receipt.json")):
+              path = Path(name)
+              if path.exists():
+                  print(label + "=" + json.dumps(json.loads(path.read_text()), separators=(",", ":")))
+          PY
+      - name: Retain only sanitized review evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nawa-database-candidate-evidence
+          path: |
+            .local/database-candidate-acceptance.json
+            .local/database-helper/build-receipt.json
+          retention-days: 14
+          include-hidden-files: true
+          if-no-files-found: ignore

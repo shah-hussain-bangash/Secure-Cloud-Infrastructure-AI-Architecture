@@ -16,8 +16,10 @@ from urllib.request import urlopen
 from uuid import uuid4
 try:
     from scripts.verify_nawa_dependency_alignment import verify_checkout, verify_baked_locks
+    from scripts.verify_nawa_database_patch import validate_patch as validate_database_patch, package_versions, restore_database
 except ModuleNotFoundError:
     from verify_nawa_dependency_alignment import verify_checkout, verify_baked_locks
+    from verify_nawa_database_patch import validate_patch as validate_database_patch, package_versions, restore_database
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOTSTRAP = "import json,sys\nbundle=json.load(sys.stdin)\nnamespace={\"__name__\":\"upstream_rehearsal\"}\nexec(compile(bundle[\"source\"],\"upstream-rehearsal\",\"exec\"),namespace)\nhttpx=namespace[\"httpx\"]\noptions={\"base_url\":\"http://127.0.0.1:8080\",\"trust_env\":False,\"headers\":{\"Origin\":bundle[\"origin\"],\"Host\":bundle[\"origin\"].split(\"://\",1)[1]}}\nif bundle[\"phase\"]==\"exercise\":\n    with httpx.Client(**options) as analyst,httpx.Client(**options) as reviewer,httpx.Client(**options) as other,httpx.Client(**options) as anonymous,httpx.Client(**options) as admin:\n        receipt=namespace[\"exercise\"](analyst,reviewer,other,anonymous,admin)\n    print(json.dumps({\"workflow_verified\":True,\"receipt\":receipt,\"milliseconds\":receipt[\"milliseconds\"]}))\nelse:\n    with httpx.Client(**options) as reviewer:\n        namespace[\"sign_in\"](reviewer,\"reviewer\")\n        namespace[\"verify_report\"](reviewer,bundle[\"receipt\"])\n    print(json.dumps({\"persisted_report_and_originals_verified\":True}))\n"
@@ -82,14 +84,14 @@ def image_build_sources(receipt):
             "worker": {"revision": worker_revision, "repository": PUBLIC_SOURCE}, "db": None}
 
 
-def reuse_images(receipt, source_revision, candidate=None, api_candidate=None, worker_candidate=None):
+def reuse_images(receipt, source_revision, candidate=None, api_candidate=None, worker_candidate=None, db_candidate=None):
     need(receipt.get("passed") is True and receipt.get("hosting_overlays_exercised") is True,
          "successful_overlay_receipt_required")
     need(receipt["source_revision"] == source_revision and set(receipt["images"]) == {"api", "web", "worker", "db"},
          "reuse_source_or_role_mismatch")
     need(receipt.get("checks") and all(receipt["checks"].values()), "incomplete_reuse_receipt")
     need(bool(api_candidate) == bool(worker_candidate), "api_and_worker_patch_must_be_paired")
-    changes = {role: value for role, value in (("web", candidate), ("api", api_candidate), ("worker", worker_candidate)) if value}
+    changes = {role: value for role, value in (("web", candidate), ("api", api_candidate), ("worker", worker_candidate), ("db", db_candidate)) if value}
     need(changes, "candidate_image_required")
     images = json.loads(json.dumps(receipt["images"]))
     for role in images:
@@ -158,10 +160,13 @@ def main():
     parser.add_argument("--api-image", help="Immutable API dependency-patch candidate; pair with --worker-image")
     parser.add_argument("--worker-image", help="Immutable worker dependency-patch candidate")
     parser.add_argument("--aligned-source", action="store_true", help="Verify the exact owning-source PyJWT pin/lock transition for native API/worker builds")
+    parser.add_argument("--db-image", help="Immutable bounded PostgreSQL helper/OS candidate; requires a private helper build receipt")
+    parser.add_argument("--database-build-receipt", type=Path)
     args = parser.parse_args()
+    need(bool(args.db_image) == bool(args.database_build_receipt), "database_candidate_requires_build_receipt")
     need(not args.aligned_source or (args.reuse_images and args.api_image and args.worker_image), "aligned_source_requires_paired_candidates_and_baseline")
     need(not args.output.exists(), "use_new_output_path")
-    need(bool(args.reuse_images) == bool(args.web_image or args.api_image or args.worker_image), "reuse_and_candidates_must_be_supplied_together")
+    need(bool(args.reuse_images) == bool(args.web_image or args.api_image or args.worker_image or args.db_image), "reuse_and_candidates_must_be_supplied_together")
     need(not args.reuse_images or args.hosting_overlays, "reuse_requires_shared_network_overlays")
     source = args.source.resolve()
     contract = json.loads((ROOT / "workloads/nawa/contract.json").read_text())
@@ -259,7 +264,7 @@ def main():
             phase("reusing_recorded_images_with_bounded_candidates")
             previous = json.loads(args.reuse_images.read_text(encoding="utf-8"))
             images = reuse_images(previous, alignment["baseline_source_revision"] if alignment else revision,
-                                  args.web_image, args.api_image, args.worker_image)
+                                  args.web_image, args.api_image, args.worker_image, args.db_image)
             for role in images:
                 actual = image(images[role]["image_id"])
                 need(actual["image_id"] == images[role]["image_id"] and actual["os"] == "linux"
@@ -321,6 +326,32 @@ def main():
                 report["candidate"]["python_patch"] = patch_results
                 checks["api_worker_application_and_other_distribution_versions_unchanged"] = True
                 checks["pyjwt_patch_roundtrip_and_installed_dependency_checks"] = True
+            if args.db_image:
+                baseline = previous["images"]["db"]["image_id"]
+                selected = images["db"]["image_id"]
+                old_image = json.loads(docker("image", "inspect", baseline))[0]
+                new_image = json.loads(docker("image", "inspect", selected))[0]
+                overlay_lineage(old_image["RootFS"]["Layers"], new_image["RootFS"]["Layers"])
+                for field in ("User", "Cmd", "Entrypoint", "WorkingDir", "Env"):
+                    need(old_image["Config"].get(field) == new_image["Config"].get(field), "database_runtime_contract_changed")
+                def database_audit(reference):
+                    def run(code):
+                        return docker("run", "--rm", "--name", client_name,
+                            "--label", "securecloud.local-project=" + project, "--network", "none",
+                            "--read-only", "--cap-drop", "ALL", "--cap-add", "SETUID", "--cap-add", "SETGID",
+                            "--security-opt", "no-new-privileges:true", "--memory", "128m", "--cpus", "0.5",
+                            "--pids-limit", "64", "--entrypoint", "/bin/sh", reference, "-ec", code)
+                    value = {"local_manifest": run("find /usr/local -type f ! -path /usr/local/bin/gosu -exec sha256sum {} \\; | sort"),
+                             "packages": package_versions(run("apk info -v")), "postgres_version": run("postgres --version"),
+                             "gosu_version": run("gosu --version"), "gosu_sha256": run("sha256sum /usr/local/bin/gosu").split()[0]}
+                    need(run("gosu postgres id -u") == "70" and run("gosu postgres id -g") == "70",
+                         "database_privilege_drop_failed")
+                    return value
+                build = json.loads(args.database_build_receipt.read_text(encoding="utf-8"))
+                report["candidate"]["database_patch"] = validate_database_patch(
+                    database_audit(baseline), database_audit(selected), build)
+                checks["database_engine_entrypoint_and_unrelated_packages_preserved"] = True
+                checks["database_helper_artifact_and_privilege_drop_verified"] = True
             checks["native_candidates_bound_to_aligned_source" if alignment else "recorded_images_reused_without_application_rebuild"] = True
             checks["web_payload_and_proxy_configuration_unchanged"] = True
         else:
@@ -426,6 +457,27 @@ def main():
         (private / "synthetic-receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
         checks["authenticated_bilingual_quotation_workflow"] = True
         report["observed_milliseconds"] = result["milliseconds"]
+        if args.db_image:
+            phase("quiesced_database_loss_and_fresh_restore")
+            restored_started = monotonic()
+            report["database_recovery"] = restore_database(
+                docker, compose, override_model, override, project, ids["db"], private)
+            compose("up", "-d", "--no-build", "--pull", "never", "--wait", "--wait-timeout", "180", timeout=240)
+            for role in ids:
+                ids[role] = compose("ps", "--quiet", role)
+                info = json.loads(docker("container", "inspect", ids[role]))[0]
+                need(info["Image"] == images[role]["image_id"], "restored_runtime_image_mismatch")
+            status = docker("exec", ids["db"], "sh", "-ec", "grep '^Uid:' /proc/1/status")
+            need(status.split()[1:] == ["70"] * 4, "database_server_must_run_nonroot")
+            verified = exercise("verify", receipt)
+            need(verified.get("persisted_report_and_originals_verified") is True, "restored_application_data_failed")
+            checks["source_database_removed_and_empty_target_restored"] = True
+            checks["restored_application_report_originals_and_access_verified"] = True
+            checks["database_server_runs_as_postgres"] = True
+            report["database_recovery"]["quiesce_backup_through_verified_application_seconds"] = round(monotonic() - restored_started, 3)
+            fresh = exercise("exercise")
+            need(fresh.get("workflow_verified") is True, "post_restore_new_work_failed")
+            checks["new_authenticated_workflow_after_database_restore"] = True
         if args.hosting_overlays:
             def probe(path):
                 code = ("import json,urllib.request,urllib.error\n"
@@ -536,6 +588,9 @@ def main():
                 cleaned = not remaining and not volumes and not networks and not clients
             except Exception:
                 cleaned = False
+        (private / "database.dump").unlink(missing_ok=True)
+        if args.db_image:
+            checks["private_database_backup_removed"] = not (private / "database.dump").exists()
         env_file.unlink(missing_ok=True)
         checks["owned_stack_volumes_and_network_removed"] = cleaned
         checks["generated_credential_file_removed"] = not env_file.exists()
@@ -551,6 +606,8 @@ def main():
             "No fresh OS vulnerability scan of these NAWA images or model-quality acceptance is claimed."]
         if args.reuse_images:
             report["limitations"].append("Only explicit immutable candidate roles are replaced; application file hashes, other installed dependency versions and reused image IDs are checked. Native source alignment, when exercised, is recorded separately; this does not clear advisory, provenance, identity or cloud release gates.")
+        if args.db_image:
+            report["limitations"].append("Database restore is a quiesced synthetic logical backup on the same host and PostgreSQL engine; no off-host durability, PITR, interrupted writes or production RPO/RTO is established.")
         if args.hosting_overlays:
             report["limitations"][1] = "Actual web/worker overlays run in a local shared network namespace; Azure and promoted registry images are not exercised."
             report["limitations"].append("Worker pause/child exit occur while idle after workflow completion; no interrupted-job lease recovery or network/TLS/OIDC acceptance is claimed.")
