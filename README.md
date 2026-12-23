@@ -1,5 +1,7 @@
 # Secure Cloud Infrastructure & AI Architecture
 
+> Azure plan intake: [source-bound offline scope review](docs/operations/nawa-plan-intake.md) checks exact capture/artifact/target bindings and six create-only bootstrap scopes. Synthetic verification passes; provider origin, IAM properties, ownership/cost review and deployment authorization remain pending.
+
 > NAWA worker checkpoint (23 December 2026): [current-source interruption replay](docs/operations/nawa-native-worker-interruption.md) verifies natural lease expiry, the actual replacement worker/parser, consistent originals and one persisted success audit on native PostgreSQL. Historical Linux evidence is preserved; selected-container and cloud acceptance remain pending.
 
 > NAWA recovery checkpoint (23 December 2026): [actual native PostgreSQL restore](docs/operations/nawa-native-postgres-recovery.md) recovers 17 tables and 63 original files, clears four restored sessions under quarantine and verifies fresh sign-in plus persistent new writes. Selected-container, production identity and Azure acceptance remain pending.

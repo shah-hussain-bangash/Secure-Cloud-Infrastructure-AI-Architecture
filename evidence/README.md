@@ -4,6 +4,8 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 | Evidence | Method / provenance |
 |---|---|
+| [Azure plan intake fixture](nawa-plan-intake-fixture-20261223.json) | Source/artifact/target-bound synthetic bootstrap scope match; all provider-review/approval flags false |
+| [Plan intake compilation](nawa-plan-intake-compilation-20261223.json) | Fresh pinned Bicep compilation, 39 emitted checks, dev/test parameters and compiler-negative cases; no Azure call |
 | [Fresh local runner recheck](nawa-runner-recheck-20261223.json) | Scratch checks pass; Docker version times out at ten seconds; no service restart or internal-storage diagnosis |
 | [Current-source worker interruption](nawa-worker-interruption-20261223.json) | Actual owned-process stop, natural lease expiry, real replacement/parser, queue/original/audit checks and cleanup; native Windows/PG18 demo scope |
 | [Worker-mode OIDC regression](nawa-worker-identity-regression-20261223.json) | Six actual ordering cases on the extended verifier; controlled issuer only |

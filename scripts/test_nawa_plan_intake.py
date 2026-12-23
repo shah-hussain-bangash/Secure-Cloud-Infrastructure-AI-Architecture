@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from scripts.nawa_plan_intake import ROOT, MAX_BYTES, Blocked, checkout_context, decode, digest, fixture, review, source_inputs
+from scripts.nawa_plan_intake import ROOT, MAX_BYTES, Blocked, checkout_context, decode, digest, fingerprint, fixture, review, source_inputs
 
 
 class PlanIntakeTests(unittest.TestCase):
@@ -194,6 +194,54 @@ class PlanIntakeTests(unittest.TestCase):
                 cwd=ROOT, capture_output=True, text=True, timeout=30)
             self.assertEqual(repeated.returncode, 2)
             self.assertEqual(output.read_bytes(), original)
+
+
+    def test_private_format_import_still_cannot_authenticate_or_authorize_a_capture(self):
+        packet = self.packet()
+        packet[0]["classification"] = "private_live_target"
+        packet[0]["owner_reference"] = "independent-synthetic-review"
+        params = decode(packet[2])
+        params["parameters"]["ownerReference"]["value"] = packet[0]["owner_reference"]
+        packet[2] = json.dumps(params).encode()
+        packet[3].update(classification="private_capture", parameters_sha256=digest(packet[2]),
+                         target_fingerprint=fingerprint(packet[0]))
+        revision, inputs = checkout_context()
+        packet[3].update(source_revision=revision, source_inputs_sha256=inputs,
+                         recorded_utc=datetime.now(timezone.utc).isoformat())
+        with TemporaryDirectory(prefix="synthetic-plan-private-path-", dir=ROOT / ".local") as directory:
+            folder = Path(directory)
+            for name, raw in (("main.json", packet[1]), ("parameters.json", packet[2]), ("what-if.json", packet[4]),
+                              ("target.json", json.dumps(packet[0]).encode()), ("capture.json", json.dumps(packet[3]).encode())):
+                (folder / name).write_bytes(raw)
+            result = subprocess.run([sys.executable, "-B", "-m", "scripts.nawa_plan_intake",
+                "--private-bundle", str(folder), "--output", str(folder / "report.json"), "--require-deployable"],
+                cwd=ROOT, capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            record = json.loads((folder / "report.json").read_text())
+            self.assertTrue(record["scope_conditions_met"], record["blockers"])
+            self.assertEqual(record["observation_mode"], "private_import")
+            self.assertFalse(record["provider_origin_authenticated"])
+            self.assertFalse(record["deployment_authorized"])
+            self.assertNotIn(packet[0]["subscription_id"], json.dumps(record))
+
+    def test_published_fixture_and_compilation_receipts_preserve_pending_gates(self):
+        record = json.loads((ROOT / "evidence/nawa-plan-intake-fixture-20261223.json").read_text())
+        compilation = json.loads((ROOT / "evidence/nawa-plan-intake-compilation-20261223.json").read_text())
+        contract = json.loads((ROOT / "workloads/nawa/contract.json").read_text())
+        self.assertTrue(record["scope_conditions_met"] and all(record["checks"].values()))
+        self.assertEqual(record["observation_mode"], "synthetic_fixture")
+        self.assertEqual(sum(record["change_counts"].values()), 6)
+        self.assertEqual(record["source_revision"], compilation["source_revision"])
+        self.assertEqual(record["nawa_source_revision"], contract["source"]["revision"])
+        self.assertEqual(record["nawa_source_revision"], compilation["nawa_source_revision"])
+        self.assertTrue(all(compilation["checks"].values()))
+        for field in ("provider_origin_authenticated", "complete_provider_coverage_verified", "iam_properties_reviewed",
+                      "cloud_mutation_performed", "provider_what_if_invoked", "what_if_review_approved",
+                      "deployment_authorized", "ready_to_deploy"):
+            self.assertIs(record[field], False)
+        for field in ("azure_sign_in_performed", "provider_validate_performed", "what_if_performed",
+                      "resources_deployed", "migration_executed", "ready_to_deploy"):
+            self.assertIs(compilation[field], False)
 
     def test_private_import_rejects_paths_outside_ignored_local_storage(self):
         with TemporaryDirectory() as directory:
