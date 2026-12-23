@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 METADATA = r"""
-import importlib.metadata as metadata,json,os,re,sqlite3,sys,tomllib
+import importlib.metadata as metadata,json,os,platform,re,sqlite3,sys,tomllib
 from pathlib import Path
 from packaging.requirements import Requirement
 assert sys.version_info[:2]==(3,12), 'Python 3.12 required'
@@ -37,7 +37,8 @@ installed={re.sub(r'[-_.]+','-',d.metadata['Name']).lower():d.version for d in m
 assert installed==expected, 'installed metadata differs from platform lock projection'
 assert installed['pyjwt']=='2.15.1' and installed['pytest']=='8.4.2'
 print(json.dumps({'python':sys.version.split()[0],'sqlite':sqlite3.sqlite_version,'logical_cpus':os.cpu_count(),
-                  'locked_distribution_count':len(expected),'pyjwt':installed['pyjwt'],'pytest':installed['pytest'],
+                  'host_system':platform.system(),'host_platform':platform.platform(),
+                  'native_process_limits':'not_configured','locked_distribution_count':len(expected),'pyjwt':installed['pyjwt'],'pytest':installed['pytest'],
                   'fastapi':installed['fastapi'],'sqlalchemy':installed['sqlalchemy'],
                   'platform_lock_versions_match':True}))
 """
