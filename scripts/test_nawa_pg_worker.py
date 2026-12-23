@@ -76,6 +76,48 @@ class WorkerAcceptanceTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(RuntimeError):
                 validate_worker_result(record)
 
+    def test_published_receipts_bind_current_source_without_promoting_scope(self):
+        from scripts.nawa_pg_recovery import validate_recovery_result
+        from scripts.verify_nawa_pg_identity import validate_observation
+        worker = json.loads((ROOT / "evidence/nawa-worker-interruption-20261223.json").read_text())
+        identity = json.loads((ROOT / "evidence/nawa-worker-identity-regression-20261223.json").read_text())
+        restore = json.loads((ROOT / "evidence/nawa-worker-restore-regression-20261223.json").read_text())
+        candidate = self.candidate()
+        plan, parent = candidate[:2]
+        deployment = json.loads((ROOT / "workloads/nawa/contract.json").read_text())
+        self.assertEqual(worker["classification"], "actual_private_owned_postgres_worker_interruption")
+        self.assertEqual(worker["source_file_blobs"], candidate[5])
+        self.assertEqual(worker["test_revision"], plan["source"]["test_revision"])
+        self.assertTrue(validate_worker_result(worker["worker"]))
+        preflight = json.loads((ROOT / "evidence/nawa-runner-recheck-20261223.json").read_text())
+        self.assertEqual(preflight["infrastructure_revision"], worker["infrastructure_revision"])
+        self.assertFalse(preflight["passed"])
+        self.assertFalse(preflight["deployment_authorized"])
+        self.assertEqual(preflight["blockers"], ["docker_version_timeout"])
+        self.assertEqual(preflight["command_timeout_seconds"], 10)
+        self.assertTrue(preflight["checks"]["scratch_write_and_remove"])
+        self.assertEqual(restore["source_file_blobs"], candidate[6])
+        self.assertEqual(restore["test_revision"], parent["source"]["test_revision"])
+        self.assertTrue(validate_recovery_result(restore["recovery"]))
+        identity_blobs = {path: blob for path, blob in candidate[6].items()
+                          if path != parent["source"]["added_test_path"]}
+        self.assertEqual(identity["source_file_blobs"], identity_blobs)
+        self.assertEqual(len(identity["cases"]), 6)
+        for scenario in ("callback_first", "logout_first"):
+            cases = [row for row in identity["cases"] if row["scenario"] == scenario]
+            self.assertEqual(sorted(row["iteration"] for row in cases), [1, 2, 3])
+            for row in cases:
+                self.assertTrue(validate_observation(row, scenario))
+        for record in (worker, identity, restore):
+            self.assertEqual(record["infrastructure_revision"], worker["infrastructure_revision"])
+            self.assertEqual(record["application_revision"], deployment["source"]["revision"])
+            self.assertTrue(record["passed"] and all(record["checks"].values()))
+            self.assertTrue(record["infrastructure_checkout_clean"])
+            self.assertTrue(record["environment"]["platform_lock_versions_match"])
+            for key in ("docker_used", "existing_database_url_accepted", "external_identity_provider_verified",
+                        "tls_handshake_verified", "deployment_authorized"):
+                self.assertIs(record[key], False)
+
 
 if __name__ == "__main__":
     unittest.main()

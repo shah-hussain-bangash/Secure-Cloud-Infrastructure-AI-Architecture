@@ -1,0 +1,21 @@
+{
+  "classification": "nawa_local_runner_preflight",
+  "recorded_utc": "2026-12-23T10:48:51.930860+00:00",
+  "host_system": "Windows",
+  "minimum_free_bytes": 3221225472,
+  "command_timeout_seconds": 10,
+  "checks": {
+    "scratch_free_space": true,
+    "scratch_write_and_remove": true,
+    "docker_version": false
+  },
+  "blockers": [
+    "docker_version_timeout"
+  ],
+  "tools": {},
+  "passed": false,
+  "deployment_authorized": false,
+  "scope": "Host scratch and bounded Docker/Compose metadata checks only; Docker internal storage, images, networking, workload and cloud acceptance are not established.",
+  "scratch_free_bytes": 285436940288,
+  "infrastructure_revision": "bd3aae833a16fe2aec88118106a972e262acb9f7"
+}
