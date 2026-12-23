@@ -1,5 +1,7 @@
 # Secure Cloud Infrastructure & AI Architecture
 
+> NAWA identity checkpoint (23 December 2026): [six actual callback/logout orderings on native PostgreSQL](docs/operations/nawa-postgres-identity.md) passed with database-observed lock waits, revoked-session removal and preserved unrelated sessions. Controlled issuer only; real IdP/TLS, selected-container integration and cloud acceptance remain pending.
+
 > NAWA database candidate (23 December 2026): [same-engine helper/OS remediation and fresh-volume restore](docs/operations/nawa-database-runtime-refresh.md) pass 17 hosted checks and reduce database blockers **34 -> 0** (one LOW remains). This is a public SQL fixture; integration with the private NAWA workload is pending local Docker recovery. The prior [native API/worker journey](docs/operations/nawa-native-source-alignment.md) passed 22 checks and retains 154 blockers per API/worker. Release and Azure deployment remain blocked.
 
 > Vendor checkpoint (22 December 2026): [fresh OCI-bound source-package review](docs/operations/fresh-oci-vendor-review.md) retrieved 112 vendor-open source/advisory records per profile. The 72 blocking matches span 35 records across ten source packages. A reduced public snapshot supports durable offline replay; no finding or exception was cleared. [Signed APT candidate review](docs/operations/signed-apt-candidate-review.md) found all 23 selected binary packages already at their configured candidates.

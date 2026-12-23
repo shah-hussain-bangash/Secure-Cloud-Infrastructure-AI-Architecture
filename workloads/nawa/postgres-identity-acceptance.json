@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "classification": "owned_native_postgres_oidc_ordering",
+  "source": {
+    "repository": "shah-hussain-bangash/nawa-document-intelligence",
+    "lifecycle_revision": "577a7ea163db2da7aea3f3d8514ce362f7266c73",
+    "test_revision": "0ee6485d0b4bed9db13305bd6f1380fa20a2c720",
+    "test_pr": 61,
+    "added_test_path": "portal/tests/integration/test_oidc_postgres_ordering.py",
+    "test_git_blob_sha": "7b1c5adc2434c2f65730b7abe121aab37c69f7e9"
+  },
+  "postgres_major": 18,
+  "repeats_per_order": 3,
+  "scenarios": [
+    "callback_first",
+    "logout_first"
+  ],
+  "provider": "in_process_httpx_fixture",
+  "loopback_only": true,
+  "deployment_authorized": false
+}

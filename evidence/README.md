@@ -4,6 +4,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 | Evidence | Method / provenance |
 |---|---|
+| [NAWA native PostgreSQL OIDC ordering](nawa-postgres-identity-20261223.json) | Six actual private application cases on a fresh PG18.6 cluster; both valid-request orderings, server lock waits, session removal and owned cleanup; controlled issuer only |
 | [Phase 3](phase3-local-verification.md) | 7 local tests |
 | [Phase 4](phase4-local-verification.md) | 11 local tests |
 | [Phase 5](phase5-local-verification.md) | 15 application tests and 10 deterministic contract scenarios |
