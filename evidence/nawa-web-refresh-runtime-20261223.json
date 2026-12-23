@@ -90,7 +90,7 @@
   "observed_milliseconds": {
     "english_upload_to_ready": 1079.4,
     "arabic_upload_to_ready": 2137.3,
-    "comparison_http": 110
+    "comparison_http": 110.0
   },
   "worker_resume_to_ready_seconds": 1.16,
   "worker_failure_to_new_verified_workflow_seconds": 15.71,
