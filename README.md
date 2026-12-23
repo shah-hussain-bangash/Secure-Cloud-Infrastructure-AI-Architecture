@@ -1,6 +1,6 @@
 # Secure Cloud Infrastructure & AI Architecture
 
-> NAWA remediation (23 December 2026): [paired hash-locked PyJWT candidates](docs/operations/nawa-python-dependency-patch.md) preserve app files and other Python distribution versions, pass 22 runtime/cleanup checks and reduce same-database API/worker blockers **161 -> 154 each** (critical 3 -> 2). The retained [web candidate](docs/operations/nawa-web-runtime-refresh.md) has zero blockers and one medium finding. DB retains 34 blockers; release, source-lock alignment and Azure deployment remain blocked.
+> NAWA native rebuild (23 December 2026): [owning-source pins and locks aligned at PyJWT 2.15.1](docs/operations/nawa-native-source-alignment.md), native API/worker rebuilt, and 22 actual local workflow/recovery checks passed. Same-DB blockers remain **154 per API/worker, zero web, 34 DB**. The Azure source output now follows the reviewed contract. Private source PR #57 and public PR #25 remain unmerged; advisory, identity and Azure deployment gates remain blocked.
 
 > Vendor checkpoint (22 December 2026): [fresh OCI-bound source-package review](docs/operations/fresh-oci-vendor-review.md) retrieved 112 vendor-open source/advisory records per profile. The 72 blocking matches span 35 records across ten source packages. A reduced public snapshot supports durable offline replay; no finding or exception was cleared. [Signed APT candidate review](docs/operations/signed-apt-candidate-review.md) found all 23 selected binary packages already at their configured candidates.
 

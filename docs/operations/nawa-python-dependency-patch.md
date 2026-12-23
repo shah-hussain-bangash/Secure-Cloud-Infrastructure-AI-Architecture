@@ -80,6 +80,8 @@ build revisions; builder identity and signatures are not authenticated.
 
 ## Reproduce in the isolated reference lab
 
+This historical recipe requires public revision `9815dc7b946399145b28d341f6bea9a012584faa` and private revision `ed97ec91c1a4149f67137cad6dc1e8f6ae8b7d10`. For the current contract use the [native source-alignment procedure](nawa-native-source-alignment.md).
+
 Use authorized access to the exact private source and retained baseline images
 from the [successful web candidate receipt](../../evidence/nawa-web-refresh-runtime-20261223.json):
 
@@ -110,6 +112,8 @@ web and 0.5 CPU/512 MiB DB; each service has 128 PIDs. Scanner limits are 2 CPU/
 App UIDs remain 10001/101/10001. No cloud service, registry push or merge occurred.
 
 ## Remaining acceptance
+
+Historical source-pin assessment for this image-only trial: [the subsequent native rebuild](nawa-native-source-alignment.md) now aligns the selected owning source and both locks at 2.15.1. The earlier receipt remains bound to its original source and images.
 
 This patch is deliberately a platform review candidate. The private application's
 declaration still pins PyJWT[crypto]==2.13.0 and the lockfiles still pin pyjwt==2.13.0.

@@ -1,6 +1,6 @@
 # Deployment readiness and next acceptance
 
-NAWA checkpoint (23 December): [paired PyJWT candidates](nawa-python-dependency-patch.md) at `9815dc7` pass 22 real runtime/cleanup checks with unchanged app files and other visible Python distribution versions. Same-DB API/worker blockers reduce 161 -> 154 each (critical 3 -> 2); retained web is zero blockers, DB 34. Application-wide deployment gates remain blocked.
+NAWA checkpoint (23 December): [native owning-source rebuild](nawa-native-source-alignment.md) aligns the project declaration and both locks at PyJWT 2.15.1 in private PR #57. Native API/worker at `253cd8a` pass 22 actual local runtime/cleanup checks. Same-DB blockers remain 154 each (2 critical each), web zero, DB 34; no exception or release approval. The Azure source output follows the contract, with static acceptance at `6281dfe`.
 
 Legacy CI checkpoint: [one-artifact hosted replay](legacy-container-replay.md) at `5d7935d` passed nine binding/cleanup tests, 392 in-image application tests, six local-reference criteria and 14 runtime/lifecycle checks plus aggregate. Runtime/provenance/scan identities matched; owned resources were removed. Execution completed; the OS policy still rejects 72 matches and no release approval is claimed.
 
@@ -32,7 +32,7 @@ This is a focused source inspection, not a new operational acceptance.
 
 | Area | Observed repository state | Evidence limit |
 |---|---|---|
-| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15 -> #16 -> #17 -> #18 -> #19 -> #20 -> #21 -> #22 -> #23 -> #24; #3 targets main | No merge authorized; preserve prerequisite order |
+| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15 -> #16 -> #17 -> #18 -> #19 -> #20 -> #21 -> #22 -> #23 -> #24 -> #25; #3 targets main | No merge authorized; preserve prerequisite order |
 | Working tree | Isolated public infrastructure and exact private NAWA checkouts inspected on the connected Windows host; private checkout clean before/after | Original user worktrees were not inspected or altered; their cleanliness is not inferred |
 | Instructions | No AGENTS.md entry in the inspected recursive Git tree | Untracked local instructions cannot be inspected |
 | Runtime | FastAPI, SQLite default, opt-in PostgreSQL adapter; optional pinned-key bearer access | Local/synthetic reference, not enterprise identity lifecycle |
@@ -154,6 +154,11 @@ It does not establish the proposed production/OIDC contract or actual Azure
 overlay integration. Keep application business logic in NAWA and hosting
 patterns/evidence here; do not publish the local demo configuration to Azure.
 
+The current contract selects private dependency-alignment PR #57 at
+`3965fd12d1e3aba82e8a95b7e34ea5784fc58bd0`, a three-file child of PR #50.
+Prior NAWA receipts retain their original source revisions. No earlier acceptance
+is silently relabeled as evidence for this source.
+
 ## Prioritized backlog
 
 | Priority / scope | Acceptance criteria | Dependency / state |
@@ -167,7 +172,7 @@ patterns/evidence here; do not publish the local demo configuration to Azure.
 | P1 Select reference workload | Inspect NAWA's actual deployable API/image/auth/model contracts in its existing repository; choose bounded synthetic journey and pin workload revision/image | PR #12 pins consolidated NAWA #50 at ed97ec9 and verifies portable adapters with controlled fixtures; PR #20 verifies actual upstream images/workflow; PR #21 verifies actual web/worker overlays in a shared local network. Production OIDC and registry promotion remain pending |
 | P1 Actual workload overlay acceptance | Build existing web/worker overlays against the actual private images; exercise routing, real worker heartbeat/failure/recovery, graceful termination and owned cleanup; retain source/image-bound sanitized evidence | PR #21 passes actual local demo-mode overlays with idle worker pause, child exit, new processing, graceful stop and replica rejoin; production/OIDC and in-flight job recovery remain pending |
 | P1 Actual NAWA image release review | Exact source/context and promoted-image identities, provenance, fresh dependency/OS scans with unsuppressed findings; accountable review before registry publication or release | PR #22 completed exact-image offline scans and unsigned source binding: all four gates blocked, 293 distinct normalized blocking rows. Complete blocking-role evidence published; builder trust, remediation and registry promotion remain pending |
-| P1 Remediate actual NAWA image blockers | Review critical Debian/Alpine/Python/Go findings against relevant vendor status and supported candidates; preserve unresolved findings; rebuild through owning source and rerun actual workflow/recovery plus scans | PR #23 clears the web local advisory gate. PR #24 reduces API/worker blockers to 154 each using a hash-locked PyJWT patch and verified app/dependency scope. Next: align the owning PyJWT declaration and locks (still exactly 2.13.0), then rebuild and repeat acceptance. Installed pip check does not establish source-pin alignment. libxml2/orjson vendor review, DB remediation, web MEDIUM and source release review remain pending |
+| P1 Remediate actual NAWA image blockers | Review critical Debian/Alpine/Python/Go findings against relevant vendor status and supported candidates; preserve unresolved findings; rebuild through owning source and rerun actual workflow/recovery plus scans | PR #23 clears the web local advisory gate. PR #24 trials PyJWT; PR #25 selects owning-source PR #57, aligns the declaration/both locks at 2.15.1, rebuilds native API/worker and passes 22 actual workflow/recovery checks plus a same-DB rescan. API/worker retain 154 blockers each, web zero and DB 34. Next: current vendor/supported-candidate review of residual libxml2/orjson critical matches and database blockers, followed by justified rebuild/recovery/rescan. Web MEDIUM, source PR review, trusted provenance and private hosted jobs failing before runner steps remain unresolved |
 | P1 Complete workload/IaC contract | Authenticated managed container service, explicit identity/runtime roles, database secret/rotation and connectivity, ingress/TLS, limits, retention and rollback interfaces; local positive/negative validation | PR #13 compiles seven workload/IAM/manual-job definitions against contract v2; actual image integration, runtime enforcement and provider validation remain pending |
 | P1 Legacy container workflow acceptance | Replay the existing main-target workflow on current hosted tools; verify same-OCI runtime behavior, provenance and OS scan; distinguish policy rejection from execution failure | PR #19 completed this separate hosted replay with pinned BuildKit, verified OCI runtime binding, 392 in-image tests and cleanup. Scan completed and retained the red 53 HIGH / 19 UNKNOWN gate; no release acceptance |
 | P1 Collect bounded Azure metadata | Explicit dev/test target, tenant/subscription/region/tag checks, scoped inventory, create-only collision checks, selected identity/registry/vault flags, sanitized report | PR #14 passes offline acceptance; actual Azure transport and target/owner confirmation pending |
