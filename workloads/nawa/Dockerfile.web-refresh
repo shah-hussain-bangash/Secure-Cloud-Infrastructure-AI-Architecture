@@ -1,0 +1,11 @@
+# Local review candidate: preserve the tested application's static files and proxy config.
+# Supply the verified local web image via an owned local build tag; never publish private assets.
+ARG NAWA_WEB_IMAGE
+FROM ${NAWA_WEB_IMAGE} AS application
+FROM nginx@sha256:e34b30a4e3653605a212b827a52133b54fb40b187547e5899ecd5f0cbe5f9e90
+COPY --from=application /usr/share/nginx/html/ /usr/share/nginx/html/
+COPY --from=application /etc/nginx/nginx.conf /etc/nginx/nginx.conf
+COPY --from=application /etc/nginx/conf.d/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=application /etc/nginx/conf.d/nawa-proxy-headers.inc /etc/nginx/conf.d/nawa-proxy-headers.inc
+RUN mkdir -p /etc/nginx/nawa-rollback && chown nginx:nginx /etc/nginx/nawa-rollback
+USER nginx

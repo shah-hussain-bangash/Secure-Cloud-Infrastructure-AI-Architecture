@@ -221,6 +221,7 @@ def public_record(record):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipt", type=Path, default=ROOT / "evidence/nawa-actual-overlay-recovery-20261222.json")
+    parser.add_argument("--compare-baseline-web", action="store_true", help="Also scan the candidate receipt baseline web against the same DB")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--publish-existing", type=Path, help="Publish deduplicated blocking findings from a completed saved review; no Docker execution")
     parser.add_argument("--database-cache", type=Path, help="Reuse only a fresh existing advisory DB; copy into owned scratch")
@@ -303,15 +304,20 @@ def main():
         with (cache / "db/trivy.db").open("rb") as stream:
             db_digest = checksum(stream)
         record["database_sha256"] = db_digest
-        for role in ROLES:
+        targets = (*ROLES, "baseline_web") if args.compare_baseline_web else ROLES
+        for role in targets:
             print(json.dumps({"phase": "offline_exact_image_scan", "role": role}), flush=True)
-            identifier = receipt["images"][role]["image_id"]
+            identifier = (receipt["candidate"]["baseline_web_image_id"] if role == "baseline_web"
+                          else receipt["images"][role]["image_id"])
+            require(re.fullmatch(r"sha256:[a-f0-9]{64}", identifier), "Invalid comparison image identity")
             before = json.loads(command("image", "inspect", identifier))[0]
             require(before["Id"] == identifier and before["Os"] == "linux" and before["Architecture"] == "amd64",
                     "Tested local image unavailable or mismatched")
             require(shutil.disk_usage(work).free >= before["Size"] + 2 * 1024**3, "Insufficient free space for next owned archive")
             command("image", "save", "--output", archive, identifier)
             revision = receipt["source_revision"] if role == "api" else receipt["infrastructure_revision"]
+            if role in ("worker", "baseline_web") and receipt.get("candidate"):
+                revision = receipt["candidate"]["baseline_runtime_revision"]
             source = ("https://github.com/shah-hussain-bangash/nawa-document-intelligence" if role == "api"
                       else "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture")
             binding = archive_binding(archive, identifier, before["RootFS"]["Layers"],
@@ -326,17 +332,26 @@ def main():
                 "--no-progress", "--timeout", "5m",
                 mounts=[mount(cache, "/cache"), mount(archive, "/target.tar", True), mount(output, "/out")])
             raw = (output / "scan.json").read_bytes()
-            assessment = assess(json.loads(raw), database, binding["image_config_digest"], role)
+            assessment = assess(json.loads(raw), database, binding["image_config_digest"], "web" if role == "baseline_web" else role)
             assessment["artifact_binding"] = binding
             assessment["raw_scan_sha256"] = hashlib.sha256(raw).hexdigest()
             after = json.loads(command("image", "inspect", identifier))[0]
             require(after["Id"] == before["Id"] and after["RootFS"] == before["RootFS"], "Local image changed")
-            record["images"][role] = assessment
+            if role == "baseline_web":
+                assessment.pop("findings")
+                record["baseline_web_comparison"] = assessment
+            else:
+                record["images"][role] = assessment
             archive.unlink()
         with (cache / "db/trivy.db").open("rb") as stream:
             require(checksum(stream) == db_digest, "Database changed during offline scans")
         require(json.loads((cache / "db/metadata.json").read_text()) == database, "Database metadata changed")
         record["scan_execution_passed"] = True
+        if args.compare_baseline_web:
+            record["web_comparison"] = {"same_unchanged_database": True,
+                "baseline_blocking_matches": record["baseline_web_comparison"]["blocking_matches"],
+                "candidate_blocking_matches": record["images"]["web"]["blocking_matches"],
+                "blocking_match_delta": record["images"]["web"]["blocking_matches"] - record["baseline_web_comparison"]["blocking_matches"]}
     finally:
         archive.unlink(missing_ok=True)
         owned = command("ps", "-aq", "--filter", "label=securecloud.nawa-assurance=" + project).split()

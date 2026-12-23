@@ -1,6 +1,6 @@
 """Source selection and runtime identity checks; no private source or business logic."""
 import unittest
-from scripts.verify_nawa_source_build import selection, check_images, choose_subnet, overlay_lineage
+from scripts.verify_nawa_source_build import selection, check_images, choose_subnet, overlay_lineage, reuse_images
 
 
 class SourceBuildTests(unittest.TestCase):
@@ -38,6 +38,34 @@ class SourceBuildTests(unittest.TestCase):
                 overlay_lineage(["base", "app"], layers)
         with self.assertRaises(RuntimeError):
             overlay_lineage([], ["adapter"])
+
+    def reuse_receipt(self):
+        return {"passed": True, "hosting_overlays_exercised": True, "source_revision": "a" * 40,
+                "checks": {"verified": True}, "images": {role: {"image_id": "sha256:" + str(i) * 64}
+                    for i, role in enumerate(("api", "web", "worker", "db"), 1)}}
+
+    def test_candidate_selection_changes_only_web_without_mutating_receipt(self):
+        receipt = self.reuse_receipt()
+        selected = reuse_images(receipt, "a" * 40, "sha256:" + "5" * 64)
+        self.assertEqual(selected["web"]["image_id"], "sha256:" + "5" * 64)
+        for role in ("api", "worker", "db"):
+            self.assertEqual(selected[role], receipt["images"][role])
+        self.assertNotEqual(selected["web"], receipt["images"]["web"])
+
+    def test_candidate_rejects_mutable_id_wrong_source_or_failed_receipt(self):
+        for field in ("image", "source", "failed", "checks"):
+            receipt = self.reuse_receipt()
+            reference = "sha256:" + "5" * 64
+            if field == "image":
+                reference = "candidate:latest"
+            elif field == "source":
+                receipt["source_revision"] = "b" * 40
+            elif field == "failed":
+                receipt["passed"] = False
+            else:
+                receipt["checks"] = {}
+            with self.assertRaises(RuntimeError):
+                reuse_images(receipt, "a" * 40, reference)
 
     def images(self):
         expected = {"api": "one", "worker": "one", "web": "two", "db": "three"}
