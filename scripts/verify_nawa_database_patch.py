@@ -2,8 +2,8 @@
 import hashlib
 import re
 
-PACKAGES = {"busybox": "1.38.0-r12", "busybox-binsh": "1.38.0-r12",
-            "ssl_client": "1.38.0-r12", "krb5-libs": "1.22.5-r0"}
+PACKAGES = {"busybox": "1.38.0-r13", "busybox-binsh": "1.38.0-r13",
+            "ssl_client": "1.38.0-r13", "krb5-libs": "1.22.5-r0"}
 
 
 def need(value, message):

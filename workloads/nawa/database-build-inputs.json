@@ -22,9 +22,9 @@
     }
   },
   "alpine_packages": [
-    "busybox=1.38.0-r12",
-    "busybox-binsh=1.38.0-r12",
-    "ssl_client=1.38.0-r12",
+    "busybox=1.38.0-r13",
+    "busybox-binsh=1.38.0-r13",
+    "ssl_client=1.38.0-r13",
     "krb5-libs=1.22.5-r0"
   ],
   "scope": "Same PostgreSQL 17.12 and gosu 1.20 source; rebuild helper with current Go and select exact supported Alpine package fixes. No release approval."
