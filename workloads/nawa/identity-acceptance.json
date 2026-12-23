@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "classification": "private_oidc_fixture_acceptance_contract",
+  "source": {
+    "repository": "shah-hussain-bangash/nawa-document-intelligence",
+    "application_revision": "3965fd12d1e3aba82e8a95b7e34ea5784fc58bd0",
+    "test_revision": "577a7ea163db2da7aea3f3d8514ce362f7266c73",
+    "test_pr": 60,
+    "added_test_path": "portal/tests/integration/test_oidc_lifecycle.py",
+    "test_git_blob_sha": "cc4e1dc0bd6c507aa754052baae5b8f1f7ec8bb1"
+  },
+  "selectors": [
+    "tests/integration/test_oidc_lifecycle.py",
+    "tests/integration/test_workspace.py::test_oidc_verified_callback_with_mocked_provider",
+    "tests/integration/test_workspace.py::test_health_and_unauthenticated_access",
+    "tests/integration/test_workspace.py::test_csrf_and_origin",
+    "tests/integration/test_workspace.py::test_tenant_isolation_read_write_search",
+    "tests/integration/test_workspace.py::test_production_rejects_demo_mode"
+  ],
+  "expected_tests": 19,
+  "python_minor": "3.12",
+  "database": "disposable_sqlite",
+  "provider": "in_process_httpx_fixture",
+  "network_identity_verified": false,
+  "tls_handshake_verified": false,
+  "deployment_authorized": false
+}

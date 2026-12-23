@@ -1,5 +1,7 @@
 # NAWA hosting contract and platform adapters
 
+[Native identity lifecycle evidence](../../docs/operations/nawa-native-identity.md): 19 selected actual-source checks pass with a controlled issuer and disposable SQLite. Real IdP/TLS, PostgreSQL concurrency and container identity acceptance remain pending.
+
 Current evidence: the [public database candidate](../../docs/operations/nawa-database-runtime-refresh.md) preserves PostgreSQL 17.12 and passes 17 hosted privilege/restore/restart/scan/cleanup checks, reducing DB blockers 34 -> 0 with one LOW remaining. Private NAWA integration with that candidate is implemented but unverified while local Docker storage recovery is pending. The prior [complete native API/worker journey](../../docs/operations/nawa-native-source-alignment.md) passed 22 checks with 154 blockers per API/worker, zero web and the original DB's 34. Private source PR #57, registry promotion, trusted provenance, production identity and Azure acceptance remain pending.
 
 Current Azure definitions and contract v2 checks are in the
