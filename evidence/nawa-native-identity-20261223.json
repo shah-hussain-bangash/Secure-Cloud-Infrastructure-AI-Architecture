@@ -1,0 +1,141 @@
+{
+  "classification": "actual_private_source_controlled_oidc_lifecycle",
+  "recorded_utc": "2026-12-23T08:49:06.193967+00:00",
+  "infrastructure_revision": "6d5825350c5bfe83d429ec5d0a3da44823b2286d",
+  "application_revision": "3965fd12d1e3aba82e8a95b7e34ea5784fc58bd0",
+  "test_revision": "577a7ea163db2da7aea3f3d8514ce362f7266c73",
+  "test_pr": 60,
+  "source_file_blobs": {
+    "portal/backend/src/uae_ai/core/config.py": "84b82f3f0dbb31322b99f15a58972b0c89bc12e2",
+    "portal/backend/src/uae_ai/main.py": "eb23a3dba2b7237ab336bf27cb2f21f42c3fa17e",
+    "portal/backend/src/uae_ai/worker.py": "53ac004db15c6c0dab469ffad693ba8d31b9597a",
+    "portal/backend/src/uae_ai/worker_status.py": "6234695049eb6df2759111e22cf6535378773b2a",
+    "portal/apps/web/nginx.conf": "f86d9fea3f913e8e715dfc99f9e1ff9433c583cf",
+    "portal/apps/web/Dockerfile": "e9b56e1281e4c987405d4e3e85535cff31b7abc6",
+    "portal/Dockerfile": "f931e33d753506383c142c05ab540c73a8064056",
+    "portal/compose.yaml": "e90e4b286c51ae0d91a59cad4c8e5ba3a0720d98",
+    "portal/compose.production.yaml": "6d149335e3108efdc234e7bdcf48a46e037f03d0",
+    "portal/backend/src/uae_ai/db.py": "9bac88ff39c225415ad079c7c0300e00f9a2fac9",
+    "portal/pyproject.toml": "2c3deaca1e0d208f93ced2e1e5d462fd3b512ff6",
+    "portal/requirements.lock": "09e7d94472517d1510a6c3777d487279b41b4ffe",
+    "portal/requirements-dev.lock": "8cfb124b92781b267a692076335f9a89d2eddb91",
+    "portal/tests/integration/test_oidc_lifecycle.py": "cc4e1dc0bd6c507aa754052baae5b8f1f7ec8bb1"
+  },
+  "checks": {
+    "exact_clean_test_only_source": true,
+    "installed_platform_lock_and_dependency_edges_match": true,
+    "all_selected_tests_pass_without_skips": true,
+    "private_checkout_remains_clean": true,
+    "temporary_application_data_removed": true
+  },
+  "private_source_copied_to_infrastructure": false,
+  "docker_used": false,
+  "external_identity_provider_verified": false,
+  "tls_handshake_verified": false,
+  "postgresql_concurrency_verified": false,
+  "deployment_authorized": false,
+  "passed": true,
+  "environment": {
+    "python": "3.12.15",
+    "sqlite": "3.53.1",
+    "logical_cpus": 24,
+    "host_system": "Windows",
+    "host_platform": "Windows-11-10.0.26300-SP0",
+    "native_process_limits": "not_configured",
+    "locked_distribution_count": 64,
+    "pyjwt": "2.15.1",
+    "pytest": "8.4.2",
+    "fastapi": "0.141.1",
+    "sqlalchemy": "2.0.44",
+    "platform_lock_versions_match": true
+  },
+  "pytest_warning_count": 1,
+  "tests": [
+    {
+      "name": "test_production_cookie_and_demo_boundary",
+      "seconds": 0.791
+    },
+    {
+      "name": "test_local_logout_deletes_session_and_old_cookie_stays_invalid",
+      "seconds": 0.638
+    },
+    {
+      "name": "test_session_expiration_is_enforced",
+      "seconds": 0.843
+    },
+    {
+      "name": "test_access_removal_blocks_existing_oidc_session",
+      "seconds": 0.803
+    },
+    {
+      "name": "test_backchannel_revokes_matching_sessions_and_keeps_other_sessions[subject-session]",
+      "seconds": 1.162
+    },
+    {
+      "name": "test_backchannel_revokes_matching_sessions_and_keeps_other_sessions[provider-session]",
+      "seconds": 1.165
+    },
+    {
+      "name": "test_logout_before_callback_prevents_session_resurrection",
+      "seconds": 0.804
+    },
+    {
+      "name": "test_provider_outage_does_not_create_a_new_session",
+      "seconds": 0.71
+    },
+    {
+      "name": "test_oidc_verified_callback_with_mocked_provider[None]",
+      "seconds": 1.008
+    },
+    {
+      "name": "test_oidc_verified_callback_with_mocked_provider[nonce]",
+      "seconds": 1.048
+    },
+    {
+      "name": "test_oidc_verified_callback_with_mocked_provider[audience]",
+      "seconds": 0.861
+    },
+    {
+      "name": "test_oidc_verified_callback_with_mocked_provider[expired]",
+      "seconds": 1.063
+    },
+    {
+      "name": "test_oidc_verified_callback_with_mocked_provider[membership]",
+      "seconds": 1.003
+    },
+    {
+      "name": "test_oidc_verified_callback_with_mocked_provider[azp]",
+      "seconds": 1.01
+    },
+    {
+      "name": "test_oidc_verified_callback_with_mocked_provider[multiple_audiences]",
+      "seconds": 1.118
+    },
+    {
+      "name": "test_health_and_unauthenticated_access",
+      "seconds": 0.794
+    },
+    {
+      "name": "test_csrf_and_origin",
+      "seconds": 1.075
+    },
+    {
+      "name": "test_tenant_isolation_read_write_search",
+      "seconds": 0.931
+    },
+    {
+      "name": "test_production_rejects_demo_mode",
+      "seconds": 0.002
+    }
+  ],
+  "junit_sha256": "dc418709587b1f37f7a239fd9ce075379d8de26ca116f16910c9d7f780fdd008",
+  "elapsed_seconds": 19.923,
+  "limitations": [
+    "Actual source routes and production-settings cookie branch use an in-process HTTPS-origin TestClient/HTTPX provider fixture, disposable SQLite and ephemeral keys; no real IdP, TLS handshake or browser behavior is established.",
+    "Expiry is driven through stored timestamps; logout-before-callback ordering is sequential, not concurrent PostgreSQL/cluster or provider-delivery acceptance.",
+    "Existing user deactivation blocks access while inactive; reactivation, enterprise provisioning and secret/key rotation acceptance are outside this run.",
+    "Dedicated hash-required dependency installation precedes this run; installed metadata/lock versions and dependency edges are checked, not installed file contents or signed provenance.",
+    "Raw diagnostics/JUnit remain in private ignored scratch; temporary databases/provider state are removed. New lifecycle tests disable external HTTP transports; no OS network sandbox or native process resource limit is claimed.",
+    "Private hosted CI, complete application suite, container integration, cloud and model-quality acceptance remain separate gates."
+  ]
+}

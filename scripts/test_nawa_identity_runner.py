@@ -71,5 +71,25 @@ class IdentityRunnerTests(unittest.TestCase):
                     summarize_junit(path, 1)
 
 
+    def test_published_receipt_matches_test_contract_without_promoting_scope(self):
+        import json
+        root = Path(__file__).resolve().parents[1]
+        plan = json.loads((root / "workloads/nawa/identity-acceptance.json").read_text())
+        deployment = json.loads((root / "workloads/nawa/contract.json").read_text())
+        record = json.loads((root / "evidence/nawa-native-identity-20261223.json").read_text())
+        self.assertTrue(record["passed"] and all(record["checks"].values()))
+        self.assertEqual(record["application_revision"], deployment["source"]["revision"])
+        self.assertEqual(record["test_revision"], plan["source"]["test_revision"])
+        self.assertEqual(len(record["tests"]), plan["expected_tests"])
+        expected = {item["path"]: item["git_blob_sha"] for item in deployment["source"]["files"]}
+        expected[plan["source"]["added_test_path"]] = plan["source"]["test_git_blob_sha"]
+        self.assertEqual(record["source_file_blobs"], expected)
+        for field in ("docker_used", "private_source_copied_to_infrastructure", "external_identity_provider_verified",
+                      "tls_handshake_verified", "postgresql_concurrency_verified", "deployment_authorized"):
+            self.assertFalse(record[field])
+        self.assertTrue(record["environment"]["platform_lock_versions_match"])
+        self.assertEqual(record["environment"]["pyjwt"], "2.15.1")
+
+
 if __name__ == "__main__":
     unittest.main()

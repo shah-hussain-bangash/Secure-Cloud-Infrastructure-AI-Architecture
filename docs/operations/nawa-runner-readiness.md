@@ -59,12 +59,12 @@ read-only repository access and no deployment credentials.
 
 ## Next operational action
 
-A Docker Desktop restart is pending operator authorization because even an
-inventory request times out, so unrelated local containers cannot be inspected.
-Coordinate the interruption with their owners before restarting the shared
-engine. No Docker restart, reset, global prune, merge or deployment was performed.
+The operator elected to keep shared Docker services running. The earlier
+inventory request timed out, so unrelated containers could not be inspected.
+A restart is not authorized. [Native identity checks](nawa-native-identity.md)
+continue independently without issuing Docker commands. No Docker restart, reset, global prune, merge or deployment was performed.
 
-After an authorized restart: rerun preflight, inspect retained immutable images,
+If an operator later authorizes and completes recovery: rerun preflight, inspect retained immutable images,
 rebuild/verify the database candidate from the pinned helper inputs, then execute
 the actual private NAWA database/restore journey and complete-image rescan.
 The [database candidate guide](nawa-database-runtime-refresh.md) retains its public
