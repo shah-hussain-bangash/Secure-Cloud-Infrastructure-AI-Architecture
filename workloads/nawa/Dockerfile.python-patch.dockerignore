@@ -1,0 +1,5 @@
+**
+!workloads/
+!workloads/nawa/
+!workloads/nawa/patches/
+!workloads/nawa/patches/pyjwt-2.15.1.lock

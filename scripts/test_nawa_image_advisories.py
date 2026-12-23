@@ -247,5 +247,52 @@ class NawaAdvisoryTests(unittest.TestCase):
             self.assertEqual(sum(role in row["roles"] for row in rows),item["blocking_matches"])
 
 
+    def test_app_comparison_uses_each_original_and_candidate_build_source(self):
+        public="https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture"
+        private="https://github.com/shah-hussain-bangash/nawa-document-intelligence"
+        receipt={"source_revision":"a"*40,"infrastructure_revision":"b"*40,
+                 "images":{role:{"image_id":"sha256:"+str(i)*64} for i,role in enumerate(("api","web","worker","db"),1)},
+                 "image_build_sources":{"api":{"revision":"b"*40,"repository":public},"worker":{"revision":"b"*40,"repository":public},
+                    "web":{"revision":"c"*40,"repository":public},"db":None},
+                 "candidate":{"baseline_runtime_revision":"c"*40,
+                    "baseline_images":{"api":{"image_id":"sha256:"+"5"*64},"worker":{"image_id":"sha256:"+"6"*64}},
+                    "baseline_image_build_sources":{"api":{"revision":"a"*40,"repository":private},
+                                                   "worker":{"revision":"d"*40,"repository":public}}}}
+        rows={row[0]:row for row in scan_targets(receipt,False,True)}
+        self.assertEqual(len(rows),6)
+        self.assertEqual(rows["api"][3:5],("b"*40,public))
+        self.assertEqual(rows["baseline_api"][3:5],("a"*40,private))
+        self.assertEqual(rows["worker"][3],"b"*40)
+        self.assertEqual(rows["baseline_worker"][3],"d"*40)
+        self.assertEqual(rows["web"][3],"c"*40)
+
+
+    def test_python_patch_receipt_and_all_remaining_blocker_bindings(self):
+        root=Path(__file__).resolve().parents[1]/"evidence"
+        runtime=json.loads((root/"nawa-python-patch-runtime-20261223.json").read_text())
+        scan=json.loads((root/"nawa-python-patch-advisories-20261223.json").read_text())
+        previous=json.loads((root/"nawa-web-refresh-runtime-20261223.json").read_text())
+        self.assertEqual(hashlib.sha256(json.dumps(runtime,sort_keys=True,separators=(",",":")).encode()).hexdigest(),
+                         scan["runtime_receipt_canonical_json_sha256"])
+        self.assertTrue(runtime["passed"])
+        for role in ("web","db"):
+            self.assertEqual(runtime["images"][role]["image_id"],previous["images"][role]["image_id"])
+        for role in ("api","worker"):
+            patch=runtime["candidate"]["python_patch"][role]
+            self.assertTrue(patch["other_distribution_versions_unchanged"])
+            self.assertTrue(patch["pip_dependency_check_passed"])
+            self.assertEqual(patch["changed_distribution"]["to"],"2.15.1")
+            comparison=scan["app_comparison"]["roles"][role]
+            self.assertLess(comparison["candidate_blocking_matches"],comparison["baseline_blocking_matches"])
+        self.assertTrue(scan["app_comparison"]["same_unchanged_database"])
+        self.assertFalse(scan["operator_release_metadata"]["owning_source_pin_alignment_completed"])
+        self.assertFalse(scan["local_advisory_policy_passed"])
+        content=(root/scan["blocking_findings_file"]["name"]).read_bytes()
+        self.assertEqual(hashlib.sha256(content).hexdigest(),scan["blocking_findings_file"]["sha256"])
+        rows=[json.loads(row) for row in content.splitlines()]
+        for role,item in scan["images"].items():
+            self.assertEqual(sum(role in row["roles"] for row in rows),item["blocking_matches"])
+
+
 if __name__ == "__main__":
     unittest.main()

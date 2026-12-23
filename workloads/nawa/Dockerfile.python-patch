@@ -1,0 +1,9 @@
+# Local dependency-patch candidate; application code and role command remain inherited.
+ARG NAWA_PYTHON_IMAGE
+FROM ${NAWA_PYTHON_IMAGE}
+USER 0
+COPY workloads/nawa/patches/pyjwt-2.15.1.lock /tmp/platform-pyjwt.lock
+RUN python -m pip --isolated install --no-index --no-deps --only-binary=:all: --no-cache-dir --require-hashes -r /tmp/platform-pyjwt.lock \
+    && python -m pip check \
+    && rm /tmp/platform-pyjwt.lock
+USER 10001:10001

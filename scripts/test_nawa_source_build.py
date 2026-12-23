@@ -1,6 +1,6 @@
 """Source selection and runtime identity checks; no private source or business logic."""
 import unittest
-from scripts.verify_nawa_source_build import selection, check_images, choose_subnet, overlay_lineage, reuse_images, image_metadata
+from scripts.verify_nawa_source_build import selection, check_images, choose_subnet, overlay_lineage, reuse_images, image_metadata, image_build_sources, verify_python_patch
 
 
 class SourceBuildTests(unittest.TestCase):
@@ -98,6 +98,37 @@ class SourceBuildTests(unittest.TestCase):
                 del services["worker"]
             with self.assertRaises(RuntimeError):
                 check_images(expected, services)
+
+
+    def test_paired_python_candidates_preserve_web_db_and_declare_build_sources(self):
+        receipt=self.reuse_receipt()
+        receipt["infrastructure_revision"]="b"*40
+        receipt["candidate"]={"baseline_runtime_revision":"c"*40}
+        selected=reuse_images(receipt,"a"*40,None,"sha256:"+"5"*64,"sha256:"+"6"*64)
+        self.assertEqual(selected["web"],receipt["images"]["web"])
+        self.assertEqual(selected["db"],receipt["images"]["db"])
+        self.assertEqual(image_build_sources(receipt)["worker"]["revision"],"c"*40)
+        for kwargs in ({}, {"api_candidate":"sha256:"+"5"*64}):
+            with self.assertRaises(RuntimeError):
+                reuse_images(receipt,"a"*40,**kwargs)
+
+    def patch_audits(self):
+        before={"application_manifest_sha256":"a"*64,"application_file_count":4,
+                "distributions":{"pyjwt":"2.13.0","unrelated":"1"},"valid_token_roundtrip":False}
+        after={"application_manifest_sha256":"a"*64,"application_file_count":4,
+               "distributions":{"pyjwt":"2.15.1","unrelated":"1"},"valid_token_roundtrip":True}
+        return before,after
+
+    def test_only_the_approved_distribution_may_change(self):
+        self.assertTrue(verify_python_patch(*self.patch_audits())["other_distribution_versions_unchanged"])
+        for field in ("application","other","version","functional"):
+            before,after=self.patch_audits()
+            if field=="application": after["application_manifest_sha256"]="b"*64
+            elif field=="other": after["distributions"]["unrelated"]="2"
+            elif field=="version": after["distributions"]["pyjwt"]="other"
+            else: after["valid_token_roundtrip"]=False
+            with self.assertRaises(RuntimeError):
+                verify_python_patch(before,after)
 
 
 if __name__ == "__main__":

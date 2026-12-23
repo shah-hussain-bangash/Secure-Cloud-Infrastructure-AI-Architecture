@@ -64,18 +64,80 @@ def image_metadata(item):
             "os": item["Os"], "architecture": item["Architecture"]}
 
 
-def reuse_images(receipt, source_revision, candidate):
+PUBLIC_SOURCE = "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture"
+PRIVATE_SOURCE = "https://github.com/shah-hussain-bangash/nawa-document-intelligence"
+PATCH_VERSION = "2.15.1"
+
+
+def image_build_sources(receipt):
+    if receipt.get("image_build_sources"):
+        return json.loads(json.dumps(receipt["image_build_sources"]))
+    worker_revision = receipt.get("candidate", {}).get("baseline_runtime_revision", receipt["infrastructure_revision"])
+    return {"api": {"revision": receipt["source_revision"], "repository": PRIVATE_SOURCE},
+            "web": {"revision": receipt["infrastructure_revision"], "repository": PUBLIC_SOURCE},
+            "worker": {"revision": worker_revision, "repository": PUBLIC_SOURCE}, "db": None}
+
+
+def reuse_images(receipt, source_revision, candidate=None, api_candidate=None, worker_candidate=None):
     need(receipt.get("passed") is True and receipt.get("hosting_overlays_exercised") is True,
          "successful_overlay_receipt_required")
     need(receipt["source_revision"] == source_revision and set(receipt["images"]) == {"api", "web", "worker", "db"},
          "reuse_source_or_role_mismatch")
     need(receipt.get("checks") and all(receipt["checks"].values()), "incomplete_reuse_receipt")
+    need(bool(api_candidate) == bool(worker_candidate), "api_and_worker_patch_must_be_paired")
+    changes = {role: value for role, value in (("web", candidate), ("api", api_candidate), ("worker", worker_candidate)) if value}
+    need(changes, "candidate_image_required")
     images = json.loads(json.dumps(receipt["images"]))
-    need(re.fullmatch(r"sha256:[a-f0-9]{64}", candidate) is not None, "candidate_must_be_local_immutable_image_id")
     for role in images:
         need(re.fullmatch(r"sha256:[a-f0-9]{64}", images[role]["image_id"]) is not None, "invalid_reused_image_id")
-    images["web"]["image_id"] = candidate
+    for role, value in changes.items():
+        need(re.fullmatch(r"sha256:[a-f0-9]{64}", value) is not None, "candidate_must_be_local_immutable_image_id")
+        images[role]["image_id"] = value
     return images
+
+
+def verify_python_patch(before, after):
+    need(before["application_manifest_sha256"] == after["application_manifest_sha256"]
+         and before["application_file_count"] == after["application_file_count"], "candidate_changed_application_files")
+    original, patched = dict(before["distributions"]), dict(after["distributions"])
+    need(original.pop("pyjwt") == "2.13.0" and patched.pop("pyjwt") == PATCH_VERSION, "unexpected_pyjwt_patch_versions")
+    need(original == patched, "candidate_changed_unrelated_distribution_versions")
+    need(after["valid_token_roundtrip"] is True, "patched_library_functional_check_failed")
+    return {"application_manifest_sha256": after["application_manifest_sha256"],
+            "application_file_count": after["application_file_count"], "other_distribution_versions_unchanged": True,
+            "changed_distribution": {"name": "PyJWT", "from": "2.13.0", "to": PATCH_VERSION},
+            "valid_token_roundtrip": True}
+
+
+PYTHON_AUDIT = r"""
+import hashlib,importlib.metadata,json,pathlib,re,secrets,time
+files=sorted(p for p in pathlib.Path('/app').rglob('*') if p.is_file())
+adapter=pathlib.Path('/opt/nawa-worker-supervisor.py')
+if adapter.is_file(): files.append(adapter)
+digest=hashlib.sha256()
+for p in files:
+    digest.update(str(p).encode()+b'\0')
+    with p.open('rb') as stream:
+        while chunk:=stream.read(1048576): digest.update(chunk)
+distributions={}
+for item in importlib.metadata.distributions():
+    name=re.sub(r'[-_.]+','-',item.metadata['Name']).lower()
+    assert name not in distributions, 'duplicate_distribution'
+    distributions[name]=item.version
+roundtrip=False
+if distributions.get('pyjwt')=='2.15.1':
+    import jwt
+    now=int(time.time())
+    claims={'sub':'synthetic-reference','iss':'https://issuer.invalid','aud':'local-reference','iat':now,'exp':now+60}
+    key=secrets.token_bytes(32)
+    token=jwt.encode(claims,key,algorithm='HS256')
+    decoded=jwt.decode(token,key,algorithms=['HS256'],issuer=claims['iss'],audience=claims['aud'])
+    assert decoded==claims
+    roundtrip=True
+print(json.dumps({'application_manifest_sha256':digest.hexdigest(),'application_file_count':len(files),
+                  'distributions':distributions,'valid_token_roundtrip':roundtrip}))
+"""
+
 
 
 def main():
@@ -85,9 +147,11 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--reuse-images", type=Path, help="Reuse exact images from a successful local overlay receipt")
     parser.add_argument("--web-image", help="Immutable replacement web image; payload/config must match the receipt")
+    parser.add_argument("--api-image", help="Immutable API dependency-patch candidate; pair with --worker-image")
+    parser.add_argument("--worker-image", help="Immutable worker dependency-patch candidate")
     args = parser.parse_args()
     need(not args.output.exists(), "use_new_output_path")
-    need(bool(args.reuse_images) == bool(args.web_image), "reuse_and_web_candidate_must_be_supplied_together")
+    need(bool(args.reuse_images) == bool(args.web_image or args.api_image or args.worker_image), "reuse_and_candidates_must_be_supplied_together")
     need(not args.reuse_images or args.hosting_overlays, "reuse_requires_shared_network_overlays")
     source = args.source.resolve()
     contract = json.loads((ROOT / "workloads/nawa/contract.json").read_text())
@@ -181,9 +245,9 @@ def main():
                            "docker_server": docker("version", "--format", "{{.Server.Version}}"),
                            "compose": docker("compose", "version", "--short")}
         if args.reuse_images:
-            phase("reusing_recorded_images_with_web_candidate")
+            phase("reusing_recorded_images_with_bounded_candidates")
             previous = json.loads(args.reuse_images.read_text(encoding="utf-8"))
-            images = reuse_images(previous, revision, args.web_image)
+            images = reuse_images(previous, revision, args.web_image, args.api_image, args.worker_image)
             for role in images:
                 actual = image(images[role]["image_id"])
                 need(actual["image_id"] == images[role]["image_id"] and actual["os"] == "linux"
@@ -204,11 +268,40 @@ def main():
             # Include early disposable audit clients in finally cleanup if a timeout occurs.
             resources_started = True
             before_payload = web_payload(previous["images"]["web"]["image_id"])
-            need(web_payload(args.web_image) == before_payload, "candidate_changed_frontend_or_proxy_configuration")
+            need(web_payload(images["web"]["image_id"]) == before_payload, "candidate_changed_frontend_or_proxy_configuration")
             report["candidate"] = {"baseline_web_image_id": previous["images"]["web"]["image_id"],
-                "candidate_web_image_id": args.web_image, "baseline_runtime_revision": previous["infrastructure_revision"],
+                "candidate_web_image_id": images["web"]["image_id"], "baseline_runtime_revision": previous["infrastructure_revision"],
                 "payload_and_proxy_manifest_sha256": hashlib.sha256(before_payload.encode()).hexdigest(),
-                "unchanged_roles": ["api", "worker", "db"]}
+                "unchanged_roles": [role for role in images if images[role]["image_id"] == previous["images"][role]["image_id"]],
+                "baseline_images": previous["images"], "baseline_image_build_sources": image_build_sources(previous)}
+            report["image_build_sources"] = image_build_sources(previous)
+            for role in images:
+                if images[role]["image_id"] != previous["images"][role]["image_id"]:
+                    report["image_build_sources"][role] = {"revision": report["infrastructure_revision"], "repository": PUBLIC_SOURCE}
+            if args.api_image:
+                patch_results = {}
+                for role in ("api", "worker"):
+                    baseline = previous["images"][role]["image_id"]
+                    selected = images[role]["image_id"]
+                    before = json.loads(docker("image", "inspect", baseline))[0]
+                    after = json.loads(docker("image", "inspect", selected))[0]
+                    overlay_lineage(before["RootFS"]["Layers"], after["RootFS"]["Layers"])
+                    for field in ("User", "Cmd", "Entrypoint", "WorkingDir", "Env"):
+                        need(before["Config"].get(field) == after["Config"].get(field), "patch_changed_runtime_contract")
+                    def python_audit(reference, *arguments):
+                        return docker("run", "--rm", "--name", client_name,
+                            "--label", "securecloud.local-project=" + project, "--network", "none",
+                            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+                            "--memory", "256m", "--cpus", "0.5", "--pids-limit", "64",
+                            "--entrypoint", "python", reference, "-B", *arguments)
+                    old = json.loads(python_audit(baseline, "-c", PYTHON_AUDIT))
+                    new = json.loads(python_audit(selected, "-c", PYTHON_AUDIT))
+                    patch_results[role] = verify_python_patch(old, new)
+                    python_audit(selected, "-m", "pip", "check")
+                    patch_results[role]["pip_dependency_check_passed"] = True
+                report["candidate"]["python_patch"] = patch_results
+                checks["api_worker_application_and_other_distribution_versions_unchanged"] = True
+                checks["pyjwt_patch_roundtrip_and_installed_dependency_checks"] = True
             checks["recorded_images_reused_without_application_rebuild"] = True
             checks["web_payload_and_proxy_configuration_unchanged"] = True
         else:
@@ -438,7 +531,7 @@ def main():
             "New local application images/build cache remain for private review; no registry push or global prune occurs.",
             "No fresh OS vulnerability scan of these NAWA images or model-quality acceptance is claimed."]
         if args.reuse_images:
-            report["limitations"].append("Only the web runtime is replaced; original frontend/config bytes and API/worker/DB image IDs are retained. Other image advisory blockers are not remediated by this candidate.")
+            report["limitations"].append("Only explicit immutable candidate roles are replaced; application file hashes, other installed dependency versions and reused image IDs are checked. Local candidates require owning-source lock alignment before release.")
         if args.hosting_overlays:
             report["limitations"][1] = "Actual web/worker overlays run in a local shared network namespace; Azure and promoted registry images are not exercised."
             report["limitations"].append("Worker pause/child exit occur while idle after workflow completion; no interrupted-job lease recovery or network/TLS/OIDC acceptance is claimed.")
