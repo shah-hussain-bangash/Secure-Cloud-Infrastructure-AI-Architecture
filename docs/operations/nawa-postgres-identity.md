@@ -89,6 +89,11 @@ authenticated against publisher signatures. Existing local Docker/PostgreSQL
 services were not controlled, and no Docker command, merge or cloud deployment
 was performed by this native milestone.
 
+Subsequent [native PostgreSQL recovery acceptance](nawa-native-postgres-recovery.md)
+verifies the actual logical restore under synthetic demo authentication and replays
+these six OIDC orderings with the extended runner. Selected-container acceptance
+remains pending.
+
 Next acceptance is the actual private NAWA database-candidate/restore journey on
 an available isolated container runner, followed by approved issuer/TLS lifecycle
 acceptance. Local Docker remains unavailable without the operator's service work;

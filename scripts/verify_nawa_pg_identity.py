@@ -1,4 +1,4 @@
-"""Create only an owned native PostgreSQL cluster and verify private OIDC request ordering."""
+"""Create only an owned native PostgreSQL cluster for reviewed private acceptance."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -71,7 +71,11 @@ def main():
     parser.add_argument("--bin-dir", type=Path, required=True)
     parser.add_argument("--scratch", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--acceptance", choices=("identity-ordering", "logical-recovery"), default="identity-ordering")
     args = parser.parse_args()
+    recovery = None
+    if args.acceptance == "logical-recovery":
+        recovery = json.loads((ROOT / "workloads/nawa/postgres-recovery-acceptance.json").read_text())
     need(not args.output.exists(), "use_new_output_path")
     plan = json.loads((ROOT / "workloads/nawa/postgres-identity-acceptance.json").read_text())
     base = json.loads((ROOT / "workloads/nawa/identity-acceptance.json").read_text())
@@ -81,24 +85,38 @@ def main():
         return subprocess.check_output(["git", "-C", str(source), *arguments], text=True, encoding="utf-8", timeout=30).strip()
     paths = [row["path"] for row in deployment["source"]["files"]] + [
         base["source"]["added_test_path"], plan["source"]["added_test_path"]]
+    if recovery:
+        paths.append(recovery["source"]["added_test_path"])
     blobs = {}
     for path in paths:
         row = git("ls-tree", "HEAD", "--", path)
         need(row, "reviewed_private_source_file_missing")
         blobs[path] = row.split()[2]
     lifecycle = plan["source"]["lifecycle_revision"]
-    baseline_blobs = {path: value for path, value in blobs.items() if path != plan["source"]["added_test_path"]}
+    baseline_blobs = {path: value for path, value in blobs.items() if path not in {plan["source"]["added_test_path"], recovery["source"]["added_test_path"] if recovery else ""}}
     validate_selection(base, deployment, lifecycle, git("rev-parse", lifecycle + "^"),
                        git("diff", "--name-status", lifecycle + "^", lifecycle).splitlines(), baseline_blobs, "")
-    validate_candidate(plan, base, deployment, git("rev-parse", "HEAD"),
-                       git("merge-base", lifecycle, "HEAD"), git("diff", "--name-status", lifecycle, "HEAD").splitlines(),
-                       blobs, git("status", "--porcelain", "--untracked-files=normal"))
+    ordering_blobs = {path: value for path, value in blobs.items()
+                      if not recovery or path != recovery["source"]["added_test_path"]}
+    selected_revision = plan["source"]["test_revision"] if recovery else git("rev-parse", "HEAD")
+    validate_candidate(plan, base, deployment, selected_revision,
+                       git("merge-base", lifecycle, selected_revision),
+                       git("diff", "--name-status", lifecycle, selected_revision).splitlines(),
+                       ordering_blobs, git("status", "--porcelain", "--untracked-files=normal"))
+    if recovery:
+        from scripts.nawa_pg_recovery import validate_recovery_candidate
+        validate_recovery_candidate(recovery, plan, git("rev-parse", "HEAD"),
+            git("merge-base", selected_revision, "HEAD"),
+            git("diff", "--name-status", selected_revision, "HEAD").splitlines(), blobs, ordering_blobs,
+            git("status", "--porcelain", "--untracked-files=normal"))
     # Use the application's already hash-locked Python environment, never install/upgrade here.
     import psycopg
     from psycopg import sql
     need(sys.version_info[:2] == (3, 12), "use_the_dedicated_locked_python_312_environment")
     suffix = ".exe" if os.name == "nt" else ""
     binaries = {name: args.bin_dir.resolve() / (name + suffix) for name in ("postgres", "initdb", "pg_ctl")}
+    if recovery:
+        binaries.update({name: args.bin_dir.resolve() / (name + suffix) for name in ("pg_dump", "pg_restore")})
     need(all(path.is_file() for path in binaries.values()), "postgres_native_binaries_missing")
     scratch = args.scratch.resolve()
     scratch.mkdir(parents=True, exist_ok=True)
@@ -147,11 +165,11 @@ def main():
     def uri(database, user, password, driver=False, application="nawa_identity_observer"):
         protocol = "postgresql+psycopg" if driver else "postgresql"
         return f"{protocol}://{user}:{password}@127.0.0.1:{port}/{database}?sslmode=disable&connect_timeout=2&application_name={application}"
-    report = {"classification": "actual_private_oidc_owned_postgres_ordering",
+    report = {"classification": "actual_private_owned_postgres_logical_recovery" if recovery else "actual_private_oidc_owned_postgres_ordering",
               "recorded_utc": datetime.now(timezone.utc).isoformat(),
               "infrastructure_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-              "application_revision": deployment["source"]["revision"], "test_revision": plan["source"]["test_revision"],
-              "test_pr": plan["source"]["test_pr"], "source_file_blobs": blobs,
+              "application_revision": deployment["source"]["revision"], "test_revision": (recovery or plan)["source"]["test_revision"],
+              "test_pr": (recovery or plan)["source"]["test_pr"], "source_file_blobs": blobs,
               "infrastructure_checkout_clean": not subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal"], cwd=ROOT, text=True).strip(),
               "checks": {"reviewed_test_only_source": True}, "cases": [], "docker_used": False,
               "existing_database_url_accepted": False, "external_identity_provider_verified": False,
@@ -162,6 +180,10 @@ def main():
         command(["uv", "--no-config", "--offline", "pip", "check", "--python", sys.executable])
         report["postgres_version"] = command([binaries["postgres"], "--version"])
         need(report["postgres_version"].startswith("postgres (PostgreSQL) 18."), "postgres_major_mismatch")
+        if recovery:
+            report["backup_tool_versions"] = {name: command([binaries[name], "--version"]) for name in ("pg_dump", "pg_restore")}
+            need(all(version.rsplit(" ", 1)[-1] == report["postgres_version"].rsplit(" ", 1)[-1]
+                     for version in report["backup_tool_versions"].values()), "backup_tool_version_mismatch")
         report["binary_sha256"] = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in binaries.items()}
         command([binaries["initdb"], "-D", cluster, "--username=nawa_identity_admin", "--pwfile", password_file,
                  "--auth=scram-sha-256", "--encoding=UTF8", "--no-locale"], timeout=60)
@@ -178,41 +200,48 @@ def main():
             admin.execute("ALTER ROLE nawa_identity_app SET statement_timeout='15s'")
             admin.execute("ALTER ROLE nawa_identity_app SET lock_timeout='8s'")
             admin.execute("ALTER ROLE nawa_identity_app SET idle_in_transaction_session_timeout='20s'")
-            for scenario in plan["scenarios"]:
-                for iteration in range(plan["repeats_per_order"]):
-                    database = "nawa_identity_" + uuid4().hex[:12]
-                    admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
-                    admin.execute(sql.SQL("COMMENT ON DATABASE {} IS {}").format(sql.Identifier(database), sql.Literal(marker)))
-                    case = private / ("case-" + scenario + "-" + str(iteration + 1))
-                    case.mkdir()
-                    case_env = child_environment(volatile / ("case-" + uuid4().hex), os.environ)
-                    admin_uri = uri(database, "nawa_identity_admin", admin_password, True)
-                    runtime_uri = uri(database, "nawa_identity_app", app_password, True, "nawa_identity_ordering_app")
-                    migration_env = {**case_env, "DATABASE_URL": admin_uri}
-                    command([sys.executable, "-I", "-B", "-m", "alembic", "upgrade", "head"],
-                            cwd=source / "portal", environment=migration_env)
-                    with psycopg.connect(uri(database, "nawa_identity_admin", admin_password), autocommit=True) as migration:
-                        need(migration.execute("SELECT version_num FROM alembic_version").fetchone()[0]
-                             == deployment["migration"]["expected_schema"], "migrated_schema_mismatch")
-                        migration.execute("GRANT USAGE ON SCHEMA public TO nawa_identity_app")
-                        migration.execute("GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO nawa_identity_app")
-                        migration.execute("GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO nawa_identity_app")
-                    case_env.update(NAWA_IDENTITY_PG_RUNTIME_URL=runtime_uri, NAWA_IDENTITY_PG_ADMIN_URL=admin_uri,
-                                    NAWA_IDENTITY_PG_MARKER=marker, NAWA_IDENTITY_ORDERING=scenario,
-                                    NAWA_IDENTITY_SCHEMA_HEAD=deployment["migration"]["expected_schema"],
-                                    NAWA_IDENTITY_CASE_DIRECTORY=str(case), NAWA_IDENTITY_ORDERING_OUTPUT=str(case / "ordering.json"))
-                    junit = case / "junit.xml"
-                    command([sys.executable, "-I", "-B", "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider",
-                             "--basetemp", case / "pytest", "--junitxml", junit,
-                             "tests/integration/test_oidc_postgres_ordering.py"], cwd=source / "portal", environment=case_env)
-                    junit.write_text(redact(junit.read_text(encoding="utf-8")), encoding="utf-8")
-                    summarize_junit(junit, 1)
-                    observation = json.loads((case / "ordering.json").read_text())
-                    validate_observation(observation, scenario)
-                    report["cases"].append({**observation, "iteration": iteration + 1,
-                                            "junit_sha256": hashlib.sha256(junit.read_bytes()).hexdigest()})
-                    print(json.dumps({"scenario": scenario, "iteration": iteration + 1, "passed": True}), flush=True)
-        checks["six_controlled_interleavings_passed"] = len(report["cases"]) == 6
+            if recovery:
+                from scripts.nawa_pg_recovery import run_recovery, validate_recovery_result
+                report["recovery"] = run_recovery(source=source, plan=recovery, deployment=deployment, private=private,
+                    admin=admin, uri=uri, command=command, child_environment=child_environment, binaries=binaries,
+                    admin_password=admin_password, app_password=app_password)
+                checks["actual_workload_logical_restore_passed"] = validate_recovery_result(report["recovery"])
+            else:
+                for scenario in plan["scenarios"]:
+                    for iteration in range(plan["repeats_per_order"]):
+                        database = "nawa_identity_" + uuid4().hex[:12]
+                        admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
+                        admin.execute(sql.SQL("COMMENT ON DATABASE {} IS {}").format(sql.Identifier(database), sql.Literal(marker)))
+                        case = private / ("case-" + scenario + "-" + str(iteration + 1))
+                        case.mkdir()
+                        case_env = child_environment(volatile / ("case-" + uuid4().hex), os.environ)
+                        admin_uri = uri(database, "nawa_identity_admin", admin_password, True)
+                        runtime_uri = uri(database, "nawa_identity_app", app_password, True, "nawa_identity_ordering_app")
+                        migration_env = {**case_env, "DATABASE_URL": admin_uri}
+                        command([sys.executable, "-I", "-B", "-m", "alembic", "upgrade", "head"],
+                                cwd=source / "portal", environment=migration_env)
+                        with psycopg.connect(uri(database, "nawa_identity_admin", admin_password), autocommit=True) as migration:
+                            need(migration.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+                                 == deployment["migration"]["expected_schema"], "migrated_schema_mismatch")
+                            migration.execute("GRANT USAGE ON SCHEMA public TO nawa_identity_app")
+                            migration.execute("GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO nawa_identity_app")
+                            migration.execute("GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO nawa_identity_app")
+                        case_env.update(NAWA_IDENTITY_PG_RUNTIME_URL=runtime_uri, NAWA_IDENTITY_PG_ADMIN_URL=admin_uri,
+                                        NAWA_IDENTITY_PG_MARKER=marker, NAWA_IDENTITY_ORDERING=scenario,
+                                        NAWA_IDENTITY_SCHEMA_HEAD=deployment["migration"]["expected_schema"],
+                                        NAWA_IDENTITY_CASE_DIRECTORY=str(case), NAWA_IDENTITY_ORDERING_OUTPUT=str(case / "ordering.json"))
+                        junit = case / "junit.xml"
+                        command([sys.executable, "-I", "-B", "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider",
+                                 "--basetemp", case / "pytest", "--junitxml", junit,
+                                 "tests/integration/test_oidc_postgres_ordering.py"], cwd=source / "portal", environment=case_env)
+                        junit.write_text(redact(junit.read_text(encoding="utf-8")), encoding="utf-8")
+                        summarize_junit(junit, 1)
+                        observation = json.loads((case / "ordering.json").read_text())
+                        validate_observation(observation, scenario)
+                        report["cases"].append({**observation, "iteration": iteration + 1,
+                                                "junit_sha256": hashlib.sha256(junit.read_bytes()).hexdigest()})
+                        print(json.dumps({"scenario": scenario, "iteration": iteration + 1, "passed": True}), flush=True)
+                checks["six_controlled_interleavings_passed"] = len(report["cases"]) == 6
         checks["private_checkout_remains_clean"] = not git("status", "--porcelain", "--untracked-files=normal")
     finally:
         owned_path(private, cluster)
@@ -234,7 +263,7 @@ def main():
             shutil.rmtree(volatile)
         checks["owned_database_and_temporary_state_removed"] = stopped and not cluster.exists() and not volatile.exists()
         checks["plaintext_password_file_removed"] = not password_file.exists()
-        report["passed"] = all(checks.values()) and len(report["cases"]) == 6
+        report["passed"] = all(checks.values()) and (checks.get("actual_workload_logical_restore_passed", False) if recovery else len(report["cases"]) == 6)
         report["elapsed_seconds"] = round(monotonic() - started, 3)
         report["limits"] = {"listen_address": "127.0.0.1", "shared_buffers_mib": 16, "max_connections": 24,
                             "application_statement_timeout_seconds": 15, "application_lock_timeout_seconds": 8,
@@ -244,6 +273,10 @@ def main():
             "The test observer/migrator has only this disposable cluster's administrator credentials; actual application connections use the checked DML role. This is not a production credential-separation or OS-sandbox proof.",
             "Installed binary hashes are recorded, not authenticated against publisher signatures. Application/lock source stays unchanged; raw diagnostics/JUnit remain private with passwords redacted.",
             "Existing Docker and PostgreSQL services are not controlled; only this UUID-owned cluster is started/stopped. All deployment, advisory, cloud-owner and independent release gates remain separate."]
+        if recovery:
+            report["limitations"][0] = ("Quiesced native PostgreSQL logical restore with synthetic demo authentication and original files; "
+                "not production OIDC, selected-container qualification, point-in-time recovery, off-host backup or exhaustive failure testing.")
+            report["authentication"] = "synthetic_demo"
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report), flush=True)
