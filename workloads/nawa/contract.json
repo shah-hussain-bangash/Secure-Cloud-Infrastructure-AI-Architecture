@@ -3,8 +3,8 @@
   "classification": "review_only_nawa_container_apps_contract",
   "source": {
     "repository": "shah-hussain-bangash/nawa-document-intelligence",
-    "revision": "ed97ec91c1a4149f67137cad6dc1e8f6ae8b7d10",
-    "integration_pr": 50,
+    "revision": "3965fd12d1e3aba82e8a95b7e34ea5784fc58bd0",
+    "integration_pr": 57,
     "integration_state": "unmerged_review_candidate",
     "files": [
       {
@@ -46,6 +46,18 @@
       {
         "path": "portal/backend/src/uae_ai/db.py",
         "git_blob_sha": "9bac88ff39c225415ad079c7c0300e00f9a2fac9"
+      },
+      {
+        "path": "portal/pyproject.toml",
+        "git_blob_sha": "2c3deaca1e0d208f93ced2e1e5d462fd3b512ff6"
+      },
+      {
+        "path": "portal/requirements.lock",
+        "git_blob_sha": "09e7d94472517d1510a6c3777d487279b41b4ffe"
+      },
+      {
+        "path": "portal/requirements-dev.lock",
+        "git_blob_sha": "8cfb124b92781b267a692076335f9a89d2eddb91"
       }
     ],
     "business_logic_copied": false

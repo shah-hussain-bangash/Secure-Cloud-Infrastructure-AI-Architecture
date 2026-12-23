@@ -14,6 +14,10 @@ import subprocess
 from time import monotonic, sleep
 from urllib.request import urlopen
 from uuid import uuid4
+try:
+    from scripts.verify_nawa_dependency_alignment import verify_checkout, verify_baked_locks
+except ModuleNotFoundError:
+    from verify_nawa_dependency_alignment import verify_checkout, verify_baked_locks
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOTSTRAP = "import json,sys\nbundle=json.load(sys.stdin)\nnamespace={\"__name__\":\"upstream_rehearsal\"}\nexec(compile(bundle[\"source\"],\"upstream-rehearsal\",\"exec\"),namespace)\nhttpx=namespace[\"httpx\"]\noptions={\"base_url\":\"http://127.0.0.1:8080\",\"trust_env\":False,\"headers\":{\"Origin\":bundle[\"origin\"],\"Host\":bundle[\"origin\"].split(\"://\",1)[1]}}\nif bundle[\"phase\"]==\"exercise\":\n    with httpx.Client(**options) as analyst,httpx.Client(**options) as reviewer,httpx.Client(**options) as other,httpx.Client(**options) as anonymous,httpx.Client(**options) as admin:\n        receipt=namespace[\"exercise\"](analyst,reviewer,other,anonymous,admin)\n    print(json.dumps({\"workflow_verified\":True,\"receipt\":receipt,\"milliseconds\":receipt[\"milliseconds\"]}))\nelse:\n    with httpx.Client(**options) as reviewer:\n        namespace[\"sign_in\"](reviewer,\"reviewer\")\n        namespace[\"verify_report\"](reviewer,bundle[\"receipt\"])\n    print(json.dumps({\"persisted_report_and_originals_verified\":True}))\n"
@@ -110,8 +114,12 @@ def verify_python_patch(before, after):
 
 
 PYTHON_AUDIT = r"""
-import hashlib,importlib.metadata,json,pathlib,re,secrets,time
+import hashlib,importlib.metadata,json,pathlib,re,secrets,time,sys
 files=sorted(p for p in pathlib.Path('/app').rglob('*') if p.is_file())
+lock=pathlib.Path('/app/requirements.lock')
+lock_sha=hashlib.sha256(lock.read_text().encode()).hexdigest()
+if sys.argv[1:]==['--aligned-source-lock']: files.remove(lock)
+else: assert not sys.argv[1:]
 adapter=pathlib.Path('/opt/nawa-worker-supervisor.py')
 if adapter.is_file(): files.append(adapter)
 digest=hashlib.sha256()
@@ -135,7 +143,7 @@ if distributions.get('pyjwt')=='2.15.1':
     assert decoded==claims
     roundtrip=True
 print(json.dumps({'application_manifest_sha256':digest.hexdigest(),'application_file_count':len(files),
-                  'distributions':distributions,'valid_token_roundtrip':roundtrip}))
+                  'distributions':distributions,'valid_token_roundtrip':roundtrip,'runtime_lock_sha256':lock_sha}))
 """
 
 
@@ -149,7 +157,9 @@ def main():
     parser.add_argument("--web-image", help="Immutable replacement web image; payload/config must match the receipt")
     parser.add_argument("--api-image", help="Immutable API dependency-patch candidate; pair with --worker-image")
     parser.add_argument("--worker-image", help="Immutable worker dependency-patch candidate")
+    parser.add_argument("--aligned-source", action="store_true", help="Verify the exact owning-source PyJWT pin/lock transition for native API/worker builds")
     args = parser.parse_args()
+    need(not args.aligned_source or (args.reuse_images and args.api_image and args.worker_image), "aligned_source_requires_paired_candidates_and_baseline")
     need(not args.output.exists(), "use_new_output_path")
     need(bool(args.reuse_images) == bool(args.web_image or args.api_image or args.worker_image), "reuse_and_candidates_must_be_supplied_together")
     need(not args.reuse_images or args.hosting_overlays, "reuse_requires_shared_network_overlays")
@@ -184,6 +194,7 @@ def main():
         need(bool(row), "private_source_file_missing")
         blobs[item["path"]] = row.split()[2]
     selection(contract, revision, blobs, git("status", "--porcelain", "--untracked-files=normal"))
+    alignment = verify_checkout(source, revision) if args.aligned_source else None
     started = monotonic()
     project = "nawa-source-" + uuid4().hex[:12]
     with socket.socket() as listener:
@@ -247,7 +258,8 @@ def main():
         if args.reuse_images:
             phase("reusing_recorded_images_with_bounded_candidates")
             previous = json.loads(args.reuse_images.read_text(encoding="utf-8"))
-            images = reuse_images(previous, revision, args.web_image, args.api_image, args.worker_image)
+            images = reuse_images(previous, alignment["baseline_source_revision"] if alignment else revision,
+                                  args.web_image, args.api_image, args.worker_image)
             for role in images:
                 actual = image(images[role]["image_id"])
                 need(actual["image_id"] == images[role]["image_id"] and actual["os"] == "linux"
@@ -278,6 +290,9 @@ def main():
             for role in images:
                 if images[role]["image_id"] != previous["images"][role]["image_id"]:
                     report["image_build_sources"][role] = {"revision": report["infrastructure_revision"], "repository": PUBLIC_SOURCE}
+            if alignment:
+                report["source_dependency_alignment"] = alignment
+                report["image_build_sources"]["api"] = {"revision": revision, "repository": PRIVATE_SOURCE}
             if args.api_image:
                 patch_results = {}
                 for role in ("api", "worker"):
@@ -285,7 +300,8 @@ def main():
                     selected = images[role]["image_id"]
                     before = json.loads(docker("image", "inspect", baseline))[0]
                     after = json.loads(docker("image", "inspect", selected))[0]
-                    overlay_lineage(before["RootFS"]["Layers"], after["RootFS"]["Layers"])
+                    if not alignment:
+                        overlay_lineage(before["RootFS"]["Layers"], after["RootFS"]["Layers"])
                     for field in ("User", "Cmd", "Entrypoint", "WorkingDir", "Env"):
                         need(before["Config"].get(field) == after["Config"].get(field), "patch_changed_runtime_contract")
                     def python_audit(reference, *arguments):
@@ -294,15 +310,18 @@ def main():
                             "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
                             "--memory", "256m", "--cpus", "0.5", "--pids-limit", "64",
                             "--entrypoint", "python", reference, "-B", *arguments)
-                    old = json.loads(python_audit(baseline, "-c", PYTHON_AUDIT))
-                    new = json.loads(python_audit(selected, "-c", PYTHON_AUDIT))
+                    audit_options = ["--aligned-source-lock"] if alignment else []
+                    old = json.loads(python_audit(baseline, "-c", PYTHON_AUDIT, *audit_options))
+                    new = json.loads(python_audit(selected, "-c", PYTHON_AUDIT, *audit_options))
+                    if alignment:
+                        verify_baked_locks(alignment, old, new)
                     patch_results[role] = verify_python_patch(old, new)
                     python_audit(selected, "-m", "pip", "check")
                     patch_results[role]["pip_dependency_check_passed"] = True
                 report["candidate"]["python_patch"] = patch_results
                 checks["api_worker_application_and_other_distribution_versions_unchanged"] = True
                 checks["pyjwt_patch_roundtrip_and_installed_dependency_checks"] = True
-            checks["recorded_images_reused_without_application_rebuild"] = True
+            checks["native_candidates_bound_to_aligned_source" if alignment else "recorded_images_reused_without_application_rebuild"] = True
             checks["web_payload_and_proxy_configuration_unchanged"] = True
         else:
             phase("actual_private_images_building")
@@ -531,7 +550,7 @@ def main():
             "New local application images/build cache remain for private review; no registry push or global prune occurs.",
             "No fresh OS vulnerability scan of these NAWA images or model-quality acceptance is claimed."]
         if args.reuse_images:
-            report["limitations"].append("Only explicit immutable candidate roles are replaced; application file hashes, other installed dependency versions and reused image IDs are checked. Local candidates require owning-source lock alignment before release.")
+            report["limitations"].append("Only explicit immutable candidate roles are replaced; application file hashes, other installed dependency versions and reused image IDs are checked. Native source alignment, when exercised, is recorded separately; this does not clear advisory, provenance, identity or cloud release gates.")
         if args.hosting_overlays:
             report["limitations"][1] = "Actual web/worker overlays run in a local shared network namespace; Azure and promoted registry images are not exercised."
             report["limitations"].append("Worker pause/child exit occur while idle after workflow completion; no interrupted-job lease recovery or network/TLS/OIDC acceptance is claimed.")
