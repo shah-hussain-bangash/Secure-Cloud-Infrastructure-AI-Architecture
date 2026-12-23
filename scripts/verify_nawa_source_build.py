@@ -15,9 +15,11 @@ from time import monotonic, sleep
 from urllib.request import urlopen
 from uuid import uuid4
 try:
+    from scripts.nawa_runner import require_runner
     from scripts.verify_nawa_dependency_alignment import verify_checkout, verify_baked_locks
     from scripts.verify_nawa_database_patch import validate_patch as validate_database_patch, package_versions, restore_database
 except ModuleNotFoundError:
+    from nawa_runner import require_runner
     from verify_nawa_dependency_alignment import verify_checkout, verify_baked_locks
     from verify_nawa_database_patch import validate_patch as validate_database_patch, package_versions, restore_database
 
@@ -168,6 +170,7 @@ def main():
     need(not args.output.exists(), "use_new_output_path")
     need(bool(args.reuse_images) == bool(args.web_image or args.api_image or args.worker_image or args.db_image), "reuse_and_candidates_must_be_supplied_together")
     need(not args.reuse_images or args.hosting_overlays, "reuse_requires_shared_network_overlays")
+    runner_preflight = require_runner(ROOT / ".local")
     source = args.source.resolve()
     contract = json.loads((ROOT / "workloads/nawa/contract.json").read_text())
     local = ROOT / ".local"
@@ -227,7 +230,7 @@ def main():
     def phase(label):
         print(json.dumps({"phase": label}), flush=True)
     checks = {}
-    report = {"classification": "actual_private_nawa_local_image_rehearsal",
+    report = {"classification": "actual_private_nawa_local_image_rehearsal", "runner_preflight": runner_preflight,
               "recorded_utc": datetime.now(timezone.utc).isoformat(), "source_revision": revision,
               "infrastructure_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "source_file_blobs": blobs, "checks": checks, "deployment_authorized": False,
