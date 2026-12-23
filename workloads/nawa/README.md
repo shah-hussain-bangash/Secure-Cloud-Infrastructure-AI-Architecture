@@ -1,6 +1,6 @@
 # NAWA hosting contract and platform adapters
 
-Current evidence: [web runtime remediation candidate](../../docs/operations/nawa-web-runtime-refresh.md) preserves the compiled frontend/proxy bytes, passes twenty actual runtime/cleanup checks and reduces same-DB web blockers from 107 to zero. One medium web finding and the API/worker/DB blocking findings remain. This is local demo-mode candidate acceptance; registry promotion, trusted provenance, production identity and Azure remain pending.
+Current evidence: [paired Python dependency candidates](../../docs/operations/nawa-python-dependency-patch.md) pass 22 runtime/cleanup checks while changing only PyJWT in API/worker. Their same-DB blockers reduce 161 -> 154 each; web/DB images stay unchanged. The web has zero blockers, but API/worker/DB findings, source-lock alignment, registry promotion, trusted provenance, production identity and Azure acceptance remain pending.
 
 Current Azure definitions and contract v2 checks are in the
 [compiled workload guide](../../infra/azure/workloads/nawa/README.md).

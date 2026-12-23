@@ -267,5 +267,32 @@ class NawaAdvisoryTests(unittest.TestCase):
         self.assertEqual(rows["web"][3],"c"*40)
 
 
+    def test_python_patch_receipt_and_all_remaining_blocker_bindings(self):
+        root=Path(__file__).resolve().parents[1]/"evidence"
+        runtime=json.loads((root/"nawa-python-patch-runtime-20261223.json").read_text())
+        scan=json.loads((root/"nawa-python-patch-advisories-20261223.json").read_text())
+        previous=json.loads((root/"nawa-web-refresh-runtime-20261223.json").read_text())
+        self.assertEqual(hashlib.sha256(json.dumps(runtime,sort_keys=True,separators=(",",":")).encode()).hexdigest(),
+                         scan["runtime_receipt_canonical_json_sha256"])
+        self.assertTrue(runtime["passed"])
+        for role in ("web","db"):
+            self.assertEqual(runtime["images"][role]["image_id"],previous["images"][role]["image_id"])
+        for role in ("api","worker"):
+            patch=runtime["candidate"]["python_patch"][role]
+            self.assertTrue(patch["other_distribution_versions_unchanged"])
+            self.assertTrue(patch["pip_dependency_check_passed"])
+            self.assertEqual(patch["changed_distribution"]["to"],"2.15.1")
+            comparison=scan["app_comparison"]["roles"][role]
+            self.assertLess(comparison["candidate_blocking_matches"],comparison["baseline_blocking_matches"])
+        self.assertTrue(scan["app_comparison"]["same_unchanged_database"])
+        self.assertFalse(scan["operator_release_metadata"]["owning_source_pin_alignment_completed"])
+        self.assertFalse(scan["local_advisory_policy_passed"])
+        content=(root/scan["blocking_findings_file"]["name"]).read_bytes()
+        self.assertEqual(hashlib.sha256(content).hexdigest(),scan["blocking_findings_file"]["sha256"])
+        rows=[json.loads(row) for row in content.splitlines()]
+        for role,item in scan["images"].items():
+            self.assertEqual(sum(role in row["roles"] for row in rows),item["blocking_matches"])
+
+
 if __name__ == "__main__":
     unittest.main()
