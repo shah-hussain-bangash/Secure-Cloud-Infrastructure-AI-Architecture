@@ -122,34 +122,5 @@
     "No fresh OS vulnerability scan of these NAWA images or model-quality acceptance is claimed.",
     "Only the web runtime is replaced; original frontend/config bytes and API/worker/DB image IDs are retained. Other image advisory blockers are not remediated by this candidate.",
     "Worker pause/child exit occur while idle after workflow completion; no interrupted-job lease recovery or network/TLS/OIDC acceptance is claimed."
-  ],
-  "execution": {
-    "tested_revision": "3e31ea6d0141d4eaca5b3b07b44fdc75d3025702",
-    "process_exit_code": 0,
-    "host_wrapper_seconds": 128.88,
-    "unit_rule_tests_at_revision": "7a38155fa2bbea408eb4920b308247bdccb8b8b2",
-    "unit_rule_tests_passed": 27,
-    "configured_service_limits": {
-      "api": {
-        "cpus": 1,
-        "memory_mib": 1024,
-        "pids": 128
-      },
-      "worker": {
-        "cpus": 1,
-        "memory_mib": 1024,
-        "pids": 128
-      },
-      "web": {
-        "cpus": 0.25,
-        "memory_mib": 256,
-        "pids": 128
-      },
-      "db": {
-        "cpus": 0.5,
-        "memory_mib": 512,
-        "pids": 128
-      }
-    }
-  }
+  ]
 }

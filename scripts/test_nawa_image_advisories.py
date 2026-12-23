@@ -231,6 +231,7 @@ class NawaAdvisoryTests(unittest.TestCase):
         scan = json.loads((root / "nawa-web-refresh-advisories-20261223.json").read_text())
         original = json.loads((root / "nawa-actual-overlay-recovery-20261222.json").read_text())
         self.assertTrue(runtime["passed"])
+        self.assertEqual(hashlib.sha256(json.dumps(runtime,sort_keys=True,separators=(",", ":")).encode()).hexdigest(),scan["runtime_receipt_canonical_json_sha256"])
         self.assertTrue(runtime["checks"]["web_payload_and_proxy_configuration_unchanged"])
         for role in ("api", "worker", "db"):
             self.assertEqual(runtime["images"][role]["image_id"], original["images"][role]["image_id"])

@@ -67,5 +67,34 @@
     "solver_scope": "Exactly three package upgrades in the copied installed database; no install/purge or Nginx/module substitution was observed.",
     "actual_installed_pins_verified_from_bound_raw_scan": true
   },
-  "final_candidate_image_id": "sha256:fe82a62bbab6346f4d66a42ff4b22675bc766036ac480ce9cc4df885a1d08178"
+  "final_candidate_image_id": "sha256:fe82a62bbab6346f4d66a42ff4b22675bc766036ac480ce9cc4df885a1d08178",
+  "runtime_execution_metadata": {
+    "tested_revision": "3e31ea6d0141d4eaca5b3b07b44fdc75d3025702",
+    "process_exit_code": 0,
+    "host_wrapper_seconds": 128.88,
+    "unit_rule_tests_at_revision": "7a38155fa2bbea408eb4920b308247bdccb8b8b2",
+    "unit_rule_tests_passed": 27,
+    "configured_service_limits": {
+      "api": {
+        "cpus": 1,
+        "memory_mib": 1024,
+        "pids": 128
+      },
+      "worker": {
+        "cpus": 1,
+        "memory_mib": 1024,
+        "pids": 128
+      },
+      "web": {
+        "cpus": 0.25,
+        "memory_mib": 256,
+        "pids": 128
+      },
+      "db": {
+        "cpus": 0.5,
+        "memory_mib": 512,
+        "pids": 128
+      }
+    }
+  }
 }
