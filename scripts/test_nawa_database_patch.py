@@ -77,5 +77,33 @@ class DatabasePatchTests(unittest.TestCase):
         self.assertEqual(rows["db"][3:], ("c" * 40, public))
         self.assertEqual(rows["baseline_db"][2:], (images["db"]["image_id"], None, None))
 
+    def test_published_hosted_receipts_bind_source_binary_and_complete_advisory_counts(self):
+        import json
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        record = json.loads((root / "evidence/nawa-database-candidate-hosted-20261223.json").read_text())
+        linux = json.loads((root / "evidence/nawa-gosu-linux-build-20261223.json").read_text())
+        windows = json.loads((root / "evidence/nawa-gosu-windows-build-20261223.json").read_text())
+        inputs = json.loads((root / "workloads/nawa/database-build-inputs.json").read_text())
+        self.assertTrue(record["passed"] and all(record["checks"].values()))
+        self.assertFalse(record["actual_private_nawa_workload_exercised"] or record["production_ready"] or record["deployment_authorized"])
+        self.assertEqual(record["infrastructure_revision"], linux["infrastructure_revision"])
+        for build in (linux, windows):
+            self.assertEqual(build["artifact_sha256"], record["candidate"]["gosu_sha256"])
+            self.assertEqual(build["source_revision"], inputs["gosu"]["revision"])
+            self.assertEqual(build["go_version"], inputs["go"]["version"])
+            self.assertTrue(build["repeat_build_equal"] and build["upstream_source_clean"] and build["module_checksums_verified"])
+        self.assertTrue(record["recovery"]["source_database_volume_removed"] and record["recovery"]["empty_target_verified"])
+        self.assertTrue(record["recovery"]["all_table_and_sequence_state_equal"])
+        for item in record["images"].values():
+            rows = item["blocking_findings"]
+            self.assertEqual(len(rows), item["blocking_matches"])
+            for severity in ("HIGH", "CRITICAL", "UNKNOWN"):
+                self.assertEqual(sum(row["severity"] == severity for row in rows), item["severity_counts"][severity])
+            self.assertTrue(item["artifact_binding"]["config_and_layer_bytes_match_tested_image"])
+        self.assertEqual(record["images"]["candidate"]["blocking_matches"], 0)
+        self.assertFalse(record["images"]["candidate"]["production_ready"])
+
+
 if __name__ == "__main__":
     unittest.main()
