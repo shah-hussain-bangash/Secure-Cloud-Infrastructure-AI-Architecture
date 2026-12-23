@@ -21,6 +21,8 @@ from uuid import uuid4
 from scripts.scan_os_image import TRIVY
 from scripts.verify_image_provenance import require
 
+from scripts.nawa_runner import require_runner, scanner_owner_flags
+
 ROOT = Path(__file__).resolve().parents[1]
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN")
 ROLES = ("api", "web", "worker", "db")
@@ -282,6 +284,7 @@ def main():
         args.output.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
         print(json.dumps({"unique_blocking_rows": len(rows), "local_advisory_policy_passed": value["local_advisory_policy_passed"]}))
         return
+    runner_preflight = require_runner(ROOT / ".local")
     receipt = json.loads(args.receipt.read_text(encoding="utf-8"))
     require(receipt.get("passed") is True and receipt.get("hosting_overlays_exercised") is True,
             "Successful actual workload receipt required")
@@ -311,6 +314,7 @@ def main():
                  "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
                  "--cpus", "2", "--memory", "2g", "--pids-limit", "256",
                  "--tmpfs", "/tmp:rw,noexec,nosuid,size=1g,mode=1777"]
+        flags += scanner_owner_flags()
         if offline:
             flags += ["--network", "none"]
         for mount in mounts:
@@ -318,7 +322,7 @@ def main():
         return command(*flags, TRIVY, *arguments)
     def mount(source, destination, readonly=False):
         return "type=bind,src=" + str(source) + ",dst=" + destination + (",readonly" if readonly else "")
-    record = {"classification": "actual_nawa_image_advisory_review", "recorded_utc": datetime.now(timezone.utc).isoformat(),
+    record = {"classification": "actual_nawa_image_advisory_review", "runner_preflight": runner_preflight, "recorded_utc": datetime.now(timezone.utc).isoformat(),
               "infrastructure_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "runtime_infrastructure_revision": receipt["infrastructure_revision"], "source_revision": receipt["source_revision"],
               "runtime_receipt_canonical_json_sha256": hashlib.sha256(json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),

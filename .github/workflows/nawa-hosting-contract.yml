@@ -17,6 +17,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
+      - name: Check bounded runner failures and actual scanner mount permissions
+        run: |
+          python -m unittest scripts.test_nawa_runner -v
+          python -m scripts.verify_nawa_scanner_io --output .local/nawa-hosting/scanner-io.json
       - name: Validate the review-only contract
         run: python -m scripts.verify_nawa_contract --output .local/nawa-hosting/contract.json
       - name: Exercise unsafe configuration mutations and worker process lifecycle
@@ -33,6 +37,7 @@ jobs:
         with:
           name: nawa-hosting-adapter-acceptance
           path: |
+            .local/nawa-hosting/scanner-io.json
             .local/nawa-hosting/contract.json
             .local/nawa-hosting/proxy-adapters.json
           archive: true

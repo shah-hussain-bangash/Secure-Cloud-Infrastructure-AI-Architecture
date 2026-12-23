@@ -10,6 +10,7 @@ import secrets
 import subprocess
 from time import monotonic
 from uuid import uuid4
+from scripts.nawa_runner import require_runner, scanner_owner_flags
 from scripts.scan_nawa_images import TRIVY, archive_binding, assess, fresh
 from scripts.verify_nawa_source_build import overlay_lineage
 from scripts.verify_nawa_database_patch import validate_patch, package_versions, restore_database, need
@@ -24,12 +25,13 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     need(not args.output.exists(), "use_new_output_path")
+    runner_preflight = require_runner(ROOT / ".local")
     inputs = json.loads((ROOT / "workloads/nawa/database-build-inputs.json").read_text())
     private = ROOT / ".local" / ("nawa-db-" + uuid4().hex)
     private.mkdir(parents=True, mode=0o700)
     project, password, sequence = "nawa-db-" + uuid4().hex[:12], secrets.token_hex(24), 0
     checks, started = {}, monotonic()
-    report = {"classification": "public_postgres_image_candidate_and_synthetic_restore",
+    report = {"classification": "public_postgres_image_candidate_and_synthetic_restore", "runner_preflight": runner_preflight,
               "recorded_utc": datetime.now(timezone.utc).isoformat(),
               "infrastructure_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "checks": checks, "images": {}, "actual_private_nawa_workload_exercised": False,
@@ -127,7 +129,7 @@ def main():
             flags = ["run", "--rm", "--name", project + "-scanner", "--label", "securecloud.local-project=" + project,
                      "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
                      "--memory", "2g", "--cpus", "2", "--pids-limit", "256", "--tmpfs", "/tmp:rw,noexec,nosuid,size=1g,mode=1777"]
-            if os.name == "posix": flags += ["--user", str(os.getuid()) + ":" + str(os.getgid())]
+            flags += scanner_owner_flags()
             if offline: flags += ["--network", "none"]
             for mount in mounts: flags += ["--mount", mount]
             return docker(*flags, TRIVY, *arguments)
