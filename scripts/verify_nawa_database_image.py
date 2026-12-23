@@ -43,7 +43,8 @@ def main():
         (private / ("operation-" + str(sequence) + ".log")).write_text(
             (result.stdout + "\n" + result.stderr).replace(password, "<redacted>"), encoding="utf-8")
         if require_success:
-            need(result.returncode == 0, "private_database_operation_failed_" + str(sequence))
+            need(result.returncode == 0, "private_database_operation_failed_" + str(sequence)
+                 + ": " + result.stderr.replace(password, "<redacted>")[-1200:])
             return result.stdout.strip()
         return result.returncode
     def docker(*arguments, **kwargs):
@@ -126,6 +127,7 @@ def main():
             flags = ["run", "--rm", "--name", project + "-scanner", "--label", "securecloud.local-project=" + project,
                      "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
                      "--memory", "2g", "--cpus", "2", "--pids-limit", "256", "--tmpfs", "/tmp:rw,noexec,nosuid,size=1g,mode=1777"]
+            if os.name == "posix": flags += ["--user", str(os.getuid()) + ":" + str(os.getgid())]
             if offline: flags += ["--network", "none"]
             for mount in mounts: flags += ["--mount", mount]
             return docker(*flags, TRIVY, *arguments)
