@@ -94,6 +94,33 @@ class DatabaseTLSRunnerTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 prepare_tls(root, root / "other-cluster")
 
+    def test_published_receipts_keep_database_tls_separate_from_other_scopes(self):
+        record = json.loads((ROOT / "evidence/nawa-native-database-tls-20261223.json").read_text())
+        identity = json.loads((ROOT / "evidence/nawa-database-tls-identity-regression-20261223.json").read_text())
+        restore = json.loads((ROOT / "evidence/nawa-database-tls-restore-regression-20261223.json").read_text())
+        candidate = self.candidate()
+        self.assertEqual(record["source_file_blobs"], candidate[5])
+        self.assertEqual(record["test_revision"], candidate[0]["source"]["test_revision"])
+        self.assertTrue(record["passed"] and all(record["checks"].values()))
+        self.assertTrue(record["infrastructure_checkout_clean"])
+        self.assertTrue(record["tls_handshake_verified"])
+        self.assertTrue(validate_tls_result(record["database_tls"]))
+        self.assertFalse(record["inbound_tls_handshake_verified"])
+        self.assertFalse(record["external_identity_provider_verified"])
+        self.assertFalse(record["deployment_authorized"])
+        self.assertFalse(record["database_tls_profile"]["system_trust_store_modified"])
+        self.assertTrue(record["checks"]["ephemeral_tls_material_removed"])
+        self.assertTrue(record["environment"]["platform_lock_versions_match"])
+        self.assertEqual(len(record["database_tls_profile"]["ca_sha256"]), 64)
+        self.assertNotIn("PRIVATE KEY", json.dumps(record))
+        for previous in (identity, restore):
+            self.assertEqual(previous["infrastructure_revision"], record["infrastructure_revision"])
+            self.assertTrue(previous["passed"] and all(previous["checks"].values()))
+            self.assertFalse(previous["tls_handshake_verified"])
+            self.assertFalse(previous["deployment_authorized"])
+        self.assertEqual(len(identity["cases"]), 6)
+        self.assertEqual(len(restore["recovery"]["phases"]), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

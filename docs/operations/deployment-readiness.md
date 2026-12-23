@@ -1,5 +1,7 @@
 # Deployment readiness and next acceptance
 
+Database TLS checkpoint (23 December): [actual native NAWA transport](nawa-native-database-tls.md) verifies libpq verify-full, explicit lab CA, application-observed TLS, restricted DML permissions and session removal/fresh login. Six identity cases and three restore stages also pass at the recorded verifier revision. Inbound/API TLS, external issuer, Azure endpoint, certificate lifecycle and selected-container acceptance remain pending.
+
 Azure intake checkpoint (23 December): [offline bootstrap scope intake](nawa-plan-intake.md) binds captures to clean source, exact artifact bytes and target metadata, and checks the six create-only bootstrap scopes. Synthetic checks pass; no live provider capture or approval is claimed. Diagnostics, partial/unknown results and mutable scope changes block intake; all external ownership, cost, image and human gates remain pending.
 
 Worker checkpoint (23 December): [current-source native interruption replay](nawa-native-worker-interruption.md) preserves the earlier Linux/PostgreSQL proof at 6ab697b and separately verifies the current worker/schema on owned Windows/PG18 resources. Current replay passes with 301.156s crash-to-ready under the unchanged five-minute lease; source-pinned actual replacement/parser, persisted data and cleanup evidence remain distinct from selected-container or cloud acceptance. Fresh read-only preflight passes scratch checks and times out Docker version at ten seconds; no current internal-storage diagnosis or service control is claimed.
@@ -40,7 +42,7 @@ This is a focused source inspection, not a new operational acceptance.
 
 | Area | Observed repository state | Evidence limit |
 |---|---|---|
-| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15 -> #16 -> #17 -> #18 -> #19 -> #20 -> #21 -> #22 -> #23 -> #24 -> #25 -> #26 -> #27 -> #28 -> #29 -> #30 -> #31 -> #32; #3 targets main | No merge authorized; preserve prerequisite order |
+| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15 -> #16 -> #17 -> #18 -> #19 -> #20 -> #21 -> #22 -> #23 -> #24 -> #25 -> #26 -> #27 -> #28 -> #29 -> #30 -> #31 -> #32 -> #33; #3 targets main | No merge authorized; preserve prerequisite order |
 | Working tree | Isolated public infrastructure and exact private NAWA checkouts inspected on the connected Windows host; private checkout clean before/after | Original user worktrees were not inspected or altered; their cleanliness is not inferred |
 | Instructions | No AGENTS.md entry in the inspected recursive Git tree | Untracked local instructions cannot be inspected |
 | Runtime | FastAPI, SQLite default, opt-in PostgreSQL adapter; optional pinned-key bearer access | Local/synthetic reference, not enterprise identity lifecycle |
@@ -49,6 +51,7 @@ This is a focused source inspection, not a new operational acceptance.
 | Azure | Foundation plus PR #13's seven workload/IAM/manual-job leaf definitions and contract-v2 hosted compilation | No provider validation or deployment; existing database/storage prerequisites remain external |
 | Cloud inventory | PR #14 adds a bounded read-only collector with 16 hosted fixture/process tests; no authenticated Azure collection | Existing resources, subscription, geography and accountable deployment owner remain unknown; do not infer an empty account |
 | AI | Deterministic/mock contracts in this reference | No live model, token/cost measurements or model-quality acceptance |
+| NAWA database transport | PR #33 verifies actual application verify-full on an owned PG18.6 loopback lab with explicit CA, restricted DML identity and cleanup | Local database transport only; inbound/API TLS, real issuer, Azure endpoint/PKI and selected-container acceptance remain pending |
 | Identity/networking | Offline bearer and workspace boundaries; Azure identity/registry role definitions | Federation, revocation, secret rotation, runtime connectivity, DNS/TLS and actual role enforcement remain unverified |
 | Observability | Readiness and bounded app-instance metrics implemented | Counters reset on restart; no durable cloud telemetry or exercised alerts |
 | Release | PR #16 freshly scans both runtime profiles: 53 HIGH / 19 UNKNOWN matches each; provenance/rule checks pass but OS gates fail | Current scanner snapshot, no exception; PR #17 vendor snapshot records all 112 source/advisory groups open; required-check enforcement remains unverified; actual NAWA images are outside scope |

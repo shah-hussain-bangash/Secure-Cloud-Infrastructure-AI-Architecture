@@ -4,6 +4,9 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 | Evidence | Method / provenance |
 |---|---|
+| [Native database TLS](nawa-native-database-tls-20261223.json) | Actual NAWA verify-full connection, explicit lab CA, restricted DML role, session lifecycle and owned certificate cleanup; no inbound/API or Azure TLS acceptance |
+| [TLS-runner identity regression](nawa-database-tls-identity-regression-20261223.json) | Six actual OIDC ordering cases at the same verifier revision; original controlled-issuer profile |
+| [TLS-runner restore regression](nawa-database-tls-restore-regression-20261223.json) | Three actual logical-restore stages at the same verifier revision; original same-host native profile |
 | [Azure plan intake fixture](nawa-plan-intake-fixture-20261223.json) | Source/artifact/target-bound synthetic bootstrap scope match; all provider-review/approval flags false |
 | [Plan intake compilation](nawa-plan-intake-compilation-20261223.json) | Fresh pinned Bicep compilation, 39 emitted checks, dev/test parameters and compiler-negative cases; no Azure call |
 | [Fresh local runner recheck](nawa-runner-recheck-20261223.json) | Scratch checks pass; Docker version times out at ten seconds; no service restart or internal-storage diagnosis |
