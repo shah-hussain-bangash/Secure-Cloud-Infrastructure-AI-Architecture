@@ -1,6 +1,6 @@
 # NAWA hosting contract and platform adapters
 
-Current evidence: [paired Python dependency candidates](../../docs/operations/nawa-python-dependency-patch.md) pass 22 runtime/cleanup checks while changing only PyJWT in API/worker. Their same-DB blockers reduce 161 -> 154 each; web/DB images stay unchanged. The web has zero blockers, but API/worker/DB findings, source-lock alignment, registry promotion, trusted provenance, production identity and Azure acceptance remain pending.
+Current evidence: [native source-aligned API/worker rebuild](../../docs/operations/nawa-native-source-alignment.md) passes 22 actual local workflow/recovery checks. The owning project declaration and both locks now agree on PyJWT 2.15.1. Same-DB blockers remain 154 per API/worker, zero web and 34 DB. Private source PR #57, registry promotion, trusted provenance, production identity and Azure acceptance remain pending.
 
 Current Azure definitions and contract v2 checks are in the
 [compiled workload guide](../../infra/azure/workloads/nawa/README.md).
@@ -8,8 +8,9 @@ Version 2 corrects the earlier review contract's provider-invalid startup counts
 older acceptance below remains bound to its recorded revision.
 
 This directory owns hosting integration, not NAWA business logic. The selected
-source is the unmerged consolidated [NAWA PR #50](https://github.com/shah-hussain-bangash/nawa-document-intelligence/pull/50)
-at `ed97ec91c1a4149f67137cad6dc1e8f6ae8b7d10`. Its source repository is private.
+source is [NAWA PR #57](https://github.com/shah-hussain-bangash/nawa-document-intelligence/pull/57)
+at `3965fd12d1e3aba82e8a95b7e34ea5784fc58bd0`, a three-file dependency alignment
+on top of unmerged consolidated PR #50. Its source repository is private.
 [contract.json](contract.json) records the reviewed source-file Git blob identities,
 environment/secret interfaces, processes, storage, probes and pending decisions.
 No source integration or deployment approval is inferred from that selection.
@@ -174,8 +175,9 @@ untested in this milestone.** Structural validity deliberately leaves deployment
 8. Verify current pricing, cost/retention decisions, provider plan and independent
    acceptance, then obtain explicit deployment authorization.
 
-All gates remain pending. No cloud resources, credentials, paid services, DNS records,
-production environments, source PRs or branch dependencies were modified here.
+Deployment gates remain pending. Source changes are confined to the owning NAWA
+PR #57; existing PR dependencies are preserved. No cloud resources, paid services,
+DNS records or production environments were changed.
 
 Primary platform references:
 [Container lifecycle and shared networking](https://learn.microsoft.com/azure/container-apps/containers),

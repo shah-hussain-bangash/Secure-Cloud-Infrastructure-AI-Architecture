@@ -22,7 +22,7 @@ jobs:
       - name: Exercise unsafe configuration mutations and worker process lifecycle
         run: python -m unittest scripts.test_nawa_hosting -v
       - name: Check private-source selection and owned local image boundaries
-        run: python -m unittest scripts.test_nawa_source_build -v
+        run: python -m unittest scripts.test_nawa_source_build scripts.test_nawa_dependency_alignment -v
       - name: Verify exact-image advisory and publication rejection rules
         run: python -m unittest scripts.test_nawa_image_advisories -v
       - name: Build overlays and exercise real HTTP proxies with controlled fixtures

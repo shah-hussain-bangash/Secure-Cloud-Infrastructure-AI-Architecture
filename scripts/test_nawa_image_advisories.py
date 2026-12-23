@@ -294,5 +294,34 @@ class NawaAdvisoryTests(unittest.TestCase):
             self.assertEqual(sum(role in row["roles"] for row in rows),item["blocking_matches"])
 
 
+    def test_native_source_alignment_receipt_and_complete_blocker_binding(self):
+        root = Path(__file__).resolve().parents[1]
+        runtime = json.loads((root / "evidence/nawa-native-alignment-runtime-20261223.json").read_text())
+        scan = json.loads((root / "evidence/nawa-native-alignment-advisories-20261223.json").read_text())
+        contract = json.loads((root / "workloads/nawa/contract.json").read_text())
+        digest = hashlib.sha256(json.dumps(runtime, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        self.assertEqual(digest, scan["runtime_receipt_canonical_json_sha256"])
+        self.assertEqual(runtime["source_revision"], contract["source"]["revision"])
+        self.assertEqual(runtime["source_file_blobs"], {f["path"]: f["git_blob_sha"] for f in contract["source"]["files"]})
+        self.assertTrue(runtime["passed"] and all(runtime["checks"].values()))
+        self.assertTrue(runtime["source_dependency_alignment"]["only_pyjwt_pin_and_artifact_hashes_changed"])
+        self.assertEqual(runtime["image_build_sources"]["api"]["revision"], runtime["source_revision"])
+        self.assertEqual(runtime["image_build_sources"]["worker"]["revision"], runtime["infrastructure_revision"])
+        for role in ("web", "db"):
+            self.assertEqual(runtime["images"][role]["image_id"], runtime["candidate"]["baseline_images"][role]["image_id"])
+        for role in ("api", "worker"):
+            self.assertTrue(runtime["candidate"]["python_patch"][role]["pip_dependency_check_passed"])
+            self.assertTrue(runtime["candidate"]["python_patch"][role]["other_distribution_versions_unchanged"])
+        self.assertTrue(scan["scan_execution_passed"] and scan["app_comparison"]["same_unchanged_database"])
+        self.assertFalse(scan["local_advisory_policy_passed"] or scan["production_ready"])
+        content = (root / "evidence" / scan["blocking_findings_file"]["name"]).read_bytes()
+        self.assertEqual(hashlib.sha256(content).hexdigest(), scan["blocking_findings_file"]["sha256"])
+        rows = [json.loads(line) for line in content.splitlines()]
+        for role, item in scan["images"].items():
+            self.assertEqual(sum(role in row["roles"] for row in rows), item["blocking_matches"])
+            for severity in ("HIGH", "CRITICAL", "UNKNOWN"):
+                self.assertEqual(sum(role in row["roles"] and row["severity"] == severity for row in rows), item["severity_counts"][severity])
+
+
 if __name__ == "__main__":
     unittest.main()

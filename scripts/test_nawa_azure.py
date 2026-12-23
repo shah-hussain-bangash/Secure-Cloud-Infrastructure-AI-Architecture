@@ -42,6 +42,12 @@ class NawaAzureBoundaryTests(unittest.TestCase):
         self.assertTrue(all(inspect_template(self.template, self.contract).values()))
         self.assertTrue(all(parameter_checks(self.parameters).values()))
 
+    def test_stale_source_output_is_rejected(self):
+        contract = deepcopy(self.contract)
+        contract["source"]["revision"] = "a" * 40
+        with self.assertRaisesRegex(ValueError, "review_outputs_never_approve_deployment"):
+            inspect_template(self.template, contract)
+
     def test_unsafe_compiled_mutations_are_rejected(self):
         def container(template, name):
             return next(c for c in app(template)["properties"]["template"]["containers"] if c["name"] == name)
