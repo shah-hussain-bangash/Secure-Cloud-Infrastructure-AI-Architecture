@@ -79,6 +79,7 @@ def main():
         need(completed.returncode == 0, "build_operation_failed: " + completed.stderr[-1500:])
         return completed.stdout.strip()
     command(["git", "init", source])
+    command(["git", "-C", source, "config", "core.autocrlf", "false"])
     command(["git", "-C", source, "remote", "add", "origin", lock["gosu"]["repository"]])
     command(["git", "-C", source, "fetch", "--depth", "1", "origin", lock["gosu"]["revision"]])
     command(["git", "-C", source, "checkout", "--detach", "FETCH_HEAD"])
