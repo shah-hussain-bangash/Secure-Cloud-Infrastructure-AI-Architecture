@@ -219,14 +219,16 @@ def public_record(record):
 
 
 
-def scan_targets(receipt, include_baseline=False, include_app_baselines=False):
-    require(not (include_baseline or include_app_baselines) or bool(receipt.get("candidate")),
+def scan_targets(receipt, include_baseline=False, include_app_baselines=False, include_database_baseline=False):
+    require(not (include_baseline or include_app_baselines or include_database_baseline) or bool(receipt.get("candidate")),
             "Comparison requires a candidate receipt")
     keys = list(ROLES)
     if include_baseline:
         keys.append("baseline_web")
     if include_app_baselines:
         keys.extend(("baseline_api", "baseline_worker"))
+    if include_database_baseline:
+        keys.append("baseline_db")
     result = []
     for key in keys:
         baseline = key.startswith("baseline_")
@@ -245,13 +247,15 @@ def scan_targets(receipt, include_baseline=False, include_app_baselines=False):
                   else "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture")
         mapping = (receipt.get("candidate", {}).get("baseline_image_build_sources") if baseline
                    else receipt.get("image_build_sources"))
-        if mapping and role != "db":
+        declared = bool(mapping and mapping.get(role))
+        if declared:
             revision, source = mapping[role]["revision"], mapping[role]["repository"]
             require(source in ("https://github.com/shah-hussain-bangash/nawa-document-intelligence",
                                "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture"),
                     "Unexpected declared image source")
         require(re.fullmatch(r"[a-f0-9]{40}", revision), "Invalid expected source revision")
-        result.append((key, role, identifier, None if role == "db" else revision, None if role == "db" else source))
+        tracked = role != "db" or declared
+        result.append((key, role, identifier, revision if tracked else None, source if tracked else None))
     return result
 
 
@@ -260,6 +264,7 @@ def main():
     parser.add_argument("--receipt", type=Path, default=ROOT / "evidence/nawa-actual-overlay-recovery-20261222.json")
     parser.add_argument("--compare-baseline-web", action="store_true", help="Also scan the candidate receipt baseline web against the same DB")
     parser.add_argument("--compare-baseline-apps", action="store_true", help="Also scan baseline API and worker against the same DB")
+    parser.add_argument("--compare-baseline-db", action="store_true", help="Compare the original PostgreSQL image against the same advisory DB")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--publish-existing", type=Path, help="Publish deduplicated blocking findings from a completed saved review; no Docker execution")
     parser.add_argument("--database-cache", type=Path, help="Reuse only a fresh existing advisory DB; copy into owned scratch")
@@ -342,7 +347,7 @@ def main():
         with (cache / "db/trivy.db").open("rb") as stream:
             db_digest = checksum(stream)
         record["database_sha256"] = db_digest
-        for role, workload_role, identifier, revision, source in scan_targets(receipt, args.compare_baseline_web, args.compare_baseline_apps):
+        for role, workload_role, identifier, revision, source in scan_targets(receipt, args.compare_baseline_web, args.compare_baseline_apps, args.compare_baseline_db):
             print(json.dumps({"phase": "offline_exact_image_scan", "role": role}), flush=True)
             before = json.loads(command("image", "inspect", identifier))[0]
             require(before["Id"] == identifier and before["Os"] == "linux" and before["Architecture"] == "amd64",
@@ -369,6 +374,8 @@ def main():
                 assessment.pop("findings")
                 if role == "baseline_web":
                     record["baseline_web_comparison"] = assessment
+                elif role == "baseline_db":
+                    record["baseline_database_comparison"] = assessment
                 else:
                     record.setdefault("baseline_app_comparisons", {})[workload_role] = assessment
             else:
@@ -385,6 +392,10 @@ def main():
                        "baseline_critical": record["baseline_app_comparisons"][role]["severity_counts"]["CRITICAL"],
                        "candidate_critical": record["images"][role]["severity_counts"]["CRITICAL"]}
                 for role in ("api", "worker")}}
+        if args.compare_baseline_db:
+            record["database_comparison"] = {"same_unchanged_database": True,
+                "baseline_blocking_matches": record["baseline_database_comparison"]["blocking_matches"],
+                "candidate_blocking_matches": record["images"]["db"]["blocking_matches"]}
         if args.compare_baseline_web:
             record["web_comparison"] = {"same_unchanged_database": True,
                 "baseline_blocking_matches": record["baseline_web_comparison"]["blocking_matches"],

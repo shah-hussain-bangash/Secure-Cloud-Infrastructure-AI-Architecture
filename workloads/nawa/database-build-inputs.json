@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "classification": "local_postgres_helper_rebuild_inputs",
+  "postgres_image": "postgres@sha256:a14efa697bb582f59212a4f2005ba9429e8d5d1211c0473420c5355b81413006",
+  "gosu": {
+    "version": "1.20",
+    "repository": "https://github.com/tianon/gosu.git",
+    "revision": "29b939aa5bd4dc588af765b8248f6e39150d2565",
+    "upstream_binary_sha256": "b1892636c281590f34bc63c1118f058cd9de66c4ea463772e3909672d8b302ac"
+  },
+  "go": {
+    "version": "go1.27.5",
+    "archives": {
+      "Windows": {
+        "file": "go1.27.5.windows-amd64.zip",
+        "sha256": "d32fac0b088b92c35df5c230fd5e8a71f3b68c5196c5c53dd349cbcb989e1847"
+      },
+      "Linux": {
+        "file": "go1.27.5.linux-amd64.tar.gz",
+        "sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
+      }
+    }
+  },
+  "alpine_packages": [
+    "busybox=1.38.0-r12",
+    "busybox-binsh=1.38.0-r12",
+    "ssl_client=1.38.0-r12",
+    "krb5-libs=1.22.5-r0"
+  ],
+  "scope": "Same PostgreSQL 17.12 and gosu 1.20 source; rebuild helper with current Go and select exact supported Alpine package fixes. No release approval."
+}

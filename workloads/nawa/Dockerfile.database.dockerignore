@@ -1,0 +1,4 @@
+**
+!workloads/
+!workloads/nawa/
+!workloads/nawa/Dockerfile.database
