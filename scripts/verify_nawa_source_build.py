@@ -59,6 +59,11 @@ def overlay_lineage(base_layers, overlay_layers):
     return True
 
 
+def image_metadata(item):
+    return {"image_id": item["Id"], "configured_user": item.get("Config", {}).get("User", ""),
+            "os": item["Os"], "architecture": item["Architecture"]}
+
+
 def reuse_images(receipt, source_revision, candidate):
     need(receipt.get("passed") is True and receipt.get("hosting_overlays_exercised") is True,
          "successful_overlay_receipt_required")
@@ -137,8 +142,7 @@ def main():
         return command(["docker", *arguments], input_text=input_text, timeout=timeout)
     def image(reference):
         item = json.loads(docker("image", "inspect", reference))[0]
-        return {"image_id": item["Id"], "configured_user": item["Config"]["User"],
-                "os": item["Os"], "architecture": item["Architecture"]}
+        return image_metadata(item)
     client_name = project + "-client"
     def phase(label):
         print(json.dumps({"phase": label}), flush=True)

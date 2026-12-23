@@ -1,6 +1,6 @@
 """Source selection and runtime identity checks; no private source or business logic."""
 import unittest
-from scripts.verify_nawa_source_build import selection, check_images, choose_subnet, overlay_lineage, reuse_images
+from scripts.verify_nawa_source_build import selection, check_images, choose_subnet, overlay_lineage, reuse_images, image_metadata
 
 
 class SourceBuildTests(unittest.TestCase):
@@ -38,6 +38,14 @@ class SourceBuildTests(unittest.TestCase):
                 overlay_lineage(["base", "app"], layers)
         with self.assertRaises(RuntimeError):
             overlay_lineage([], ["adapter"])
+
+    def test_default_docker_config_user_is_metadata_not_application_approval(self):
+        result = image_metadata({"Id": "sha256:" + "a" * 64, "Config": {}, "Os": "linux", "Architecture": "amd64"})
+        self.assertEqual(result["configured_user"], "")
+        expected, services = self.images()
+        services["web"]["uid"] = 0
+        with self.assertRaises(RuntimeError):
+            check_images(expected, services)
 
     def reuse_receipt(self):
         return {"passed": True, "hosting_overlays_exercised": True, "source_revision": "a" * 40,
