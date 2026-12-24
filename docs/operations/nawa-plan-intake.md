@@ -68,6 +68,11 @@ The compiler fetch, if needed, uses the existing recorded release digest.
 
 ## Import an independently captured private packet
 
+The [bounded CLI capture command](nawa-plan-capture.md) prepares a new packet
+from pinned compilation and an authorized Linux/Azure CLI session. Its actual
+Azure compatibility remains unverified until live collection is available.
+
+
 Protect the new ignored `.local/<packet>/` directory and its backups with the
 operator's private storage controls. Only these fixed packet filenames are read:
 

@@ -1,0 +1,85 @@
+{
+  "classification": "controlled_nawa_plan_capture_acceptance",
+  "recorded_utc": "2026-12-24T07:53:00.6971706Z",
+  "pull_request": 36,
+  "published_implementation": "1ffe7c2a07ac135d324aad199d35617dae0f53e0",
+  "executed_merge_revision": "1ce60a0297ce4fbe1ae54947adb459ed3301795d",
+  "tested_local_revision": "0ad3d6233c69c9221d35a09511fb41905aa17d5b",
+  "tested_local_tree": "6a2ff675c0335cee72f83f6eee94b67be573510f",
+  "source_blobs": {
+    "scripts/nawa_plan_capture.py": "9c735bfec26695c4d8852f3052ebb2fb610f3c7d",
+    "scripts/test_nawa_plan_capture.py": "0d914bee1eeff7ee010141fbc18cbefb45a39fc4",
+    ".github/workflows/nawa-azure-workload.yml": "ffdc509c4f7993546beb65d45d88a36271700bf9"
+  },
+  "hosted_validation": {
+    "run_id": 51539903376,
+    "job_id": 159286044419,
+    "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51539903376",
+    "system": "Linux",
+    "python": "3.12.16",
+    "capture_tests_passed": 19,
+    "intake_tests_passed": 33,
+    "combined_tests_run": 52,
+    "combined_tests_skipped": 0,
+    "combined_elapsed_seconds": 2.439,
+    "other_workflow_unit_tests_passed": 15,
+    "actual_controlled_cli_vectors_verified": 11,
+    "actual_pinned_compiler_helper_passed": true,
+    "os_release": "Ubuntu 26.04.1",
+    "architecture": "x86_64"
+  },
+  "compilation": {
+    "version": "Bicep CLI version 0.50.24 (5c5b830cbb)",
+    "sha256": "34ed5bae619f0f3ed2a131ea8b297a4a7236ca848ff31118a36732b52885a01f",
+    "checks_passed": 39,
+    "canonical_template_sha256": "184dc6e0c0d1fd82fc45f42a441ed3dd02d2bd9937f6b54020246cebff2f1edd",
+    "environment_parameter_sets": [
+      "dev",
+      "test"
+    ],
+    "negative_compiler_cases": 6
+  },
+  "local_validation": {
+    "system": "Windows",
+    "python": "3.14.8",
+    "tests_run": 78,
+    "tests_passed": 69,
+    "tests_skipped": 9,
+    "reason": "Seven POSIX transport cases and two capture process/compiler cases require Linux"
+  },
+  "verified": {
+    "fixed_metadata_and_preview_vectors": true,
+    "exclusive_private_directory_and_files": true,
+    "raw_artifact_and_target_hashes_bound": true,
+    "changed_source_context_blocks": true,
+    "changed_account_context_blocks": true,
+    "changed_packet_inputs_block": true,
+    "diagnostic_and_destructive_results_block_scope": true,
+    "malformed_or_oversize_result_has_no_completion_marker": true,
+    "controlled_capture_cannot_use_live_classification": true,
+    "all_deployment_approval_flags_remain_false": true
+  },
+  "preview_policy": {
+    "validation_level": "ProviderNoRbac",
+    "deployment_mode": "Incremental",
+    "result_format": "ResourceIdOnly",
+    "excluded_change_types": [],
+    "timeout_seconds": 180,
+    "response_limit_bytes": 2097152,
+    "cleanup_wait_seconds": 5,
+    "compiler_network_restore_enabled": false
+  },
+  "actual_azure_cli_exercised": false,
+  "real_provider_what_if_invoked": false,
+  "live_inventory_observed": false,
+  "cloud_mutation_performed": false,
+  "deployment_authorized": false,
+  "limitations": [
+    "Real Azure CLI, provider response compatibility, tenant permissions, target ownership, live inventory and provider capture remain unverified.",
+    "Source/account/byte rechecks are point-in-time checks, not resource locks or an OS sandbox against the same local user or administrator.",
+    "ProviderNoRbac preview does not qualify deployment write permissions; effective IAM, returned role properties, full coverage, costs and image release remain external gates.",
+    "Only synthetic controlled packets were used. Raw packets stay in ignored private storage and are not published.",
+    "Published API commit metadata differs from local commits; the tree was compared before publication and code blobs are recorded.",
+    "No RTO, cloud latency, throughput or production acceptance is inferred from unit-suite elapsed time."
+  ]
+}

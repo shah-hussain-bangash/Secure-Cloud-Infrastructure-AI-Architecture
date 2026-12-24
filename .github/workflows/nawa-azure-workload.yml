@@ -31,11 +31,12 @@ jobs:
           NAWA_COMPILED_TEMPLATE: .local/nawa-azure/compiled/main.json
           NAWA_COMPILED_PARAMETERS: .local/nawa-azure/compiled/dev.parameters.json
         run: python -m unittest scripts.test_nawa_azure -v
-      - name: Check offline bootstrap what-if scope intake without deployment approval
+      - name: Check bootstrap intake and controlled capture without cloud credentials
         env:
           NAWA_PLAN_COMPILED_DIRECTORY: .local/nawa-azure/compiled
+          NAWA_CAPTURE_COMPILER: .local/nawa-bicep/bicep
         run: |
-          python -m unittest scripts.test_nawa_plan_intake -v
+          python -m unittest scripts.test_nawa_plan_intake scripts.test_nawa_plan_capture -v
           python -m scripts.nawa_plan_intake --fixture-compiled .local/nawa-azure/compiled --output .local/nawa-azure/plan-intake.json
       - name: Recheck web and worker overlays using standard writable tmp only
         run: python -m scripts.verify_nawa_proxy --output .local/nawa-azure/adapters.json
