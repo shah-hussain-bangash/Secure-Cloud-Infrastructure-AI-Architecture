@@ -3,10 +3,11 @@
 The existing Bicep compilation verifies definitions. The new offline intake
 checks whether a captured **resource-ID-only** result is locally consistent with
 the clean source revision, exact artifact bytes, target and six expected bootstrap
-scopes. It does not obtain a provider plan or approve a deployment.
+scopes and the four deterministic role-assignment names. It does not obtain a
+provider plan or approve a deployment.
 
-[CLI](../../scripts/nawa_plan_intake.py) · [tests](../../scripts/test_nawa_plan_intake.py) ·
-[synthetic receipt](../../evidence/nawa-plan-intake-fixture-20261223.json) ·
+[CLI](../../scripts/nawa_plan_intake.py) Â· [tests](../../scripts/test_nawa_plan_intake.py) Â·
+[synthetic receipt](../../evidence/nawa-plan-intake-fixture-20261223.json) Â·
 [fresh compilation receipt](../../evidence/nawa-plan-intake-compilation-20261223.json).
 
 ## Current policy
@@ -24,9 +25,30 @@ unresolved reasons and nonempty resource-property payloads also block intake.
 
 This is deliberately narrower than a general rollout/drift reviewer. Existing
 grants/resources require separate review; they are not silently accepted or removed.
-Role-assignment UUID syntax/scope is checked, but resource-ID-only data cannot
-establish desired role properties, effective permissions or actual ownership.
-Their deterministic Bicep name derivation is not evaluated by this intake.
+The initial PR #32 intake checked UUID syntax/scope only. The current extension
+also derives each expected name from the secret/registry resource ID, the
+selected managed identity resource ID and the subscription role-definition ID.
+It uses Python's standard UUIDv5 implementation with the documented ARM namespace
+and ordered, hyphen-joined inputs. Names are identifiers, not credentials.
+
+Before deriving them, the intake checks the existing compiled access-module ABI:
+parameter forwarding, local/unconditional module scope, inner expression scope,
+role variables, exact guid inputs, resource scopes and principal/role expressions.
+Unsupported expression or compiler-shape changes block intake for review; this
+is deliberately not a general ARM expression interpreter. Exact input case is
+preserved during derivation; use the provider's canonical target identifiers in
+a real capture. Resource-ID comparison itself remains case-insensitive.
+
+A same-scope arbitrary UUID, substituted identity/role input, redirected module
+or changed name expression cannot pass merely by rehashing the capture. The
+synthetic fixture now uses the derived names. Earlier receipts remain historical
+and are not relabeled as exact-name acceptance.
+
+These checks establish local consistency of the compiled declarations and the
+six resource IDs only. Resource-ID-only data still cannot verify returned IAM
+properties, resolved principal object IDs, effective permissions or ownership.
+`iam_properties_reviewed`, provider provenance/coverage and deployment approval
+remain false. No provider response or actual assignment is claimed.
 
 ## Reproduce offline
 
@@ -104,3 +126,19 @@ Container qualification, actual IdP/TLS and remaining release gates stay open.
 
 References: [Microsoft what-if behavior and limits](https://learn.microsoft.com/azure/azure-resource-manager/bicep/deploy-what-if),
 [REST result/change schema](https://learn.microsoft.com/rest/api/resources/deployments/what-if?view=rest-resources-2025-04-01).
+
+## Exact-name milestone (24 December 2026)
+
+Acceptance: all six resource IDs match the reviewed bootstrap, including the four
+names; changed compiled bindings or same-scope substituted names are rejected;
+private identifiers stay out of reports; require-deployable stays blocked.
+The existing CI intake step executes these additional regressions automatically.
+Implementation results are recorded separately from the earlier PR #32 receipt.
+
+Fresh environment checks found no usable Azure CLI account context in this
+execution session. The current bounded Docker check returned a failed server
+version query; it does not establish the health of shared services. Existing
+private scratch/Git ownership was preserved by working in a fresh local clone.
+No login, service control or ACL changes were attempted.
+
+Reference: [Microsoft's documented guid convention](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/bicep-functions-string#guid).
