@@ -4,6 +4,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 | Evidence | Method / provenance |
 |---|---|
+| [Controlled Azure preview capture](nawa-plan-capture-controlled-20261224.json) | 19 capture tests and 33 intake tests in hosted Linux, actual controlled command vectors and pinned compiler; no actual Azure CLI/provider request |
 | [Azure CLI streaming bounds](azure-preflight-stream-20261224.json) | 22 hosted checks, real controlled subprocess overflow/deadline/group cleanup, separate-process preservation; no Azure CLI or cloud inventory |
 | [Exact Azure role names](nawa-plan-exact-identities-20261224.json) | Synthetic exact-name/compiled-binding intake, 33 intake tests and separate pinned compilation; provider/IAM/deployment gates remain false |
 | [Native database TLS](nawa-native-database-tls-20261223.json) | Actual NAWA verify-full connection, explicit lab CA, restricted DML role, session lifecycle and owned certificate cleanup; no inbound/API or Azure TLS acceptance |

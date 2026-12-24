@@ -71,3 +71,16 @@ private-storage policy. The repository publishes sanitized test observations onl
 References: [Microsoft what-if and validation levels](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-what-if),
 [CLI flags](https://learn.microsoft.com/en-us/cli/azure/deployment/group#az-deployment-group-what-if),
 [offline intake](nawa-plan-intake.md), [metadata boundaries](azure-metadata-preflight.md).
+
+## Recorded controlled acceptance
+
+[Sanitized receipt](../../evidence/nawa-plan-capture-controlled-20261224.json) binds
+implementation 1ffe7c2 and executed merge 1ce60a0 to the source blobs.
+[Run 51539903376](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51539903376)
+passed all 19 capture tests and 33 intake tests without skips on Ubuntu 26.04.1
+x86_64 / Python 3.12.16. The controlled executable verified eleven exact metadata/
+preview vectors; the pinned compiler helper actually compiled and validated the
+artifact. The workflow also passed 39 emitted checks, both parameter sets and
+six compiler-negative cases. The local Windows combined suite passed 69 tests
+and skipped nine Linux process/compiler cases. Timings are test-suite observations,
+not cloud latency or recovery objectives. No real Azure CLI or provider was exercised.
