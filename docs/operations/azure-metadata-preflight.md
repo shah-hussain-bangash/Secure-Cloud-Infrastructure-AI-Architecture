@@ -78,11 +78,21 @@ from failed live reads to synthetic success. Exit 0 means only the selected meta
 conditions passed; exit 2 means blocked. Adding `--require-ready` always exits 2,
 including after metadata success. No script output authorizes resource creation.
 
-Each CLI process has a 30-second deadline; timeout kills only its owned process
-group. Stdout goes into an anonymous temporary file, errors are discarded, and
-accepted stdout is limited to 2 MiB. This is an acceptance bound, not a hard cap on
-network transfer, CLI internal buffering or temporary-file growth before timeout.
-The resource list projection is bounded but the CLI still receives the API response.
+Each CLI operation has a 30-second deadline. Stdout is consumed through a pipe;
+the reader accumulates at most 2 MiB plus one overflow-detection byte and requests
+at most 64 KiB per read. Overflow stops the owned process group immediately;
+stdout is no longer spooled into an unbounded temporary file. Stderr is discarded.
+The deadline also covers an exited parent whose descendant retained stdout, and
+a process that closes stdout but keeps running. Cleanup has a separate five-second
+wait bound; cleanup failure blocks the result. Only the session/group created by
+the reader is signaled. An empty or invalid JSON response cannot become metadata
+success, and an unsuccessful operation is not added to completed labels.
+
+This bounds the collector's accumulated raw response, not total Python/JSON memory,
+OS pipe buffering, network transfer or Azure CLI/provider internal buffering.
+The resource-list projection is bounded but the CLI still receives the API response.
+The process transport remains Linux/POSIX only; Windows fixture/unit checks cannot
+substitute for the actual hosted subprocess tests.
 
 Reports omit raw IDs, resource/owner names, URLs and CLI error content. They record
 safe check labels, counters, collector SHA-256, a target-metadata fingerprint and
@@ -118,3 +128,29 @@ Historical OS release blockers and independent acceptance remain open.
 API references: [CLI rest](https://learn.microsoft.com/en-us/cli/azure/reference-index#az-rest),
 [resource-group resource list](https://learn.microsoft.com/en-us/rest/api/resources/resources/list-by-resource-group?view=rest-resources-2021-04-01),
 [registry metadata and role mode](https://learn.microsoft.com/en-us/rest/api/container-registry/registries/get?view=rest-container-registry-2025-11-01).
+
+## Streaming-bound milestone (24 December 2026)
+
+The original transport checked output length only after process exit. This
+extension enforces that documented acceptance limit during execution and removes
+temporary stdout-file growth. Acceptance requires prompt overflow rejection,
+correct exact-limit handling, whole-operation deadlines, cleanup of an owned
+stdout-holding descendant, and survival of a separate controlled process.
+Tests use disposable synthetic executables without Azure CLI, credentials or
+network access. Real Azure inventory and authorization remain pending.
+
+[Executed stream-bound evidence](../../evidence/azure-preflight-stream-20261224.json)
+binds public head dc112513 and merge revision fb11e089 to source blobs and
+[hosted run 51523271677](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51523271677).
+Ubuntu 26.04.1 x86_64 / Python 3.12.16 passed all 22 tests without skips,
+including seven controlled subprocess cases. The overflow fixture stopped after
+0.016961s with a 64-byte test limit. The inherited-stdout case stopped its owned
+descendant after 1.0136s with a one-second deadline and preserved a separate
+controlled process. These are single test observations, not Azure latency or RTO.
+Exact-limit and EOF-with-running-process cases also passed. The local Windows
+combined suite passed 52 tests and skipped seven POSIX transport cases.
+
+No Azure CLI, real account, provider API, target or cloud deployment was exercised.
+The 2 MiB production limit and 30s deadline are configured bounds, not workload
+capacity measurements. API publication has distinct Git commit metadata; the
+published tree is checked against local content and the receipt pins code blobs.

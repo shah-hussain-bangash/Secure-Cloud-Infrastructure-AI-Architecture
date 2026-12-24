@@ -7,10 +7,11 @@ import os
 from pathlib import Path
 import platform
 import re
+import selectors
 import shutil
 import signal
 import subprocess
-from tempfile import TemporaryFile
+import time
 from uuid import UUID
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -120,6 +121,45 @@ class FixtureReader:
         return self.responses[label]
 
 
+def bounded_cli_stdout(process, *, timeout, response_limit):
+    """Bound accepted stdout in memory and stop only this start_new_session group."""
+    deadline = time.monotonic() + timeout
+    output = bytearray()
+    try:
+        with selectors.DefaultSelector() as selector:
+            selector.register(process.stdout, selectors.EVENT_READ)
+            while True:
+                remaining = deadline - time.monotonic()
+                need(remaining > 0, "azure_cli_timeout")
+                if not selector.select(remaining):
+                    raise Blocked("azure_cli_timeout")
+                # Read at most one byte beyond the policy limit, including across chunks.
+                chunk = os.read(process.stdout.fileno(), min(65536, response_limit + 1 - len(output)))
+                if not chunk:
+                    break
+                output.extend(chunk)
+                need(len(output) <= response_limit, "azure_cli_response_limit")
+        try:
+            process.wait(timeout=max(0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            raise Blocked("azure_cli_timeout") from None
+        need(process.returncode == 0, "azure_cli_query_failed")
+        return bytes(output)
+    finally:
+        # Also stop descendants that retained stdout after their parent exited.
+        # The process group is created by this reader; no caller-supplied PID is accepted.
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            raise Blocked("azure_cli_cleanup_timeout") from None
+        finally:
+            process.stdout.close()
+
+
 class AzureCliReader:
     mode = "live"
     def __init__(self, target, *, executable=None, timeout=30, response_limit=MAX_RESPONSE, mode="live"):
@@ -139,27 +179,14 @@ class AzureCliReader:
         need(label in self.commands, "operation_not_allowed")
         environment = {**os.environ, "AZURE_CORE_COLLECT_TELEMETRY": "no",
                        "AZURE_EXTENSION_USE_DYNAMIC_INSTALL": "no", "AZURE_CORE_ONLY_SHOW_ERRORS": "true"}
-        # No shell, stdout file name, raw error log, token or credential cache is read by this collector.
-        with TemporaryFile() as output:
-            try:
-                process = subprocess.Popen([self.executable, *self.commands[label]], stdout=output,
-                    stderr=subprocess.DEVNULL, env=environment, start_new_session=True)
-                try:
-                    process.wait(timeout=self.timeout)
-                except subprocess.TimeoutExpired:
-                    try:
-                        os.killpg(process.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                    process.wait(timeout=5)
-                    raise Blocked("azure_cli_timeout") from None
-                need(process.returncode == 0, "azure_cli_query_failed")
-                output.seek(0)
-                raw = output.read(self.response_limit + 1)
-                need(len(raw) <= self.response_limit, "azure_cli_response_limit")
-                result = json.loads(raw)
-            except (OSError, UnicodeError, json.JSONDecodeError):
-                raise Blocked("azure_cli_response_unavailable") from None
+        # No shell, stdout file, raw error log, token or credential cache is read.
+        try:
+            process = subprocess.Popen([self.executable, *self.commands[label]], stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL, env=environment, start_new_session=True, bufsize=0)
+            raw = bounded_cli_stdout(process, timeout=self.timeout, response_limit=self.response_limit)
+            result = json.loads(raw)
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            raise Blocked("azure_cli_response_unavailable") from None
         self.completed.append(label)
         return result
 

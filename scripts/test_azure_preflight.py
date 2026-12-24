@@ -8,9 +8,10 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import Mock, patch
 
 from scripts.azure_preflight import (AzureCliReader, Blocked, FixtureReader, ROOT,
-    evaluate, prefix, private_local_path, request_plan, validate_target)
+    bounded_cli_stdout, evaluate, prefix, private_local_path, request_plan, validate_target)
 
 FIXTURE = ROOT / "fixtures/azure-preflight/synthetic.json"
 
@@ -163,6 +164,38 @@ class PreflightTests(unittest.TestCase):
             self.assertEqual(json.loads(again.stdout)["blocked_reason"], "use_new_output_path")
 
 
+class StreamingBoundaryTests(unittest.TestCase):
+    def test_consumer_never_reads_more_than_one_byte_beyond_the_limit(self):
+        process = Mock(pid=12345)
+        process.stdout.fileno.return_value = 9
+        selector = Mock()
+        selector.select.return_value = [(object(), object())]
+        with patch("scripts.azure_preflight.selectors.DefaultSelector") as factory, \
+             patch("scripts.azure_preflight.os.read", side_effect=[b"a" * 60, b"b" * 5]) as read, \
+             patch("scripts.azure_preflight.os.killpg", create=True) as stop, \
+             patch("scripts.azure_preflight.signal.SIGKILL", 9, create=True):
+            factory.return_value.__enter__.return_value = selector
+            with self.assertRaisesRegex(Blocked, "^azure_cli_response_limit$"):
+                bounded_cli_stdout(process, timeout=1, response_limit=64)
+        self.assertEqual([call.args[1] for call in read.call_args_list], [65, 5])
+        stop.assert_called_once_with(process.pid, 9)
+        process.wait.assert_called_once_with(timeout=5)
+        process.stdout.close.assert_called_once()
+
+    def test_selector_timeout_still_cleans_the_owned_process(self):
+        process = Mock(pid=12345)
+        selector = Mock()
+        selector.select.return_value = []
+        with patch("scripts.azure_preflight.selectors.DefaultSelector") as factory, \
+             patch("scripts.azure_preflight.os.killpg", create=True) as stop, \
+             patch("scripts.azure_preflight.signal.SIGKILL", 9, create=True):
+            factory.return_value.__enter__.return_value = selector
+            with self.assertRaisesRegex(Blocked, "^azure_cli_timeout$"):
+                bounded_cli_stdout(process, timeout=1, response_limit=64)
+        self.assertEqual(stop.call_count, 1)
+        process.stdout.close.assert_called_once()
+
+
 @unittest.skipUnless(os.name == "posix", "POSIX subprocess transport")
 class CliTransportTests(unittest.TestCase):
     def setUp(self):
@@ -217,6 +250,86 @@ class CliTransportTests(unittest.TestCase):
                 self.assertFalse(report["metadata_conditions_met"])
                 self.assertEqual(report["blockers"][0], expected)
                 self.assertNotIn("PRIVATE-SENTINEL", json.dumps(report))
+
+    def test_oversize_stream_stops_before_the_process_deadline(self):
+        pidfile = self.directory / "owned.pid"
+        body = "import os,time\nfrom pathlib import Path\n"
+        body += "Path(" + repr(str(pidfile)) + ").write_text(str(os.getpid()))\n"
+        body += "os.write(1,b'x'*8192)\ntime.sleep(60)\n"
+        reader = AzureCliReader(self.target, executable=self.executable(body),
+                                mode="controlled_cli_shim", response_limit=64, timeout=10)
+        start = time.monotonic()
+        with self.assertRaisesRegex(Blocked, "^azure_cli_response_limit$"):
+            reader.read("cli_version")
+        elapsed = time.monotonic()-start
+        self.assertLess(elapsed, 5)
+        print("AZURE_PREFLIGHT_STREAM_OBSERVATION=" + json.dumps({"scenario": "stdout_overflow",
+              "configured_response_limit_bytes": 64, "elapsed_seconds": round(elapsed, 6),
+              "response_limit_rejection_verified": True}))
+        self.assertEqual(reader.completed, [])
+        with self.assertRaises(ProcessLookupError):
+            os.kill(int(pidfile.read_text()), 0)
+
+    @unittest.skipUnless(sys.platform == "linux", "Linux /proc child-state observation")
+    def test_timeout_stops_a_descendant_that_outlives_its_parent(self):
+        pidfile = self.directory / "descendant.pid"
+        child = "import os,time;from pathlib import Path;Path(" + repr(str(pidfile)) + ").write_text(str(os.getpid()));time.sleep(60)"
+        body = "import subprocess,sys,time\nfrom pathlib import Path\n"
+        body += "subprocess.Popen([sys.executable,'-c'," + repr(child) + "])\n"
+        body += "while not Path(" + repr(str(pidfile)) + ").exists(): time.sleep(.005)\n"
+        body += "print('\"2.0.0\"',flush=True)\n"
+        # An independently owned process outside the reader's new session must survive.
+        sentinel = subprocess.Popen([sys.executable, "-c", "import time;time.sleep(60)"], start_new_session=True)
+        def remove_sentinel():
+            sentinel.kill()
+            sentinel.wait(timeout=5)
+        self.addCleanup(remove_sentinel)
+        def remove_owned_child():
+            if pidfile.exists():
+                try:
+                    os.kill(int(pidfile.read_text()), __import__("signal").SIGKILL)
+                except ProcessLookupError:
+                    pass
+        self.addCleanup(remove_owned_child)
+        reader = AzureCliReader(self.target, executable=self.executable(body), mode="controlled_cli_shim", timeout=1)
+        start = time.monotonic()
+        with self.assertRaisesRegex(Blocked, "^azure_cli_timeout$"):
+            reader.read("cli_version")
+        child_pid = int(pidfile.read_text())
+        end = time.monotonic()+3
+        while time.monotonic()<end:
+            try:
+                state = Path("/proc/" + str(child_pid) + "/stat").read_text().rsplit(") ", 1)[1].split()[0]
+            except FileNotFoundError:
+                break
+            if state == "Z":
+                break
+            time.sleep(.01)
+        else:
+            self.fail("Owned descendant remained running after timeout")
+        self.assertIsNone(sentinel.poll())
+        self.assertEqual(reader.completed, [])
+        print("AZURE_PREFLIGHT_STREAM_OBSERVATION=" + json.dumps({"scenario": "inherited_stdout",
+              "configured_timeout_seconds": 1, "elapsed_seconds": round(time.monotonic()-start, 6),
+              "descendant_stopped": True, "unrelated_owned_process_preserved": True}))
+
+    def test_closed_stdout_does_not_remove_the_process_deadline(self):
+        body = "import os,time\nos.close(1)\ntime.sleep(60)\n"
+        reader = AzureCliReader(self.target, executable=self.executable(body), mode="controlled_cli_shim", timeout=.2)
+        with self.assertRaisesRegex(Blocked, "^azure_cli_timeout$"):
+            reader.read("cli_version")
+        self.assertEqual(reader.completed, [])
+
+    def test_exact_byte_limit_is_accepted_and_next_byte_is_rejected(self):
+        body = "import os\nos.write(1,b'\"'+b'x'*62+b'\"')\n"
+        executable = self.executable(body)
+        reader = AzureCliReader(self.target, executable=executable, mode="controlled_cli_shim", response_limit=64)
+        self.assertEqual(reader.read("cli_version"), "x"*62)
+        self.assertEqual(reader.completed, ["cli_version"])
+        reader = AzureCliReader(self.target, executable=executable, mode="controlled_cli_shim", response_limit=63)
+        with self.assertRaisesRegex(Blocked, "^azure_cli_response_limit$"):
+            reader.read("cli_version")
+        self.assertEqual(reader.completed, [])
 
 
 if __name__ == "__main__":
