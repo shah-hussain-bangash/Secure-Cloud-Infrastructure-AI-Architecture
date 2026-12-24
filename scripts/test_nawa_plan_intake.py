@@ -298,6 +298,12 @@ class PlanIntakeTests(unittest.TestCase):
                 self.assertEqual(self.assert_blocked(self.role_template_mutation(change))["blockers"][0],
                                  "compiled_role_identity_contract_mismatch")
 
+    def test_whitespace_in_a_quoted_parameter_name_is_not_normalized_away(self):
+        def change(m):
+            forwarded = m["properties"]["parameters"]["runtimeIdentityName"]
+            forwarded["value"] = "[parameters('runtime IdentityName')]"
+        self.assert_blocked(self.role_template_mutation(change))
+
     def test_access_module_cannot_redirect_or_condition_the_role_contract(self):
         for key, value in (("condition", False), ("resourceGroup", "elsewhere"), ("subscriptionId", "elsewhere")):
             with self.subTest(key=key):

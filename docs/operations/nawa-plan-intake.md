@@ -6,8 +6,8 @@ the clean source revision, exact artifact bytes, target and six expected bootstr
 scopes and the four deterministic role-assignment names. It does not obtain a
 provider plan or approve a deployment.
 
-[CLI](../../scripts/nawa_plan_intake.py) Â· [tests](../../scripts/test_nawa_plan_intake.py) Â·
-[synthetic receipt](../../evidence/nawa-plan-intake-fixture-20261223.json) Â·
+[CLI](../../scripts/nawa_plan_intake.py) Ã‚Â· [tests](../../scripts/test_nawa_plan_intake.py) Ã‚Â·
+[synthetic receipt](../../evidence/nawa-plan-intake-fixture-20261223.json) Ã‚Â·
 [fresh compilation receipt](../../evidence/nawa-plan-intake-compilation-20261223.json).
 
 ## Current policy
@@ -142,3 +142,11 @@ private scratch/Git ownership was preserved by working in a fresh local clone.
 No login, service control or ACL changes were attempted.
 
 Reference: [Microsoft's documented guid convention](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/bicep-functions-string#guid).
+
+[Sanitized exact-name acceptance](../../evidence/nawa-plan-exact-identities-20261224.json)
+records local implementation ecead434 and its source blobs. All 33 intake tests
+pass; the combined Windows suite runs 53 tests with 50 passes and three Linux-only
+skips. Pinned Bicep compilation at the preceding 6fb431a passes 39 emitted checks,
+both parameter sets and six negative compiler cases; IaC inputs are unchanged.
+The connected GitHub API publishes equivalent tree content with distinct commit
+metadata. Public PR #34 depends on #33; hosted results retain their own revision.

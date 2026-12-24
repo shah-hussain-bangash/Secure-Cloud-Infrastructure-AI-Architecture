@@ -1,0 +1,101 @@
+{
+  "classification": "offline_nawa_exact_role_name_acceptance",
+  "recorded_utc": "2026-12-24T05:52:56.501053+00:00",
+  "tested_local_revision": "ecead434d11db4fc79f9e6de27c0bb8d5e682679",
+  "tested_local_tree": "82a6adeeb38934911a138eb28902e86f65a4f605",
+  "source_blobs": {
+    "scripts/nawa_plan_intake.py": "40782f257b6218c52c3a7c46f532cd81dfa21f35",
+    "scripts/nawa_plan_roles.py": "2e0cab57c443b36980f33e56ff7c9a7aaa5254a8",
+    "scripts/test_nawa_plan_intake.py": "330b6f387aeecfa5b7b2c66ccb85285cf534c28b"
+  },
+  "environment": {
+    "host": "Windows",
+    "python": "3.14.8"
+  },
+  "unit_tests": {
+    "command": "python -B -m unittest scripts.test_nawa_plan_intake scripts.test_nawa_azure scripts.test_azure_preflight -q",
+    "run": 53,
+    "passed": 50,
+    "skipped": 3,
+    "failed": 0,
+    "intake_run_and_passed": 33,
+    "skip_reason": "Linux process-group checks on Windows"
+  },
+  "compilation": {
+    "tested_local_revision": "6fb431a1feb7babc740d174f2521fe0b259aaf64",
+    "version": "Bicep CLI version 0.50.24 (5c5b830cbb)",
+    "sha256": "866f25afc761a77099ca560ce185f07954b588056a6d71b1e7bc973f60275f4f",
+    "emitted_checks_passed": 39,
+    "environments": [
+      "dev",
+      "test"
+    ],
+    "negative_compiler_cases": 6,
+    "compiled_canonical_sha256": "184dc6e0c0d1fd82fc45f42a441ed3dd02d2bd9937f6b54020246cebff2f1edd"
+  },
+  "intake": {
+    "classification": "nawa_bootstrap_what_if_scope_intake",
+    "observation_mode": "synthetic_fixture",
+    "recorded_utc": "2026-12-24T05:52:56.501053+00:00",
+    "source_revision": "ecead434d11db4fc79f9e6de27c0bb8d5e682679",
+    "checks": {
+      "capture_schema": true,
+      "capture_scope": true,
+      "capture_freshness": true,
+      "source_and_target_binding": true,
+      "exact_artifact_bytes_bound": true,
+      "bootstrap_only": true,
+      "target_matches_parameters": true,
+      "compiled_role_identity_contract": true,
+      "exact_bootstrap_scope_set": true,
+      "exact_role_assignment_names": true
+    },
+    "scope_conditions_met": true,
+    "provider_origin_authenticated": false,
+    "complete_provider_coverage_verified": false,
+    "iam_properties_reviewed": false,
+    "cloud_mutation_performed": false,
+    "provider_what_if_invoked": false,
+    "what_if_review_approved": false,
+    "deployment_authorized": false,
+    "ready_to_deploy": false,
+    "blockers": [
+      "provider_origin_and_coverage_not_authenticated",
+      "iam_property_review_pending",
+      "live_inventory_ownership_cost_and_release_gates_pending",
+      "human_review_and_deployment_authorization_pending"
+    ],
+    "nawa_source_revision": "3965fd12d1e3aba82e8a95b7e34ea5784fc58bd0",
+    "change_counts": {
+      "migration_database_role": 1,
+      "migration_identity": 1,
+      "migration_job": 1,
+      "migration_registry_role": 1,
+      "runtime_database_role": 1,
+      "runtime_oidc_role": 1
+    },
+    "artifact_sha256": {
+      "template": "92a02ab0a673f05ce79678cbc7c6d4874993defad5a2a77a6dd29eb6f0f768b2",
+      "parameters": "37bb61a274b6a5d76e8b5d5649d9d8ac870beab130ccb8d80cc23d1d25366a34",
+      "what_if": "2dff6dd57c23798299b427a3a75745ba3ccd8608098e1358e783489dea077505"
+    },
+    "target_fingerprint": "43a268dc6cad1f6fd8b655fe16c00e4f7fce76bbe5a9b4b73da1ec10b27d4623",
+    "host": "Windows",
+    "python": "3.14.8"
+  },
+  "require_deployable_exit_code": 2,
+  "publication": {
+    "method": "Connected GitHub API",
+    "local_commit_ids_are_not_remote_commit_ids": true,
+    "tree_content_equality_checked_before_publication": true
+  },
+  "limitations": [
+    "Synthetic packet only; no actual Azure target, account ownership, inventory or provider capture verified.",
+    "Exact names and compiled expressions do not verify returned role properties, resolved principal object IDs or effective IAM.",
+    "No Azure service mutation, deployment, migration, service restart or ACL changes.",
+    "Bicep executable reused from existing local cache and checked against the committed release digest; no new compiler download succeeded in this restricted session.",
+    "The Azure CLI account query and bounded Docker server-version query failed in this execution session; provider account and shared-service health are not inferred.",
+    "Git metadata in the earlier checkout was not writable to this execution identity; it was preserved and a fresh local clone was used.",
+    "OS release policy and independent review gates remain open."
+  ]
+}

@@ -1,4 +1,5 @@
 """Exact identities for the existing compiled NAWA bootstrap ABI; no ARM evaluator."""
+import re
 from uuid import UUID, uuid5
 
 from scripts.azure_preflight import Blocked, prefix
@@ -21,7 +22,9 @@ def resources(template):
 def same_expression(actual, expected):
     # Whitespace differences emitted by the pinned compiler are immaterial here;
     # no arbitrary expression evaluation, reference lookup or provider call occurs.
-    return isinstance(actual, str) and "".join(actual.split()) == "".join(expected.split())
+    def compact(expression):
+        return re.sub(r"'(?:[^']|'')*'|\s+", lambda token: "" if token.group().isspace() else token.group(), expression)
+    return isinstance(actual, str) and compact(actual) == compact(expected)
 
 
 def exact_bootstrap_ids(template, target, values):
