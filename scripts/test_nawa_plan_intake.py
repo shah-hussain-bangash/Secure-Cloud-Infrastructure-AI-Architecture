@@ -243,6 +243,108 @@ class PlanIntakeTests(unittest.TestCase):
                       "resources_deployed", "migration_executed", "ready_to_deploy"):
             self.assertIs(compilation[field], False)
 
+    def test_an_arbitrary_uuid_at_an_allowed_role_scope_is_rejected(self):
+        def change(obj):
+            row = obj["properties"]["changes"][2]
+            row["resourceId"] = row["resourceId"].rsplit("/", 1)[0] + "/00000000-0000-4000-8000-000000000002"
+        self.assertEqual(self.assert_blocked(self.mutate_result(change))["blockers"][0], "unexpected_resource_scope")
+
+    def test_exact_role_names_are_checked_without_publishing_ids_or_approval(self):
+        record = self.run_review()
+        self.assertTrue(record["checks"]["compiled_role_identity_contract"])
+        self.assertTrue(record["checks"]["exact_role_assignment_names"])
+        self.assertNotIn(self.packet()[0]["resource_group"], json.dumps(record))
+        self.assertFalse(record["iam_properties_reviewed"])
+        self.assertFalse(record["provider_origin_authenticated"])
+        self.assertFalse(record["deployment_authorized"])
+
+    def role_template_mutation(self, change):
+        packet = self.packet()
+        template = decode(packet[1])
+        modules = template["resources"]
+        for module in modules.values() if isinstance(modules, dict) else modules:
+            if "runtimeIdentityName" in module.get("properties", {}).get("parameters", {}):
+                change(module)
+                break
+        else:
+            self.fail("Missing compiled access module")
+        packet[1] = json.dumps(template).encode()
+        packet[3]["template_sha256"] = digest(packet[1])
+        return packet
+
+    @staticmethod
+    def compiled_role(module):
+        rows = module["properties"]["template"]["resources"]
+        return next(r for r in (rows.values() if isinstance(rows, dict) else rows)
+                    if r["type"] == "Microsoft.Authorization/roleAssignments")
+
+    def test_compiled_role_name_replacement_is_rejected_after_rehashing(self):
+        packet = self.role_template_mutation(lambda m: self.compiled_role(m).update(
+            name="00000000-0000-4000-8000-000000000002"))
+        self.assertEqual(self.assert_blocked(packet)["blockers"][0], "compiled_role_identity_contract_mismatch")
+
+    def test_substituted_guid_input_is_rejected(self):
+        def change(m):
+            row = self.compiled_role(m)
+            row["name"] = row["name"].replace("variables('secretsUserRole')", "parameters('runtimeIdentityName')")
+        self.assert_blocked(self.role_template_mutation(change))
+
+    def test_access_module_forwarding_must_match_the_reviewed_parameters(self):
+        for key in ("workloadName", "runtimeIdentityName", "registryName", "keyVaultName",
+                    "runtimeDatabaseSecretName", "migrationDatabaseSecretName", "oidcSecretName"):
+            def change(m):
+                m["properties"]["parameters"][key] = {"value": "[parameters('ownerReference')]"}
+            with self.subTest(key=key):
+                self.assertEqual(self.assert_blocked(self.role_template_mutation(change))["blockers"][0],
+                                 "compiled_role_identity_contract_mismatch")
+
+    def test_whitespace_in_a_quoted_parameter_name_is_not_normalized_away(self):
+        def change(m):
+            forwarded = m["properties"]["parameters"]["runtimeIdentityName"]
+            forwarded["value"] = "[parameters('runtime IdentityName')]"
+        self.assert_blocked(self.role_template_mutation(change))
+
+    def test_access_module_cannot_redirect_or_condition_the_role_contract(self):
+        for key, value in (("condition", False), ("resourceGroup", "elsewhere"), ("subscriptionId", "elsewhere")):
+            with self.subTest(key=key):
+                self.assert_blocked(self.role_template_mutation(lambda m: m.update({key: value})))
+
+    def test_compiled_role_variables_cannot_substitute_a_different_role(self):
+        def change(m):
+            variables = m["properties"]["template"]["variables"]
+            variables["secretsUserRole"] = variables["acrPullRole"]
+        self.assert_blocked(self.role_template_mutation(change))
+
+    def test_role_principal_reference_must_retain_the_selected_identity(self):
+        def change(m):
+            row = self.compiled_role(m)
+            row["properties"]["principalId"] = row["properties"]["principalId"].replace(
+                "runtimeIdentityName", "registryName")
+        self.assert_blocked(self.role_template_mutation(change))
+
+    def test_conditional_or_copied_role_cannot_match_an_unconditional_bootstrap(self):
+        for key, value in (("condition", False), ("copy", {"count": 2, "name": "extra"})):
+            with self.subTest(key=key):
+                self.assert_blocked(self.role_template_mutation(lambda m: self.compiled_role(m).update({key: value})))
+
+    def test_migration_identity_name_must_match_the_name_used_for_role_derivation(self):
+        def change(m):
+            rows = m["properties"]["template"]["resources"]
+            identity = next(r for r in (rows.values() if isinstance(rows, dict) else rows)
+                            if r["type"] == "Microsoft.ManagedIdentity/userAssignedIdentities")
+            identity["name"] = "another-identity"
+        self.assert_blocked(self.role_template_mutation(change))
+
+    def test_role_name_input_case_is_preserved_before_derivation(self):
+        # ARM IDs are compared without case; guid inputs retain their exact case.
+        # Changing a seed's case must not reuse an earlier differently named grant.
+        packet = self.packet()
+        document = decode(packet[2])
+        document["parameters"]["runtimeDatabaseSecretName"] = {"value": "NAWA-database-runtime"}
+        packet[2] = json.dumps(document).encode()
+        packet[3]["parameters_sha256"] = digest(packet[2])
+        self.assert_blocked(packet)
+
     def test_private_import_rejects_paths_outside_ignored_local_storage(self):
         with TemporaryDirectory() as directory:
             output = Path(directory) / "report.json"

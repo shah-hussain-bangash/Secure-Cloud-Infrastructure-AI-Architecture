@@ -8,10 +8,10 @@ from pathlib import Path
 import platform
 import re
 import subprocess
-from uuid import UUID
 
-from scripts.azure_preflight import Blocked, fingerprint, prefix, private_local_path, validate_target
+from scripts.azure_preflight import Blocked, fingerprint, private_local_path, validate_target
 from scripts.verify_nawa_azure import inspect_template, parameter_checks
+from scripts.nawa_plan_roles import exact_bootstrap_ids
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 2 * 1024 * 1024
@@ -81,21 +81,6 @@ def parameters(template, document):
     return values
 
 
-def scope_buckets(target, values):
-    group = prefix(target)
-    vault = group + "/providers/Microsoft.KeyVault/vaults/" + values["keyVaultName"] + "/secrets/"
-    return {
-        "migration_identity": (group + "/providers/Microsoft.ManagedIdentity/userAssignedIdentities/"
-                               + values["workloadName"] + "-migration"),
-        "migration_job": group + "/providers/Microsoft.App/jobs/" + values["workloadName"] + "-migrate",
-        "runtime_database_role": vault + values["runtimeDatabaseSecretName"] + "/providers/Microsoft.Authorization/roleAssignments/",
-        "runtime_oidc_role": vault + values["oidcSecretName"] + "/providers/Microsoft.Authorization/roleAssignments/",
-        "migration_database_role": vault + values["migrationDatabaseSecretName"] + "/providers/Microsoft.Authorization/roleAssignments/",
-        "migration_registry_role": (group + "/providers/Microsoft.ContainerRegistry/registries/" + values["registryName"]
-                                    + "/providers/Microsoft.Authorization/roleAssignments/"),
-    }
-
-
 def change_rows(result):
     need(result.get("status") == "Succeeded" and result.get("error") is None, "provider_result_not_successful")
     if "properties" in result:
@@ -155,7 +140,8 @@ def review(target, template_raw, parameters_raw, capture, result_raw, revision, 
                 "environmentResourceName": "environment", "runtimeIdentityName": "runtime_identity",
                 "registryName": "registry", "keyVaultName": "key_vault"}.items())
             and values["location"] in (target["expected_location"], "[resourceGroup().location]"))
-        buckets, counts, seen = scope_buckets(target, values), Counter(), set()
+        buckets, counts, seen = exact_bootstrap_ids(template, target, values), Counter(), set()
+        check("compiled_role_identity_contract", True)
         rows = change_rows(result)
         for row in rows:
             need(isinstance(row, dict) and set(row) <= {"resourceId", "changeType", "before", "after", "delta",
@@ -169,20 +155,11 @@ def review(target, template_raw, parameters_raw, capture, result_raw, revision, 
             normalized = rid.lower()
             need(normalized not in seen, "duplicate_resource_identifier")
             seen.add(normalized)
-            matches = []
-            for label, expected in buckets.items():
-                if label.endswith("_role"):
-                    if normalized.startswith(expected.lower()):
-                        suffix = rid[len(expected):]
-                        try:
-                            if str(UUID(suffix)) == suffix.lower(): matches.append(label)
-                        except (ValueError, AttributeError):
-                            pass
-                elif normalized == expected.lower():
-                    matches.append(label)
+            matches = [label for label, expected in buckets.items() if normalized == expected.lower()]
             need(len(matches) == 1, "unexpected_resource_scope")
             counts[matches[0]] += 1
         check("exact_bootstrap_scope_set", dict(counts) == {label: 1 for label in buckets})
+        check("exact_role_assignment_names", True)
         report.update(scope_conditions_met=True, change_counts=dict(sorted(counts.items())),
                       artifact_sha256={"template": digest(template_raw), "parameters": digest(parameters_raw),
                                        "what_if": digest(result_raw)}, target_fingerprint=fingerprint(target))
@@ -201,8 +178,8 @@ def fixture(template_raw, parameters_raw, revision, inputs, now=None):
     target["bindings"] = {role: values[key] for role, key in {
         "environment": "environmentResourceName", "runtime_identity": "runtimeIdentityName",
         "registry": "registryName", "key_vault": "keyVaultName"}.items()}
-    rows = [{"resourceId": scope + (f"00000000-0000-4000-8000-{index:012d}" if label.endswith("_role") else ""),
-             "changeType": "Create"} for index, (label, scope) in enumerate(scope_buckets(target, values).items())]
+    rows = [{"resourceId": rid, "changeType": "Create"}
+            for rid in exact_bootstrap_ids(template, target, values).values()]
     result_raw = (json.dumps({"status": "Succeeded", "properties": {"changes": rows}}, sort_keys=True) + "\n").encode()
     capture = {"format_version": 1, "classification": "synthetic_capture", "source_revision": revision,
                "source_inputs_sha256": inputs, "target_fingerprint": fingerprint(target),

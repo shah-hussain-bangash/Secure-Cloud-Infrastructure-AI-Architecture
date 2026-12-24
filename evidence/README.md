@@ -4,6 +4,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 | Evidence | Method / provenance |
 |---|---|
+| [Exact Azure role names](nawa-plan-exact-identities-20261224.json) | Synthetic exact-name/compiled-binding intake, 33 intake tests and separate pinned compilation; provider/IAM/deployment gates remain false |
 | [Native database TLS](nawa-native-database-tls-20261223.json) | Actual NAWA verify-full connection, explicit lab CA, restricted DML role, session lifecycle and owned certificate cleanup; no inbound/API or Azure TLS acceptance |
 | [TLS-runner identity regression](nawa-database-tls-identity-regression-20261223.json) | Six actual OIDC ordering cases at the same verifier revision; original controlled-issuer profile |
 | [TLS-runner restore regression](nawa-database-tls-restore-regression-20261223.json) | Three actual logical-restore stages at the same verifier revision; original same-host native profile |
