@@ -1,0 +1,80 @@
+{
+  "classification": "controlled_azure_cli_stream_acceptance",
+  "recorded_utc": "2026-12-24T06:05:08.7835478Z",
+  "pull_request": 35,
+  "published_head_revision": "dc112513ab90fc5b1149cd3d97122b4787aeb062",
+  "executed_merge_revision": "fb11e089dc52f1b611279112fbcad022064bda6b",
+  "tested_local_revision": "65b67f86dfdefcadd5a7f4f421338377f46c80d1",
+  "source_blobs": {
+    "scripts/azure_preflight.py": "de69056f0d966eeaeb2179f7dd999485f68d66bd",
+    "scripts/test_azure_preflight.py": "fdbe679828c20b2f2f4bbd655bde06797e087861"
+  },
+  "environment": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "architecture": "x86_64",
+    "python": "3.12.16",
+    "cpu_ram_quotas": "not_recorded"
+  },
+  "hosted_validation": {
+    "run_id": 51523271677,
+    "job_id": 159231889645,
+    "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51523271677",
+    "tests_run": 22,
+    "tests_passed": 22,
+    "tests_skipped": 0,
+    "controlled_subprocess_test_cases": 7,
+    "unit_suite_elapsed_seconds": 1.622
+  },
+  "local_validation": {
+    "os": "Windows",
+    "python": "3.14.8",
+    "tests_run": 59,
+    "tests_passed": 52,
+    "tests_skipped": 7,
+    "skip_reason": "POSIX process transport; actual execution is the separate hosted result"
+  },
+  "observations": [
+    {
+      "scenario": "stdout_overflow",
+      "configured_response_limit_bytes": 64,
+      "elapsed_seconds": 0.016961,
+      "response_limit_rejection_verified": true
+    },
+    {
+      "scenario": "inherited_stdout",
+      "configured_timeout_seconds": 1,
+      "elapsed_seconds": 1.0136,
+      "descendant_stopped": true,
+      "unrelated_owned_process_preserved": true
+    }
+  ],
+  "policy": {
+    "production_response_limit_bytes": 2097152,
+    "overflow_detection_bytes": 1,
+    "max_read_chunk_bytes": 65536,
+    "operation_deadline_seconds": 30,
+    "cleanup_wait_seconds": 5,
+    "stdout_spool_file_used": false,
+    "stderr_retained": false
+  },
+  "verified": {
+    "overflow_rejected_before_deadline": true,
+    "exact_limit_accepted_and_next_byte_rejected": true,
+    "eof_does_not_bypass_deadline": true,
+    "stdout_holding_descendant_stopped": true,
+    "independent_controlled_process_preserved": true,
+    "fixed_get_commands_and_sanitized_reporting_preserved": true
+  },
+  "actual_azure_cli_exercised": false,
+  "live_inventory_observed": false,
+  "provider_what_if_invoked": false,
+  "cloud_mutation_performed": false,
+  "deployment_authorized": false,
+  "limitations": [
+    "Disposable controlled executable fixtures only; no real Azure CLI, credentials, resource inventory or network/provider behavior is established.",
+    "Recorded timings are single hosted process observations and are not RTO, Azure latency or performance objectives.",
+    "Accumulator limit does not bound total Python/JSON memory, kernel buffers, network transfer or CLI/provider internal buffers.",
+    "POSIX process-group transport remains unavailable on Windows; its skipped tests are not acceptance.",
+    "Azure owner/target/account, provider capture, image policy and independent release review remain pending."
+  ]
+}

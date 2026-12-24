@@ -138,3 +138,19 @@ correct exact-limit handling, whole-operation deadlines, cleanup of an owned
 stdout-holding descendant, and survival of a separate controlled process.
 Tests use disposable synthetic executables without Azure CLI, credentials or
 network access. Real Azure inventory and authorization remain pending.
+
+[Executed stream-bound evidence](../../evidence/azure-preflight-stream-20261224.json)
+binds public head dc112513 and merge revision fb11e089 to source blobs and
+[hosted run 51523271677](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51523271677).
+Ubuntu 26.04.1 x86_64 / Python 3.12.16 passed all 22 tests without skips,
+including seven controlled subprocess cases. The overflow fixture stopped after
+0.016961s with a 64-byte test limit. The inherited-stdout case stopped its owned
+descendant after 1.0136s with a one-second deadline and preserved a separate
+controlled process. These are single test observations, not Azure latency or RTO.
+Exact-limit and EOF-with-running-process cases also passed. The local Windows
+combined suite passed 52 tests and skipped seven POSIX transport cases.
+
+No Azure CLI, real account, provider API, target or cloud deployment was exercised.
+The 2 MiB production limit and 30s deadline are configured bounds, not workload
+capacity measurements. API publication has distinct Git commit metadata; the
+published tree is checked against local content and the receipt pins code blobs.
