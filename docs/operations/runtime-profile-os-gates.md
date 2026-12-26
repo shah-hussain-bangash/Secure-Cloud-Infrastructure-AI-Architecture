@@ -1,5 +1,14 @@
 # Runtime profile OS release gates
 
+26 December checkpoint: [fresh revision-bound results](../../evidence/runtime-vendor-recheck-20261226.json)
+record 53 HIGH and 29 UNKNOWN blocking matches per runtime profile (82 total),
+132 open vendor source/advisory groups and all 23 reviewed APT binaries at the same
+installed/candidate version. Both OS gates remain red. The [official Python base
+observer](python-base-drift.md) passed nine hosted tests and a real registry check:
+the tag index changed but the selected Linux/amd64 manifest did not. No image pin,
+package, policy exception or deployment approval changed. Earlier dated receipts
+below retain their own revisions; the private NAWA images were not rescanned.
+
 Vendor follow-up: [fresh OCI/source-package review](fresh-oci-vendor-review.md) now collects and replays official tracker snapshots after each completed scan. Its 27 tests per profile pass; vendor status does not clear the OS gate. The original scan results below retain their source revision.
 
 The [hosted matrix](../../.github/workflows/runtime-profile-os-gates.yml) builds and

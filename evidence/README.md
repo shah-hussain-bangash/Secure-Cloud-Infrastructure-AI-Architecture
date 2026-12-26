@@ -4,6 +4,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 | Evidence | Method / provenance |
 |---|---|
+| [Current vendor/base recheck](runtime-vendor-recheck-20261226.json) | Actual hosted public runtime scans, signed APT availability and official registry manifest comparison; nine observer tests pass, both OS gates reject 82 matches; normalized SQLite inputs/snapshot retained for replay |
 | [Controlled Azure preview capture](nawa-plan-capture-controlled-20261224.json) | 19 capture tests and 33 intake tests in hosted Linux, actual controlled command vectors and pinned compiler; no actual Azure CLI/provider request |
 | [Azure CLI streaming bounds](azure-preflight-stream-20261224.json) | 22 hosted checks, real controlled subprocess overflow/deadline/group cleanup, separate-process preservation; no Azure CLI or cloud inventory |
 | [Exact Azure role names](nawa-plan-exact-identities-20261224.json) | Synthetic exact-name/compiled-binding intake, 33 intake tests and separate pinned compilation; provider/IAM/deployment gates remain false |

@@ -1,5 +1,14 @@
 # Deployment readiness and next acceptance
 
+26 December checkpoint: [fresh revision-bound results](../../evidence/runtime-vendor-recheck-20261226.json)
+record 53 HIGH and 29 UNKNOWN blocking matches per runtime profile (82 total),
+132 open vendor source/advisory groups and all 23 reviewed APT binaries at the same
+installed/candidate version. Both OS gates remain red. The [official Python base
+observer](python-base-drift.md) passed nine hosted tests and a real registry check:
+the tag index changed but the selected Linux/amd64 manifest did not. No image pin,
+package, policy exception or deployment approval changed. Earlier dated receipts
+below retain their own revisions; the private NAWA images were not rescanned.
+
 Database TLS checkpoint (23 December): [actual native NAWA transport](nawa-native-database-tls.md) verifies libpq verify-full, explicit lab CA, application-observed TLS, restricted DML permissions and session removal/fresh login. Six identity cases and three restore stages also pass at the recorded verifier revision. Inbound/API TLS, external issuer, Azure endpoint, certificate lifecycle and selected-container acceptance remain pending.
 
 Azure intake checkpoint (23 December): [offline bootstrap scope intake](nawa-plan-intake.md) binds captures to clean source, exact artifact bytes and target metadata, and checks the six create-only bootstrap scopes. Synthetic checks pass; no live provider capture or approval is claimed. Diagnostics, partial/unknown results and mutable scope changes block intake; all external ownership, cost, image and human gates remain pending.
@@ -42,7 +51,7 @@ This is a focused source inspection, not a new operational acceptance.
 
 | Area | Observed repository state | Evidence limit |
 |---|---|---|
-| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15 -> #16 -> #17 -> #18 -> #19 -> #20 -> #21 -> #22 -> #23 -> #24 -> #25 -> #26 -> #27 -> #28 -> #29 -> #30 -> #31 -> #32 -> #33 -> #34 -> #35 -> #36; #3 targets main | No merge authorized; preserve prerequisite order |
+| Branches | Open stacked PRs #3 -> #4 -> #5 -> #6 -> #7 -> #8 -> #9 -> #10 -> #11 -> #12 -> #13 -> #14 -> #15 -> #16 -> #17 -> #18 -> #19 -> #20 -> #21 -> #22 -> #23 -> #24 -> #25 -> #26 -> #27 -> #28 -> #29 -> #30 -> #31 -> #32 -> #33 -> #34 -> #35 -> #36 -> #37; #3 targets main | No merge authorized; preserve prerequisite order |
 | Working tree | Isolated public infrastructure and exact private NAWA checkouts inspected on the connected Windows host; private checkout clean before/after | Original user worktrees were not inspected or altered; their cleanliness is not inferred |
 | Instructions | No AGENTS.md entry in the inspected recursive Git tree | Untracked local instructions cannot be inspected |
 | Runtime | FastAPI, SQLite default, opt-in PostgreSQL adapter; optional pinned-key bearer access | Local/synthetic reference, not enterprise identity lifecycle |
@@ -180,7 +189,8 @@ Identity checkpoint (23 December): [native actual-source lifecycle acceptance](n
 |---|---|---|
 | P0 Bound database work | Execute six offline checks, full suite and extended isolated lab; confirm SQLSTATE, rollback, isolation and post-failure writes; publish revision-bound sanitized results | Complete for the pinned hosted synthetic run; independent review pending |
 | P0 Restore reproducible execution | Working local Python/Docker runner or actually executing hosted jobs; record tool versions, source revision and observed results | Hosted demo and PR #19 legacy replay execute; local Windows/Docker runner is now online and actual NAWA rehearsal passed. Original offline-host assessment is historical |
-| P0 Resolve release gate | Rebuild from reviewed inputs, rescan fresh image, handle all blocking findings through reviewed remediation or explicit accountable acceptance; preserve original findings | PR #16 completed fresh scans of both profiles with 72 blocking package/advisory matches each (53 HIGH, 19 UNKNOWN). No fixed-version strings were reported; current vendor/remediation review remains pending. No exception granted |
+| P0 Observe supported base changes | Compare official tag/pinned roots by verified Linux/amd64 manifests; reject malformed/ambiguous metadata; record revision-bound live results without automatic updates | PR #37 passes nine hosted tests and actual registry observation; same platform manifest despite changed index. Complete as observation only; no remediation identified |
+| P0 Resolve release gate | Rebuild from reviewed inputs, rescan fresh image, handle all blocking findings through reviewed remediation or explicit accountable acceptance; preserve original findings | PR #37 refreshes both public profiles on 26 December: 82 blockers each (53 HIGH, 29 UNKNOWN), all 132 vendor groups open, all 23 APT binaries at installed candidate versions. No supported fix established in reviewed scope; no exception granted. Earlier private NAWA 154-per-image results remain historical |
 | P0 Review current OS remediation | Join fresh image/package/source versions to current vendor records; assess supported base/package changes; rerun functional/recovery and OS gates after justified remediation | PR #17 joined exact installed source versions to newly retrieved trixie records and retained a v2 offline checkpoint; all records open. PR #18 used signed main/updates/security indexes and dpkg ordering: all 23 selected binary packages match candidates. No newer selected candidate or remediation identified in that scope; changed-package image/functional acceptance was not exercised |
 | P1 PostgreSQL image profile | Separate exact/hash-locked driver profile; binary-only offline installation; exact package/context checks; authenticated disposable DB connectivity, restart, dump/restore and failure recovery | Image/inventory/authentication/restart/outage verified in PR #11; PR #15 verifies owned-source removal and fresh-container logical restore with all nine tables, audit/receipt parity and new writes. Native-engine evidence remains separate; durable off-host backup, PITR and cloud recovery are pending |
 | P1 Fresh-container image recovery | Private logical backup, owned-source removal, empty target, exact image, nine-table parity, authorization, receipt/audit replay, new write and cleanup; measured intervals bound to revision | PR #15 passed 37 hosted image checks; 2.788s from before source DB removal to verified recovery for one quiesced generated case; no RTO/RPO or off-host recovery claim |

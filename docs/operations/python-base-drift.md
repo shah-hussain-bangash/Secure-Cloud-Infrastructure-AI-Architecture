@@ -40,3 +40,26 @@ application and recovery paths, and rescan it. Preserve the baseline and unresol
 findings. No tag observation is a remediation or deployment approval.
 
 Reference: [Docker imagetools inspect](https://docs.docker.com/reference/cli/docker/buildx/imagetools/inspect/).
+
+## Observed 26 December result
+
+[Hosted run 51903130748](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51903130748)
+executed merge revision `486ebfb610d07565d3676d23a7aec17c5eddfd74` from implementation
+`7ae2c5e617d8b1dcc839f86e965cddba474f9ec5`. All nine observer tests and the live metadata
+check passed. The current root index is
+`sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76`;
+the pinned root remains
+`sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14`.
+Both select Linux/amd64 manifest
+`sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd`
+and config
+`sha256:723f5e668f1236dad0dddf33cafd94cf6761ae91d42885cc04213133fb41d6d9`.
+
+[Retained observation and scan/vendor/APT bindings](../../evidence/runtime-vendor-recheck-20261226.json)
+keep this no-change result separate from the still-failing OS policy. The normalized
+[SQLite scanner inputs](../../evidence/debian-oci-vendor-20261226/sqlite-inputs.json)
+and [vendor slice](../../evidence/debian-oci-vendor-20261226/sqlite-vendor-slice.json)
+replay offline with `scripts.debian_vendor_triage replay`: 233 matches, 132 groups,
+82 blocking matches across ten sources. Compared with the retained December 22
+snapshot, 19 UNKNOWN rows were added and nine no longer reported; missing rows
+are not claimed fixed. No private NAWA image or cloud runtime was tested.
