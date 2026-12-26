@@ -1,0 +1,746 @@
+{
+  "classification": "runtime_release_vendor_recheck",
+  "observed_on": "2026-12-26",
+  "implementation_head": "7ae2c5e617d8b1dcc839f86e965cddba474f9ec5",
+  "executed_revision": "486ebfb610d07565d3676d23a7aec17c5eddfd74",
+  "workflow_run_id": 51903130748,
+  "workflow_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/51903130748",
+  "earlier_source_fresh_rerun": {
+    "id": 51540457781,
+    "head_sha": "100e2bcc7e674843ce8f4ba79af5ac09a4722661",
+    "run_attempt": 2,
+    "status": "completed",
+    "conclusion": "failure",
+    "updated_at": "2026-12-26T05:24:48Z"
+  },
+  "profiles": {
+    "postgresql": {
+      "job_id": 160471048853,
+      "source_revision": "486ebfb610d07565d3676d23a7aec17c5eddfd74",
+      "image_manifest_digest": "sha256:a56d0df80f7f21e76f246985a14e4eb6f79aad4e5aac4d9a42ad5c55065c32e4",
+      "image_config_digest": "sha256:af855eae95167f53f3449185cc86694b8a66a2185d65a1756d021231286ac583",
+      "scan_created_at": "2026-12-26T05:30:11.534870669Z",
+      "severity_counts": {
+        "CRITICAL": 0,
+        "HIGH": 53,
+        "MEDIUM": 83,
+        "LOW": 68,
+        "UNKNOWN": 29
+      },
+      "blocking_matches": 82,
+      "vendor_groups": 132,
+      "blocking_vendor_groups": 45,
+      "vendor_states": {
+        "vendor_open": 132
+      },
+      "scanner_database": {
+        "Version": 2,
+        "NextUpdate": "2026-12-27T01:21:17.553550786Z",
+        "UpdatedAt": "2026-12-26T01:21:17.553551056Z",
+        "DownloadedAt": "2026-12-26T05:30:07.321281494Z"
+      },
+      "raw_report_sha256": "d61857c60b16f1cebf4819a791358f247fa97a9723b8a7cee32d97f76e141327",
+      "owned_inventory_container_removed": true,
+      "owned_builder_removed": true,
+      "release_gate_passed": false,
+      "apt": {
+        "classification": "disposable_signed_apt_candidate_observation",
+        "recorded_utc": "2026-12-26T05:30:20.888065+00:00",
+        "counts": {
+          "same": 23,
+          "newer": 0,
+          "older": 0,
+          "unavailable": 0
+        },
+        "selected_binary_packages": 23,
+        "release_metadata": [
+          {
+            "name": "deb.debian.org_debian_dists_trixie-updates_InRelease",
+            "sha256": "dd12ce9f0df5269badeae014e1c1efc2ebfb7f77b8fd9465d598fa02b839d892",
+            "codename": "trixie-updates",
+            "date": "Sat, 26 Dec 2026 02:10:18 UTC",
+            "valid_until": "Sat, 02 Jan 2027 02:10:18 UTC"
+          },
+          {
+            "name": "deb.debian.org_debian_dists_trixie_InRelease",
+            "sha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+            "codename": "trixie",
+            "date": "Sat, 21 Nov 2026 09:15:44 UTC",
+            "valid_until": null
+          },
+          {
+            "name": "security.debian.org_debian-security_dists_trixie-security_InRelease",
+            "sha256": "a4d6fc4e86d98ef717534d1f735e4905d578f61f40b8e12e9c00a438c7364c9a",
+            "codename": "trixie-security",
+            "date": "Thu, 24 Dec 2026 15:42:52 UTC",
+            "valid_until": "Thu, 31 Dec 2026 15:42:52 UTC"
+          }
+        ],
+        "archive_keyring_sha256": "506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017",
+        "authenticated_update_completed": true,
+        "dpkg_comparator_controls_passed": 3,
+        "simulation_performed": false,
+        "simulation_plan": [],
+        "installed_status_sha256_before": "598ccfb2472f590494fa2167a245cebc731667d951e0eaa309bd1ef32f7f1116",
+        "installed_status_sha256_after": "598ccfb2472f590494fa2167a245cebc731667d951e0eaa309bd1ef32f7f1116",
+        "installed_status_unchanged": true,
+        "packages_installed": false,
+        "elapsed_seconds": 4.092,
+        "release_gate_changed": false,
+        "production_ready": false,
+        "source_revision": "486ebfb610d07565d3676d23a7aec17c5eddfd74",
+        "runtime_profile": "postgresql",
+        "image_manifest_digest": "sha256:a56d0df80f7f21e76f246985a14e4eb6f79aad4e5aac4d9a42ad5c55065c32e4",
+        "image_config_digest": "sha256:af855eae95167f53f3449185cc86694b8a66a2185d65a1756d021231286ac583",
+        "scan_inputs_sha256": "597dc53f258b90d9e8d03c8f8a4a6416d5f8fd3a2177d2938265c6d747f81f6c",
+        "vendor_slice_sha256": "2943a61cee633d9ccb0ac645fbf63cc5c4e274bbf7a3440d3b00b436b040d4d3",
+        "owned_candidate_container_removed": true,
+        "package_availability_is_not_vulnerability_remediation": true,
+        "operator_recorded_utc": "2026-12-26T05:30:21.056700+00:00",
+        "probe_sha256": "77297dd10fe5d8a1cb717e01718f894cfed09f0980e0f54d413cb23cc76ef994",
+        "wrapper_sha256": "bb500f02f67c5af17943f85344267b216b2eb3408711957756ec059254ab776f"
+      }
+    },
+    "sqlite": {
+      "job_id": 160471049021,
+      "source_revision": "486ebfb610d07565d3676d23a7aec17c5eddfd74",
+      "image_manifest_digest": "sha256:b57d2e674cd86ace994c4d668a513ac5420634a9f008d5786b48921fac7e21a7",
+      "image_config_digest": "sha256:cc1264bdbcd28f1f3336649f17788b0b2147d1600b50f0f5f3932f88f8ca3561",
+      "scan_created_at": "2026-12-26T05:30:21.162893301Z",
+      "severity_counts": {
+        "CRITICAL": 0,
+        "HIGH": 53,
+        "MEDIUM": 83,
+        "LOW": 68,
+        "UNKNOWN": 29
+      },
+      "blocking_matches": 82,
+      "vendor_groups": 132,
+      "blocking_vendor_groups": 45,
+      "vendor_states": {
+        "vendor_open": 132
+      },
+      "scanner_database": {
+        "Version": 2,
+        "NextUpdate": "2026-12-27T01:21:17.553550786Z",
+        "UpdatedAt": "2026-12-26T01:21:17.553551056Z",
+        "DownloadedAt": "2026-12-26T05:30:11.316006608Z"
+      },
+      "raw_report_sha256": "d3a5714ec77ef5784ac6e35c90e6180652806103b1d3958462a08ad375a32ea2",
+      "owned_inventory_container_removed": true,
+      "owned_builder_removed": true,
+      "release_gate_passed": false,
+      "apt": {
+        "classification": "disposable_signed_apt_candidate_observation",
+        "recorded_utc": "2026-12-26T05:30:36.254318+00:00",
+        "counts": {
+          "same": 23,
+          "newer": 0,
+          "older": 0,
+          "unavailable": 0
+        },
+        "selected_binary_packages": 23,
+        "release_metadata": [
+          {
+            "name": "deb.debian.org_debian_dists_trixie-updates_InRelease",
+            "sha256": "dd12ce9f0df5269badeae014e1c1efc2ebfb7f77b8fd9465d598fa02b839d892",
+            "codename": "trixie-updates",
+            "date": "Sat, 26 Dec 2026 02:10:18 UTC",
+            "valid_until": "Sat, 02 Jan 2027 02:10:18 UTC"
+          },
+          {
+            "name": "deb.debian.org_debian_dists_trixie_InRelease",
+            "sha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+            "codename": "trixie",
+            "date": "Sat, 21 Nov 2026 09:15:44 UTC",
+            "valid_until": null
+          },
+          {
+            "name": "security.debian.org_debian-security_dists_trixie-security_InRelease",
+            "sha256": "a4d6fc4e86d98ef717534d1f735e4905d578f61f40b8e12e9c00a438c7364c9a",
+            "codename": "trixie-security",
+            "date": "Thu, 24 Dec 2026 15:42:52 UTC",
+            "valid_until": "Thu, 31 Dec 2026 15:42:52 UTC"
+          }
+        ],
+        "archive_keyring_sha256": "506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017",
+        "authenticated_update_completed": true,
+        "dpkg_comparator_controls_passed": 3,
+        "simulation_performed": false,
+        "simulation_plan": [],
+        "installed_status_sha256_before": "598ccfb2472f590494fa2167a245cebc731667d951e0eaa309bd1ef32f7f1116",
+        "installed_status_sha256_after": "598ccfb2472f590494fa2167a245cebc731667d951e0eaa309bd1ef32f7f1116",
+        "installed_status_unchanged": true,
+        "packages_installed": false,
+        "elapsed_seconds": 3.588,
+        "release_gate_changed": false,
+        "production_ready": false,
+        "source_revision": "486ebfb610d07565d3676d23a7aec17c5eddfd74",
+        "runtime_profile": "sqlite",
+        "image_manifest_digest": "sha256:b57d2e674cd86ace994c4d668a513ac5420634a9f008d5786b48921fac7e21a7",
+        "image_config_digest": "sha256:cc1264bdbcd28f1f3336649f17788b0b2147d1600b50f0f5f3932f88f8ca3561",
+        "scan_inputs_sha256": "d814f733701a76c511ae51265bc6f4e8ca8574321d16ccac9eed72c33ab6d3d7",
+        "vendor_slice_sha256": "c965374c0e099b88220db1d4360900a6f87362724c3bff525ca2f685ad9b8b66",
+        "owned_candidate_container_removed": true,
+        "package_availability_is_not_vulnerability_remediation": true,
+        "operator_recorded_utc": "2026-12-26T05:30:36.563929+00:00",
+        "probe_sha256": "77297dd10fe5d8a1cb717e01718f894cfed09f0980e0f54d413cb23cc76ef994",
+        "wrapper_sha256": "bb500f02f67c5af17943f85344267b216b2eb3408711957756ec059254ab776f"
+      }
+    }
+  },
+  "common_candidate_packages": [
+    {
+      "binary_package": "bsdutils",
+      "installed_version": "1:2.41.5-0+deb13u1",
+      "candidate_version": "1:2.41.5-0+deb13u1",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages",
+        "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "dpkg",
+      "installed_version": "1.22.22",
+      "candidate_version": "1.22.22",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "libacl1",
+      "installed_version": "2.3.2-2+b1",
+      "candidate_version": "2.3.2-2+b1",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "libblkid1",
+      "installed_version": "2.41.5-0+deb13u1",
+      "candidate_version": "2.41.5-0+deb13u1",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages",
+        "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "libc-bin",
+      "installed_version": "2.41-12+deb13u6",
+      "candidate_version": "2.41-12+deb13u6",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "libc6",
+      "installed_version": "2.41-12+deb13u6",
+      "candidate_version": "2.41-12+deb13u6",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "liblastlog2-2",
+      "installed_version": "2.41.5-0+deb13u1",
+      "candidate_version": "2.41.5-0+deb13u1",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages",
+        "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "liblzma5",
+      "installed_version": "5.8.1-1+deb13u2",
+      "candidate_version": "5.8.1-1+deb13u2",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages",
+        "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "libmount1",
+      "installed_version": "2.41.5-0+deb13u1",
+      "candidate_version": "2.41.5-0+deb13u1",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages",
+        "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "libncursesw6",
+      "installed_version": "6.5+20250216-2",
+      "candidate_version": "6.5+20250216-2",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "libseccomp2",
+      "installed_version": "2.6.0-2",
+      "candidate_version": "2.6.0-2",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "libsmartcols1",
+      "installed_version": "2.41.5-0+deb13u1",
+      "candidate_version": "2.41.5-0+deb13u1",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages",
+        "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "libsqlite3-0",
+      "installed_version": "3.46.1-7+deb13u2",
+      "candidate_version": "3.46.1-7+deb13u2",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "libsystemd0",
+      "installed_version": "257.13-1~deb13u1",
+      "candidate_version": "257.13-1~deb13u1",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "libtinfo6",
+      "installed_version": "6.5+20250216-2",
+      "candidate_version": "6.5+20250216-2",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "libudev1",
+      "installed_version": "257.13-1~deb13u1",
+      "candidate_version": "257.13-1~deb13u1",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "libuuid1",
+      "installed_version": "2.41.5-0+deb13u1",
+      "candidate_version": "2.41.5-0+deb13u1",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages",
+        "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "login",
+      "installed_version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "candidate_version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages",
+        "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "mount",
+      "installed_version": "2.41.5-0+deb13u1",
+      "candidate_version": "2.41.5-0+deb13u1",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages",
+        "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "ncurses-base",
+      "installed_version": "6.5+20250216-2",
+      "candidate_version": "6.5+20250216-2",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "ncurses-bin",
+      "installed_version": "6.5+20250216-2",
+      "candidate_version": "6.5+20250216-2",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "perl-base",
+      "installed_version": "5.40.1-6+deb13u1",
+      "candidate_version": "5.40.1-6+deb13u1",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages"
+      ]
+    },
+    {
+      "binary_package": "util-linux",
+      "installed_version": "2.41.5-0+deb13u1",
+      "candidate_version": "2.41.5-0+deb13u1",
+      "ordering": "same",
+      "candidate_in_configured_indexes": true,
+      "origins": [
+        "https://deb.debian.org/debian trixie/main amd64 Packages",
+        "https://security.debian.org/debian-security trixie-security/main amd64 Packages"
+      ]
+    }
+  ],
+  "blocking_match_delta_from_20261222": {
+    "added": [
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159445",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159446",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159447",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159448",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159449",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159450",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159451",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159452",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159453",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159454",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159455",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159456",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159457",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159458",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159459",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159460",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159502",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159503",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-159504",
+        "severity": "UNKNOWN"
+      }
+    ],
+    "no_longer_reported": [
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-156327",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-156328",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-156329",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-156330",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-156331",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-156332",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-156333",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-156334",
+        "severity": "UNKNOWN"
+      },
+      {
+        "binary_package": "libsqlite3-0",
+        "installed_binary_version": "3.46.1-7+deb13u2",
+        "source_package": "sqlite3",
+        "installed_source_version": "3.46.1-7+deb13u2",
+        "advisory_id": "CVE-2026-156335",
+        "severity": "UNKNOWN"
+      }
+    ],
+    "removed_rows_are_not_claimed_remediated": true
+  },
+  "sqlite_replay_inputs": "evidence/debian-oci-vendor-20261226/sqlite-inputs.json",
+  "sqlite_replay_vendor_slice": "evidence/debian-oci-vendor-20261226/sqlite-vendor-slice.json",
+  "upstream_base": {
+    "classification": "official_python_base_manifest_observation",
+    "recorded_utc": "2026-12-26T05:29:42.731296+00:00",
+    "tag": "docker.io/library/python:3.12-slim",
+    "candidate": {
+      "root_digest": "sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+      "manifest_digest": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+      "config_digest": "sha256:723f5e668f1236dad0dddf33cafd94cf6761ae91d42885cc04213133fb41d6d9",
+      "platform_evidence": "registry_index_declares_linux_amd64"
+    },
+    "profiles": {
+      "Dockerfile": {
+        "pinned": {
+          "root_digest": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+          "manifest_digest": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+          "config_digest": "sha256:723f5e668f1236dad0dddf33cafd94cf6761ae91d42885cc04213133fb41d6d9",
+          "platform_evidence": "registry_index_declares_linux_amd64"
+        },
+        "platform_manifest_changed": false
+      },
+      "Dockerfile.postgres": {
+        "pinned": {
+          "root_digest": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+          "manifest_digest": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+          "config_digest": "sha256:723f5e668f1236dad0dddf33cafd94cf6761ae91d42885cc04213133fb41d6d9",
+          "platform_evidence": "registry_index_declares_linux_amd64"
+        },
+        "platform_manifest_changed": false
+      }
+    },
+    "registry_metadata_observed": true,
+    "image_layers_pulled": false,
+    "images_run": false,
+    "source_inputs_modified": false,
+    "package_updates_or_remediation_verified": false,
+    "signature_verified": false,
+    "release_gate_changed": false,
+    "deployment_authorized": false,
+    "production_ready": false,
+    "source_revision": "486ebfb610d07565d3676d23a7aec17c5eddfd74"
+  },
+  "base_job_id": 160471048657,
+  "base_tests_passed": 9,
+  "local_validation": {
+    "system": "Windows",
+    "python": "3.14.8",
+    "tests_run": 43,
+    "tests_passed": 36,
+    "tests_skipped": 7
+  },
+  "critical_nawa_dependency_metadata_review": {
+    "scope": "Metadata only; selected private NAWA images were not rescanned",
+    "orjson": {
+      "recorded_selected_version": "3.13.0",
+      "latest_upstream_release": "3.13.0",
+      "url": "https://github.com/ijl/orjson/releases/tag/3.13.0",
+      "newer_release_identified": false
+    },
+    "libxml2": {
+      "selected_recorded_version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "suite": "trixie",
+      "vendor_status": "vulnerable",
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-6653",
+      "fixed_other_suites_do_not_qualify_selected_runtime": true
+    }
+  },
+  "runtime_pins_changed": false,
+  "packages_installed": false,
+  "advisory_exceptions_granted": false,
+  "release_gate_changed": false,
+  "deployment_authorized": false,
+  "production_ready": false,
+  "limitations": [
+    "Public SecureCloud reference profiles only; not a fresh scan of the separate private NAWA application image set.",
+    "UNKNOWN matches remain blocking; changes in the scanner match set are not asserted to be code changes, fixes, exploits or accepted risks.",
+    "Index drift with unchanged amd64 manifest does not establish a new runnable base image or a package/security fix.",
+    "APT authenticates its configured indexes with the existing keyring; no independent key-trust/signature audit is claimed. Main InRelease supplies no Valid-Until.",
+    "No image/package update was selected from this observation. Any future candidate still needs functional/recovery, scan and accountable release acceptance."
+  ]
+}
