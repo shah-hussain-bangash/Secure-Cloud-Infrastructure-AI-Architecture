@@ -1,0 +1,46 @@
+name: Dashboard design acceptance
+on:
+  pull_request:
+    paths:
+      - 'securecloud/**'
+      - 'fixtures/**'
+      - 'scripts/verify_dashboard_design.py'
+      - 'scripts/verify_navigation_search.js'
+      - 'requirements.txt'
+      - '.github/workflows/dashboard-design.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install application and optional browser adapter
+        run: python -m pip install -r requirements.txt 'playwright==1.62.0'
+      - name: Verify dashboard bindings and navigation search
+        run: |
+          python -m unittest tests.test_phase9_dashboard tests.test_portfolio_overview tests.test_responsive_contract tests.test_navigation_search -v
+          node scripts/verify_navigation_search.js
+      - name: Exercise real Chromium at desktop and mobile sizes
+        shell: bash
+        run: |
+          set -euo pipefail
+          chrome_path="$(command -v google-chrome)"
+          test -x "$chrome_path"
+          python -m scripts.verify_dashboard_design --browser "$chrome_path" --output .local/dashboard-ui
+      - name: Retain synthetic screenshots and layout results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: dashboard-design-acceptance
+          path: .local/dashboard-ui
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
