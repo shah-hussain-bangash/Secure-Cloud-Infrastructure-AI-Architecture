@@ -243,6 +243,25 @@ def verify_concurrent_case_draft(page, expect, check, width, origin, output, scr
         page.remove_listener("request",capture_key)
 
 
+def verify_review_rationale_refresh(page, expect, check, width, origin):
+    """Unsent rationale must survive a report refresh on the same record."""
+    response=page.request.post(origin+"/api/cases",data={"event_id":"EVT-DEMO-02","note":f"Generated review-buffer case {width}px"})
+    assert response.status==201
+    case=response.json()["id"]
+    page.locator("#refresh").click()
+    expect(page.locator("#refresh")).to_be_enabled()
+    if width<=850 and not page.locator("#workspace-navigation").is_visible():page.locator("#navigation-toggle").click()
+    page.locator('nav a[href="#cases"]').click()
+    card=page.locator("#case-list article").filter(has=page.locator("strong",has_text=case))
+    value=f"Unsent generated case-review rationale at {width}px."
+    field=card.get_by_label("Fictional review rationale",exact=False)
+    field.fill(value)
+    page.locator("#refresh").click()
+    expect(page.locator("#refresh")).to_be_enabled()
+    expect(field).to_have_value(value)
+    check(f"{width}_case_review_rationale_survives_refresh", True)
+
+
 def verify(browser_path, output):
     from playwright.sync_api import sync_playwright, expect
 
@@ -397,6 +416,7 @@ def verify(browser_path, output):
                                 check(f"{width}_refresh_retains_data", True)
                                 verify_evidence_review(page, expect, check, width, origin, output, screenshots)
                                 verify_concurrent_case_draft(page, expect, check, width, origin, output, screenshots)
+                                verify_review_rationale_refresh(page, expect, check, width, origin)
                                 if width == 1440:
                                     page.emulate_media(forced_colors="active")
                                     check("forced_colors_current_destination_visible", nav.locator('a[aria-current="location"]').is_visible())
