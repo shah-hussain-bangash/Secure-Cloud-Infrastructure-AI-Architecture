@@ -713,3 +713,20 @@ section[id]{scroll-margin-top:24px}
   .dashboard-page .evidence-context dd { margin-bottom: 7px; }
   .dashboard-page .evidence-toolbar { align-items: start; flex-direction: column; gap: 8px; }
 }
+
+/* Request snapshots are separate from the editable, memory-only case draft. */
+.dashboard-page #case-submitted[hidden] { display: none; }
+.dashboard-page .case-submitted { margin-top: 18px; border: 1px solid #d2dfd6; border-radius: 8px; padding: 0 14px; background: #f6f9f4; }
+.dashboard-page .case-submitted summary { cursor: pointer; min-height: 44px; padding: 12px 0; font-size: 12px; font-weight: 600; color: #365b43; }
+.dashboard-page .case-submitted summary:focus-visible { outline: 3px solid #147555; outline-offset: 3px; }
+.dashboard-page .case-submitted dl { display: grid; grid-template-columns: 115px minmax(0, 1fr); gap: 10px; font-size: 12px; margin: 12px 0; }
+.dashboard-page .case-submitted dt { color: #566c5c; }
+.dashboard-page .case-submitted dd { margin: 0; overflow-wrap: anywhere; }
+.dashboard-page .case-submitted pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; background: #fff; border: 1px solid #d9e3dc; border-radius: 6px; font: inherit; font-size: 12px; padding: 12px; margin-top: 6px; }
+.dashboard-page .case-submitted pre:focus-visible { outline: 3px solid #147555; outline-offset: 3px; }
+.dashboard-page .case-submitted p { font-size: 12px; }
+.dashboard-page .case-submitted .submitted-note-label { margin: 0; font-weight: 600; }
+.dashboard-page .case-submitted .submitted-scope { font-size: 11px; margin-bottom: 14px; }
+.dashboard-page .case-submitted[data-state="unconfirmed"] { border-color: #e4c8a7; background: #fff7ed; }
+.dashboard-page .case-submitted[data-state="unconfirmed"] #case-submitted-state { color: #794728; }
+@media(max-width:480px) { .dashboard-page .case-submitted dl { grid-template-columns: 1fr; gap: 2px; } }

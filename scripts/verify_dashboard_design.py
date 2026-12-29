@@ -154,7 +154,7 @@ def verify_evidence_review(page, expect, check, width, origin, output, screensho
             extra.close()
 
 
-def verify_concurrent_case_draft(page, expect, check, width, origin):
+def verify_concurrent_case_draft(page, expect, check, width, origin, output, screenshots):
     """A successful request must not clear edits made after it was submitted."""
     if width <= 850 and not page.locator("#workspace-navigation").is_visible():
         page.locator("#navigation-toggle").click()
@@ -171,6 +171,10 @@ def verify_concurrent_case_draft(page, expect, check, width, origin):
         page.route("**/api/cases", hold_case, times=1)
         page.locator("#case-create").click()
         expect(page.locator("#case-create")).to_be_disabled()
+        expect(page.locator("#case-create")).to_have_attribute("aria-busy", "true")
+        expect(page.locator("#case-submitted")).to_have_attribute("data-state", "pending")
+        expect(page.locator("#note")).to_be_editable()
+        expect(page.locator("#event-select")).to_be_enabled()
         assert len(held)==1
         if changed=="note":
             page.locator("#note").fill(newer)
@@ -185,9 +189,58 @@ def verify_concurrent_case_draft(page, expect, check, width, origin):
         expect(page.locator("#note")).to_have_value(expected_note)
         expect(page.locator("#event-select")).to_have_value(expected_event)
         expect(page.locator("#note-count")).to_have_text(f"{len(expected_note)} / 500")
+        expect(page.locator("#feedback")).to_contain_text("Your newer draft has been kept")
+        expect(page.locator("#case-submitted")).to_have_attribute("data-state", "recorded")
+        expect(page.locator("#case-submitted-event")).to_have_text("EVT-DEMO-02")
+        expect(page.locator("#case-submitted-note")).to_have_text(original)
+        expect(page.locator("#case-create")).to_have_attribute("aria-busy", "false")
+        if changed=="note" and width in (1440,390):
+            page.locator("#case-submitted").evaluate("node=>node.open=true")
+            page.locator("#note").evaluate("node=>node.scrollIntoView({block:'center'})")
+            name=f"preserved-case-draft-{width}.png"
+            page.screenshot(path=str(output/name), animations="disabled")
+            screenshots.append(name)
         after=page.request.get(origin+"/api/cases").json()["cases"]
         created=[case for case in after if case["id"] not in before_ids]
         check(f"{width}_inflight_{changed}_edit_survives_success", len(created)==1 and created[0]["event_id"]=="EVT-DEMO-02" and created[0]["note"]==original)
+    if width==390:
+        original="Submitted generated note before an interrupted response."
+        newer="Newer draft retained while the prior result is unknown."
+        page.locator("#event-select").select_option("EVT-DEMO-02")
+        page.locator("#note").fill(original)
+        before=len(page.request.get(origin+"/api/cases").json()["cases"])
+        keys=[]
+        def capture_key(request):
+            if request.method=="POST" and request.url==origin+"/api/cases":
+                keys.append(request.headers.get("idempotency-key"))
+        page.on("request", capture_key)
+        held=[]
+        def hold_changed_case(route): held.append(route)
+        page.route("**/api/cases", hold_changed_case, times=1)
+        page.locator("#case-create").click()
+        expect(page.locator("#case-create")).to_be_disabled()
+        page.locator("#note").fill(newer)
+        page.locator("#event-select").select_option("EVT-DEMO-01")
+        response=held[0].fetch()
+        assert response.status==201
+        held[0].fulfill(status=502,content_type="application/json",body='{"detail":"Controlled lost response after concurrent edit"}')
+        expect(page.locator("#case-create")).to_be_enabled()
+        expect(page.locator("#case-submitted")).to_have_attribute("data-state", "unconfirmed")
+        expect(page.locator("#note")).to_have_value(newer)
+        expect(page.locator("#event-select")).to_have_value("EVT-DEMO-01")
+        expect(page.locator("#feedback")).to_contain_text("Your newer draft is preserved")
+        expect(page.locator("#case-submitted-note")).to_have_text(original)
+        check("edited_draft_survives_unconfirmed_response", True)
+        # Explicitly reconstruct the original request from the read-only snapshot.
+        page.locator("#event-select").select_option(page.locator("#case-submitted-event").inner_text())
+        page.locator("#note").fill(page.locator("#case-submitted-note").inner_text())
+        page.locator("#case-create").click()
+        expect(page.locator("#feedback")).to_contain_text("Synthetic case recorded")
+        expect(page.locator("#case-create")).to_be_enabled()
+        expect(page.locator("#note")).to_have_value("")
+        after=len(page.request.get(origin+"/api/cases").json()["cases"])
+        check("restored_original_retries_without_duplicate", after==before+1 and len(keys)==2 and bool(keys[0]) and keys[0]==keys[1])
+        page.remove_listener("request",capture_key)
 
 
 def verify(browser_path, output):
@@ -343,7 +396,7 @@ def verify(browser_path, output):
                                 expect(page.locator(".portfolio-metric")).to_have_count(8)
                                 check(f"{width}_refresh_retains_data", True)
                                 verify_evidence_review(page, expect, check, width, origin, output, screenshots)
-                                verify_concurrent_case_draft(page, expect, check, width, origin)
+                                verify_concurrent_case_draft(page, expect, check, width, origin, output, screenshots)
                                 if width == 1440:
                                     page.emulate_media(forced_colors="active")
                                     check("forced_colors_current_destination_visible", nav.locator('a[aria-current="location"]').is_visible())
