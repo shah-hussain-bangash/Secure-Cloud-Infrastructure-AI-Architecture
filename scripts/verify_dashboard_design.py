@@ -278,6 +278,7 @@ def verify_review_rationale_refresh(page, expect, check, width, origin, output, 
     page.locator("#note").focus()
     held_read[0].fulfill(response=held_read[0].fetch())
     expect(page.locator("#refresh")).to_be_enabled();expect(page.locator("#note")).to_be_focused()
+    page.unroute("**/api/inventory",hold_read)
     check(f"{width}_review_refresh_does_not_steal_moved_focus",True)
     go("cases")
     calls=[]
@@ -297,12 +298,16 @@ def verify_review_rationale_refresh(page, expect, check, width, origin, output, 
     expect(b.get_by_role("button",name="Approve demo",exact=True)).to_be_enabled()
     check(f"{width}_pending_case_pair_guard_survives_rerender",len(calls)==1)
     # An older read completing after the failed decision must not unlock retry.
-    held_read=[];page.route("**/api/inventory",hold_read,times=1)
+    late_reads=[]
+    def hold_late_read(route):late_reads.append(route)
+    page.route("**/api/inventory",hold_late_read,times=1)
     with page.expect_request("**/api/inventory"):page.locator("#refresh").click()
     expect(page.locator("#inventory")).to_have_attribute("aria-busy","true")
     held[0].fulfill(status=503,content_type="application/json",body='{"detail":"Controlled review interruption"}')
     expect(a.get_by_role("status")).to_contain_text("unconfirmed")
-    held_read[0].fulfill(response=held_read[0].fetch())
+    assert len(late_reads)==1
+    late=late_reads[0]
+    late.fulfill(response=late.fetch())
     expect(page.locator("#refresh")).to_be_enabled()
     expect(a.get_by_role("button",name="Approve demo",exact=True)).to_be_disabled();expect(a.get_by_role("button",name="Return demo",exact=True)).to_be_disabled()
     expect(a.locator("input")).to_have_value(va)
