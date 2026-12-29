@@ -154,6 +154,42 @@ def verify_evidence_review(page, expect, check, width, origin, output, screensho
             extra.close()
 
 
+def verify_concurrent_case_draft(page, expect, check, width, origin):
+    """A successful request must not clear edits made after it was submitted."""
+    if width <= 850 and not page.locator("#workspace-navigation").is_visible():
+        page.locator("#navigation-toggle").click()
+    page.locator('nav a[href="#cases"]').click()
+    for changed in ("note", "event"):
+        original=f"Submitted generated note {changed} at {width}px."
+        newer=f"New unfinished note at {width}px."
+        page.locator("#event-select").select_option("EVT-DEMO-02")
+        page.locator("#note").fill(original)
+        before=page.request.get(origin+"/api/cases").json()["cases"]
+        before_ids={case["id"] for case in before}
+        held=[]
+        def hold_case(route): held.append(route)
+        page.route("**/api/cases", hold_case, times=1)
+        page.locator("#case-create").click()
+        expect(page.locator("#case-create")).to_be_disabled()
+        assert len(held)==1
+        if changed=="note":
+            page.locator("#note").fill(newer)
+            expected_note,expected_event=newer,"EVT-DEMO-02"
+        else:
+            page.locator("#event-select").select_option("EVT-DEMO-01")
+            expected_note,expected_event=original,"EVT-DEMO-01"
+        response=held[0].fetch()
+        assert response.status==201
+        held[0].fulfill(response=response)
+        expect(page.locator("#case-create")).to_be_enabled()
+        expect(page.locator("#note")).to_have_value(expected_note)
+        expect(page.locator("#event-select")).to_have_value(expected_event)
+        expect(page.locator("#note-count")).to_have_text(f"{len(expected_note)} / 500")
+        after=page.request.get(origin+"/api/cases").json()["cases"]
+        created=[case for case in after if case["id"] not in before_ids]
+        check(f"{width}_inflight_{changed}_edit_survives_success", len(created)==1 and created[0]["event_id"]=="EVT-DEMO-02" and created[0]["note"]==original)
+
+
 def verify(browser_path, output):
     from playwright.sync_api import sync_playwright, expect
 
@@ -307,6 +343,7 @@ def verify(browser_path, output):
                                 expect(page.locator(".portfolio-metric")).to_have_count(8)
                                 check(f"{width}_refresh_retains_data", True)
                                 verify_evidence_review(page, expect, check, width, origin, output, screenshots)
+                                verify_concurrent_case_draft(page, expect, check, width, origin)
                                 if width == 1440:
                                     page.emulate_media(forced_colors="active")
                                     check("forced_colors_current_destination_visible", nav.locator('a[aria-current="location"]').is_visible())
