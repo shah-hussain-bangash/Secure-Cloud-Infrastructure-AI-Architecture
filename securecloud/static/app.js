@@ -528,10 +528,24 @@ function invalidateArchitecture(){
 }
 function markNavigation(){
   const active=location.hash||"#overview";
+  let label=active==="#overview"?"Architecture overview":null;
   document.querySelectorAll("nav a").forEach(link=>{
-    if(link.getAttribute("href")===active)link.setAttribute("aria-current","location");
-    else link.removeAttribute("aria-current");
+    if(link.getAttribute("href")===active){
+      link.setAttribute("aria-current","location");
+      if(!label)label=link.textContent.trim();
+    }else link.removeAttribute("aria-current");
   });
+  const target=el(active.slice(1));
+  if(!label&&target)label=target.querySelector("h2")?.textContent.trim();
+  label=label||"Architecture workspace";
+  el("workspace-location").textContent=label;
+  el("workspace-return").hidden=active==="#overview";
+  document.title=label+" | SecureCloud AI";
+  measureWorkspaceBar();
+}
+function measureWorkspaceBar(){
+  const height=Math.ceil(document.querySelector(".topbar").getBoundingClientRect().height);
+  document.body.style.setProperty("--workspace-bar-height",height+"px");
 }
 window.addEventListener("hashchange",markNavigation);markNavigation();
 const navigationToggle=el("navigation-toggle");
@@ -567,24 +581,33 @@ navigationToggle.addEventListener("keydown",event=>{
     event.preventDefault();setNavigation(false);
   }
 });
-navigation.querySelectorAll('a[href^="#"]').forEach(link=>{
-  link.addEventListener("click",event=>{
-    if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    const target=el(link.getAttribute("href").slice(1));
-    if(!target)return;
-    // Keep fragment history while avoiding native fragment navigation resetting
-    // the destination focus after a programmatically handled click.
-    event.preventDefault();
-    const href=link.getAttribute("href");
-    if(location.hash!==href)history.pushState(null,"",href);
-    if(narrowViewport.matches)setNavigation(false);
-    markNavigation();
-    const heading=target.id==="overview"?target:(target.querySelector("h2")||target);
-    heading.tabIndex=-1;
-    heading.focus({preventScroll:true});
-    target.scrollIntoView({block:"start"});
-  });
+function navigateWorkspace(event,link){
+  // Preserve modified clicks, downloads, named targets and any earlier handler.
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  if(link.hasAttribute("download")||(link.target&&link.target!=="_self"))return;
+  const href=link.getAttribute("href");
+  if(!href?.startsWith("#"))return;
+  const target=el(href.slice(1));
+  if(!target)return;
+  event.preventDefault();
+  if(location.hash!==href)history.pushState(null,"",href);
+  if(narrowViewport.matches)setNavigation(false);
+  markNavigation();
+  const heading=target.id==="overview"?target:(target.querySelector("h2")||target);
+  heading.tabIndex=-1;
+  heading.focus({preventScroll:true});
+  target.scrollIntoView({block:"start"});
+}
+document.addEventListener("click",event=>{
+  const link=event.target.closest?.('a[href^="#"]');
+  if(link)navigateWorkspace(event,link);
 });
+// Header wrapping varies by destination and viewport; keep anchors clear of it.
+document.body.classList.add("context-navigation-ready");
+if(typeof ResizeObserver!=="undefined"){
+  new ResizeObserver(measureWorkspaceBar).observe(document.querySelector(".topbar"));
+}else window.addEventListener("resize",measureWorkspaceBar);
+measureWorkspaceBar();
 narrowViewport.addEventListener("change",syncNavigation);
 syncNavigation();
 let refreshQueue=Promise.resolve();

@@ -57,8 +57,8 @@ class NavigationTests(unittest.TestCase):
 
     def test_internal_navigation_preserves_history_before_focus(self):
         js = self.client.get("/app.js").text
-        handler=js.split("navigation.querySelectorAll('a[href^=",1)[1].split("narrowViewport.addEventListener",1)[0]
-        self.assertIn('if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;',handler)
+        handler=js.split("function navigateWorkspace(",1)[1].split('document.addEventListener("click"',1)[0]
+        self.assertIn('if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;',handler)
         self.assertLess(handler.index('event.preventDefault()'),handler.index('history.pushState(null,"",href)'))
         self.assertLess(handler.index('history.pushState(null,"",href)'),handler.index('heading.focus({preventScroll:true})'))
         self.assertIn('markNavigation()',handler)

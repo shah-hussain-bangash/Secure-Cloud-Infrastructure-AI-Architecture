@@ -1,0 +1,90 @@
+{
+  "classification": "synthetic_dashboard_destination_navigation_acceptance",
+  "observed_on": "2026-12-29",
+  "implementation_head": "67dba7118258f5f8e64f195f3d26322dddb2ff5a",
+  "executed_merge_revision": "4849c1c790211acfd384cff746bd128e63de0652",
+  "workflow_run_id": 52487926889,
+  "workflow_job_id": 162378508687,
+  "workflow_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52487926889",
+  "recorded_utc": "2026-12-29T09:08:05.813964+00:00",
+  "browser_version": "159.0.8154.58",
+  "playwright_version": "1.62.0",
+  "checks_passed": 410,
+  "failed_checks": [],
+  "coverage": [
+    "All 30 module links at six viewport widths",
+    "Matching destination breadcrumb and browser title",
+    "Focused headings clear the measured persistent header",
+    "Hero, return and non-sidebar shortcut focus",
+    "Back/Forward context and unknown-fragment recovery",
+    "Existing report counts/refresh, search/menu/Enter/Escape and sampled forced colors"
+  ],
+  "geometry": [
+    {
+      "width": 1440,
+      "client": 1440,
+      "scroll": 1440,
+      "outside": []
+    },
+    {
+      "width": 1024,
+      "client": 1024,
+      "scroll": 1024,
+      "outside": []
+    },
+    {
+      "width": 850,
+      "client": 850,
+      "scroll": 850,
+      "outside": []
+    },
+    {
+      "width": 768,
+      "client": 768,
+      "scroll": 768,
+      "outside": []
+    },
+    {
+      "width": 390,
+      "client": 390,
+      "scroll": 390,
+      "outside": []
+    },
+    {
+      "width": 320,
+      "client": 320,
+      "scroll": 320,
+      "outside": []
+    }
+  ],
+  "uncaught_page_errors": [],
+  "owned_server_stopped": true,
+  "external_requests_allowed": false,
+  "screenshots": {
+    "desktop.png": {
+      "sha256": "62e2321a9b8b85cba766f56e36ab857ab32d12ab9adbf4b06a72066c603e9b2b",
+      "size_bytes": 229935
+    },
+    "mobile.png": {
+      "sha256": "13a93d6c2302a02143970829abffc04e849bc1a19d042039529030adaeed8475",
+      "size_bytes": 64579
+    }
+  },
+  "visual_review": "Inspected actual desktop and mobile selected-module captures; module context and return link visible, destination heading unobscured.",
+  "local_checks": {
+    "environment": "isolated Linux workspace",
+    "existing_unit_tests_passed": 392,
+    "focused_contract_tests_passed": 21,
+    "navigation_mock_passed": true,
+    "tested_implementation": "64f0cf52ce7e532ab92b9212211cb4ba81ef7c0d"
+  },
+  "production_approved": false,
+  "cloud_deployment_performed": false,
+  "full_accessibility_audit": false,
+  "limitations": [
+    "Generated local fixture only.",
+    "Chrome on hosted Linux; no independent browser-engine, physical-device or manual screen-reader acceptance.",
+    "Navigation state tracks fragment destinations, not manual scrolling between sections.",
+    "Existing OS release/cloud acceptance gates remain separate."
+  ]
+}
