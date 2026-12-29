@@ -21,6 +21,139 @@ from securecloud.app import create_app
 WIDTHS = (1440, 1024, 850, 768, 390, 320)
 
 
+def verify_evidence_review(page, expect, check, width, origin, output, screenshots):
+    """Actual generated evidence -> preserved draft -> interrupted reply -> safe retry."""
+    def navigate(target):
+        if width <= 850 and not page.locator("#workspace-navigation").is_visible():
+            page.locator("#navigation-toggle").click()
+        page.locator(f'nav a[href="#{target}"]').click()
+
+    navigate("inventory")
+    expect(page.locator("#inventory")).to_have_attribute("data-state", "ready")
+    expect(page.locator("#events tr")).to_have_count(3)
+    expect(page.locator("#events tr").first).to_contain_text("EVT-DEMO-02")
+    page.locator("#evidence-sort").select_option("oldest")
+    expect(page.locator("#events tr").first).to_contain_text("EVT-DEMO-03")
+    page.locator("#evidence-sort").select_option("event")
+    expect(page.locator("#events tr").first).to_contain_text("EVT-DEMO-01")
+    check(f"{width}_evidence_ordering", True)
+    page.locator("#category-filter").select_option("compliance-review")
+    page.locator("#evidence-search").fill("fixture-euc")
+    expect(page.locator("#event-count")).to_have_text("1 of 3 generated events")
+    page.locator("#evidence-search").fill("no-matching-evidence")
+    expect(page.locator("#events")).to_contain_text("No matching evidence")
+    expect(page.locator("#inventory")).to_have_attribute("data-state", "ready")
+    page.locator("#evidence-reset").click()
+    expect(page.locator("#evidence-search")).to_be_focused()
+    expect(page.locator("#evidence-search")).to_have_value("")
+    expect(page.locator("#category-filter")).to_have_value("")
+    expect(page.locator("#event-count")).to_have_text("3 of 3 generated events")
+    expect(page.locator("#evidence-reset")).to_be_disabled()
+    check(f"{width}_filter_empty_and_reset", True)
+    page.locator("#evidence-sort").select_option("newest")
+    page.locator("#evidence-search").fill("fixture-euc")
+    expect(page.locator("#events tr")).to_have_count(1)
+    if width in (1440,390):
+        name=f"evidence-inventory-{width}.png"
+        page.screenshot(path=str(output/name), animations="disabled")
+        screenshots.append(name)
+    page.get_by_role("button", name="Select evidence EVT-DEMO-02", exact=True).click()
+    expect(page.locator("#note")).to_be_focused()
+    expect(page.locator("#event-select")).to_have_value("EVT-DEMO-02")
+    expect(page.locator("#evidence-context")).to_contain_text("EUC-DEMO-01")
+    expect(page.locator("#evidence-context")).to_contain_text("fixture-euc")
+    note=f"Generated evidence review draft at {width}px."
+    page.locator("#note").fill(note)
+    expect(page.locator("#note-count")).to_have_text(f"{len(note)} / 500")
+    page.locator("#event-select").select_option("EVT-DEMO-01")
+    expect(page.locator("#evidence-context")).to_contain_text("fixture-cloud")
+    expect(page.locator("#note")).to_have_value(note)
+    page.locator("#event-select").select_option("EVT-DEMO-02")
+    check(f"{width}_selected_provenance_preserves_draft", True)
+    if width in (1440,390):
+        name=f"evidence-context-{width}.png"
+        # Heading and selected source card, rather than a distant page offset.
+        page.locator("#cases").evaluate("node=>node.scrollIntoView({block:'start'})")
+        page.screenshot(path=str(output/name), animations="disabled")
+        screenshots.append(name)
+    held=[]
+    def hold_inventory(route): held.append(route)
+    page.route("**/api/inventory", hold_inventory)
+    with page.expect_request("**/api/inventory"):
+        page.locator("#refresh").click()
+    expect(page.locator("#inventory")).to_have_attribute("aria-busy", "true")
+    expect(page.locator("#case-create")).to_be_disabled()
+    expect(page.locator("#note")).to_have_value(note)
+    check(f"{width}_loading_preserves_draft_and_pauses_action", True)
+    assert len(held)==1
+    held[0].fulfill(status=503, content_type="application/json", body='{"detail":"Controlled fixture outage"}')
+    expect(page.locator("#inventory")).to_have_attribute("data-state", "stale")
+    expect(page.locator("#evidence-state")).to_contain_text("last loaded")
+    expect(page.locator("#case-create")).to_be_disabled()
+    expect(page.locator("#note")).to_have_value(note)
+    expect(page.locator("#event-select")).to_have_value("EVT-DEMO-02")
+    expect(page.locator("#evidence-search")).to_have_value("fixture-euc")
+    expect(page.locator("#events button")).to_be_disabled()
+    keys=[]
+    def capture_key(request):
+        if request.method=="POST" and request.url==origin+"/api/cases":
+            keys.append(request.headers.get("idempotency-key"))
+    page.on("request", capture_key)
+    page.locator("#case-form").dispatch_event("submit", {"bubbles":True,"cancelable":True})
+    expect(page.locator("#feedback")).to_contain_text("Refresh evidence successfully")
+    check(f"{width}_stale_submit_sends_no_request", not keys)
+    page.unroute("**/api/inventory", hold_inventory)
+    page.locator("#refresh").click()
+    expect(page.locator("#inventory")).to_have_attribute("data-state", "ready")
+    expect(page.locator("#case-create")).to_be_enabled()
+    expect(page.locator("#note")).to_have_value(note)
+    expect(page.locator("#event-select")).to_have_value("EVT-DEMO-02")
+    check(f"{width}_retry_restores_selection_and_draft", True)
+    before=len(page.request.get(origin+"/api/cases").json()["cases"])
+    accepted=[]
+    def interrupt_reply(route):
+        response=route.fetch()
+        accepted.append(response.status==201)
+        route.fulfill(status=502, content_type="application/json", body='{"detail":"Controlled interrupted reply"}')
+    page.route("**/api/cases", interrupt_reply, times=1)
+    page.locator("#case-create").click()
+    expect(page.locator("#feedback")).to_contain_text("retry this unchanged form")
+    expect(page.locator("#note")).to_have_value(note)
+    expect(page.locator("#case-create")).to_be_enabled()
+    check(f"{width}_interrupted_reply_keeps_retry_state", accepted==[True])
+    page.locator("#case-create").click()
+    expect(page.locator("#feedback")).to_contain_text("Synthetic case recorded")
+    expect(page.locator("#case-create")).to_be_enabled()
+    expect(page.locator("#note")).to_have_value("")
+    expect(page.locator("#note-count")).to_have_text("0 / 500")
+    after=len(page.request.get(origin+"/api/cases").json()["cases"])
+    check(f"{width}_unchanged_retry_creates_one_case", after==before+1 and len(keys)==2 and bool(keys[0]) and keys[0]==keys[1])
+    page.remove_listener("request", capture_key)
+    if width==390:
+        extra=page.context.new_page()
+        try:
+            def unavailable(route): route.fulfill(status=503,content_type="application/json",body='{"detail":"Controlled initial outage"}')
+            extra.route("**/api/inventory", unavailable)
+            extra.goto(origin+"/")
+            expect(extra.locator("#inventory")).to_have_attribute("data-state", "unavailable")
+            expect(extra.locator("#events")).to_contain_text("Evidence unavailable")
+            expect(extra.locator("#event-count")).to_have_text("No current evidence result.")
+            expect(extra.locator("#case-create")).to_be_disabled()
+            extra.unroute("**/api/inventory", unavailable)
+            def empty(route):
+                response=route.fetch();data=response.json();data["events"]=[];data["intake_counts"]["accepted"]=0
+                route.fulfill(status=200,content_type="application/json",body=json.dumps(data))
+            extra.route("**/api/inventory", empty)
+            extra.locator("#refresh").click()
+            expect(extra.locator("#inventory")).to_have_attribute("data-state", "ready")
+            expect(extra.locator("#events")).to_contain_text("No generated evidence")
+            expect(extra.locator("#event-count")).to_have_text("0 of 0 generated events")
+            expect(extra.locator("#case-create")).to_be_disabled()
+            check("unavailable_and_loaded_empty_are_distinct", True)
+        finally:
+            extra.close()
+
+
 def verify(browser_path, output):
     from playwright.sync_api import sync_playwright, expect
 
@@ -173,6 +306,7 @@ def verify(browser_path, output):
                                 expect(page.locator("#refresh")).to_be_enabled()
                                 expect(page.locator(".portfolio-metric")).to_have_count(8)
                                 check(f"{width}_refresh_retains_data", True)
+                                verify_evidence_review(page, expect, check, width, origin, output, screenshots)
                                 if width == 1440:
                                     page.emulate_media(forced_colors="active")
                                     check("forced_colors_current_destination_visible", nav.locator('a[aria-current="location"]').is_visible())

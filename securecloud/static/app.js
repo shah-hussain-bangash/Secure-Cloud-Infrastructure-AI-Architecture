@@ -9,6 +9,8 @@ async function api(path, body, headers={}) {
 }
 const say = text => {el("feedback").textContent=text;};
 let currentEvents = [], currentReport = null;
+let evidenceState="loading",caseSubmitting=false;
+const eventCategories={"posture-review":"Posture review","compliance-review":"Compliance review","source-freshness":"Source freshness"};
 function showEmpty(tbody, count, message){
   const tr=make("tr",""), td=make("td",message,"empty-cell");td.colSpan=count;tr.append(td);tbody.append(tr);
 }
@@ -17,18 +19,45 @@ function fillRows(id, records, keys) {
   if(!records.length)showEmpty(tbody,keys.length,"No matching records.");
   records.forEach(record=>{const tr=make("tr","");keys.forEach(k=>tr.append(make("td",record[k])));tbody.append(tr);});
 }
+function selectedEvidence(){return currentEvents.find(event=>event.event_id===el("event-select").value);}
+function syncCaseAction(){el("case-create").disabled=caseSubmitting||evidenceState!=="ready"||!selectedEvidence();}
+function renderEvidenceContext(){
+  const event=selectedEvidence(),root=el("evidence-context");root.replaceChildren();
+  root.dataset.state=evidenceState;
+  if(!event){root.append(make("p",evidenceState==="loading"?"Loading evidence context…":"No event is available. Refresh data to retry."));syncCaseAction();return;}
+  root.append(make("strong",event.event_id));
+  const details=make("dl","");
+  [["Asset",event.asset_id],["Category",eventCategories[event.category]||event.category],["Source",event.source_ref],["Observed (UTC)",event.observed_at]].forEach(([label,value])=>details.append(make("dt",label),make("dd",value)));
+  root.append(details);
+  if(evidenceState!=="ready")root.append(make("p",evidenceState==="refreshing"?"Refreshing evidence. Your note is preserved.":"Last loaded evidence. Refresh successfully before creating a case.","evidence-warning"));
+  syncCaseAction();
+}
+function renderNoteCount(){el("note-count").textContent=el("note").value.length+" / 500";}
 function renderEvents(){
-  const query=el("evidence-search").value.trim().toLowerCase(), category=el("category-filter").value;
-  const rows=currentEvents.filter(e=>(!category||e.category===category)&&(!query||[e.event_id,e.asset_id,e.category].some(v=>v.toLowerCase().includes(query))));
-  el("events").replaceChildren();
-  if(!rows.length)showEmpty(el("events"),5,"No matching evidence. Change the filters.");
-  rows.forEach(e=>{
-    const tr=make("tr","");
-    [e.event_id,e.asset_id,e.category,e.observed_at].forEach(v=>tr.append(make("td",v)));
-    const td=make("td",""), b=make("button","Select evidence","secondary");b.type="button";
-    b.addEventListener("click",()=>{el("event-select").value=e.event_id;location.hash="cases";el("note").focus();});td.append(b);tr.append(td);el("events").append(tr);
+  const query=el("evidence-search").value.trim().toLowerCase(), category=el("category-filter").value,order=el("evidence-sort").value;
+  const rows=currentEvents.filter(e=>(!category||e.category===category)&&(!query||[e.event_id,e.asset_id,e.category,eventCategories[e.category]||"",e.source_ref].some(v=>String(v||"").toLowerCase().includes(query))));
+  rows.sort((a,b)=>{
+    const byId=a.event_id<b.event_id?-1:a.event_id>b.event_id?1:0;
+    return order==="event"?byId:((Date.parse(a.observed_at)-Date.parse(b.observed_at))*(order==="newest"?-1:1)||byId);
   });
-  el("event-count").textContent=rows.length+" of "+currentEvents.length+" generated events";
+  el("inventory").setAttribute("aria-busy",String(evidenceState==="loading"||evidenceState==="refreshing"));
+  el("inventory").dataset.state=evidenceState;
+  el("evidence-reset").disabled=!query&&!category;
+  el("evidence-state").textContent={loading:"Loading generated observations.",refreshing:"Refreshing observations. Previously loaded rows remain visible; case creation is paused.",ready:"Generated observations loaded. Select an event to inspect its source before review.",stale:"Refresh failed. These are last loaded rows; refresh successfully before creating a case.",unavailable:"Evidence is unavailable. Use Refresh data to retry. Your note has been preserved."}[evidenceState];
+  el("events").replaceChildren();
+  if(!rows.length){
+    const message=evidenceState==="loading"?"Loading evidence…":evidenceState==="unavailable"?"Evidence unavailable. Refresh data to retry.":currentEvents.length?"No matching evidence. Clear filters or change your search.":"No generated evidence is available in this dataset.";
+    showEmpty(el("events"),5,message);
+  }
+  rows.forEach(e=>{
+    const tr=make("tr","");tr.dataset.selected=String(e.event_id===el("event-select").value);
+    const eventCell=make("td","");eventCell.append(make("strong",e.event_id),make("small",e.source_ref));tr.append(eventCell,make("td",e.asset_id));
+    const categoryCell=make("td","");categoryCell.append(make("span",eventCategories[e.category]||e.category,"evidence-category"));tr.append(categoryCell);
+    const observed=make("td","");const time=make("time",e.observed_at);time.dateTime=e.observed_at;observed.append(time);tr.append(observed);
+    const td=make("td",""), b=make("button","Select evidence","secondary");b.type="button";b.setAttribute("aria-label","Select evidence "+e.event_id);b.disabled=evidenceState!=="ready";
+    b.addEventListener("click",()=>{el("event-select").value=e.event_id;renderEvidenceContext();renderEvents();location.hash="cases";el("note").focus();});td.append(b);tr.append(td);el("events").append(tr);
+  });
+  el("event-count").textContent=evidenceState==="loading"||evidenceState==="unavailable"?"No current evidence result.":rows.length+" of "+currentEvents.length+" generated events"+(evidenceState==="stale"?" · last loaded":"");
 }
 function renderWorkspace(workspace, inventory, report){
   el("domain-list").replaceChildren();
@@ -616,6 +645,7 @@ function refresh(){
   return refreshQueue;
 }
 async function loadWorkspace() {
+  evidenceState=currentEvents.length?"refreshing":"loading";renderEvents();renderEvidenceContext();
   el("refresh").disabled=true;el("health").dataset.state="loading";el("health").textContent="Refreshing local API";
   try {
     const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle, continuity, grc, architectureMap, executivePlan, itsm, dataGovernance, finops, assessment, deliveryPlan, businessValue, performance, standards]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle"),api("/api/continuity"),api("/api/grc"),api("/api/architecture-map"),api("/api/executive-plan"),api("/api/itsm"),api("/api/data-governance"),api("/api/finops"),api("/api/architecture-assessment"),api("/api/delivery-plan"),api("/api/business-value"),api("/api/service-performance"),api("/api/technology-standards")]);
@@ -629,7 +659,7 @@ async function loadWorkspace() {
     const selection=el("event-select").value;el("event-select").replaceChildren();
     inv.events.forEach(e=>{const opt=make("option",e.event_id+" · "+e.category);opt.value=e.event_id;el("event-select").append(opt);});
     if(inv.events.some(e=>e.event_id===selection))el("event-select").value=selection;
-    currentEvents=inv.events;renderEvents();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);renderArchitectureMap(architectureMap);renderExecutivePlan(executivePlan);renderItsm(itsm);renderDataGovernance(dataGovernance);renderFinops(finops);renderAssessment(assessment);renderDeliveryPlan(deliveryPlan);renderBusinessValue(businessValue);renderServicePerformance(performance);renderTechnologyStandards(standards);renderPortfolioOverview({architecture,architectureMap,grc,itsm,finops,dataGovernance,aiGovernance,continuity});
+    currentEvents=inv.events;evidenceState="ready";renderEvents();renderEvidenceContext();renderNoteCount();renderWorkspace(workspace,inv,report);renderDrafts(drafts,data.cases,evaluation);renderCloud(cloud);renderIdentity(identity);renderAIGovernance(aiGovernance);renderConnectors(connectors);renderArchitecture(architecture);renderServiceLifecycle(lifecycle);renderContinuity(continuity);renderGrc(grc);renderArchitectureMap(architectureMap);renderExecutivePlan(executivePlan);renderItsm(itsm);renderDataGovernance(dataGovernance);renderFinops(finops);renderAssessment(assessment);renderDeliveryPlan(deliveryPlan);renderBusinessValue(businessValue);renderServicePerformance(performance);renderTechnologyStandards(standards);renderPortfolioOverview({architecture,architectureMap,grc,itsm,finops,dataGovernance,aiGovernance,continuity});
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
     if(!data.cases.length)el("case-list").append(make("p","No demo cases yet."));
     data.cases.forEach(c=>{
@@ -650,6 +680,7 @@ async function loadWorkspace() {
     if(!data.history.length)el("history-list").append(make("p","No demo history yet."));
     data.history.forEach(h=>el("history-list").append(make("div",h.case_id+" · "+h.kind+" · "+h.detail+" · "+h.at,"history-item")));
   }catch(e){
+    evidenceState=currentEvents.length?"stale":"unavailable";renderEvents();renderEvidenceContext();
     el("health").textContent="Local API unavailable";el("health").dataset.state="error";
     el("export").disabled=true;currentReport=null;invalidateArchitecture();invalidateArchitectureMap();invalidateExecutivePlan();invalidateItsm();invalidateDataGovernance();invalidateFinops();invalidateAssessment();invalidateDeliveryPlan();invalidateBusinessValue();invalidateServicePerformance();invalidateTechnologyStandards();invalidatePortfolioOverview();
     el("workspace-error").textContent="Refresh failed. Displayed values may be stale. Use Refresh data to retry. "+e.message;
@@ -658,14 +689,17 @@ async function loadWorkspace() {
 }
 let pendingCaseRequest=null;
 el("case-form").addEventListener("submit",async e=>{
-  e.preventDefault();const submit=e.currentTarget.querySelector("button");submit.disabled=true;
+  e.preventDefault();
+  if(caseSubmitting)return;
+  if(evidenceState!=="ready"||!selectedEvidence()){say("Refresh evidence successfully before creating a case. Your note is preserved.");syncCaseAction();return;}
+  caseSubmitting=true;syncCaseAction();
   const payload={event_id:el("event-select").value,note:el("note").value.trim()},serialized=JSON.stringify(payload);
   try{
     if(!pendingCaseRequest||pendingCaseRequest.payload!==serialized)pendingCaseRequest={payload:serialized,key:crypto.randomUUID()};
     await api("/api/cases",payload,{"Idempotency-Key":pendingCaseRequest.key});
-    pendingCaseRequest=null;el("note").value="";say("Synthetic case recorded. Retry protection avoids duplicate creation for the same request.");await refresh();
+    pendingCaseRequest=null;el("note").value="";renderNoteCount();say("Synthetic case recorded. Retry protection avoids duplicate creation for the same request.");await refresh();
   }
-  catch(e){say(e.message+" If the result is uncertain, retry this unchanged form to reuse its request key.");}finally{submit.disabled=false;}
+  catch(e){say(e.message+" If the result is uncertain, retry this unchanged form to reuse its request key.");}finally{caseSubmitting=false;syncCaseAction();}
 });
 el("draft-form").addEventListener("submit",async e=>{
  e.preventDefault();const b=el("draft-create");b.disabled=true;
@@ -714,6 +748,10 @@ el("architecture-export").addEventListener("click",()=>{
 });
 el("cloud-provider").addEventListener("change",renderCloudRows);
 el("cloud-search").addEventListener("input",renderCloudRows);
+el("event-select").addEventListener("change",()=>{renderEvidenceContext();renderEvents();});
+el("note").addEventListener("input",renderNoteCount);
+el("evidence-sort").addEventListener("change",renderEvents);
+el("evidence-reset").addEventListener("click",()=>{el("evidence-search").value="";el("category-filter").value="";renderEvents();el("evidence-search").focus();});
 el("category-filter").addEventListener("change",renderEvents);
 el("evidence-search").addEventListener("input",renderEvents);
 el("export").addEventListener("click",()=>{
