@@ -730,3 +730,10 @@ section[id]{scroll-margin-top:24px}
 .dashboard-page .case-submitted[data-state="unconfirmed"] { border-color: #e4c8a7; background: #fff7ed; }
 .dashboard-page .case-submitted[data-state="unconfirmed"] #case-submitted-state { color: #794728; }
 @media(max-width:480px) { .dashboard-page .case-submitted dl { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Review text belongs to a stable case or draft revision while reports reload. */
+.dashboard-page .review-editor { margin-top: 15px; padding-top: 12px; border-top: 1px solid #dce5e0; }
+.dashboard-page .review-editor input { width: 100%; }
+.dashboard-page .review-editor input[readonly] { background: #f0f4ee; color: #4e6254; }
+.dashboard-page .review-editor .review-editor-status { font-size: 11px; color: #536a5a; font-weight: 400; margin: 12px 0 0; }
+.dashboard-page .review-editor[aria-busy="true"] { border-color: #8ba58e; }

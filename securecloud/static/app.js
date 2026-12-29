@@ -84,6 +84,58 @@ function renderWorkspace(workspace, inventory, report){
   [["In review",report.case_counts.IN_REVIEW],["Demo approved",report.case_counts.APPROVED_DEMO],["Demo returned",report.case_counts.RETURNED_DEMO],["Risk examples",report.illustrative_risk_count],["Control references",report.control_reference_count],["History records",report.history_count]].forEach(([label,v])=>{const box=make("div","","report-item");box.append(make("small",label),make("strong",String(v)));el("report-summary").append(box);});
   currentReport=report;el("export").disabled=false;
 }
+// Unsent review text is scoped to a stable record/revision in this page only.
+const reviewEditors=new Map();
+let reviewReadId=0,reviewRenderId=0,reviewDataReady=false,activeReviewKeys=new Set();
+function syncReviewEditors(){
+  document.querySelectorAll(".review-editor").forEach(form=>{
+    const state=reviewEditors.get(form.dataset.reviewKey);if(!state)return;
+    form.setAttribute("aria-busy",String(state.pending));
+    form.querySelector("input").readOnly=state.pending||state.recorded;
+    form.querySelectorAll("button").forEach(button=>{button.disabled=!reviewDataReady||state.pending||state.recorded||state.retryAfter>reviewRenderId;});
+    form.querySelector("[role='status']").textContent=state.message||(!reviewDataReady?"Reports are refreshing or unavailable. Your rationale is kept in this page.":"Unsent rationale stays in this page across report refreshes.");
+  });
+}
+function captureReviewFocus(){
+  const node=document.activeElement,form=node?.closest?.(".review-editor");
+  return form&&node.tagName==="INPUT"?{key:form.dataset.reviewKey,start:node.selectionStart,end:node.selectionEnd,node}:null;
+}
+function restoreReviewFocus(saved){
+  if(!saved||saved.node.isConnected||document.activeElement!==document.body)return;
+  const form=Array.from(document.querySelectorAll(".review-editor")).find(node=>node.dataset.reviewKey===saved.key);
+  const card=Array.from(document.querySelectorAll("[data-review-record]")).find(node=>node.dataset.reviewRecord===saved.key);
+  const target=form?.querySelector("input")||card?.querySelector("strong")||document.querySelector(saved.key.startsWith("case:")?"#cases .columns>section:nth-child(2) h2":"#assistant h2");
+  if(target){target.tabIndex=target.tagName==="INPUT"?0:-1;target.focus({preventScroll:true});if(form)target.setSelectionRange(saved.start,saved.end);else target.scrollIntoView({block:"center"});}
+}
+function reviewControls({key,path,label,options,announce,recordedMessage}){
+  activeReviewKeys.add(key);
+  if(!reviewEditors.has(key))reviewEditors.set(key,{value:"",pending:false,recorded:false,retryAfter:0,message:""});
+  const state=reviewEditors.get(key);
+  if(!state.pending&&state.retryAfter&&reviewRenderId>=state.retryAfter){state.retryAfter=0;state.message="Latest report still awaits review. Your rationale is ready to retry.";}
+  const form=make("form","","review-editor");form.dataset.reviewKey=key;
+  const fieldLabel=make("label",label),input=make("input","");input.required=true;input.maxLength=500;input.value=state.value;
+  input.setAttribute("aria-label",label+" for "+key.replaceAll(":"," "));
+  input.addEventListener("input",()=>{state.value=input.value;if(!state.pending&&!state.recorded&&!state.retryAfter)state.message="";syncReviewEditors();});fieldLabel.append(input);form.append(fieldLabel);
+  options.forEach(([decision,text])=>{
+    const button=make("button",text,"secondary");button.type="button";
+    button.addEventListener("click",async()=>{
+      if(!reviewDataReady||state.pending||state.recorded||state.retryAfter>reviewRenderId)return;
+      if(!state.value.trim()){state.message="Enter a fictional rationale before choosing a decision.";syncReviewEditors();input.reportValidity();input.focus();return;}
+      const rationale=state.value;state.pending=true;state.message="Recording "+text+". Both decisions are paused.";syncReviewEditors();
+      try{
+        await api(path,{decision,rationale});state.recorded=true;state.message="Decision recorded by the local API; refreshing its state.";syncReviewEditors();
+        announce(recordedMessage);await refresh();
+      }catch(error){
+        state.retryAfter=reviewReadId+1;state.message="Decision result unconfirmed. Your rationale was kept. Refresh reports before another decision.";
+        announce(error.message+" Your rationale was kept; refresh reports before another decision.");
+      }finally{
+        state.pending=false;syncReviewEditors();if(!activeReviewKeys.has(key))reviewEditors.delete(key);
+      }
+    });form.append(button);
+  });
+  const status=make("p","","review-editor-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");form.append(status);
+  form.addEventListener("submit",event=>event.preventDefault());return form;
+}
 function draftMessage(text){el("draft-feedback").textContent=text;}
 function renderDrafts(data, cases, evaluation){
   const existing=el("draft-case").value;el("draft-case").replaceChildren();
@@ -93,19 +145,13 @@ function renderDrafts(data, cases, evaluation){
   el("draft-list").replaceChildren();el("draft-decisions").replaceChildren();
   if(!data.drafts.length)el("draft-list").append(make("p","No evidence drafts yet."));
   data.drafts.forEach(d=>{
-    const card=make("article","","case draft-card");
+    const card=make("article","","case draft-card");card.dataset.reviewRecord="draft:"+d.case_id+":"+d.revision;
     card.append(make("strong",d.case_id+" · Revision "+d.revision),make("span",d.state,"badge"),make("p",d.body.summary||"Insufficient evidence"),make("small","Evidence: "+(d.body.evidence_refs.join(", ")||"None")),make("small","Provider: "+d.body.provider),make("p",d.body.uncertainty));
     if(d.body.governance)card.append(make("small","Evidence gate: "+d.body.governance.reason+" · "+d.body.governance.policy));
-    if(d.state==="PENDING_DEMO"){
-      const label=make("label","Fictional draft review rationale"), input=make("input","");input.required=true;input.maxLength=500;label.append(input);card.append(label);
-      ["accepted_demo","returned_demo"].forEach(decision=>{
-        const b=make("button",decision==="accepted_demo"?"Accept demo draft":"Return demo draft","secondary");b.type="button";
-        b.addEventListener("click",async()=>{
-          if(!input.value.trim()){draftMessage("Enter a fictional rationale.");input.focus();return;}
-          b.disabled=true;try{await api("/api/cases/"+encodeURIComponent(d.case_id)+"/drafts/"+d.revision+"/review",{decision,rationale:input.value});draftMessage("Illustrative draft decision recorded.");await refresh();}catch(e){draftMessage(e.message);b.disabled=false;}
-        });card.append(b);
-      });
-    }
+    if(d.state==="PENDING_DEMO")card.append(reviewControls({
+      key:"draft:"+d.case_id+":"+d.revision,path:"/api/cases/"+encodeURIComponent(d.case_id)+"/drafts/"+d.revision+"/review",
+      label:"Fictional draft review rationale",options:[["accepted_demo","Accept demo draft"],["returned_demo","Return demo draft"]],announce:draftMessage,recordedMessage:"Illustrative draft decision recorded."
+    }));
     el("draft-list").append(card);
   });
   if(!data.decisions.length)el("draft-decisions").append(make("p","No draft decisions yet."));
@@ -658,12 +704,14 @@ function refresh(){
   return refreshQueue;
 }
 async function loadWorkspace() {
+  const readId=++reviewReadId;reviewDataReady=false;syncReviewEditors();
   evidenceState=currentEvents.length?"refreshing":"loading";renderEvents();renderEvidenceContext();
   el("refresh").disabled=true;el("health").dataset.state="loading";el("health").textContent="Refreshing local API";
   try {
     const [h, inv, data, workspace, report, drafts, evaluation, cloud, identity, aiGovernance, connectors, architecture, lifecycle, continuity, grc, architectureMap, executivePlan, itsm, dataGovernance, finops, assessment, deliveryPlan, businessValue, performance, standards]=await Promise.all([api("/api/health"),api("/api/inventory"),api("/api/cases"),api("/api/workspace"),api("/api/report"),api("/api/drafts"),api("/api/evaluation"),api("/api/cloud"),api("/api/identity"),api("/api/ai-governance"),api("/api/cloud-connectors"),api("/api/architecture-governance"),api("/api/service-lifecycle"),api("/api/continuity"),api("/api/grc"),api("/api/architecture-map"),api("/api/executive-plan"),api("/api/itsm"),api("/api/data-governance"),api("/api/finops"),api("/api/architecture-assessment"),api("/api/delivery-plan"),api("/api/business-value"),api("/api/service-performance"),api("/api/technology-standards")]);
     el("health").textContent=h.status==="available"?"Local API available":"Unavailable";
     el("health").dataset.state=h.status==="available"?"available":"error";
+    const reviewFocus=captureReviewFocus();reviewRenderId=readId;reviewDataReady=true;activeReviewKeys=new Set();
     el("workspace-error").hidden=true;renderOverview(inv,report);
     el("assets-count").textContent=inv.assets.length;
     el("events-count").textContent=inv.intake_counts.accepted;
@@ -676,23 +724,19 @@ async function loadWorkspace() {
     el("case-list").replaceChildren(); el("history-list").replaceChildren();
     if(!data.cases.length)el("case-list").append(make("p","No demo cases yet."));
     data.cases.forEach(c=>{
-      const card=make("article","","case"); card.append(make("strong",c.id),make("small",c.event_id),make("span",c.state,"badge"),make("p",c.note));
-      if(c.state==="IN_REVIEW"){
-        const form=make("form","");const label=make("label","Fictional review rationale"),inp=make("input","");
-        inp.required=true; inp.maxLength=500; inp.placeholder="Local example only";label.append(inp);form.append(label);
-        ["approved","returned"].forEach(decision=>{
-          const btn=make("button",decision==="approved"?"Approve demo":"Return demo","secondary");btn.type="button";btn.addEventListener("click",async()=>{
-            if(!inp.value.trim()){inp.reportValidity();say("Enter a fictional rationale.");return;}
-            btn.disabled=true;
-            try{await api("/api/cases/"+encodeURIComponent(c.id)+"/demo-review",{decision,rationale:inp.value});say("Demo decision recorded.");await refresh();}
-            catch(e){say(e.message);btn.disabled=false;}
-          });form.append(btn);
-        });form.addEventListener("submit",e=>e.preventDefault());card.append(form);
-      }el("case-list").append(card);
+      const card=make("article","","case");card.dataset.reviewRecord="case:"+c.id; card.append(make("strong",c.id),make("small",c.event_id),make("span",c.state,"badge"),make("p",c.note));
+      if(c.state==="IN_REVIEW")card.append(reviewControls({
+        key:"case:"+c.id,path:"/api/cases/"+encodeURIComponent(c.id)+"/demo-review",label:"Fictional review rationale",
+        options:[["approved","Approve demo"],["returned","Return demo"]],announce:say,recordedMessage:"Demo decision recorded."
+      }));
+      el("case-list").append(card);
     });
     if(!data.history.length)el("history-list").append(make("p","No demo history yet."));
     data.history.forEach(h=>el("history-list").append(make("div",h.case_id+" · "+h.kind+" · "+h.detail+" · "+h.at,"history-item")));
+    for(const [key,state] of reviewEditors)if(!activeReviewKeys.has(key)&&!state.pending)reviewEditors.delete(key);
+    syncReviewEditors();restoreReviewFocus(reviewFocus);
   }catch(e){
+    reviewDataReady=false;syncReviewEditors();
     evidenceState=currentEvents.length?"stale":"unavailable";renderEvents();renderEvidenceContext();
     el("health").textContent="Local API unavailable";el("health").dataset.state="error";
     el("export").disabled=true;currentReport=null;invalidateArchitecture();invalidateArchitectureMap();invalidateExecutivePlan();invalidateItsm();invalidateDataGovernance();invalidateFinops();invalidateAssessment();invalidateDeliveryPlan();invalidateBusinessValue();invalidateServicePerformance();invalidateTechnologyStandards();invalidatePortfolioOverview();
