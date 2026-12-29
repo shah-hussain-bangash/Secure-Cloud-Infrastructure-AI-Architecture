@@ -502,7 +502,7 @@ section[id]{scroll-margin-top:24px}
 .dashboard-page h3 { font-size: 16px; font-weight: 600; letter-spacing: -.3px; }
 .dashboard-page h4 { font-weight: 600; }
 .dashboard-page .panel-head p { font-size: 12px; margin: 5px 0 0; }
-.section-kicker { display: block; font-size: 9px; letter-spacing: 1.7px; color: #60766d; font-weight: 650; margin-bottom: 5px; }
+.section-kicker { display: block; font-size: 9px; letter-spacing: 1.7px; color: #556b62; font-weight: 650; margin-bottom: 5px; }
 .dashboard-page .text-link { color: #17634f; font-size: 12px; font-weight: 600; text-underline-offset: 4px; }
 .dashboard-page .portfolio-overview { padding: 0; background: transparent; border: 0; box-shadow: none; }
 .dashboard-page .portfolio-overview > .panel-head { align-items: center; }
@@ -519,7 +519,7 @@ section[id]{scroll-margin-top:24px}
 .dashboard-page .portfolio-metric span { font-size: 10px; color: #607365; }
 .section-heading { display: flex; justify-content: space-between; gap: 14px; align-items: end; margin: 24px 0 13px; }
 .section-heading h3 { margin: 0; font-size: 19px; }
-.section-meta { font-size: 10px; color: #64796c; padding-bottom: 2px; }
+.section-meta { font-size: 10px; color: #54695c; padding-bottom: 2px; }
 .dashboard-page .portfolio-capabilities { gap: 14px; }
 .dashboard-page .portfolio-capabilities article { background: #fff; padding: 22px; border-radius: 11px; border-color: #dce5e0; }
 .capability-icon { display: inline-flex; align-items: center; justify-content: center; width: 39px; height: 39px; border-radius: 11px; background: #eaf3ed; color: #28674d; margin-bottom: 15px; }
@@ -595,19 +595,34 @@ section[id]{scroll-margin-top:24px}
 }
 @media(max-width:600px) {
   .dashboard-page main { padding-inline: 16px; }
-  .dashboard-page .sidebar { padding: 18px 16px; }
-  .dashboard-page .topbar { padding-block: 16px; }
-  .dashboard-page .topbar-actions { gap: 9px; width: 100%; justify-content: space-between; }
+  .dashboard-page .sidebar { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 112px; column-gap: 12px; align-items: center; }
+  .dashboard-page .brand { gap: 8px; font-size: 16px; min-width: 0; }
+  .dashboard-page .brand-mark { width: 30px; height: 34px; }
+  .dashboard-page .brand small { display: none; }
+  .dashboard-page .navigation-toggle { width: 112px; margin: 0; padding: 8px; font-size: 11px; justify-content: center; grid-column: 2; grid-row: 1; }
+  .dashboard-page .workspace-label { grid-column: 1 / -1; padding: 9px 0 0; margin: 9px 0 0; border: 0; background: transparent; border-radius: 0; font-size: 11px; }
+  .dashboard-page .workspace-label small { display: none; }
+  .dashboard-page #workspace-navigation { grid-column: 1 / -1; }
+  .dashboard-page .topbar { padding-block: 13px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .dashboard-page .topbar > div:first-child { grid-column: 1; grid-row: 1; font-size: 11px; }
+  .dashboard-page .breadcrumb { font-size: 10px; }
+  .dashboard-page .breadcrumb > span { margin-inline: 4px; }
+  .dashboard-page .topbar-actions { display: contents; }
+  .dashboard-page .topbar-actions .signin-link { grid-column: 2; grid-row: 1; justify-self: end; }
+  .dashboard-page #health { grid-column: 1; grid-row: 2; justify-self: start; }
+  .dashboard-page #refresh { grid-column: 2; grid-row: 2; }
   .dashboard-page .topbar-actions .status { white-space: normal; font-size: 10px; }
   .dashboard-page .topbar-actions .signin-link { font-size: 11px; }
-  .dashboard-page .page-lead { padding: 25px; flex-direction: column; gap: 0; align-items: stretch; }
-  .hero-blueprint { flex: none; min-width: 0; height: 160px; width: 100%; max-width: 290px; margin: 12px auto 0; }
+  .dashboard-page .page-lead { padding: 23px; flex-direction: column; gap: 0; align-items: stretch; }
+  .hero-blueprint { display: none; }
   .hero-blueprint svg { height: 147px; }
   .blueprint-grid { inset: 0; }
   .blueprint-caption { font-size: 7px; letter-spacing: 1px; }
-  .dashboard-page h1 { font-size: 36px; }
+  .dashboard-page h1 { font-size: clamp(28px, 7.8vw, 34px); letter-spacing: -1px; }
   .hero-eyebrow { font-size: 8px; letter-spacing: 1.6px; }
-  .hero-actions { gap: 15px; }
+  .hero-actions { gap: 12px; }
+  .dashboard-page .page-lead .button-link { font-size: 11px; padding-inline: 12px; }
+  .dashboard-page .hero-secondary { font-size: 11px; gap: 6px; }
   .dashboard-page .banner { padding: 12px; }
   .dashboard-page .portfolio-overview > .panel-head { align-items: start; flex-direction: column; gap: 8px; }
   .dashboard-page .portfolio-metric { padding: 15px 12px; min-height: 137px; }
