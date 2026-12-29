@@ -4,6 +4,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 | Evidence | Method / provenance |
 |---|---|
+| [Evidence review UX](evidence-review-20261229.json) | 459 hosted Chrome checks: sorting/reset, provenance, preserved drafts, controlled report outage and one-case unchanged retry; reviewed inventory/mobile form screenshots |
 | [Destination context acceptance](dashboard-context-20261229.json) | 410 hosted Chrome checks, 30 modules at six widths, breadcrumb/title, unobscured headings, shortcut/history/return focus and reviewed module screenshots; local generated scope only |
 | [Dashboard UI acceptance](dashboard-ui-20261229.json) | 206 hosted Chrome checks at six widths, all 30 navigation destinations, focus/search/refresh and measured overflow; reviewed synthetic desktop/mobile screenshots retained, not a full accessibility audit |
 | [Current vendor/base recheck](runtime-vendor-recheck-20261226.json) | Actual hosted public runtime scans, signed APT availability and official registry manifest comparison; nine observer tests pass, both OS gates reject 82 matches; normalized SQLite inputs/snapshot retained for replay |
