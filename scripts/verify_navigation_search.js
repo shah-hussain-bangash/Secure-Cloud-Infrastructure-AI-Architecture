@@ -10,9 +10,9 @@ function element(extra={}) {
     focus(){this.focusCount++;}, ...extra};
 }
 const groups = [...navMarkup.matchAll(/<div class="nav-group">([\s\S]*?)<\/div>/g)].map(group => {
-  const links = [...group[1].matchAll(/<a href="(#[^"]+)"([^>]*)>([^<]+)<\/a>/g)].map(([,href,attrs,label])=>{
+  const links = [...group[1].matchAll(/<a href="(#[^"]+)"([^>]*)>([\s\S]*?)<\/a>/g)].map(([,href,attrs,label])=>{
     const alias = attrs.match(/data-search="([^"]*)"/);
-    return element({textContent:label, dataset:{search:alias ? alias[1] : ""}, clicks:0,
+    return element({textContent:label.replace(/<[^>]*>/g,""), dataset:{search:alias ? alias[1] : ""}, clicks:0,
       getAttribute(name){assert.equal(name,"href");return href;}, click(){this.clicks++;}});
   });
   return element({querySelectorAll(selector){assert.equal(selector,"a");return links;}});
