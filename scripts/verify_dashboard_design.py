@@ -72,6 +72,10 @@ def verify(browser_path, output):
                                 expect(page.locator(".portfolio-metric")).to_have_count(8)
                                 expect(page.locator("#workspace-error")).to_be_hidden()
                                 check(f"{width}_real_report_counts", page.locator("#assets-count").inner_text() == "3")
+                                expect(page.locator("#workspace-location")).to_have_text("Architecture overview")
+                                expect(page.locator("#workspace-return")).to_be_hidden()
+                                expect(page).to_have_title("Architecture overview | SecureCloud AI")
+                                check(f"{width}_initial_context", True)
                                 measurements = page.evaluate("""() => {
                                     const root=document.documentElement;
                                     const outside=[...document.querySelectorAll('.page-lead,.banner,.portfolio-metric,.portfolio-capabilities article,.portfolio-tour li,.topbar')]
@@ -100,6 +104,14 @@ def verify(browser_path, output):
                                 if compact:
                                     expect(nav).to_be_hidden()
                                     expect(toggle).to_have_attribute("aria-expanded", "false")
+                                page.locator('.hero-actions a[href="#architecture-map"]').click()
+                                expect(page.locator("#architecture-map h2").first).to_be_focused()
+                                expect(page.locator("#workspace-location")).to_have_text("Architecture map")
+                                expect(page).to_have_title("Architecture map | SecureCloud AI")
+                                page.locator("#workspace-return").click()
+                                expect(page.locator("#overview")).to_be_focused()
+                                expect(page.locator("#workspace-return")).to_be_hidden()
+                                check(f"{width}_hero_and_return_focus", True)
                                 open_menu()
                                 field=page.locator("#navigation-search")
                                 field.fill("technical debt")
@@ -123,9 +135,38 @@ def verify(browser_path, output):
                                     expect(link).to_have_attribute("aria-current", "location")
                                     focus=page.locator(target) if target == "#overview" else page.locator(target+" h2").first
                                     expect(focus).to_be_focused()
+                                    label="Architecture overview" if target == "#overview" else link.inner_text().strip()
+                                    expect(page.locator("#workspace-location")).to_have_text(label)
+                                    expect(page).to_have_title(label+" | SecureCloud AI")
+                                    # Destination headings must clear the persistent header.
+                                    bounds=focus.bounding_box(); bar=page.locator(".topbar").bounding_box()
+                                    check(f"{width}_unobscured_{target[1:]}", bounds["y"] >= bar["y"]+bar["height"]-1)
                                     if compact:
                                         expect(nav).to_be_hidden()
                                     check(f"{width}_navigation_{target[1:]}", True)
+                                # Non-sidebar destinations use their section heading for context.
+                                page.locator('.workspace-shortcuts a[href="#offline-cloud"]').click()
+                                expected=page.locator("#offline-cloud h2").first.inner_text().strip()
+                                expect(page.locator("#workspace-location")).to_have_text(expected)
+                                expect(page.locator("#offline-cloud h2").first).to_be_focused()
+                                page.locator("#workspace-return").click()
+                                page.go_back()
+                                expect(page.locator("#workspace-location")).to_have_text(expected)
+                                page.go_forward()
+                                expect(page.locator("#workspace-location")).to_have_text("Architecture overview")
+                                check(f"{width}_shortcut_and_history_context", True)
+                                page.evaluate("location.hash='#missing-destination'")
+                                expect(page.locator("#workspace-location")).to_have_text("Architecture workspace")
+                                page.locator("#workspace-return").click()
+                                expect(page.locator("#overview")).to_be_focused()
+                                check(f"{width}_unknown_fragment_recovery", True)
+                                # Capture a real module with persistent destination context.
+                                open_menu()
+                                nav.locator('a[href="#technology-standards"]').click()
+                                if width in (1440,390):
+                                    name=f"dashboard-context-{width}.png"
+                                    page.screenshot(path=str(output/name), animations="disabled")
+                                    screenshots.append(name)
                                 # Header refresh must still update existing report state.
                                 page.locator("#refresh").click()
                                 expect(page.locator("#health")).to_have_attribute("data-state", "available")
