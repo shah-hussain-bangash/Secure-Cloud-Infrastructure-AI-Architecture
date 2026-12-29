@@ -243,6 +243,143 @@ def verify_concurrent_case_draft(page, expect, check, width, origin, output, scr
         page.remove_listener("request",capture_key)
 
 
+def verify_review_rationale_refresh(page, expect, check, width, origin, output, screenshots):
+    """Real generated review records; no external actors or authorization claims."""
+    def go(target):
+        if width<=850 and not page.locator("#workspace-navigation").is_visible():page.locator("#navigation-toggle").click()
+        page.locator(f'nav a[href="#{target}"]').click()
+    def create_case(suffix):
+        r=page.request.post(origin+"/api/cases",data={"event_id":"EVT-DEMO-02","note":f"Generated reviewer buffer {suffix} at {width}px"})
+        assert r.status==201
+        return r.json()["id"]
+    case,other=create_case("A"),create_case("B")
+    draft=page.request.post(origin+f"/api/cases/{case}/drafts",data={})
+    assert draft.status==201 and draft.json()["state"]=="PENDING_DEMO"
+    page.locator("#refresh").click();expect(page.locator("#refresh")).to_be_enabled()
+    go("cases")
+    a=page.locator(f'.review-editor[data-review-key="case:{case}"]')
+    b=page.locator(f'.review-editor[data-review-key="case:{other}"]')
+    d1=page.locator(f'.review-editor[data-review-key="draft:{case}:1"]')
+    va,vb,vd=f"Case A unsent rationale {width}px",f"Case B independent rationale {width}px",f"Draft revision one rationale {width}px"
+    a.locator("input").fill(va);b.locator("input").fill(vb)
+    go("assistant");d1.locator("input").fill(vd)
+    page.locator("#refresh").click();expect(page.locator("#refresh")).to_be_enabled()
+    expect(a.locator("input")).to_have_value(va);expect(b.locator("input")).to_have_value(vb);expect(d1.locator("input")).to_have_value(vd)
+    check(f"{width}_case_and_draft_rationales_survive_refresh", True)
+    d1.locator("input").focus();d1.locator("input").evaluate("node=>node.setSelectionRange(3,8)")
+    page.evaluate("document.getElementById('refresh').click()")
+    expect(page.locator("#refresh")).to_be_enabled();expect(d1.locator("input")).to_be_focused()
+    check(f"{width}_review_focus_and_caret_restored", d1.locator("input").evaluate("node=>[node.selectionStart,node.selectionEnd]")==[3,8])
+    held_read=[]
+    def hold_read(route):held_read.append(route)
+    page.route("**/api/inventory",hold_read,times=1)
+    with page.expect_request("**/api/inventory"):page.evaluate("document.getElementById('refresh').click()")
+    expect(page.locator("#inventory")).to_have_attribute("aria-busy","true")
+    page.locator("#note").focus()
+    held_read[0].fulfill(response=held_read[0].fetch())
+    expect(page.locator("#refresh")).to_be_enabled();expect(page.locator("#note")).to_be_focused()
+    page.unroute("**/api/inventory",hold_read)
+    check(f"{width}_review_refresh_does_not_steal_moved_focus",True)
+    go("cases")
+    creation_status=page.locator("#feedback").inner_text()
+    calls=[]
+    def capture_review(request):
+        if request.method=="POST" and (request.url.endswith("/demo-review") or request.url.endswith("/review")):calls.append(request.url)
+    page.on("request",capture_review)
+    case_path=origin+f"/api/cases/{case}/demo-review"
+    # Keep the failed write at the transport adapter so only the report route
+    # is paused by Chrome. Successful decisions below still use the real API.
+    page.evaluate("""path=>{
+      const state={original:window.securecloudRequest,attempts:0,resolvers:[]};
+      window.__reviewFailure=state;
+      window.securecloudRequest=(url,options={})=>{
+        if(url===path&&options.method==='POST'){
+          state.attempts++;return new Promise(resolve=>state.resolvers.push(resolve));
+        }
+        return state.original(url,options);
+      };
+      state.finish=()=>state.resolvers.forEach(resolve=>resolve(new Response('{}',{status:503,headers:{'Content-Type':'application/json'}})));
+    }""", f"/api/cases/{case}/demo-review")
+    a.get_by_role("button",name="Approve demo",exact=True).click()
+    expect(a).to_have_attribute("aria-busy","true");expect(a.locator("input")).not_to_be_editable()
+    expect(a.get_by_role("button",name="Approve demo",exact=True)).to_be_disabled();expect(a.get_by_role("button",name="Return demo",exact=True)).to_be_disabled()
+    page.locator("#refresh").click();expect(page.locator("#refresh")).to_be_enabled()
+    expect(a.get_by_role("button",name="Return demo",exact=True)).to_be_disabled();expect(a.locator("input")).to_have_value(va)
+    a.get_by_role("button",name="Return demo",exact=True).dispatch_event("click")
+    expect(b.get_by_role("button",name="Approve demo",exact=True)).to_be_enabled()
+    check(f"{width}_pending_case_pair_guard_survives_rerender",len(calls)==0 and page.evaluate("window.__reviewFailure.attempts")==1)
+    # An older read completing after the failed decision must not unlock retry.
+    late_reads=[]
+    def hold_late_read(route):late_reads.append(route)
+    page.route("**/api/inventory",hold_late_read,times=1)
+    with page.expect_request("**/api/inventory"):page.locator("#refresh").click()
+    expect(page.locator("#inventory")).to_have_attribute("aria-busy","true")
+    page.evaluate("""()=>{window.__reviewFailure.finish();window.securecloudRequest=window.__reviewFailure.original;}""")
+    expect(a.get_by_role("status")).to_contain_text("unconfirmed")
+    expect(page.locator("#case-review-feedback")).to_contain_text(case)
+    expect(page.locator("#feedback")).to_have_text(creation_status)
+    check(f"{width}_review_feedback_is_separate_from_case_creation",True)
+    assert len(late_reads)==1
+    late=late_reads[0]
+    late.fulfill(response=late.fetch())
+    expect(page.locator("#refresh")).to_be_enabled()
+    expect(a.get_by_role("button",name="Approve demo",exact=True)).to_be_disabled();expect(a.get_by_role("button",name="Return demo",exact=True)).to_be_disabled()
+    expect(a.locator("input")).to_have_value(va)
+    check(f"{width}_older_read_cannot_unlock_uncertain_review",True)
+    if width==1440:
+        a.scroll_into_view_if_needed();name="review-rationale-1440.png";page.screenshot(path=str(output/name),animations="disabled");screenshots.append(name)
+    page.locator("#refresh").click();expect(page.locator("#refresh")).to_be_enabled()
+    expect(a.get_by_role("button",name="Approve demo",exact=True)).to_be_enabled()
+    expect(a.locator("input")).to_have_value(va);expect(b.locator("input")).to_have_value(vb);expect(d1.locator("input")).to_have_value(vd)
+    check(f"{width}_fresh_read_restores_review_retry",True)
+    a.get_by_role("button",name="Approve demo",exact=True).click()
+    expect(a).to_have_count(0);expect(page.locator("#refresh")).to_be_enabled()
+    expect(b.locator("input")).to_have_value(vb)
+    data=page.request.get(origin+"/api/cases").json()
+    decisions=[h for h in data["history"] if h["case_id"]==case and h["kind"]=="demo_review"]
+    check(f"{width}_case_decision_persists_once",len(decisions)==1 and decisions[0]["detail"]==va)
+    revision=page.request.post(origin+f"/api/cases/{case}/drafts",data={});assert revision.status==201 and revision.json()["revision"]==2
+    page.locator("#refresh").click();expect(page.locator("#refresh")).to_be_enabled();go("assistant")
+    d2=page.locator(f'.review-editor[data-review-key="draft:{case}:2"]')
+    expect(d1).to_have_count(0);expect(d2.locator("input")).to_have_value("")
+    expect(b.locator("input")).to_have_value(vb)
+    check(f"{width}_new_draft_revision_gets_no_old_rationale",True)
+    vd2=f"Revision two generated decision rationale {width}px";d2.locator("input").fill(vd2)
+    if width==390:
+        d2.scroll_into_view_if_needed();name="review-rationale-390.png";page.screenshot(path=str(output/name),animations="disabled");screenshots.append(name)
+    held_draft=[]
+    def hold_draft(route):held_draft.append(route)
+    page.route(origin+f"/api/cases/{case}/drafts/2/review",hold_draft,times=1)
+    d2.get_by_role("button",name="Accept demo draft",exact=True).click()
+    expect(d2.get_by_role("button",name="Return demo draft",exact=True)).to_be_disabled()
+    page.locator("#refresh").click();expect(page.locator("#refresh")).to_be_enabled()
+    expect(d2.get_by_role("button",name="Accept demo draft",exact=True)).to_be_disabled();expect(d2.locator("input")).not_to_be_editable()
+    d2.get_by_role("button",name="Return demo draft",exact=True).dispatch_event("click")
+    check(f"{width}_pending_draft_pair_guard_survives_rerender",len(calls)==2)
+    held_draft[0].fulfill(response=held_draft[0].fetch())
+    expect(d2).to_have_count(0);expect(page.locator("#refresh")).to_be_enabled()
+    drafts=page.request.get(origin+"/api/drafts").json()["decisions"]
+    final=[d for d in drafts if d["case_id"]==case and d["revision"]==2]
+    check(f"{width}_draft_decision_persists_once",len(final)==1 and final[0]["decision"]=="accepted_demo" and final[0]["rationale"]==vd2)
+    go("cases");b.locator("input").fill("   ");b.get_by_role("button",name="Approve demo",exact=True).click()
+    expect(b.locator("input")).to_be_focused();expect(b.get_by_role("status")).to_contain_text("Enter a fictional rationale")
+    check(f"{width}_blank_review_sends_no_request",len(calls)==2)
+    b.locator("input").fill(vb)
+    layout=page.evaluate("""()=>{const w=document.documentElement.clientWidth;return document.documentElement.scrollWidth<=w+1&&[...document.querySelectorAll('.review-editor')].every(n=>{const r=n.getBoundingClientRect();return r.left>=-1&&r.right<=w+1;});}""")
+    check(f"{width}_review_editor_geometry",layout)
+    page.remove_listener("request",capture_review)
+    if width==390:
+        b.locator("input").focus()
+        response=page.request.post(origin+f"/api/cases/{other}/demo-review",data={"decision":"returned","rationale":"Generated separate API state change"})
+        assert response.status==200
+        page.evaluate("document.getElementById('refresh').click()")
+        expect(page.locator("#refresh")).to_be_enabled();expect(b).to_have_count(0)
+        summary=page.locator(f'[data-review-record="case:{other}"] strong').first
+        expect(summary).to_be_focused()
+        box=summary.bounding_box();bar=page.locator(".topbar").bounding_box()
+        check("closed_review_editor_focus_returns_to_visible_record",box["y"]>=bar["y"]+bar["height"]-1 and box["y"]+box["height"]<=844)
+
+
 def verify(browser_path, output):
     from playwright.sync_api import sync_playwright, expect
 
@@ -397,6 +534,7 @@ def verify(browser_path, output):
                                 check(f"{width}_refresh_retains_data", True)
                                 verify_evidence_review(page, expect, check, width, origin, output, screenshots)
                                 verify_concurrent_case_draft(page, expect, check, width, origin, output, screenshots)
+                                verify_review_rationale_refresh(page, expect, check, width, origin, output, screenshots)
                                 if width == 1440:
                                     page.emulate_media(forced_colors="active")
                                     check("forced_colors_current_destination_visible", nav.locator('a[aria-current="location"]').is_visible())
