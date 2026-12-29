@@ -281,6 +281,7 @@ def verify_review_rationale_refresh(page, expect, check, width, origin, output, 
     page.unroute("**/api/inventory",hold_read)
     check(f"{width}_review_refresh_does_not_steal_moved_focus",True)
     go("cases")
+    creation_status=page.locator("#feedback").inner_text()
     calls=[]
     def capture_review(request):
         if request.method=="POST" and (request.url.endswith("/demo-review") or request.url.endswith("/review")):calls.append(request.url)
@@ -315,6 +316,9 @@ def verify_review_rationale_refresh(page, expect, check, width, origin, output, 
     expect(page.locator("#inventory")).to_have_attribute("aria-busy","true")
     page.evaluate("""()=>{window.__reviewFailure.finish();window.securecloudRequest=window.__reviewFailure.original;}""")
     expect(a.get_by_role("status")).to_contain_text("unconfirmed")
+    expect(page.locator("#case-review-feedback")).to_contain_text(case)
+    expect(page.locator("#feedback")).to_have_text(creation_status)
+    check(f"{width}_review_feedback_is_separate_from_case_creation",True)
     assert len(late_reads)==1
     late=late_reads[0]
     late.fulfill(response=late.fetch())

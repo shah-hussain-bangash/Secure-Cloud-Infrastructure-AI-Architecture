@@ -137,6 +137,7 @@ function reviewControls({key,path,label,options,announce,recordedMessage}){
   form.addEventListener("submit",event=>event.preventDefault());return form;
 }
 function draftMessage(text){el("draft-feedback").textContent=text;}
+function caseReviewMessage(text){el("case-review-feedback").textContent=text;}
 function renderDrafts(data, cases, evaluation){
   const existing=el("draft-case").value;el("draft-case").replaceChildren();
   cases.forEach(c=>{const o=make("option",c.id+" · "+c.event_id);o.value=c.id;el("draft-case").append(o);});
@@ -727,7 +728,7 @@ async function loadWorkspace() {
       const card=make("article","","case");card.dataset.reviewRecord="case:"+c.id; card.append(make("strong",c.id),make("small",c.event_id),make("span",c.state,"badge"),make("p",c.note));
       if(c.state==="IN_REVIEW")card.append(reviewControls({
         key:"case:"+c.id,path:"/api/cases/"+encodeURIComponent(c.id)+"/demo-review",label:"Fictional review rationale",
-        options:[["approved","Approve demo"],["returned","Return demo"]],announce:say,recordedMessage:"Demo decision recorded."
+        options:[["approved","Approve demo"],["returned","Return demo"]],announce:text=>caseReviewMessage(c.id+" \u00b7 "+text),recordedMessage:"Demo decision recorded."
       }));
       el("case-list").append(card);
     });
