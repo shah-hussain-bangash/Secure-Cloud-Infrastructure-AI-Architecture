@@ -1,0 +1,110 @@
+{
+  "classification": "synthetic_inflight_case_draft_regression_acceptance",
+  "observed_on": "2026-12-29",
+  "reproduction": {
+    "test_only_head": "64f56f2411ed042cbd163e8ce9461fae0474be91",
+    "executed_merge_revision": "59b27ff86ee39daeeafa2aabdfd26d7904f0e9a2",
+    "workflow_run_id": 52501350807,
+    "workflow_job_id": 162423823167,
+    "outcome": "failed_at_newer_note_retention_assertion",
+    "original_request_accepted_http_status": 201,
+    "newer_note_was_observed_empty": true,
+    "scope": "Controlled pending local request, generated note edit, then real API success; not a production incident."
+  },
+  "corrected_implementation_head": "1b513786044211b1ec7f7df9774a673a9c285a61",
+  "executed_merge_revision": "1988ede5eec185f59c699cbc6df7b4f75900db8d",
+  "workflow_run_id": 52502091489,
+  "workflow_job_id": 162426294561,
+  "workflow_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52502091489",
+  "recorded_utc": "2026-12-29T10:34:51.134457+00:00",
+  "browser_version": "159.0.8154.58",
+  "playwright_version": "1.62.0",
+  "checks_passed": 473,
+  "failed_checks": [],
+  "new_regression_checks": {
+    "1440_inflight_note_edit_survives_success": true,
+    "1440_inflight_event_edit_survives_success": true,
+    "1024_inflight_note_edit_survives_success": true,
+    "1024_inflight_event_edit_survives_success": true,
+    "850_inflight_note_edit_survives_success": true,
+    "850_inflight_event_edit_survives_success": true,
+    "768_inflight_note_edit_survives_success": true,
+    "768_inflight_event_edit_survives_success": true,
+    "390_inflight_note_edit_survives_success": true,
+    "390_inflight_event_edit_survives_success": true,
+    "edited_draft_survives_unconfirmed_response": true,
+    "restored_original_retries_without_duplicate": true,
+    "320_inflight_note_edit_survives_success": true,
+    "320_inflight_event_edit_survives_success": true
+  },
+  "local_existing_unit_tests_passed": 392,
+  "local_environment": "isolated Linux workspace",
+  "geometry": [
+    {
+      "width": 1440,
+      "client": 1440,
+      "scroll": 1440,
+      "outside": []
+    },
+    {
+      "width": 1024,
+      "client": 1024,
+      "scroll": 1024,
+      "outside": []
+    },
+    {
+      "width": 850,
+      "client": 850,
+      "scroll": 850,
+      "outside": []
+    },
+    {
+      "width": 768,
+      "client": 768,
+      "scroll": 768,
+      "outside": []
+    },
+    {
+      "width": 390,
+      "client": 390,
+      "scroll": 390,
+      "outside": []
+    },
+    {
+      "width": 320,
+      "client": 320,
+      "scroll": 320,
+      "outside": []
+    }
+  ],
+  "uncaught_main_page_errors": [],
+  "owned_server_stopped": true,
+  "newer_note_and_event_edits_preserved_at_all_six_widths": true,
+  "persisted_case_matches_original_submitted_snapshot": true,
+  "uncertain_response_reconstructed_retry_has_one_persisted_case": true,
+  "request_keys_compared_in_memory_only": true,
+  "external_requests_allowed": false,
+  "screenshots": {
+    "desktop.png": {
+      "sha256": "30463745ddca7b364912ad73640c206c96f39c84adaa0846bedf54024d5d3e1b",
+      "size_bytes": 190019
+    },
+    "mobile.png": {
+      "sha256": "1aac4fd76a7391edb8aa8bcb2479abe755b08ec2d467ce0a0d09d244c68c15d9",
+      "size_bytes": 53074
+    }
+  },
+  "visual_review": "Inspected actual desktop/mobile captures showing a newer editable note alongside the original read-only submitted snapshot and recorded case.",
+  "api_authorization_changed": false,
+  "api_payload_contract_changed": false,
+  "server_idempotency_changed": false,
+  "browser_storage_added": false,
+  "cloud_deployment_performed": false,
+  "production_approved": false,
+  "limitations": [
+    "Owned generated SQLite workspace and loopback API only.",
+    "Snapshot and retry key are in-memory/page-scoped and clear on reload; cases remain persisted in the local workspace.",
+    "Chrome samples do not establish full accessibility, screen-reader, physical-device or independent browser-engine acceptance.",
+    "Existing OS policy and Azure deployment gates remain separate."
+  ]
+}
