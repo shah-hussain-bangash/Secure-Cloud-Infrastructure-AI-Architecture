@@ -20,7 +20,20 @@ function fillRows(id, records, keys) {
   records.forEach(record=>{const tr=make("tr","");keys.forEach(k=>tr.append(make("td",record[k])));tbody.append(tr);});
 }
 function selectedEvidence(){return currentEvents.find(event=>event.event_id===el("event-select").value);}
-function syncCaseAction(){el("case-create").disabled=caseSubmitting||evidenceState!=="ready"||!selectedEvidence();}
+function syncCaseAction(){
+  el("case-create").disabled=caseSubmitting||evidenceState!=="ready"||!selectedEvidence();
+  el("case-create").setAttribute("aria-busy",String(caseSubmitting));
+}
+function caseDraftMatches(snapshot){
+  return el("event-select").value===snapshot.event_id&&el("note").value===snapshot.raw_note;
+}
+function showSubmittedCase(payload,state){
+  el("case-submitted").hidden=false;
+  el("case-submitted").dataset.state=state;
+  el("case-submitted-event").textContent=payload.event_id;
+  el("case-submitted-note").textContent=payload.note;
+  el("case-submitted-state").textContent={pending:"Submitting the captured draft. You can continue editing the form.",recorded:"Recorded by the local API. This is not an approval.",unconfirmed:"Result unconfirmed. Restore the event and note below before retrying this same request."}[state];
+}
 function renderEvidenceContext(){
   const event=selectedEvidence(),root=el("evidence-context");root.replaceChildren();
   root.dataset.state=evidenceState;
@@ -693,13 +706,23 @@ el("case-form").addEventListener("submit",async e=>{
   if(caseSubmitting)return;
   if(evidenceState!=="ready"||!selectedEvidence()){say("Refresh evidence successfully before creating a case. Your note is preserved.");syncCaseAction();return;}
   caseSubmitting=true;syncCaseAction();
-  const payload={event_id:el("event-select").value,note:el("note").value.trim()},serialized=JSON.stringify(payload);
+  const submitted={event_id:el("event-select").value,raw_note:el("note").value};
+  const payload={event_id:submitted.event_id,note:submitted.raw_note.trim()},serialized=JSON.stringify(payload);
+  showSubmittedCase(payload,"pending");say("Recording the captured draft for "+payload.event_id+". Newer form changes will be kept.");
   try{
     if(!pendingCaseRequest||pendingCaseRequest.payload!==serialized)pendingCaseRequest={payload:serialized,key:crypto.randomUUID()};
     await api("/api/cases",payload,{"Idempotency-Key":pendingCaseRequest.key});
-    pendingCaseRequest=null;el("note").value="";renderNoteCount();say("Synthetic case recorded. Retry protection avoids duplicate creation for the same request.");await refresh();
+    pendingCaseRequest=null;
+    const unchanged=caseDraftMatches(submitted);
+    if(unchanged)el("note").value="";
+    renderNoteCount();showSubmittedCase(payload,"recorded");
+    say(unchanged?"Synthetic case recorded. Retry protection avoids duplicate creation for the same request.":"Synthetic case recorded for "+payload.event_id+". Your newer draft has been kept.");
+    await refresh();
   }
-  catch(e){say(e.message+" If the result is uncertain, retry this unchanged form to reuse its request key.");}finally{caseSubmitting=false;syncCaseAction();}
+  catch(e){
+    showSubmittedCase(payload,"unconfirmed");
+    say(caseDraftMatches(submitted)?e.message+" If the result is uncertain, retry this unchanged form to reuse its request key.":e.message+" The submitted request for "+payload.event_id+" was not confirmed. Your newer draft is preserved. To retry the original request, restore the event and note in Last submitted draft. Submitting the current draft instead starts a separate case request.");
+  }finally{caseSubmitting=false;syncCaseAction();}
 });
 el("draft-form").addEventListener("submit",async e=>{
  e.preventDefault();const b=el("draft-create");b.disabled=true;
