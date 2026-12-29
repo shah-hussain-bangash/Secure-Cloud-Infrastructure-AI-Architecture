@@ -4,6 +4,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 | Evidence | Method / provenance |
 |---|---|
+| [Destination context acceptance](dashboard-context-20261229.json) | 410 hosted Chrome checks, 30 modules at six widths, breadcrumb/title, unobscured headings, shortcut/history/return focus and reviewed module screenshots; local generated scope only |
 | [Dashboard UI acceptance](dashboard-ui-20261229.json) | 206 hosted Chrome checks at six widths, all 30 navigation destinations, focus/search/refresh and measured overflow; reviewed synthetic desktop/mobile screenshots retained, not a full accessibility audit |
 | [Current vendor/base recheck](runtime-vendor-recheck-20261226.json) | Actual hosted public runtime scans, signed APT availability and official registry manifest comparison; nine observer tests pass, both OS gates reject 82 matches; normalized SQLite inputs/snapshot retained for replay |
 | [Controlled Azure preview capture](nawa-plan-capture-controlled-20261224.json) | 19 capture tests and 33 intake tests in hosted Linux, actual controlled command vectors and pinned compiler; no actual Azure CLI/provider request |

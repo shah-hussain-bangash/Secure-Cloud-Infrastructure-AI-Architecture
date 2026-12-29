@@ -30,6 +30,19 @@ modules and six viewport widths, heading visibility beneath the persistent
 header, hero/return focus, non-sidebar shortcuts, history and unknown-fragment
 recovery, alongside the prior layout and refresh checks.
 
-Local and hosted results are recorded with exact revisions after execution.
+At implementation `64f0cf52ce7e532ab92b9212211cb4ba81ef7c0d`, all 392 existing
+unit tests and 21 focused contracts passed locally. After desktop return-link
+spacing was refined, implementation `67dba7118258f5f8e64f195f3d26322dddb2ff5a`
+passed hosted Chrome
+[run 52487926889](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52487926889)
+passed 410 browser checks at executed merge revision
+`4849c1c790211acfd384cff746bd128e63de0652`. There were no uncaught page errors;
+all six root scroll widths matched their viewport widths and owned cleanup passed.
+
+[Bound results](../../evidence/dashboard-context-20261229.json),
+[desktop capture](../../evidence/dashboard-context-20261229/desktop.png) and
+[mobile capture](../../evidence/dashboard-context-20261229/mobile.png) retain the
+actual test revision and screenshot hashes. Navigation context follows fragment
+selection; it does not infer which section is visible during manual scrolling.
 This is a generated local workspace test, not production or complete
 accessibility acceptance. The release and Azure gates remain separate.
