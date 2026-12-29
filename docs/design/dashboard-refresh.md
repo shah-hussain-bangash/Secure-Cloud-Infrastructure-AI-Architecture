@@ -61,8 +61,21 @@ pinned: this is UI acceptance, not a reproducible browser-image claim.
 Local Linux at implementation `8188b685db5a71e52f2eea0fec9f42f78d2dbadb`
 (exact tree of local commit `a04ad94`): all 392 existing tests passed, including 17
 focused dashboard/report/navigation contracts. The navigation mock also passed
-with nested SVG markup. Hosted browser results and reviewed screenshots are
-recorded separately after completion.
+with nested SVG markup. The refined implementation
+`066285b9f79ee2722c36074e99f734ed3b76315c` passed 17 focused checks locally and
+[hosted Chrome run 52486154187](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52486154187)
+passed **206 browser checks** at executed merge revision
+`4fa86b5aff3757b05fd0f331766dfd45d0618272`. All six widths had root scroll width
+matching viewport width and no sampled overview component outside the viewport.
+There were no uncaught page errors; owned server cleanup completed.
+
+Genuine [desktop](../../evidence/dashboard-ui-20261229/desktop.png) and
+[mobile](../../evidence/dashboard-ui-20261229/mobile.png) screenshots were visually
+reviewed. The mobile refinement compacts the header and hides the decorative
+illustration below 600 pixels. [Bound results](../../evidence/dashboard-ui-20261229.json)
+record exact revisions, screenshot hashes, browser and environment boundaries.
+Sampled secondary-text contrast is 5.26:1 and 5.43:1 on the solid background;
+this is not a complete contrast or accessibility audit.
 
 Runtime image policy and Azure deployment acceptance remain separate gates. This
 UI change does not resolve existing OS findings or authorize a cloud deployment.

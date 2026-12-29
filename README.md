@@ -1,5 +1,9 @@
 # Secure Cloud Infrastructure & AI Architecture
 
+[Dashboard design & verification](docs/design/dashboard-refresh.md) | [Mobile preview](evidence/dashboard-ui-20261229/mobile.png)
+
+![SecureCloud dashboard: actual local synthetic workspace, desktop Chrome](evidence/dashboard-ui-20261229/desktop.png)
+
 > NAWA database TLS checkpoint (23 December 2026): [actual application connection on native PostgreSQL](docs/operations/nawa-native-database-tls.md) passes verify-full with an explicit lab CA, restricted runtime role and session lifecycle checks. Six identity cases and three restore stages also pass. Inbound/API TLS, real IdP, Azure endpoint and production PKI acceptance remain pending.
 
 > Azure plan intake: [source-bound offline scope review](docs/operations/nawa-plan-intake.md) checks exact capture/artifact/target bindings, six create-only bootstrap scopes and [deterministic role-assignment identities](evidence/nawa-plan-exact-identities-20261224.json). The [bounded capture command](docs/operations/nawa-plan-capture.md) is tested with controlled CLI/compiler fixtures. Actual Azure collection, IAM, owner/cost review and deployment authorization remain pending.

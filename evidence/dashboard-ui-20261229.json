@@ -1,0 +1,99 @@
+{
+  "classification": "synthetic_dashboard_design_acceptance",
+  "observed_on": "2026-12-29",
+  "implementation_head": "066285b9f79ee2722c36074e99f734ed3b76315c",
+  "executed_merge_revision": "4fa86b5aff3757b05fd0f331766dfd45d0618272",
+  "workflow_run_id": 52486154187,
+  "workflow_job_id": 162372549542,
+  "workflow_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52486154187",
+  "browser_version": "159.0.8154.58",
+  "playwright_version": "1.62.0",
+  "recorded_utc": "2026-12-29T08:56:49.552883+00:00",
+  "checks_passed": 206,
+  "failed_checks": [],
+  "navigation_destinations_per_viewport": 30,
+  "checks_cover": [
+    "Existing fixture counts and report refresh",
+    "All 30 destinations at each viewport with current-link and destination focus",
+    "Search unique match, Enter and Escape / compact menu behavior",
+    "Measured root and overview component overflow",
+    "Sampled forced-colors destination visibility",
+    "No uncaught JavaScript errors"
+  ],
+  "geometry": [
+    {
+      "width": 1440,
+      "client": 1440,
+      "scroll": 1440,
+      "outside": []
+    },
+    {
+      "width": 1024,
+      "client": 1024,
+      "scroll": 1024,
+      "outside": []
+    },
+    {
+      "width": 850,
+      "client": 850,
+      "scroll": 850,
+      "outside": []
+    },
+    {
+      "width": 768,
+      "client": 768,
+      "scroll": 768,
+      "outside": []
+    },
+    {
+      "width": 390,
+      "client": 390,
+      "scroll": 390,
+      "outside": []
+    },
+    {
+      "width": 320,
+      "client": 320,
+      "scroll": 320,
+      "outside": []
+    }
+  ],
+  "page_errors": [],
+  "owned_server_stopped": true,
+  "external_requests_allowed": false,
+  "screenshots": {
+    "desktop.png": {
+      "sha256": "4434df927d8ef1b3e94a1707a0c34dbf9aefcff74881ffd99f1e61c3e3cf942c",
+      "size_bytes": 295361
+    },
+    "mobile.png": {
+      "sha256": "2890c4497840b200fbb18a95874c0365ca5bc414098fb3e57ab5ebceeda6d599",
+      "size_bytes": 100093
+    }
+  },
+  "visual_review": "Inspected genuine desktop and compact mobile captures; no clipping or horizontal overflow observed in sampled views.",
+  "local_validation": {
+    "environment": "isolated Linux workspace",
+    "initial_implementation": "8188b685db5a71e52f2eea0fec9f42f78d2dbadb",
+    "existing_unit_tests_passed": 392,
+    "refined_implementation": "066285b9f79ee2722c36074e99f734ed3b76315c",
+    "focused_contract_tests_passed": 17,
+    "navigation_mock_passed": true
+  },
+  "sampled_solid_color_contrast": {
+    "method": "WCAG relative luminance calculation; not a complete audit",
+    "section_kicker_ratio": 5.26,
+    "section_meta_ratio": 5.43
+  },
+  "full_accessibility_audit": false,
+  "screen_reader_acceptance": false,
+  "physical_device_acceptance": false,
+  "production_approved": false,
+  "deployment_performed": false,
+  "limitations": [
+    "Generated local fixture only, no existing user workspace or cloud connected.",
+    "Chrome 159 on hosted Linux, not an independent browser-engine test.",
+    "Screenshot captures use reduced-motion mode.",
+    "Existing OS release and cloud acceptance gates remain separate."
+  ]
+}
