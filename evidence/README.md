@@ -4,6 +4,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 | Evidence | Method / provenance |
 |---|---|
+| [Review rationale retention](review-rationale-20261229.json) | Reproduced refresh text loss; 552 hosted Chrome checks across six widths, per-record/revision buffers, guarded decisions and fresh-read retry; reviewed mobile screenshot; blank desktop capture rejected |
 | [In-flight draft preservation](inflight-case-draft-20261229.json) | Reproduced a real newer-note loss, then passed 473 hosted Chrome checks; concurrent note/event edits retained and original-request retry checked against persisted case parity; reviewed screenshots |
 | [Evidence review UX](evidence-review-20261229.json) | 459 hosted Chrome checks: sorting/reset, provenance, preserved drafts, controlled report outage and one-case unchanged retry; reviewed inventory/mobile form screenshots |
 | [Destination context acceptance](dashboard-context-20261229.json) | 410 hosted Chrome checks, 30 modules at six widths, breadcrumb/title, unobscured headings, shortcut/history/return focus and reviewed module screenshots; local generated scope only |
