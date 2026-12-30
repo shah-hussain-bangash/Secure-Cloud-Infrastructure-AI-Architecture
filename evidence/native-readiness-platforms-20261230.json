@@ -1,0 +1,374 @@
+{
+  "classification": "native_readiness_platform_matrix_evidence",
+  "recorded_on": "2026-12-30",
+  "reviewed_source": "f54fb70e085e316c96e57c53c294fa73c3400495",
+  "local_source": "4186d60b0f14c1ec0371341cee673e5a74c5b70b",
+  "source_tree": "9ad0a4201901615481927dbafbc411a0b3f86401",
+  "executed_merge": "ab3704d9d69e31a538179c895b8b9f94ddfac683",
+  "run": 52728100405,
+  "platforms": [
+    {
+      "job": 163190412382,
+      "artifact": 18232075051,
+      "artifact_sha256": "1543eae21b67d652e0e6a54fffbef52b37849d8878dd45c2d368e0fe95aad6ab",
+      "result": {
+        "classification": "native_readiness_platform_verification",
+        "recorded_utc": "2026-12-30T10:10:58.898803+00:00",
+        "tested_revision": "ab3704d9d69e31a538179c895b8b9f94ddfac683",
+        "expected_system": "Windows",
+        "system": "Windows",
+        "os_name": "nt",
+        "release": "2025Server",
+        "os_version": "10.0.26100",
+        "machine": "AMD64",
+        "python": "3.12.10",
+        "python_minor_matches": true,
+        "logical_cpus_reported": 4,
+        "memory_allocation_measured": false,
+        "runner_image_os": "win25-vs2026",
+        "runner_image_version": "20261213.340.1",
+        "lock_backend": "msvcrt",
+        "source_clean_before": true,
+        "modules": [
+          "tests.test_readiness_alert",
+          "scripts.test_readiness_observer",
+          "scripts.test_readiness_checkpoint"
+        ],
+        "expected_tests": 30,
+        "tests": [
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_actual_cli_resumes_incident_and_requires_two_new_ready_samples",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_failed_atomic_replace_preserves_last_committed_incident",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_permissions_and_links_do_not_silently_reset_state",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_recent_response_window_survives_observer_runs",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_roundtrip_is_private_and_does_not_store_authority_or_streaks",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_single_writer_and_process_exit_release_the_lock",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_target_policy_and_corrupt_state_are_rejected_without_overwrite",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_actual_cli_writes_private_finite_report_and_refuses_overwrite",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_actual_ready_and_unready_contracts_preserve_only_diagnostics",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_auth_denial_is_unknown_and_never_a_service_recovery",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_bounds_are_checked_before_network_and_credentials_are_not_command_arguments",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_environment_proxy_is_not_used",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_finite_observation_journal_and_interrupt_are_truthful",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_malformed_oversized_duplicate_and_contradictory_responses_stay_unknown",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_only_explicit_loopback_origins_are_accepted",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_redirect_does_not_forward_token_even_to_another_owned_server",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_repeated_response_identifier_cannot_establish_health",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_transport_error_is_fixed_and_does_not_expose_exception",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_active_checkpoint_resumes_unknown_and_requires_new_recovery_streak",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_checkpoint_state_copy_does_not_mutate_live_incident",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_inactive_checkpoint_does_not_carry_old_success_streak",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_initial_health_does_not_invent_recovery",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_invalid_checkpoint_counters_cannot_clear_an_incident",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_invalid_observation_does_not_advance_state",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_mutating_snapshot_does_not_change_state_and_second_incident_is_distinct",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_new_observer_has_no_persisted_incident_or_delivery_claim",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_policy_rejects_invalid_thresholds",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_recovery_requires_consecutive_healthy_samples",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_repeated_failures_open_only_one_incident",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_unknown_breaks_streaks_and_never_clears_active_incident",
+            "outcome": "passed"
+          }
+        ],
+        "tests_run": 30,
+        "passed": true,
+        "user_workstation_tested": false,
+        "production_approved": false,
+        "cloud_accepted": false,
+        "raw_checkpoints_journals_credentials_retained": false,
+        "unverified": [
+          "Windows ACL and reparse-point/link isolation",
+          "native Windows Docker/PostgreSQL acceptance",
+          "host/power-loss or distributed-storage recovery",
+          "external alert delivery"
+        ],
+        "platform_branches_not_exercised": [
+          "POSIX permission bits/symlink cases",
+          "POSIX O_NOFOLLOW",
+          "POSIX directory fsync"
+        ],
+        "scope": "Same 30 state/owned-loopback/CLI/checkpoint tests on the observed native OS. No app-dependency install, cloud query, Docker use, existing service control or deployment.",
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0,
+        "source_clean_after": true
+      }
+    },
+    {
+      "job": 163190411994,
+      "artifact": 18231561988,
+      "artifact_sha256": "a74762d3a3db43b698d66a4f9d28cf03dcca3e1030d409a17c37a8409d10cd7e",
+      "result": {
+        "classification": "native_readiness_platform_verification",
+        "recorded_utc": "2026-12-30T10:10:58.303435+00:00",
+        "tested_revision": "ab3704d9d69e31a538179c895b8b9f94ddfac683",
+        "expected_system": "Linux",
+        "system": "Linux",
+        "os_name": "posix",
+        "release": "7.0.0-1024-azure",
+        "os_version": "#25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026",
+        "machine": "x86_64",
+        "python": "3.12.16",
+        "python_minor_matches": true,
+        "logical_cpus_reported": 4,
+        "memory_allocation_measured": false,
+        "runner_image_os": "ubuntu26",
+        "runner_image_version": "20261214.36.1",
+        "lock_backend": "fcntl",
+        "source_clean_before": true,
+        "modules": [
+          "tests.test_readiness_alert",
+          "scripts.test_readiness_observer",
+          "scripts.test_readiness_checkpoint"
+        ],
+        "expected_tests": 30,
+        "tests": [
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_actual_cli_resumes_incident_and_requires_two_new_ready_samples",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_failed_atomic_replace_preserves_last_committed_incident",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_permissions_and_links_do_not_silently_reset_state",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_recent_response_window_survives_observer_runs",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_roundtrip_is_private_and_does_not_store_authority_or_streaks",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_single_writer_and_process_exit_release_the_lock",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_checkpoint.CheckpointTests.test_target_policy_and_corrupt_state_are_rejected_without_overwrite",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_actual_cli_writes_private_finite_report_and_refuses_overwrite",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_actual_ready_and_unready_contracts_preserve_only_diagnostics",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_auth_denial_is_unknown_and_never_a_service_recovery",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_bounds_are_checked_before_network_and_credentials_are_not_command_arguments",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_environment_proxy_is_not_used",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_finite_observation_journal_and_interrupt_are_truthful",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_malformed_oversized_duplicate_and_contradictory_responses_stay_unknown",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_only_explicit_loopback_origins_are_accepted",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_redirect_does_not_forward_token_even_to_another_owned_server",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_repeated_response_identifier_cannot_establish_health",
+            "outcome": "passed"
+          },
+          {
+            "id": "scripts.test_readiness_observer.ReadinessObserverTests.test_transport_error_is_fixed_and_does_not_expose_exception",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_active_checkpoint_resumes_unknown_and_requires_new_recovery_streak",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_checkpoint_state_copy_does_not_mutate_live_incident",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_inactive_checkpoint_does_not_carry_old_success_streak",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_initial_health_does_not_invent_recovery",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_invalid_checkpoint_counters_cannot_clear_an_incident",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_invalid_observation_does_not_advance_state",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_mutating_snapshot_does_not_change_state_and_second_incident_is_distinct",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_new_observer_has_no_persisted_incident_or_delivery_claim",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_policy_rejects_invalid_thresholds",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_recovery_requires_consecutive_healthy_samples",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_repeated_failures_open_only_one_incident",
+            "outcome": "passed"
+          },
+          {
+            "id": "tests.test_readiness_alert.ReadinessAlertTests.test_unknown_breaks_streaks_and_never_clears_active_incident",
+            "outcome": "passed"
+          }
+        ],
+        "tests_run": 30,
+        "passed": true,
+        "user_workstation_tested": false,
+        "production_approved": false,
+        "cloud_accepted": false,
+        "raw_checkpoints_journals_credentials_retained": false,
+        "unverified": [
+          "Windows ACL and reparse-point/link isolation",
+          "native Windows Docker/PostgreSQL acceptance",
+          "host/power-loss or distributed-storage recovery",
+          "external alert delivery"
+        ],
+        "platform_branches_not_exercised": [
+          "Windows byte-range locking and native Windows filesystem behavior"
+        ],
+        "scope": "Same 30 state/owned-loopback/CLI/checkpoint tests on the observed native OS. No app-dependency install, cloud query, Docker use, existing service control or deployment.",
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0,
+        "source_clean_after": true
+      }
+    }
+  ],
+  "related_checks": {
+    "application_run": 52728100321,
+    "application_passed": true,
+    "image_profile_run": 52728100273,
+    "image_profile_passed": true,
+    "os_release_gate_run": 52728100363,
+    "os_release_gate_passed": false
+  },
+  "acceptance_scope": "Native hosted OS state/owned-loopback/CLI/checkpoint behavior only. Actual Windows PC, ACL/reparse-point isolation, filesystem type/mount semantics, full Windows application/container behavior, host/power loss and cloud/external delivery remain unverified.",
+  "raw_generated_fixtures_or_credentials_published": false,
+  "user_workstation_tested": false,
+  "production_approved": false,
+  "cloud_accepted": false
+}

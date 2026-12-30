@@ -1,0 +1,46 @@
+name: Native readiness observer acceptance
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/readiness-native.yml'
+      - 'scripts/verify_readiness_platform.py'
+      - 'scripts/observe_readiness.py'
+      - 'scripts/readiness_checkpoint.py'
+      - 'scripts/test_readiness_observer.py'
+      - 'scripts/test_readiness_checkpoint.py'
+      - 'securecloud/readiness_alert.py'
+      - 'tests/test_readiness_alert.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    name: Native observer (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            system: Linux
+          - runner: windows-latest
+            system: Windows
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Verify native state, loopback transport, CLI and checkpoint behavior
+        run: python -m scripts.verify_readiness_platform --expected-system ${{ matrix.system }} --output .local/readiness-native/result.json
+      - name: Retain sanitized native verification
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: readiness-native-${{ matrix.system }}
+          path: .local/readiness-native/result.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
