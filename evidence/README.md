@@ -4,6 +4,7 @@ The evidence below is synthetic local engineering verification. It does not demo
 
 | Evidence | Method / provenance |
 |---|---|
+| [Short viewport reflow](short-viewport-reflow-20261230.json) | Reproduced clipped keyboard heading at 320x200 CSS pixels; four short viewport equivalents and the existing six normal-height layouts; actual browser zoom remains pending |
 | [Keyboard review result focus](review-keyboard-focus-20261230.json) | Native Enter/Space decisions, pending read-only anchor, visible result focus and no focus theft when another task is selected; generated local API browser checks |
 | [Review rationale retention](review-rationale-20261229.json) | Reproduced refresh text loss; 552 hosted Chrome checks across six widths, per-record/revision buffers, guarded decisions and fresh-read retry; reviewed mobile screenshot; blank desktop capture rejected |
 | [In-flight draft preservation](inflight-case-draft-20261229.json) | Reproduced a real newer-note loss, then passed 473 hosted Chrome checks; concurrent note/event edits retained and original-request retry checked against persisted case parity; reviewed screenshots |

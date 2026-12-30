@@ -1,0 +1,153 @@
+{
+  "classification": "synthetic_short_css_viewport_verification",
+  "recorded_utc": "2026-12-30T05:30:19.200751+00:00",
+  "source_head": "b49b78407c5a11ebe910ff53fc49f06c57bac92e",
+  "local_revision": "d63fc975cd9e2adc3aee9e3d899c24d9dabbf492",
+  "source_tree": "78bd5db3939fcf25ce2e0e90cad341d0a483024e",
+  "executed_merge_revision": "9e0452ba29da0429b6b3914502afc053efa465c0",
+  "run_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52687152365",
+  "job_id": 163054959720,
+  "artifact_id": 18212984471,
+  "artifact_zip_sha256": "52556e7297014bc80cd63ac7341569d2068af05c33acd5cc437e8fda08d1ae89",
+  "passed": true,
+  "browser_checks": 610,
+  "previous_checks": 582,
+  "added_checks": 28,
+  "reproduction": {
+    "head": "b6bf7697e44748f9c4d712610c2b9b1703ebb201",
+    "merge_revision": "edf049bcb3e3472a562fbdb31c7b3a738281a6b9",
+    "run_id": 52687018517,
+    "job_id": 163054501358,
+    "artifact_id": 18213664457,
+    "artifact_zip_sha256": "6e5497671ff7344f1f56f081e3aaef544b11de415f8c1f1979bc67fd052e1016",
+    "failure": "320x200_technology-standards_focus_unobscured",
+    "measurement": {
+      "width": 320,
+      "height": 200,
+      "target": "technology-standards",
+      "label": "H2",
+      "top": 190.84375,
+      "bottom": 242.125,
+      "left": 35,
+      "right": 285,
+      "viewportWidth": 320,
+      "viewportHeight": 200,
+      "headerBottom": 156,
+      "sticky": true,
+      "unobscured": false
+    }
+  },
+  "accepted_same_heading": {
+    "width": 320,
+    "height": 200,
+    "target": "technology-standards",
+    "label": "H2",
+    "top": 34.84375,
+    "bottom": 86.125,
+    "left": 35,
+    "right": 285,
+    "viewportWidth": 320,
+    "viewportHeight": 200,
+    "headerBottom": -61947.21875,
+    "sticky": false,
+    "unobscured": true
+  },
+  "short_viewports": [
+    {
+      "width": 320,
+      "height": 200,
+      "focused_targets_checked": 5,
+      "all_unobscured": true,
+      "root_overflow_check_passed": true
+    },
+    {
+      "width": 640,
+      "height": 400,
+      "focused_targets_checked": 5,
+      "all_unobscured": true,
+      "root_overflow_check_passed": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "focused_targets_checked": 5,
+      "all_unobscured": true,
+      "root_overflow_check_passed": true
+    },
+    {
+      "width": 1280,
+      "height": 400,
+      "focused_targets_checked": 5,
+      "all_unobscured": true,
+      "root_overflow_check_passed": true
+    }
+  ],
+  "normal_viewports": [
+    [
+      1440,
+      1100
+    ],
+    [
+      1024,
+      1100
+    ],
+    [
+      850,
+      844
+    ],
+    [
+      768,
+      844
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      844
+    ]
+  ],
+  "coverage": [
+    "Three native Enter module destinations fully visible and center hit-test unobscured",
+    "Tab to evidence search is unobscured",
+    "Evidence filter and reset work",
+    "Case note focus is unobscured",
+    "No document horizontal scrolling at four short sizes",
+    "Prior normal-height layout, navigation, review and once-only persistence checks retained"
+  ],
+  "browser_version": "159.0.8154.58",
+  "playwright_version": "1.62.0",
+  "page_errors": [],
+  "owned_server_stopped": true,
+  "local_unit_tests_passed": 392,
+  "local_unit_seconds": 35.474,
+  "focused_tests_passed": 21,
+  "node_syntax_and_navigation": "passed",
+  "reviewed_screenshots": [
+    {
+      "path": "short-viewport-reflow-20261230/clipped-heading.png",
+      "sha256": "f1707a9e91d48124924b904d061469b45b6a3e2d229399b72a3a756e9fb05bf3",
+      "bytes": 11384,
+      "caption": "Test-only reproduction: sticky header and clipped technology heading."
+    },
+    {
+      "path": "short-viewport-reflow-20261230/case-note.png",
+      "sha256": "9cf399016498dc02108e31434a4a14d4cf8152949f072d060959b2f1a1deb013",
+      "bytes": 9154,
+      "caption": "Accepted implementation: focused case note fits the same 320x200 CSS viewport; different task state."
+    }
+  ],
+  "method": "CSS layout viewport equivalents only; 320x200 and 640x400 correspond to 400% and 200% of 1280x800 content dimensions. Browser zoom itself was not changed. Generated local temporary SQLite workspace; loopback-only traffic.",
+  "limitations": [
+    "Not actual browser zoom, text-only zoom, pinch zoom or OS scaling acceptance.",
+    "Virtual-keyboard behavior, physical devices, screen-reader and independent manual review remain pending.",
+    "Center hit tests and bounds are sampled checks, not a full accessibility audit.",
+    "No cloud/provider, identity or production acceptance.",
+    "No image pins, OS gate exceptions or deployment changes."
+  ],
+  "external_requests_allowed": false,
+  "production_approved": false,
+  "full_accessibility_audit": false,
+  "dependency": "PR #43 remains open; preserve stacked review order."
+}
