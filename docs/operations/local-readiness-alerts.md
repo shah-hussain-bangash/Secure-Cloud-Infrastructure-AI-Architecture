@@ -1,5 +1,7 @@
 # Local readiness alerts and recovery transitions
 
+Optional restart persistence: [private readiness checkpoints](readiness-checkpoints.md) now preserve active incidents while requiring fresh recovery samples. The process-local behavior and dated results below describe runs without that option.
+
 The observer runs outside the application so an application exit does not discard its active incident. It reads the existing readiness contract and records local transitions. It neither controls a service nor sends a notification. An alert resolution qualifies this narrow readiness signal; the separate application/data recovery checks still must pass.
 
 ## Policy and scope
