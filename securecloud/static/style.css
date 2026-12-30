@@ -955,3 +955,5 @@ section[id]{scroll-margin-top:24px}
 .dashboard-page.context-navigation-ready #capability-evidence,
 .dashboard-page.context-navigation-ready #capability-heading { scroll-margin-top: calc(var(--workspace-bar-height, 128px) + 16px); }
 @media (max-height:480px) { .dashboard-page.context-navigation-ready #capability-evidence, .dashboard-page.context-navigation-ready #capability-heading { scroll-margin-top: 16px; } }
+@media (max-width:1150px) and (min-width:851px) { .dashboard-page .topbar { flex-wrap: wrap; } }
+.dashboard-page .workspace-title { overflow-wrap: anywhere; }

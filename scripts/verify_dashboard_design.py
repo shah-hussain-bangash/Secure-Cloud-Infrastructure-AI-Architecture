@@ -50,10 +50,14 @@ def verify_capability_evidence(page, expect, check, width, origin, output, scree
     expect(page.locator("#capability-search")).to_be_focused()
     check(f"{width}_capability_filters_are_local_and_resettable", not reads)
     page.remove_listener("request", observe)
-    check(f"{width}_capability_table_overflow_contained", page.evaluate("""()=>{
+    geometry = page.evaluate("""()=>{
       const root=document.getElementById('capability-evidence'),wrap=root.querySelector('.table-wrap');
-      return document.documentElement.scrollWidth<=innerWidth+1 && wrap.scrollWidth>=wrap.clientWidth;
-    }"""))
+      return {pageWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,
+        tableWidth:wrap.scrollWidth,containerWidth:wrap.clientWidth,
+        outside:[...document.querySelectorAll('.topbar, .topbar>*')].map(n=>({tag:n.className,right:n.getBoundingClientRect().right,width:n.getBoundingClientRect().width}))};
+    }""")
+    assert geometry["pageWidth"]<=geometry["viewportWidth"]+1, json.dumps(geometry)
+    check(f"{width}_capability_table_overflow_contained", geometry["tableWidth"]>=geometry["containerWidth"])
     if width in (1440,390):
         page.locator("#capability-heading").scroll_into_view_if_needed()
         name=f"capability-evidence-{width}.png"
