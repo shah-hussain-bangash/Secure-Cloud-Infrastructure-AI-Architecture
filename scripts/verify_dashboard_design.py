@@ -26,6 +26,8 @@ def verify_capability_evidence(page, expect, check, width, origin, output, scree
     root = page.locator("#capability-evidence")
     page.locator('.workspace-shortcuts a[href="#capability-evidence"]').click()
     expect(page.locator("#capability-heading")).to_be_focused()
+    expect(page.locator("#workspace-location")).to_have_text("Capability evidence & remaining work")
+    assert page.evaluate("document.getElementById('capability-heading').getBoundingClientRect().top >= document.querySelector('.topbar').getBoundingClientRect().bottom")
     expect(root).to_have_attribute("data-state", "ready")
     rows = page.locator("#capability-rows tr[data-capability-id]")
     expect(rows).to_have_count(10)

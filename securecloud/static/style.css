@@ -951,3 +951,7 @@ section[id]{scroll-margin-top:24px}
 .capability-badge[data-state="pending"] { color: #78531b; border-color: #e7d49e; background: #fffbeb; }
 @media(max-width:600px) { .capability-evidence { padding: 16px; } .capability-toolbar { align-items: start; flex-direction: column; } }
 .capability-evidence td small { overflow-wrap: anywhere; }
+
+.dashboard-page.context-navigation-ready #capability-evidence,
+.dashboard-page.context-navigation-ready #capability-heading { scroll-margin-top: calc(var(--workspace-bar-height, 128px) + 16px); }
+@media (max-height:480px) { .dashboard-page.context-navigation-ready #capability-evidence, .dashboard-page.context-navigation-ready #capability-heading { scroll-margin-top: 16px; } }
