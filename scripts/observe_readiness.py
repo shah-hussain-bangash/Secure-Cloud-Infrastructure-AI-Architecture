@@ -1,5 +1,6 @@
 """Finite loopback-only readiness observer. Emits no notifications or credentials."""
 import argparse
+from contextlib import nullcontext
 from datetime import datetime, timezone
 from http.client import HTTPException
 import json
@@ -13,6 +14,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, ProxyHandler, HTTPRedirectHandler, build_opener
 
 from securecloud.readiness_alert import ReadinessAlert
+from scripts.readiness_checkpoint import checkpoint
 
 MAX_BODY = 65536
 
@@ -105,34 +107,48 @@ def read_token(path):
     return token
 
 
-def observe(origin, *, samples, interval, timeout=8, token=None, fire_after=2, resolve_after=2):
+def observe(origin, *, samples, interval, timeout=8, token=None, fire_after=2, resolve_after=2, state_file=None):
     origin = validated_origin(origin)
     if type(samples) is not int or not 1 <= samples <= 120:
         raise ValueError('Use 1-120 samples')
     if type(interval) not in (int, float) or not math.isfinite(interval) or not 0.5 <= interval <= 60:
         raise ValueError('Use a sampling interval of 0.5-60 seconds')
     alert = ReadinessAlert(fire_after=fire_after, resolve_after=resolve_after)
-    rows = []
-    seen_ids = set()
-    completed = False
-    try:
-        for index in range(samples):
-            sample = probe(origin, token=token, timeout=timeout)
-            identifier = sample.get('request_id')
-            if identifier is not None:
-                if identifier in seen_ids:
-                    sample = {**sample, 'observation': 'unknown', 'reason': 'repeated_request_id', 'failed_checks': []}
-                seen_ids.add(identifier)
-            rows.append({'observed_at': datetime.now(timezone.utc).isoformat(), **sample,
-                         **alert.observe(sample['observation'])})
-            if index + 1 < samples: sleep(interval)
-        completed = True
-    except KeyboardInterrupt:
-        pass
-    return {'classification': 'local_readiness_alert_observation', 'completed': completed,
-            'loopback_only': True, 'observations': rows, 'final': alert.snapshot(),
-            'interval_seconds': interval, 'probe_timeout_seconds': timeout,
-            'scope': 'Finite single-observer samples; no continuous coverage, persistence, delivery, SLO or release approval.'}
+    context = checkpoint(state_file, origin=origin, fire_after=fire_after, resolve_after=resolve_after) if state_file else nullcontext(None)
+    with context as store:
+        saved, recent = store.load() if store else (None, [])
+        if saved is not None:
+            alert = ReadinessAlert.from_checkpoint(saved, fire_after=fire_after, resolve_after=resolve_after)
+        rows = []
+        seen_ids = set(recent)
+        completed = False
+        committed = saved is not None
+        try:
+            for index in range(samples):
+                sample = probe(origin, token=token, timeout=timeout)
+                identifier = sample.get('request_id')
+                if identifier is not None:
+                    if identifier in seen_ids:
+                        sample = {**sample, 'observation': 'unknown', 'reason': 'repeated_request_id', 'failed_checks': []}
+                    else:
+                        recent.append(identifier); seen_ids.add(identifier)
+                        if len(recent) > 120: seen_ids.remove(recent.pop(0))
+                result = alert.observe(sample['observation'])
+                if store:
+                    store.save(alert.checkpoint_state(), recent)
+                    committed = True
+                rows.append({'observed_at': datetime.now(timezone.utc).isoformat(), **sample,
+                             **result, 'persistent': store is not None})
+                if index + 1 < samples: sleep(interval)
+            completed = True
+        except KeyboardInterrupt:
+            pass
+        return {'classification': 'local_readiness_alert_observation', 'completed': completed,
+                'loopback_only': True, 'observations': rows,
+                'final': {**alert.snapshot(), 'persistent': store is not None},
+                'checkpoint_resumed': saved is not None, 'checkpoint_committed': committed,
+                'interval_seconds': interval, 'probe_timeout_seconds': timeout,
+                'scope': 'Finite single-observer samples; optional local checkpoint only. No continuous coverage, notification delivery, SLO or release approval.'}
 
 
 def main():
@@ -145,9 +161,12 @@ def main():
     parser.add_argument('--resolve-after', type=int, default=2)
     parser.add_argument('--token-file', type=Path)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--state-file', type=Path)
     args = parser.parse_args()
     if args.output.exists(): parser.error('Use a new private output path')
     try:
+        if args.state_file and args.output.resolve() in {args.state_file.resolve(), Path(str(args.state_file) + '.lock').resolve()}:
+            raise ValueError('Journal and checkpoint paths must be different')
         token = read_token(args.token_file)
         # Probe target validation precedes any HTTP operation; creation is exclusive.
         validated_origin(args.origin)
@@ -155,7 +174,7 @@ def main():
         descriptor = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(descriptor, 'w') as target:
             report = observe(args.origin, samples=args.samples, interval=args.interval,
-                timeout=args.timeout, token=token, fire_after=args.fire_after, resolve_after=args.resolve_after)
+                timeout=args.timeout, token=token, fire_after=args.fire_after, resolve_after=args.resolve_after, state_file=args.state_file)
             json.dump(report, target, indent=2)
         print(json.dumps({'completed': report['completed'], **report['final']}))
         return 0 if report['completed'] and report['final']['state'] == 'healthy' else 2

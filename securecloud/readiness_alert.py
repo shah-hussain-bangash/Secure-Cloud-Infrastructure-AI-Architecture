@@ -44,6 +44,29 @@ class ReadinessAlert:
                 self._state = 'recovering' if self._active else 'pending'
         return {**self.snapshot(), 'observation': observation, 'transition': event}
 
+    def checkpoint_state(self):
+        return {'active': self._active, 'samples': self._samples,
+                'opened': self._opened, 'resolved': self._resolved}
+
+    @classmethod
+    def from_checkpoint(cls, state, *, fire_after=2, resolve_after=2):
+        if not isinstance(state, dict) or set(state) != {'active', 'samples', 'opened', 'resolved'}:
+            raise ValueError('Unsupported alert checkpoint state')
+        if type(state['active']) is not bool or any(type(state[key]) is not int or not 0 <= state[key] <= 10**9
+                for key in ('samples', 'opened', 'resolved')):
+            raise ValueError('Invalid alert checkpoint counters')
+        if state['opened'] - state['resolved'] != int(state['active']) or state['opened'] + state['resolved'] > state['samples']:
+            raise ValueError('Inconsistent alert checkpoint counters')
+        alert = cls(fire_after=fire_after, resolve_after=resolve_after)
+        if state['samples'] < state['opened'] * fire_after + state['resolved'] * resolve_after:
+            raise ValueError('Checkpoint has too few samples for its transitions')
+        alert._active = state['active']
+        alert._samples = state['samples']
+        alert._opened = state['opened']
+        alert._resolved = state['resolved']
+        # Never carry a pre-restart success/failure streak through an unobserved gap.
+        return alert
+
     def snapshot(self):
         return {'signal': 'local_reference_readiness', 'state': self._state,
                 'alert_active': self._active, 'samples': self._samples,

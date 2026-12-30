@@ -27,7 +27,7 @@ jobs:
           python -m pip install --no-index --find-links .local/postgres-wheels --require-hashes -r packaging/requirements-postgres-linux-amd64-py312.lock
       - name: Check profile entry point and exact context allowlists
         run: |
-          python -m unittest scripts.test_postgres_runtime scripts.test_postgres_timeouts scripts.test_readiness_observer -v
+          python -m unittest scripts.test_postgres_runtime scripts.test_postgres_timeouts scripts.test_readiness_observer scripts.test_readiness_checkpoint -v
           python -m scripts.container_context
           python -m scripts.container_context --profile postgresql
       - name: Build both runtime profiles

@@ -59,5 +59,30 @@ class ReadinessAlertTests(unittest.TestCase):
         self.assertEqual(second['opened'],2);self.assertEqual(second['resolved'],1)
         self.assertEqual(second['transition'],'opened')
 
+    def test_active_checkpoint_resumes_unknown_and_requires_new_recovery_streak(self):
+        alert=ReadinessAlert();alert.observe('not_ready');alert.observe('not_ready');alert.observe('ready')
+        resumed=ReadinessAlert.from_checkpoint(alert.checkpoint_state())
+        self.assertEqual(resumed.snapshot()['state'],'unknown');self.assertTrue(resumed.snapshot()['alert_active'])
+        self.assertEqual(resumed.observe('ready')['state'],'recovering')
+        final=resumed.observe('ready');self.assertEqual(final['transition'],'resolved')
+        self.assertEqual(final['opened'],1);self.assertEqual(final['resolved'],1)
+
+    def test_inactive_checkpoint_does_not_carry_old_success_streak(self):
+        old=ReadinessAlert();old.observe('ready')
+        resumed=ReadinessAlert.from_checkpoint(old.checkpoint_state())
+        self.assertEqual(resumed.observe('ready')['state'],'pending')
+        self.assertIsNone(resumed.observe('ready')['transition'])
+        self.assertEqual(resumed.snapshot()['resolved'],0)
+
+    def test_invalid_checkpoint_counters_cannot_clear_an_incident(self):
+        valid={'active':True,'samples':2,'opened':1,'resolved':0}
+        for changes in [{'active':False},{'samples':True},{'opened':-1},{'resolved':1},{'samples':10**9+1},{'approval':True}]:
+            with self.subTest(changes=changes),self.assertRaises(ValueError):ReadinessAlert.from_checkpoint({**valid,**changes})
+
+    def test_checkpoint_state_copy_does_not_mutate_live_incident(self):
+        alert=ReadinessAlert(fire_after=1);alert.observe('unreachable')
+        state=alert.checkpoint_state();state['active']=False
+        self.assertTrue(alert.snapshot()['alert_active'])
+
 
 if __name__=='__main__':unittest.main()
