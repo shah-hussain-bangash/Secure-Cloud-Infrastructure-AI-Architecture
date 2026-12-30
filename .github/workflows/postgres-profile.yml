@@ -36,7 +36,7 @@ jobs:
           docker build --platform linux/amd64 -f Dockerfile.postgres -t securecloud-postgres:check .
       - name: Verify unchanged default SQLite image behavior
         run: python -m scripts.verify_container --image securecloud-sqlite:check --output .local/postgres-profile/sqlite-image.json
-      - name: Verify authenticated image, restart, dependency outage and fresh-container restore
+      - name: Verify authenticated image, failed configuration rollback and fresh-container restore
         run: python -m scripts.verify_postgres_container --image securecloud-postgres:check --output .local/postgres-profile/postgres-image.json
       - name: Audit Python wheels separately from runtime
         if: always()

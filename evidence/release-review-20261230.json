@@ -1,0 +1,122 @@
+{
+  "classification": "recorded_release_blocker_review",
+  "recorded_on": "2026-12-30",
+  "reviewed_source": "54894e4b7233aecd118450b4b8907ad13e43a6ff",
+  "executed_merge": "57263d028451ec4254e6906727db2d30e53f2c42",
+  "run": 52703678300,
+  "profiles": {
+    "sqlite": {
+      "manifest": "sha256:c75e4be102b7c5e1db8c5398804f2318d6f0bd5d5ba2cff73242a8cae3245817",
+      "config": "sha256:796f5ab6f7347f8640b2b0dc504796c44d466bcc3c2a42e34ebc006edf394706",
+      "matches": 237,
+      "severity_counts": {
+        "CRITICAL": 0,
+        "HIGH": 53,
+        "MEDIUM": 80,
+        "LOW": 71,
+        "UNKNOWN": 33
+      },
+      "blocking_matches": 86,
+      "blocking_source_packages": 10,
+      "apt_counts": {
+        "same": 23,
+        "newer": 0,
+        "older": 0,
+        "unavailable": 0
+      },
+      "apt_authenticated": true,
+      "packages_installed": false,
+      "gate_passed": false,
+      "input_sha256": "fd9d08b6c7ff45aa04dc136d040257dd5f92c2335335d6d23eaaac8110acb80b",
+      "vendor_slice_sha256": "c5138865f4c88eb3617fe4759ae7cdd73b213309a36ac1326a210856cba9c62c"
+    },
+    "postgresql": {
+      "manifest": "sha256:81dc0a899b6a954c43e17b1c2804fb21c994dbc00e63f9100909b4a01c9cb8f3",
+      "config": "sha256:8a767adb2be02451e1fa881b88253afc07949e7175fa4cb29ff5dad32e7d4f5c",
+      "matches": 237,
+      "severity_counts": {
+        "CRITICAL": 0,
+        "HIGH": 53,
+        "MEDIUM": 80,
+        "LOW": 71,
+        "UNKNOWN": 33
+      },
+      "blocking_matches": 86,
+      "blocking_source_packages": 10,
+      "apt_counts": {
+        "same": 23,
+        "newer": 0,
+        "older": 0,
+        "unavailable": 0
+      },
+      "apt_authenticated": true,
+      "packages_installed": false,
+      "gate_passed": false,
+      "input_sha256": "223e6d4a60fd722f31841ce4b57d12f43dbd5b29bea4b5909bd6d2fc6004aa4b",
+      "vendor_slice_sha256": "c4d097cf22dddef78f2aec479f7de371c1909e2c48896fc48243e2865355c8d9"
+    }
+  },
+  "base_observation": {
+    "classification": "official_python_base_manifest_observation",
+    "recorded_utc": "2026-12-30T07:31:59.555402+00:00",
+    "tag": "docker.io/library/python:3.12-slim",
+    "candidate": {
+      "root_digest": "sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+      "manifest_digest": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+      "config_digest": "sha256:723f5e668f1236dad0dddf33cafd94cf6761ae91d42885cc04213133fb41d6d9",
+      "platform_evidence": "registry_index_declares_linux_amd64"
+    },
+    "profiles": {
+      "Dockerfile": {
+        "pinned": {
+          "root_digest": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+          "manifest_digest": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+          "config_digest": "sha256:723f5e668f1236dad0dddf33cafd94cf6761ae91d42885cc04213133fb41d6d9",
+          "platform_evidence": "registry_index_declares_linux_amd64"
+        },
+        "platform_manifest_changed": false
+      },
+      "Dockerfile.postgres": {
+        "pinned": {
+          "root_digest": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+          "manifest_digest": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+          "config_digest": "sha256:723f5e668f1236dad0dddf33cafd94cf6761ae91d42885cc04213133fb41d6d9",
+          "platform_evidence": "registry_index_declares_linux_amd64"
+        },
+        "platform_manifest_changed": false
+      }
+    },
+    "registry_metadata_observed": true,
+    "image_layers_pulled": false,
+    "images_run": false,
+    "source_inputs_modified": false,
+    "package_updates_or_remediation_verified": false,
+    "signature_verified": false,
+    "release_gate_changed": false,
+    "deployment_authorized": false,
+    "production_ready": false,
+    "source_revision": "57263d028451ec4254e6906727db2d30e53f2c42"
+  },
+  "artifacts": [
+    {
+      "id": 18220714715,
+      "profile": "sqlite",
+      "sha256": "e83d19fa0ef6e691e77c33bd681249bdb0ad86f87265a91f7b59a93f8f12fcdb"
+    },
+    {
+      "id": 18221765189,
+      "profile": "postgresql",
+      "sha256": "6f391724f2e298d763d02283807c25a3a0d0cd642ec11e44c9e62be631172d88"
+    },
+    {
+      "id": 18221441153,
+      "profile": "base",
+      "sha256": "0a25e68aca67b2a1f466ef02688beb36f12bd0f35ed85b9b784e7b879fe83b2c"
+    }
+  ],
+  "scope": "Review of public reference-image artifacts only; no private NAWA/cloud image or exploitability assessment. No update identified from the configured indexes or observed official tag.",
+  "runtime_pins_changed": false,
+  "exceptions_approved": 0,
+  "release_approved": false,
+  "deployment_authorized": false
+}

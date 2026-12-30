@@ -66,6 +66,14 @@ def main():
         command("start", identifier)
         return identifier
 
+    def remove_owned(identifier):
+        if identifier not in owned:
+            raise RuntimeError("Recovery can remove only this run's created container IDs")
+        command("rm", "--force", "--volumes", identifier)
+        owned.remove(identifier)
+        return command("inspect", identifier, check=False).returncode != 0
+
+
     try:
         image = json.loads(command("image", "inspect", args.image).stdout)[0]
         runtime_image = image["Id"]
@@ -141,20 +149,19 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             database_ready(db_id)
             provision_role(db_id)
             environment = ["--env", "SECURECLOUD_AUTH_MODE=bearer",
-                "--env", "SECURECLOUD_WORKSPACE_ID=generated-container",
                 "--env", "SECURECLOUD_AUTH_PUBLIC_KEY_FILE=/run/secrets/public-key.pem",
                 "--env", "SECURECLOUD_AUTH_ISSUER=urn:securecloud:container-lab",
                 "--env", "SECURECLOUD_AUTH_AUDIENCE=container-lab",
                 "--env", "SECURECLOUD_DATABASE_URL_FILE=/run/secrets/application-url",
                 "--env", "SECURECLOUD_ALLOW_EXTERNAL_CONNECTIONS=true"]
-            def new_application(name, database_id):
+            def new_application(name, database_id, workspace_id="generated-container"):
                 return create("--name", name, "--network", "container:" + database_id,
                     "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m,mode=1777",
                     "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
                     "--memory", "512m", "--cpus", "1", "--pids-limit", "128",
                     *mount(url_path, "/run/secrets/application-url"),
                     *mount(public_path, "/run/secrets/public-key.pem"),
-                    *environment, runtime_image)
+                    *environment, "--env", "SECURECLOUD_WORKSPACE_ID=" + workspace_id, runtime_image)
 
             app_id = new_application(app_name, db_id)
 
@@ -250,6 +257,68 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
                 return json.loads(command("exec", identifier, "psql", "-At", "-v", "ON_ERROR_STOP=1",
                     "-U", "lab_owner", "-d", "securecloud", "-c", query).stdout)
 
+            # A changed workspace binding is a configuration rollout fault, not an
+            # image/version rollback or a schema migration. Stop only our source app.
+            before_rollout = rows(db_id)
+            require("rollback_workload_all_nine_tables_populated", len(before_rollout) == 9 and all(before_rollout.values()))
+            def sequences():
+                return json.loads(command("exec", db_id, "psql", "-At", "-v", "ON_ERROR_STOP=1",
+                    "-U", "lab_owner", "-d", "securecloud", "-c",
+                    "SELECT coalesce(jsonb_agg(to_jsonb(s) ORDER BY sequencename),'[]'::jsonb) "
+                    "FROM pg_sequences AS s WHERE schemaname='public'").stdout)
+            before_sequences = sequences()
+            require("rollback_workload_has_sequences", bool(before_sequences))
+            rollout_started = monotonic()
+            command("stop", "--time", "20", app_id)
+            require("rollout_source_app_removed", remove_owned(app_id))
+            candidate = new_application(app_name + "-bad-config", db_id, "generated-container-wrong-target")
+            require("failed_config_candidate_exact_image", command("inspect", "--format", "{{.Image}}", candidate).stdout.strip() == runtime_image)
+            deadline = monotonic() + 20
+            state = {}
+            while monotonic() < deadline:
+                state = json.loads(command("inspect", "--format", "{{json .State}}", candidate).stdout)
+                if state.get("Status") == "exited":
+                    break
+                sleep(.2)
+            diagnostics = command("logs", candidate, check=False)
+            require("wrong_workspace_rollout_rejected", state.get("Status") == "exited"
+                and isinstance(state.get("ExitCode"), int) and state["ExitCode"] != 0 and not state.get("OOMKilled")
+                and "Database workspace binding does not match this deployment" in diagnostics.stdout + diagnostics.stderr)
+            # Readiness must remain absent during the failed replacement, before recovery.
+            try:
+                failed_status, _ = request("/api/operations/readiness", headers("viewer"))
+            except OSError:
+                failed_status = None
+            require("failed_rollout_readiness_absent", failed_status is None or failed_status >= 400)
+            require("failed_rollout_preserves_all_nine_tables", rows(db_id) == before_rollout)
+            require("failed_rollout_preserves_sequences", sequences() == before_sequences)
+            require("failed_rollout_candidate_removed", remove_owned(candidate))
+            app_id = new_application(app_name + "-rollback", db_id)
+            require("rollback_uses_previous_image", command("inspect", "--format", "{{.Image}}", app_id).stdout.strip() == runtime_image)
+            rollback_ready = ready()
+            require("rollback_authenticated_readiness", rollback_ready["database"]["kind"] == "postgresql"
+                and not rollback_ready["model_connected"] and not rollback_ready["cloud_connected"])
+            require("rollback_anonymous_api_denied", request("/api/cases")[0] == 401)
+            require("rollback_viewer_write_denied", request("/api/cases", headers("viewer"), payload)[0] == 403)
+            require("rollback_original_receipt_replays", request("/api/cases", actor, payload) == (200, case))
+            require("rollback_original_audit_preserved", request("/api/workflow-audit", headers("viewer")) == (200, original_audit))
+            require("rollback_preserves_all_nine_tables", rows(db_id) == before_rollout)
+            require("rollback_preserves_sequences", sequences() == before_sequences)
+            rollback_actor = headers(request_key="generated-after-config-rollback")
+            rollback_status, rollback_case = request("/api/cases", rollback_actor, payload)
+            require("rollback_accepts_new_write", rollback_status == 201 and rollback_case.get("id") != case["id"])
+            require("rollback_new_write_is_retry_safe", request("/api/cases", rollback_actor, payload) == (200, rollback_case))
+            timings["failed_configuration_rollout_to_verified_recovery"] = round(monotonic() - rollout_started, 3)
+            report["configuration_rollback"] = {"verified": True,
+                "fault": "Replacement app configured for the wrong workspace on this run's existing populated database",
+                "recovery": "Remove only the failed owned app; recreate the previously inspected image with the original configuration",
+                "database_replaced": False, "schema_downgrade_tested": False, "image_version_rollback_tested": False,
+                "tables_compared": len(before_rollout), "sequences_compared": len(before_sequences),
+                "new_write_and_retry_verified": True, "zero_downtime_claimed": False}
+            # The successful post-rollback write is part of the subsequent restore workload.
+            audit_status, original_audit = request("/api/workflow-audit", headers("viewer"))
+            require("post_rollback_audit_read_before_backup", audit_status == 200)
+
             recovery_started = monotonic()
             command("stop", "--time", "20", app_id)
             source_rows = rows(db_id)
@@ -267,13 +336,6 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             require("backup_exported_to_private_directory", backup.is_file() and backup.stat().st_size > 0)
             backup_sha = hashlib.sha256(backup.read_bytes()).hexdigest()
             timings["logical_backup_and_private_copy"] = round(monotonic() - backup_started, 3)
-
-            def remove_owned(identifier):
-                if identifier not in owned:
-                    raise RuntimeError("Recovery can remove only this run's created container IDs")
-                command("rm", "--force", "--volumes", identifier)
-                owned.remove(identifier)
-                return command("inspect", identifier, check=False).returncode != 0
 
             require("source_application_removed", remove_owned(app_id))
             loss_started = monotonic()
@@ -334,7 +396,7 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             "Pinned-key test identities are generated in memory; secret files exist only in a temporary private host directory.",
             "Database runtime role can create application tables in its dedicated schema; separate migration/runtime roles remain future work.",
             "Database state uses disposable tmpfs. Logical restore uses a new owned container after removing the source; persistent disks, remote backup storage, PITR and host loss are not tested.",
-            "Pause/unpause and a separately quiesced logical backup/owned-source removal/restore are exercised; network partitions, abrupt in-flight writes and failed image rollout are not.",
+            "Wrong-workspace configuration rollout/recovery, pause/unpause and quiesced logical restore are exercised. Different image versions, schema downgrade, network partitions and abrupt in-flight writes are not.",
             "One CPU / 512MiB / 128 PID limits per container are configured, not a capacity benchmark.",
             "Cancellation/restart observations are not RPO/RTO or service objectives. DB transport TLS is disabled only inside the shared isolated namespace.",
             "No OS vulnerability gate, image provenance/signature, cloud identity, live model or release acceptance is established."
