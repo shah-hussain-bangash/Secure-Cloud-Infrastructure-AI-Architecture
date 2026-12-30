@@ -1,5 +1,7 @@
 # Restart-safe local readiness checkpoints
 
+Native follow-up: [Windows/Linux execution evidence](native-readiness-platforms.md) now verifies the observer, CLI and lock behavior on hosted native runners. Windows ACL/reparse-point isolation and the user workstation remain separate acceptance work; the dated Linux results below retain their original source.
+
 The finite observer can now preserve its last committed incident state with `--state-file`. It retains the active flag and cumulative incident/sample counters, then resumes as **unknown** with no success/failure streak. Recovery requires two newly validated healthy samples under the default policy. A healthy sample collected before restart cannot clear the incident afterward.
 
 This is local diagnostic state, not notification delivery, a durable incident ledger, a distributed lock or a release decision. Without the option, the previous process-local behavior remains. The state engine itself performs no disk I/O; the optional host wrapper commits checkpoints after observations.

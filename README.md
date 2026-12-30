@@ -20,6 +20,8 @@
 
 > Recorded OS gate (26 December 2026): [fresh scans and vendor/base review](docs/operations/python-base-drift.md) record **53 HIGH and 29 UNKNOWN matches per profile**. All 23 reviewed APT packages match installed versions; the official tag selects the same Linux/amd64 image. Both gates remain blocked. NAWA has a separate exact-image review linked above.
 
+> Native observer platforms (30 December): [30/30 Windows and 30/30 Linux tests](docs/operations/native-readiness-platforms.md) pass on real hosted OS runners, including writer exclusion, killed-process lock release and CLI recovery. Windows ACL isolation, the user PC, full Windows app/container behavior and release/cloud acceptance remain pending.
+
 > Observer restart (30 December): [private target-bound checkpoints](docs/operations/readiness-checkpoints.md) retain active incidents and discard stale recovery streaks. Killed-writer/CLI restart tests and the PostgreSQL reconstruction path pass; 80 image checks, 423 application tests and 686 browser checks pass. This is local state recovery; external incident delivery and release/cloud acceptance remain pending.
 
 > Local alerts (30 December): [finite readiness observer and recovery transitions](docs/operations/local-readiness-alerts.md) pass 77 container checks, including exactly two opened/two resolved incidents across 15 controlled samples. 419 application tests and 686 browser checks pass. This is local observation; notification delivery, durable incident lifecycle and cloud/release acceptance remain pending.
