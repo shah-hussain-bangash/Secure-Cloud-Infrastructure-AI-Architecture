@@ -20,6 +20,8 @@
 
 > Current OS gate (26 December 2026): [fresh scans and vendor/base review](docs/operations/python-base-drift.md) record **53 HIGH and 29 UNKNOWN matches per profile**. All 23 reviewed APT packages match installed versions; the official tag selects the same Linux/amd64 image. Both gates remain blocked. NAWA has a separate exact-image review linked above.
 
+> Configuration rollback (30 December): [wrong-workspace replacement and verified recovery](docs/operations/postgres-config-rollback.md) pass 57 PostgreSQL image checks, including all nine tables, sequence state, authenticated behavior and subsequent fresh-container restore. This disposable same-image configuration lab does not grant release or cloud acceptance.
+
 > Runtime evidence: [one-artifact legacy CI replay](docs/operations/legacy-container-replay.md) · [verified PostgreSQL image](docs/operations/postgres-container-profile.md) · [fresh-container restore evidence](docs/operations/postgres-image-recovery.md) · [NAWA hosting contract and tested adapters](workloads/nawa/README.md) · [native identity evidence](docs/operations/nawa-native-identity.md) · [compiled Azure definitions](infra/azure/workloads/nawa/README.md) · [read-only Azure preflight](docs/operations/azure-metadata-preflight.md) · [Acceptance backlog](docs/operations/deployment-readiness.md). Actual NAWA overlays pass the separate local rehearsal; their fresh image advisory gates remain blocked. Production identity and cloud deployment acceptance remain pending.
 
 > Historical vendor review (21 December): [Debian triage](docs/100-Debian-Vendor-Status-Triage.md) groups the 71 OS blockers into 35 source/advisory records across nine source packages. All remain vendor-open in the recorded snapshot; the release gate is unchanged.

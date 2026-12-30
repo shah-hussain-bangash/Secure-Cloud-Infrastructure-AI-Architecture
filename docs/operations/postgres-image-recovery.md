@@ -5,6 +5,8 @@ logical backup and fresh-container restore using the existing SecureCloud synthe
 application image. This extends [the image profile](postgres-container-profile.md).
 It is separate from NAWA, Azure deployment and the earlier native-engine lab.
 
+30 December extension: [failed configuration rollout and recovery](postgres-config-rollback.md) now precedes this restore exercise, with table/sequence, authenticated behavior, audit/receipt and new-write checks. The dated 22 December results below retain their own workload and revision.
+
 ## Acceptance criteria
 
 The lab must finish all of these steps, with every check true and owned resources removed:

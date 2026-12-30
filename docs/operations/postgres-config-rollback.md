@@ -41,3 +41,16 @@ Use a new output path. The existing `PostgreSQL image profile` workflow builds b
 [Run 52703678300](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52703678300) at reviewed source `54894e4b7233aecd118450b4b8907ad13e43a6ff` executed merge `57263d028451ec4254e6906727db2d30e53f2c42`. Each public reference profile reported 237 package/advisory matches: 53 HIGH, 33 UNKNOWN, 80 MEDIUM and 71 LOW; no CRITICAL or scanner fixed-version matches. The 86 blocking matches cover ten source packages. Each profile's authenticated APT review found all 23 selected binaries equal to their configured candidates, with zero newer candidates. The official Python tag selected the same Linux/amd64 manifest as the current pin.
 
 This observation identifies no update from those configured indexes or official tag; it does not prove no remedy exists elsewhere or establish exploitability. [Retained review receipt](../../evidence/release-review-20261230.json) binds the downloaded artifacts and exact images. Existing OS policy, image pins and exceptions remain unchanged. The rollback lab is independent work while release remediation and cloud acceptance remain blocked.
+
+## Observed hosted result
+
+Reviewed implementation `267ae247103578c4e7f51cbcd89e91265acfc461` / executed PR merge `3cc9a1e5a31272504508461cfbc41020eaa052d4` passed [run 52705150352](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52705150352): **57 PostgreSQL image checks**, the 12 entry-point/timeout checks and **401 networkless SQLite image tests**, with no skips. The existing application and offline contract workflows also passed. [Sanitized receipt](../../evidence/postgres-config-rollback-20261230.json) binds the actual image IDs, tested source, helper hashes, artifact digest, resources and every named outcome.
+
+All nine tables and one sequence matched after rejection and again after recovery. The original request receipt and audit matched; anonymous access/viewer writes remained denied. A new post-rollback case and its retry succeeded and were included in the later successful fresh-container restore. Owned containers and private scratch files were removed.
+
+| Measured interval on this runner | Seconds |
+| --- | ---: |
+| Before good-app stop through wrong-configuration rejection and verified recovery/new write/retry | 2.698 |
+| Before source database removal through fresh-container restored behavior/new write/retry | 2.653 |
+
+These measurements describe the generated workload under the configured resource limits, with runner hardware not separately measured. They are not service objectives. OS release findings remain blocking; no cloud deployment or approval occurred. Later documentation/evidence-only commits do not modify the tested harness or runtime bytes.
