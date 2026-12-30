@@ -52,6 +52,9 @@ class PackageFiles(unittest.TestCase):
             self.assertNotIn("!securecloud/static/images/\n",ignore)
         for path in ("securecloud/static/images/unselected.jpg","securecloud/other.jpg"):
             with self.subTest(path=path):
+                candidate=self.root/path
+                candidate.parent.mkdir(parents=True,exist_ok=True)
+                candidate.write_bytes(files[asset])
                 self.catalog([path])
                 with self.assertRaises(PackageError):describe_package(self.root)
 
