@@ -836,7 +836,7 @@ section[id]{scroll-margin-top:24px}
 .dashboard-page #portfolio-status { margin: 4px 0 17px; }
 .dashboard-page .portfolio-metrics { gap: 12px; margin-bottom: 27px; }
 .dashboard-page .portfolio-metric { min-height: 158px; border-radius: 17px; border-color: #e2e8f0; padding: 20px; box-shadow: 0 4px 18px #0f172a04; }
-.dashboard-page .portfolio-metric::after { content: 'SC'; display: grid; place-items: center; top: 17px; right: 17px; width: 30px; height: 30px; background: #cffafe; color: #0e7490; border-radius: 8px; font-size: 10px; font-weight: 800; }
+.dashboard-page .portfolio-metric::after { content: attr(data-code); display: grid; place-items: center; top: 17px; right: 17px; width: 30px; height: 30px; background: #cffafe; color: #0e7490; border-radius: 8px; font-size: 10px; font-weight: 800; }
 .dashboard-page .portfolio-metric:nth-child(2n)::after { background: #fef3c7; color: #854d0e; }
 .dashboard-page .portfolio-metric small { display: block; font-size: 11px; padding-right: 34px; color: #526270; }
 .dashboard-page .portfolio-metric strong { color: #153142; font-size: 35px; font-weight: 750; margin: 25px 0 3px; }
@@ -921,4 +921,14 @@ section[id]{scroll-margin-top:24px}
   .hero-skyline { display: none; }
   .hero-status, .dashboard-page .portfolio-tour li { border-color: CanvasText; }
   .dashboard-page nav a[aria-current="location"] { outline: 2px solid Highlight; }
+}
+
+.dashboard-page .portfolio-overview > .panel-head h2 { font-size: 22px; font-weight: 750; }
+@media (max-width: 440px) { .hero-status-metrics dt { min-height: 28px; } }
+
+.dashboard-page .workspace-label { border: 1px solid #334155; border-radius: 12px; }
+@media (max-width: 600px) { .workspace-current { display: none; } }
+@media (max-width: 440px) {
+  .dashboard-page .hero-actions { flex-direction: column; }
+  .dashboard-page .hero-actions a { width: 100%; }
 }

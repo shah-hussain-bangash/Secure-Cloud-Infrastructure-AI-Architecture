@@ -433,8 +433,8 @@ function renderPortfolioOverview({architecture,architectureMap,grc,itsm,finops,d
     ["Deterministic AI checks",aiGovernance.summary.passed+"/"+aiGovernance.summary.total,"#ai-governance","Not model accuracy"],
     ["Continuity examples",continuity.services.length,"#continuity","Invented tabletop inputs"]
   ];
-  cards.forEach(([label,value,href,note])=>{
-    const card=make("a","","portfolio-metric");card.href=href;card.append(make("small",label),make("strong",String(value)),make("span",note));root.append(card);
+  cards.forEach(([label,value,href,note],index)=>{
+    const card=make("a","","portfolio-metric");card.href=href;card.dataset.code=["AR","RQ","RK","SV","CL","DG","AI","BC"][index];card.append(make("small",label),make("strong",String(value)),make("span",note));root.append(card);
   });
   el("portfolio-status").textContent="Local fictional reports loaded. Production release has not been approved.";
 }

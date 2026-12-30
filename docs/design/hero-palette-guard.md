@@ -1,5 +1,10 @@
 # Keep hero text readability under a bounded CI guard
 
+Historical palette checkpoint: the supplied-reference redesign extends this model
+with solid control backgrounds and a non-overlap check for its decorative photo.
+See [current design](navy-gold-reference.md); numbers below describe the recorded
+pre-redesign revision.
+
 Rendered inspection found the existing headline is already white. Its computed
 palette contrast is at least 9.157:1 against the authored gradient bounds; the
 suspected dark inherited headline was not an application defect. The stylesheet

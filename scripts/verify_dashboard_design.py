@@ -493,7 +493,7 @@ def verify_short_viewports(browser, origin, expect, check, errors, result, outpu
             context.close()
 
 
-def verify_hero_contrast(page, check, width, result):
+def verify_hero_contrast(page, check, width, result, label=None):
     """Bounded authored hero palette check, not general gradient contrast scanning."""
     script=r"""()=>{
       const hero=document.querySelector('.page-lead'),style=getComputedStyle(hero);
@@ -539,9 +539,10 @@ def verify_hero_contrast(page, check, width, result):
       return {bounded,photoClear,background:style.backgroundColor,gradient:style.backgroundImage,samples};
     }"""
     measured=page.evaluate(script)
-    result.setdefault("hero_contrast",[]).append({"width":width,**measured})
-    check(f"{width}_authored_hero_palette_supported",measured["bounded"])
-    check(f"{width}_hero_text_contrast",len(measured["samples"])==6 and all(s["passed"] for s in measured["samples"]))
+    result.setdefault("hero_contrast",[]).append({"width":width,"scenario":label or "normal",**measured})
+    tag=label or str(width)
+    check(f"{tag}_authored_hero_palette_supported",measured["bounded"])
+    check(f"{tag}_hero_text_contrast",len(measured["samples"])==6 and all(s["passed"] for s in measured["samples"]))
 
     if width==1440:
         heading=page.locator(".page-lead h1")
@@ -562,6 +563,23 @@ def verify_hero_contrast(page, check, width, result):
         finally:
             hero.evaluate("(node,old)=>old===null?node.removeAttribute('style'):node.setAttribute('style',old)",previous)
         check("hero_guard_restores_authored_palette",page.evaluate(script)==measured)
+
+
+def capture_reference_layout(browser, origin, expect, check, errors, result, output):
+    """Genuine captures at the uploaded reference width and a mobile detail view."""
+    result["reference_capture_viewports"]=[[1920,934],[390,1300]]
+    for width,height,name in ((1920,934,"reference-desktop-1920.png"),(390,1300,"reference-mobile-390.png")):
+        context=browser.new_context(viewport={"width":width,"height":height},reduced_motion="reduce")
+        context.route("**/*",lambda route:route.continue_() if route.request.url.startswith(origin+"/") else route.abort())
+        page=context.new_page();page.on("pageerror",lambda error:errors.append(str(error)))
+        try:
+            page.goto(origin+"/");expect(page.locator("#health")).to_have_attribute("data-state","available")
+            expect(page.locator("#hero-status")).to_have_attribute("data-state","ready")
+            verify_hero_contrast(page,check,width,result,label=f"reference_{width}x{height}")
+            check(f"{width}x{height}_reference_capture_no_overflow",page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))
+            page.screenshot(path=str(output/name),animations="disabled");result["screenshots"].append(name)
+        finally:
+            context.close()
 
 
 def verify(browser_path, output):
@@ -602,6 +620,7 @@ def verify(browser_path, output):
                                                  args=["--disable-background-networking"])
                     result["browser_version"] = browser.version
                     try:
+                        capture_reference_layout(browser,origin,expect,check,errors,result,output)
                         verify_short_viewports(browser,origin,expect,check,errors,result,output)
                         for width in WIDTHS:
                             height = 1100 if width > 850 else 844
