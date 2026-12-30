@@ -14,6 +14,9 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
+from scripts.observe_readiness import probe as readiness_observation
+from securecloud.readiness_alert import ReadinessAlert
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -189,7 +192,9 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
                 return values
 
             def capture_request_id(response, status):
-                identifier = response.headers.get("X-Request-ID", "")
+                remember_request_id(response.headers.get("X-Request-ID", ""), status)
+
+            def remember_request_id(identifier, status):
                 require("api_response_ids_are_server_generated_and_unique",
                     bool(re.fullmatch(r"[a-f0-9]{32}", identifier)) and identifier not in all_request_ids)
                 all_request_ids.add(identifier)
@@ -248,9 +253,28 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
                     sleep(.3)
                 raise RuntimeError("Authenticated PostgreSQL application did not become ready")
 
+            alert = ReadinessAlert(fire_after=2, resolve_after=2)
+            alert_samples = {name: 0 for name in ("ready", "not_ready", "unreachable", "unknown")}
+            alert_transitions = []
+            def sample_alert(expected, state, phase, event=None, token=None):
+                selected_token = token if token is not None else headers("viewer")["Authorization"].removeprefix("Bearer ")
+                observed = readiness_observation(base(), token=selected_token, timeout=8)
+                require("alert_transport_observation_matches_controlled_phase", observed["observation"] == expected)
+                if observed["status"] is not None:
+                    remember_request_id(observed["request_id"], observed["status"])
+                result = alert.observe(observed["observation"])
+                require("alert_transition_matches_controlled_phase", result["state"] == state and result["transition"] == event)
+                alert_samples[observed["observation"]] += 1
+                if result["transition"]:
+                    alert_transitions.append({"phase": phase, "transition": result["transition"]})
+                return result
+
             readiness = ready()
             require("authenticated_postgres_readiness", readiness["database"]["kind"] == "postgresql")
             require("providers_disconnected", not readiness["model_connected"] and not readiness["cloud_connected"])
+            sample_alert("ready", "pending", "initial")
+            initial_alert = sample_alert("ready", "healthy", "initial")
+            require("initial_health_does_not_emit_recovery", initial_alert["resolved"] == 0)
             require("anonymous_api_denied", request("/api/cases")[0] == 401)
             require("client_correlation_value_is_not_reflected", request(
                 "/api/health?generated_private=" + private_sentinel,
@@ -270,12 +294,21 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             try:
                 status, body = request("/api/operations/readiness", headers("viewer"))
                 require("database_outage_not_ready", status == 503 and not body.get("ready_for_local_reference", True))
+                sample_alert("not_ready", "pending", "database_outage")
+                sample_alert("not_ready", "firing", "database_outage", event="opened")
+                uncertain = sample_alert("unknown", "unknown", "observer_access_denied", token="generated-invalid-observer-token")
+                require("probe_access_failure_keeps_incident_active", uncertain["alert_active"] and uncertain["resolved"] == 0)
+                repeated = sample_alert("not_ready", "firing", "database_outage")
+                require("repeated_outage_does_not_duplicate_alert", repeated["opened"] == 1)
             finally:
                 command("unpause", db_id)
             started = monotonic()
             ready()
             timings["database_unpause_to_authenticated_readiness"] = round(monotonic() - started, 3)
             require("receipt_survives_database_outage", request("/api/cases", actor, payload) == (200, case))
+            sample_alert("ready", "recovering", "database_recovery")
+            database_alert = sample_alert("ready", "healthy", "database_recovery", event="resolved")
+            require("database_recovery_resolves_after_two_ready_samples", not database_alert["alert_active"])
             read_only = command("exec", app_id, "python", "-c",
                 "import os; assert not os.access('/app/securecloud/app.py',os.W_OK); print('read-only')").stdout.strip()
             require("application_source_read_only", read_only == "read-only")
@@ -317,6 +350,8 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             rollout_started = monotonic()
             command("stop", "--time", "20", app_id)
             require("rollout_source_app_removed", remove_owned(app_id))
+            sample_alert("unreachable", "pending", "application_removed")
+            sample_alert("unreachable", "firing", "application_removed", event="opened")
             candidate = new_application(app_name + "-bad-config", db_id, "generated-container-wrong-target")
             require("failed_config_candidate_exact_image", command("inspect", "--format", "{{.Image}}", candidate).stdout.strip() == runtime_image)
             deadline = monotonic() + 20
@@ -336,12 +371,17 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             except OSError:
                 failed_status = None
             require("failed_rollout_readiness_absent", failed_status is None or failed_status >= 400)
+            candidate_alert = sample_alert("unreachable", "firing", "rejected_configuration")
+            require("observer_retains_incident_while_application_is_down", candidate_alert["alert_active"] and candidate_alert["opened"] == 2)
             require("failed_rollout_preserves_all_nine_tables", rows(db_id) == before_rollout)
             require("failed_rollout_preserves_sequences", sequences() == before_sequences)
             require("failed_rollout_candidate_removed", remove_owned(candidate))
             app_id = new_application(app_name + "-rollback", db_id)
             require("rollback_uses_previous_image", command("inspect", "--format", "{{.Image}}", app_id).stdout.strip() == runtime_image)
             rollback_ready = ready()
+            sample_alert("ready", "recovering", "configuration_recovery")
+            rollback_alert = sample_alert("ready", "healthy", "configuration_recovery", event="resolved")
+            require("configuration_recovery_resolves_existing_observer_incident", rollback_alert["resolved"] == 2 and not rollback_alert["alert_active"])
             require("rollback_authenticated_readiness", rollback_ready["database"]["kind"] == "postgresql"
                 and not rollback_ready["model_connected"] and not rollback_ready["cloud_connected"])
             require("rollback_anonymous_api_denied", request("/api/cases")[0] == 401)
@@ -424,6 +464,15 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             require("restored_new_write_is_retry_safe", request("/api/cases", after_actor, payload) == (200, new_case))
             timings["source_database_removal_to_verified_recovery"] = round(monotonic() - loss_started, 3)
             timings["application_quiesce_to_verified_recovery"] = round(monotonic() - recovery_started, 3)
+
+            sample_alert("ready", "healthy", "after_planned_restore")
+            final_alert = sample_alert("ready", "healthy", "after_planned_restore")
+            require("planned_restore_does_not_invent_new_recovery_event", final_alert["opened"] == 2 and final_alert["resolved"] == 2)
+            report["local_alert_exercise"] = {"verified": True, "final": alert.snapshot(),
+                "observation_counts": alert_samples, "transitions": alert_transitions,
+                "observer_survived_application_replacement": True,
+                "sampling_paused_during_planned_backup_restore": True,
+                "scope": "Controlled local probe samples, two failures to open and two ready samples to resolve. No continuous coverage, persistence, notification delivery, timing objective or deployment acceptance."}
             verify_request_events(app_id, "after_restore")
             report["request_observation"] = {"verified": True,
                 "response_log_matches_by_checkpoint": log_checkpoints,
@@ -443,7 +492,8 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
         report["input_sha256"] = {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in (
             "Dockerfile.postgres", "Dockerfile.postgres.dockerignore", "scripts/postgres_runtime.py",
             "packaging/requirements-postgres-linux-amd64-py312.lock", "packaging/wheels-postgres-linux-amd64-py312.json",
-            "packaging/postgres-lab-image.json", "scripts/verify_postgres_container.py")}
+            "packaging/postgres-lab-image.json", "scripts/verify_postgres_container.py",
+            "scripts/observe_readiness.py", "securecloud/readiness_alert.py")}
         report["passed"] = completed and bool(checks) and all(checks.values())
         report["limitations"] = [
             "Synthetic loopback Docker lab, not Azure or NAWA deployment, TLS, enterprise identity or production acceptance.",
