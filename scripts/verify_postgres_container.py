@@ -171,23 +171,65 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
                     raise RuntimeError("HTTP must be bound only to loopback")
                 return "http://" + port
 
+            observed_request_ids = {}
+            all_request_ids = set()
+            issued_tokens = []
+            log_checkpoints = {}
+            private_sentinel = "generated-private-observation-" + run_id
+
             def headers(role="analyst", request_key=None):
                 now = datetime.now(timezone.utc)
                 token = jwt.encode({"sub": "generated-" + role, "roles": [role], "iss": "urn:securecloud:container-lab",
                     "aud": "container-lab", "workspace_id": "generated-container",
                     "iat": now, "exp": now + timedelta(minutes=5)}, key, algorithm="RS256")
+                issued_tokens.append(token)
                 values = {"Authorization": "Bearer " + token}
                 if request_key:
                     values["Idempotency-Key"] = request_key
                 return values
+
+            def capture_request_id(response, status):
+                identifier = response.headers.get("X-Request-ID", "")
+                require("api_response_ids_are_server_generated_and_unique",
+                    bool(re.fullmatch(r"[a-f0-9]{32}", identifier)) and identifier not in all_request_ids)
+                all_request_ids.add(identifier)
+                observed_request_ids[identifier] = status
+
+            def verify_request_events(identifier, checkpoint):
+                logs = command("logs", identifier)
+                text = logs.stdout + "\n" + logs.stderr
+                records = []
+                for line in text.splitlines():
+                    try:
+                        value = json.loads(line)
+                    except ValueError:
+                        continue
+                    if isinstance(value, dict) and value.get("event") in {"api_response_headers", "api_pre_header_failure"}:
+                        records.append(value)
+                require(checkpoint + "_structured_log_shape", bool(records) and all(
+                    set(row) == {"event", "observed_at", "request_id", "route_template", "method", "status", "header_duration_ms"}
+                    and datetime.fromisoformat(row["observed_at"]).utcoffset() == timedelta(0)
+                    and isinstance(row["header_duration_ms"], (int, float)) and row["header_duration_ms"] >= 0
+                    for row in records))
+                by_id = {row["request_id"]: row for row in records}
+                require(checkpoint + "_response_log_correlation", bool(observed_request_ids)
+                    and len(by_id) == len(records) and all(
+                    request_id in by_id and by_id[request_id]["status"] == status
+                    for request_id, status in observed_request_ids.items()))
+                require(checkpoint + "_request_logs_omit_private_values", all(value not in text
+                    for value in [private_sentinel, db_password, app_password, *issued_tokens]))
+                log_checkpoints[checkpoint] = len(observed_request_ids)
+                observed_request_ids.clear()
 
             def request(path, auth=None, payload=None, method=None):
                 values = {"Content-Type": "application/json", **(auth or {})}
                 data = None if payload is None else json.dumps(payload).encode()
                 try:
                     with urlopen(Request(base() + path, headers=values, data=data, method=method), timeout=10) as response:
+                        capture_request_id(response, response.status)
                         return response.status, json.load(response)
                 except HTTPError as error:
+                    capture_request_id(error, error.code)
                     try:
                         body = json.loads(error.read())
                     except ValueError:
@@ -210,7 +252,10 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             require("authenticated_postgres_readiness", readiness["database"]["kind"] == "postgresql")
             require("providers_disconnected", not readiness["model_connected"] and not readiness["cloud_connected"])
             require("anonymous_api_denied", request("/api/cases")[0] == 401)
-            payload = {"event_id": "EVT-DEMO-02", "note": "Generated PostgreSQL container acceptance"}
+            require("client_correlation_value_is_not_reflected", request(
+                "/api/health?generated_private=" + private_sentinel,
+                {**headers("viewer"), "X-Request-ID": private_sentinel, "X-Private-Probe": private_sentinel})[0] == 200)
+            payload = {"event_id": "EVT-DEMO-02", "note": "Generated PostgreSQL container acceptance " + private_sentinel}
             require("viewer_write_denied", request("/api/cases", headers("viewer"), payload)[0] == 403)
             actor = headers(request_key="generated-container-retry")
             status, case = request("/api/cases", actor, payload)
@@ -259,6 +304,7 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
 
             # A changed workspace binding is a configuration rollout fault, not an
             # image/version rollback or a schema migration. Stop only our source app.
+            verify_request_events(app_id, "before_rollout")
             before_rollout = rows(db_id)
             require("rollback_workload_all_nine_tables_populated", len(before_rollout) == 9 and all(before_rollout.values()))
             def sequences():
@@ -318,6 +364,7 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             # The successful post-rollback write is part of the subsequent restore workload.
             audit_status, original_audit = request("/api/workflow-audit", headers("viewer"))
             require("post_rollback_audit_read_before_backup", audit_status == 200)
+            verify_request_events(app_id, "after_rollback")
 
             recovery_started = monotonic()
             command("stop", "--time", "20", app_id)
@@ -377,6 +424,13 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             require("restored_new_write_is_retry_safe", request("/api/cases", after_actor, payload) == (200, new_case))
             timings["source_database_removal_to_verified_recovery"] = round(monotonic() - loss_started, 3)
             timings["application_quiesce_to_verified_recovery"] = round(monotonic() - recovery_started, 3)
+            verify_request_events(app_id, "after_restore")
+            report["request_observation"] = {"verified": True,
+                "response_log_matches_by_checkpoint": log_checkpoints,
+                "client_supplied_id_ignored": True,
+                "generated_private_values_absent_from_captured_logs": True,
+                "raw_logs_retained": False,
+                "scope": "Single application process JSON events through response headers; no body-completion, shipping, retention or distributed tracing acceptance."}
             report["recovery_verified"] = True
             completed = True
     finally:

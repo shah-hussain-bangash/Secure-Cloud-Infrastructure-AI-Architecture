@@ -131,6 +131,7 @@
 !securecloud/persistence.py
 !securecloud/pilot_rehearsal.py
 !securecloud/recovery.py
+!securecloud/request_observation.py
 !securecloud/review_package.py
 !securecloud/service_performance.py
 !securecloud/static/access-session.js
@@ -189,6 +190,7 @@
 !tests/test_phase9_dashboard.py
 !tests/test_portfolio_overview.py
 !tests/test_recovery_workspace.py
+!tests/test_request_observation.py
 !tests/test_responsive_contract.py
 !tests/test_review_package.py
 !tests/test_service_lifecycle.py
