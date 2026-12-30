@@ -57,3 +57,13 @@ Local unit/HTTP-fixture success is distinct from actual container execution and 
 | 1 | Reviewed release remediation and unchanged fresh OS/functional gates. |
 | 2 | Confirmed Azure target/owner, inventory and provider plan; separate deployment authorization. |
 | 3 | Approved telemetry/alert destination, access/retention, durable incident lifecycle and exercised delivery/recovery on that target. |
+
+## Recorded hosted result
+
+Source `1d4c2d50e7d2bb18a9577ceef06a23cbeef2f66b`, executed PR merge `2f9e3e75b71fe490a43cd295aa87babc6acfdd9a`, passed [image run 52711885420](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52711885420): **77 container checks**, **419 networkless application tests with no skips**, 197 selected files and the host entry-point/observer tests. [Browser run 52711885396](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52711885396) passed **686 checks** on Chrome 159.0.8154.58 / Playwright 1.62.0 across six widths.
+
+Fifteen controlled samples produced eight ready, three not-ready, three unreachable and one unknown observation. Exactly two incidents opened and resolved: database outage/recovery, then application removal/configuration recovery. The invalid observer token left the active incident intact. Initial health and health after planned restore emitted no false recovery. One observer instance retained incident context while application containers were replaced. No notification was sent.
+
+The same run matched 42 response/log pairs (23 before rollout, ten after rollback and nine after restore). All nine tables, sequence state, audit/receipt behavior, new writes/retries, restoration and cleanup passed. The [sanitized receipt](../../evidence/local-readiness-alerts-20261230.json) binds images, helper hashes, resource limits, sampled counts/transitions and artifact digests. It contains no raw logs, tokens, row data or private journals. Configured resources are one CPU, 512 MiB and 128 PIDs per container; these functional observations are not capacity or detection-time/RTO commitments.
+
+Both fresh OS gates remain failed. Vendor/APT follow-ups and the official base observation completed; findings were not suppressed or accepted. Azure target/owner, approved telemetry delivery, durable incident lifecycle and deployment acceptance remain pending. The final documentation/evidence commit leaves the tested runtime and observer/harness bytes unchanged.
