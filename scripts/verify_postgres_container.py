@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 
 from scripts.observe_readiness import probe as readiness_observation
+from scripts.readiness_checkpoint import checkpoint as local_checkpoint
 from securecloud.readiness_alert import ReadinessAlert
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -307,6 +308,19 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             timings["database_unpause_to_authenticated_readiness"] = round(monotonic() - started, 3)
             require("receipt_survives_database_outage", request("/api/cases", actor, payload) == (200, case))
             sample_alert("ready", "recovering", "database_recovery")
+            checkpoint_path = scratch / "observer-state.json"
+            checkpoint_policy = {"origin": base(), "fire_after": 2, "resolve_after": 2}
+            with local_checkpoint(checkpoint_path, **checkpoint_policy) as store:
+                store.save(alert.checkpoint_state(), [])
+            with local_checkpoint(checkpoint_path, **checkpoint_policy) as store:
+                saved_alert, _ = store.load()
+            alert = ReadinessAlert.from_checkpoint(saved_alert)
+            require("checkpoint_reconstruction_retains_active_incident", alert.snapshot()["alert_active"]
+                and alert.snapshot()["opened"] == 1 and alert.snapshot()["resolved"] == 0)
+            require("checkpoint_reconstruction_discards_old_success_streak", alert.snapshot()["state"] == "unknown"
+                and alert.snapshot()["consecutive_successes"] == 0)
+            after_resume = sample_alert("ready", "recovering", "database_recovery_after_observer_resume")
+            require("one_new_ready_sample_cannot_resolve_checkpointed_incident", after_resume["alert_active"])
             database_alert = sample_alert("ready", "healthy", "database_recovery", event="resolved")
             require("database_recovery_resolves_after_two_ready_samples", not database_alert["alert_active"])
             read_only = command("exec", app_id, "python", "-c",
@@ -471,6 +485,8 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             report["local_alert_exercise"] = {"verified": True, "final": alert.snapshot(),
                 "observation_counts": alert_samples, "transitions": alert_transitions,
                 "observer_survived_application_replacement": True,
+                "checkpoint_reconstruction_during_database_recovery": True,
+                "checkpoint_scope": "Actual local file round-trip and new engine in this host process; separate host CLI/process tests exercise OS process restart and killed-writer recovery.",
                 "sampling_paused_during_planned_backup_restore": True,
                 "scope": "Controlled local probe samples, two failures to open and two ready samples to resolve. No continuous coverage, persistence, notification delivery, timing objective or deployment acceptance."}
             verify_request_events(app_id, "after_restore")
@@ -493,7 +509,7 @@ print(json.dumps({'selected_source_id':cid,'selected_files':len(files),'distribu
             "Dockerfile.postgres", "Dockerfile.postgres.dockerignore", "scripts/postgres_runtime.py",
             "packaging/requirements-postgres-linux-amd64-py312.lock", "packaging/wheels-postgres-linux-amd64-py312.json",
             "packaging/postgres-lab-image.json", "scripts/verify_postgres_container.py",
-            "scripts/observe_readiness.py", "securecloud/readiness_alert.py")}
+            "scripts/observe_readiness.py", "scripts/readiness_checkpoint.py", "securecloud/readiness_alert.py")}
         report["passed"] = completed and bool(checks) and all(checks.values())
         report["limitations"] = [
             "Synthetic loopback Docker lab, not Azure or NAWA deployment, TLS, enterprise identity or production acceptance.",
