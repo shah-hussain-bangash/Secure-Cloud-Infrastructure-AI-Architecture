@@ -402,6 +402,8 @@ def verify_review_keyboard_focus(page, expect, check, width, origin):
     def hold_case(route):held.append(route)
     page.route(origin+f"/api/cases/{case}/demo-review",hold_case,times=1)
     page.keyboard.press("Enter");expect(form).to_have_attribute("aria-busy","true")
+    expect(form.locator("input")).to_be_focused();expect(form.locator("input")).not_to_be_editable()
+    check(f"{width}_pending_keyboard_review_has_readonly_focus_anchor",True)
     held[0].fulfill(response=held[0].fetch())
     expect(form).to_have_count(0);expect(page.locator("#refresh")).to_be_enabled()
     result=page.locator(f'[data-review-record="case:{case}"] strong')
