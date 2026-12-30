@@ -130,6 +130,7 @@
 !securecloud/operations.py
 !securecloud/persistence.py
 !securecloud/pilot_rehearsal.py
+!securecloud/readiness_alert.py
 !securecloud/recovery.py
 !securecloud/request_observation.py
 !securecloud/review_package.py
@@ -189,6 +190,7 @@
 !tests/test_phase7_quality.py
 !tests/test_phase9_dashboard.py
 !tests/test_portfolio_overview.py
+!tests/test_readiness_alert.py
 !tests/test_recovery_workspace.py
 !tests/test_request_observation.py
 !tests/test_responsive_contract.py

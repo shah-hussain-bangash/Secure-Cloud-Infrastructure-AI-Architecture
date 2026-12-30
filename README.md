@@ -18,7 +18,9 @@
 
 > Vendor checkpoint (22 December 2026): [fresh OCI-bound source-package review](docs/operations/fresh-oci-vendor-review.md) retrieved 112 vendor-open source/advisory records per profile. The 72 blocking matches span 35 records across ten source packages. A reduced public snapshot supports durable offline replay; no finding or exception was cleared. [Signed APT candidate review](docs/operations/signed-apt-candidate-review.md) found all 23 selected binary packages already at their configured candidates.
 
-> Current OS gate (26 December 2026): [fresh scans and vendor/base review](docs/operations/python-base-drift.md) record **53 HIGH and 29 UNKNOWN matches per profile**. All 23 reviewed APT packages match installed versions; the official tag selects the same Linux/amd64 image. Both gates remain blocked. NAWA has a separate exact-image review linked above.
+> Recorded OS gate (26 December 2026): [fresh scans and vendor/base review](docs/operations/python-base-drift.md) record **53 HIGH and 29 UNKNOWN matches per profile**. All 23 reviewed APT packages match installed versions; the official tag selects the same Linux/amd64 image. Both gates remain blocked. NAWA has a separate exact-image review linked above.
+
+> Local alerts (30 December): [finite readiness observer and recovery transitions](docs/operations/local-readiness-alerts.md) pass 77 container checks, including exactly two opened/two resolved incidents across 15 controlled samples. 419 application tests and 686 browser checks pass. This is local observation; notification delivery, durable incident lifecycle and cloud/release acceptance remain pending.
 
 > Request observation (30 December): [server correlation IDs and content-free JSON events](docs/operations/request-observation.md) pass 68 image checks with 30 response/log matches across outage, configuration recovery and fresh-container restore. 411 unit tests and 686 browser checks pass. Logging is opt-in for local Python and enabled by both reference images; external telemetry and release acceptance remain pending.
 
