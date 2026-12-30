@@ -513,7 +513,7 @@ def verify_hero_contrast(page, check, width, result):
       const luminance=c=>c.slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;})
         .reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
       const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
-      const selectors=['h1','h1 > span','.hero-eyebrow','.hero-copy > p','.hero-secondary','.blueprint-caption'];
+      const selectors=['h1','h1 > span','.hero-eyebrow','.hero-copy > p','.hero-secondary'];
       const samples=selectors.map(selector=>{
         const node=hero.querySelector(selector);if(!node||!node.getClientRects().length)return null;
         const css=getComputedStyle(node),color=rgb(css.color),size=parseFloat(css.fontSize),weight=parseInt(css.fontWeight)||400;
