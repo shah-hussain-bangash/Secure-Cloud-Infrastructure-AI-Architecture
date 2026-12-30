@@ -492,7 +492,7 @@ def verify_short_viewports(browser, origin, expect, check, errors, result, outpu
 
 def verify_hero_contrast(page, check, width, result):
     """Bounded authored hero palette check, not general gradient contrast scanning."""
-    measured=page.evaluate(r"""()=>{
+    script=r"""()=>{
       const hero=document.querySelector('.page-lead'),style=getComputedStyle(hero);
       const rgb=value=>{
         const match=value.match(/^rgba?\(([^)]+)\)$/);
@@ -529,10 +529,31 @@ def verify_hero_contrast(page, check, width, result):
           minimumRatio:minimum,passed:supported&&minimum>=required};
       }).filter(Boolean);
       return {bounded,background:style.backgroundColor,gradient:style.backgroundImage,samples};
-    }""")
+    }"""
+    measured=page.evaluate(script)
     result.setdefault("hero_contrast",[]).append({"width":width,**measured})
     check(f"{width}_authored_hero_palette_supported",measured["bounded"])
     check(f"{width}_hero_text_contrast",len(measured["samples"])>=5 and all(s["passed"] for s in measured["samples"]))
+
+    if width==1440:
+        heading=page.locator(".page-lead h1")
+        previous=heading.get_attribute("style")
+        try:
+            heading.evaluate("node=>node.style.color='rgb(19,47,48)'")
+            negative=page.evaluate(script)
+            check("hero_guard_rejects_controlled_dark_text",not next(x["passed"] for x in negative["samples"] if x["selector"]=="h1"))
+            heading.evaluate("node=>{node.style.color='white';node.style.opacity='.5';}")
+            negative=page.evaluate(script)
+            check("hero_guard_rejects_unsupported_text_opacity",not next(x["passed"] for x in negative["samples"] if x["selector"]=="h1"))
+        finally:
+            heading.evaluate("(node,old)=>old===null?node.removeAttribute('style'):node.setAttribute('style',old)",previous)
+        hero=page.locator(".page-lead");previous=hero.get_attribute("style")
+        try:
+            hero.evaluate("node=>node.style.backgroundImage='linear-gradient(white,black)'")
+            check("hero_guard_rejects_unmodelled_background",not page.evaluate(script)["bounded"])
+        finally:
+            hero.evaluate("(node,old)=>old===null?node.removeAttribute('style'):node.setAttribute('style',old)",previous)
+        check("hero_guard_restores_authored_palette",page.evaluate(script)==measured)
 
 
 def verify(browser_path, output):
