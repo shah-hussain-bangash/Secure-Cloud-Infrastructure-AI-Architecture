@@ -39,6 +39,7 @@ from .access import AccessSettings, authorize, verify_access, independent_review
 from .persistence import Database
 from .implementation import implementation_report
 from .operations import OperationMetrics, readiness_report
+from .request_observation import request_logging_enabled, emit_request_event
 from .recovery import rehearse_recovery, RecoveryError
 from .review_package import describe_package, build_package, PackageError, SnapshotChanged
 from .workflow_audit import workflow_audit
@@ -111,6 +112,7 @@ def utc_now():
 
 def create_app(db_path: Path | None = None, *, access_settings=None, database_url=None, allow_external_connections=None):
     """Create the synthetic workspace; integrations stay disconnected by default."""
+    log_api_requests = request_logging_enabled()
     access = access_settings or AccessSettings.from_environment()
     selected_url = database_url if database_url is not None else (None if db_path is not None else os.environ.get("SECURECLOUD_DATABASE_URL"))
     if allow_external_connections is not None and type(allow_external_connections) is not bool:
@@ -204,16 +206,39 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
             response.headers["Cache-Control"] = "no-store"
         return response
 
+    @app.exception_handler(Exception)
+    async def unhandled_api_error(request: Request, error):
+        # ServerErrorMiddleware still propagates the error to the server; this
+        # response exposes only our server-generated correlation identifier.
+        if not request.url.path.startswith("/api/"):
+            return Response("Internal Server Error", status_code=500, media_type="text/plain")
+        identifier = getattr(request.state, "request_id", None)
+        headers = {"Cache-Control": "no-store"}
+        if identifier:
+            headers["X-Request-ID"] = identifier
+        return JSONResponse({"detail": "Internal server error"}, status_code=500, headers=headers)
+
     @app.middleware("http")
-    async def observe_api_headers(request: Request,call_next):
-        started=perf_counter();status=500
+    async def observe_api_headers(request: Request, call_next):
+        is_api = request.url.path.startswith("/api/")
+        identifier = uuid4().hex if is_api else None
+        if is_api:
+            request.state.request_id = identifier
+        started = perf_counter(); status = 500; response_headers = False
         try:
-            response=await call_next(request);status=response.status_code
+            response = await call_next(request); status = response.status_code; response_headers = True
+            if is_api:
+                response.headers["X-Request-ID"] = identifier
             return response
         finally:
-            if request.url.path.startswith("/api/") and request.url.path!="/api/operations/metrics":
-                route=getattr(request.scope.get("route"),"path",None)
-                operation_metrics.record(route,request.method,status,(perf_counter()-started)*1000)
+            if is_api:
+                route = getattr(request.scope.get("route"), "path", None)
+                duration = (perf_counter()-started)*1000
+                if request.url.path != "/api/operations/metrics":
+                    operation_metrics.record(route, request.method, status, duration)
+                emit_request_event(enabled=log_api_requests, request_id=identifier,
+                    route=route, declared_routes=declared_api_routes, method=request.method,
+                    status=status, duration_ms=duration, response_headers=response_headers)
 
     @app.get("/api/operations/readiness")
     def operations_readiness(request: Request):
@@ -601,6 +626,7 @@ def create_app(db_path: Path | None = None, *, access_settings=None, database_ur
         return FileResponse(ROOT / "securecloud/static/images/operations-center.webp", media_type="image/webp")
 
     app.mount("/",StaticFiles(directory=ROOT / "securecloud" / "static",html=True),name="portal")
-    operation_metrics.configure_routes({route.path for route in app.routes if getattr(route,"path","").startswith("/api/")})
+    declared_api_routes = frozenset(route.path for route in app.routes if getattr(route,"path","").startswith("/api/"))
+    operation_metrics.configure_routes(declared_api_routes)
     return app
 
