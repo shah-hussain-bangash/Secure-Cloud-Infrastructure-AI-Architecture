@@ -21,6 +21,73 @@ from securecloud.app import create_app
 WIDTHS = (1440, 1024, 850, 768, 390, 320)
 
 
+def verify_capability_evidence(page, expect, check, width, origin, output, screenshots):
+    """Revision-bound records, local filters and controlled read failures."""
+    root = page.locator("#capability-evidence")
+    page.locator('.workspace-shortcuts a[href="#capability-evidence"]').click()
+    expect(page.locator("#capability-heading")).to_be_focused()
+    expect(root).to_have_attribute("data-state", "ready")
+    rows = page.locator("#capability-rows tr[data-capability-id]")
+    expect(rows).to_have_count(10)
+    expect(page.locator("#capability-record")).to_contain_text("2026-12-30")
+    expect(root).to_contain_text("dadb84c3a372e716aca06b92f1ae2d9c0ea403b1")
+    expect(page.locator('[data-capability-id="release-gate"] .capability-badge')).to_have_text("Blocked")
+    expect(page.locator('[data-capability-id="ai"] .capability-badge')).to_have_text("Simulated")
+    check(f"{width}_capability_evidence_scoped_and_revision_bound", True)
+    reads = []
+    def observe(request):
+        if request.url.endswith("/api/implementation-status"): reads.append(request.url)
+    page.on("request", observe)
+    page.locator("#capability-filter").select_option("blocked")
+    expect(rows).to_have_count(1)
+    page.locator("#capability-search").fill("no-matching-capability-xyz")
+    expect(rows).to_have_count(0)
+    expect(page.locator("#capability-rows")).to_contain_text("No matching capabilities")
+    page.locator("#capability-reset").click()
+    expect(rows).to_have_count(10)
+    expect(page.locator("#capability-search")).to_be_focused()
+    check(f"{width}_capability_filters_are_local_and_resettable", not reads)
+    page.remove_listener("request", observe)
+    check(f"{width}_capability_table_overflow_contained", page.evaluate("""()=>{
+      const root=document.getElementById('capability-evidence'),wrap=root.querySelector('.table-wrap');
+      return document.documentElement.scrollWidth<=innerWidth+1 && wrap.scrollWidth>=wrap.clientWidth;
+    }"""))
+    if width in (1440,390):
+        page.locator("#capability-heading").scroll_into_view_if_needed()
+        name=f"capability-evidence-{width}.png"
+        page.screenshot(path=str(output/name), animations="disabled");screenshots.append(name)
+    def fail(route):route.fulfill(status=503, content_type="application/json", body="{}")
+    page.route("**/api/implementation-status", fail, times=1)
+    page.locator("#capability-refresh").click()
+    expect(root).to_have_attribute("data-state", "unavailable")
+    expect(rows).to_have_count(0)
+    expect(page.locator("#capability-search")).to_be_disabled()
+    expect(page.locator("#capability-refresh")).to_be_enabled()
+    page.unroute("**/api/implementation-status", fail)
+    check(f"{width}_capability_failed_read_clears_stale_claims", True)
+    page.locator("#capability-refresh").click()
+    expect(root).to_have_attribute("data-state", "ready");expect(rows).to_have_count(10)
+    check(f"{width}_capability_retry_restores_records", True)
+    held=[]
+    def hold(route):held.append(route)
+    page.route("**/api/implementation-status", hold, times=1)
+    with page.expect_request("**/api/implementation-status"):
+        page.locator("#capability-refresh").click()
+    expect(root).to_have_attribute("data-state", "loading")
+    expect(rows).to_have_count(0)
+    page.locator("#environment-refresh").click()
+    expect(root).to_have_attribute("data-state", "ready");expect(rows).to_have_count(10)
+    with page.expect_response("**/api/implementation-status") as old_response:
+        held[0].fulfill(status=503, content_type="application/json", body="{}")
+    old_response.value.finished()
+    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+    page.unroute("**/api/implementation-status", hold)
+    # Flush the older fetch through a subsequent real request/response cycle.
+    page.wait_for_function("document.getElementById('capability-refresh').disabled===false")
+    expect(root).to_have_attribute("data-state", "ready");expect(rows).to_have_count(10)
+    check(f"{width}_capability_older_failure_cannot_erase_newer_read", True)
+
+
 def verify_evidence_review(page, expect, check, width, origin, output, screenshots):
     """Actual generated evidence -> preserved draft -> interrupted reply -> safe retry."""
     def navigate(target):
@@ -746,6 +813,7 @@ def verify(browser_path, output):
                                 expect(page.locator("#refresh")).to_be_enabled()
                                 expect(page.locator(".portfolio-metric")).to_have_count(8)
                                 check(f"{width}_refresh_retains_data", True)
+                                verify_capability_evidence(page, expect, check, width, origin, output, screenshots)
                                 verify_evidence_review(page, expect, check, width, origin, output, screenshots)
                                 verify_concurrent_case_draft(page, expect, check, width, origin, output, screenshots)
                                 verify_review_rationale_refresh(page, expect, check, width, origin, output, screenshots)

@@ -2,6 +2,39 @@
 "use strict";
 (() => {
  const el=id=>document.getElementById(id),make=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
+ let recordedRows=null,implementationRead=0;
+ const statusNames={implemented:"Implemented",simulated:"Simulated",blocked:"Blocked",pending:"Pending acceptance"};
+ function renderRecordedRows(){
+  const query=el("capability-search").value.trim().toLowerCase(),state=el("capability-filter").value;
+  const rows=(recordedRows||[]).filter(row=>(!state||row.status===state)&&(!query||[row.title,row.verified_scope,row.limitation,row.next_step].join(" ").toLowerCase().includes(query)));
+  const target=el("capability-rows");target.replaceChildren();
+  rows.forEach(row=>{
+   const tr=make("tr");tr.dataset.capabilityId=row.id;
+   const title=make("th",row.title);title.scope="row";
+   const stateCell=make("td"),badge=make("span",statusNames[row.status],"capability-badge");badge.dataset.state=row.status;stateCell.append(badge);
+   const scope=make("td");scope.append(make("strong",row.verified_scope),make("p",row.limitation));
+   const sources=make("td");
+   row.evidence.forEach(source=>{
+    const link=make("a",source.label+(source.revision?" · "+source.revision.slice(0,7):""));link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";
+    sources.append(link,make("small","Recorded result: "+source.result+(source.revision?" | Reviewed source: "+source.revision:"")));
+   });
+   tr.append(title,stateCell,scope,sources,make("td",row.next_step));target.append(tr);
+  });
+  if(!rows.length){const tr=make("tr"),cell=make("td",recordedRows?"No matching capabilities. Change or clear filters.":"No accepted evidence record is displayed. Refresh recorded status to retry.");cell.colSpan=5;tr.append(cell);target.append(tr);}
+  el("capability-count").textContent=recordedRows?rows.length+" of "+recordedRows.length+" recorded capabilities":"Evidence register unavailable or loading.";
+  el("capability-reset").disabled=!recordedRows||(!query&&!state);
+ }
+ function renderRecordedEvidence(report){
+  recordedRows=report?.available?report.capabilities:null;
+  const root=el("capability-evidence");root.dataset.state=recordedRows?"ready":"unavailable";root.setAttribute("aria-busy","false");
+  el("capability-search").disabled=!recordedRows;el("capability-filter").disabled=!recordedRows;
+  el("capability-record").textContent=recordedRows?"Recorded "+report.recorded_on+" · Author-maintained snapshot · Record "+report.registry_sha256.slice(0,12):"Recorded evidence is unavailable. No capability, cloud or release acceptance is inferred.";
+  renderRecordedRows();
+ }
+ el("capability-search").addEventListener("input",renderRecordedRows);
+ el("capability-filter").addEventListener("change",renderRecordedRows);
+ el("capability-reset").addEventListener("click",()=>{el("capability-search").value="";el("capability-filter").value="";renderRecordedRows();el("capability-search").focus();});
+ el("capability-refresh").addEventListener("click",load);
  let currentEnvironment=null;
  function renderEnvironment(report){
   currentEnvironment=report&&report.available?report:null;el("environment-export").disabled=!currentEnvironment;
@@ -21,18 +54,22 @@
   el("environment-feedback").textContent="Version comparison exported. This is not a test result or release approval.";
  });
  async function load(){
+  const readId=++implementationRead;
+  el("implementation-cards").replaceChildren();
+  renderRecordedEvidence(null);el("capability-evidence").dataset.state="loading";el("capability-evidence").setAttribute("aria-busy","true");el("capability-record").textContent="Loading the recorded evidence snapshot; no tests or provider queries are run.";el("capability-refresh").disabled=true;
   currentEnvironment=null;el("environment-export").disabled=true;el("environment-feedback").textContent="";el("environment-status").textContent="Checking installed versions.";
   try{
    const response=await window.securecloudRequest("/api/implementation-status");
    if(!response.ok)throw Error(response.status===401?"Verify a local access session to see implementation status.":"Implementation status unavailable. Refresh to retry.");
-   const report=await response.json();el("implementation-cards").replaceChildren();
+   const report=await response.json();if(readId!==implementationRead)return;renderRecordedEvidence(report.recorded_evidence);el("implementation-cards").replaceChildren();
    renderEnvironment(report.environment);
    report.capabilities.forEach(item=>{
     const card=make("article","","implementation-card"),header=make("div","","panel-head");
     header.append(make("h3",item.title),make("span",item.status,"roadmap-badge"));card.append(header,make("p",item.detail),make("strong","Next step"),make("p",item.next));el("implementation-cards").append(card);
    });
    el("implementation-status").textContent="Runtime: "+report.database+" · Access: "+report.access_mode+" · AI and cloud disconnected";
-  }catch(error){el("implementation-status").textContent=error.message;renderEnvironment(null);}
+  }catch(error){if(readId!==implementationRead)return;el("implementation-status").textContent=error.message;renderEnvironment(null);renderRecordedEvidence(null);}
+  finally{if(readId===implementationRead)el("capability-refresh").disabled=false;}
  }
  el("refresh").addEventListener("click",load);el("environment-refresh").addEventListener("click",load);load();
  let currentReport=null;

@@ -1,0 +1,213 @@
+{
+  "classification": "author_recorded_capability_evidence",
+  "recorded_on": "2026-12-30",
+  "production_approved": false,
+  "cloud_accepted": false,
+  "independent_review": "pending",
+  "capabilities": [
+    {
+      "id": "dashboard",
+      "title": "Dashboard and evidence workflow",
+      "status": "implemented",
+      "verified_scope": "650 browser checks and 393 unit tests recorded on generated local data.",
+      "limitation": "The linked runs qualify their recorded revision, not this running server or cloud operations.",
+      "next_step": "Review later source changes and complete manual experience acceptance.",
+      "evidence": [
+        {
+          "label": "Browser acceptance",
+          "kind": "ci",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52695054220",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "passed"
+        },
+        {
+          "label": "Application tests",
+          "kind": "ci",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52695054221",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "database",
+      "title": "PostgreSQL, persistence and recovery",
+      "status": "implemented",
+      "verified_scope": "Owned SQLite/PostgreSQL container labs; restart, role and logical restore checks.",
+      "limitation": "Disposable lab acceptance is separate from durable cloud storage and disaster recovery.",
+      "next_step": "Verify backups, restoration and rollback on the approved deployment target.",
+      "evidence": [
+        {
+          "label": "Container and PostgreSQL profile",
+          "kind": "ci",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52695054201",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "title": "Bearer identity and role boundaries",
+      "status": "implemented",
+      "verified_scope": "Server-side role and anonymous-access checks in the isolated image lab.",
+      "limitation": "This local dashboard may run in unauthenticated demo mode. Real IdP, membership removal and cloud identity acceptance remain pending.",
+      "next_step": "Verify approved SSO, identity lifecycle and secret rotation in the target environment.",
+      "evidence": [
+        {
+          "label": "Authenticated profile checks",
+          "kind": "ci",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52695054201",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "azure-config",
+      "title": "Azure definitions and plan review tools",
+      "status": "implemented",
+      "verified_scope": "Offline Bicep/workload compilation and metadata preflight checks.",
+      "limitation": "Compilation and controlled captures are not an Azure provider plan or deployment authorization.",
+      "next_step": "Establish target and owner; collect inventory and a provider preview for review.",
+      "evidence": [
+        {
+          "label": "Azure definitions",
+          "kind": "ci",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52695054227",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "passed"
+        },
+        {
+          "label": "Offline metadata preflight",
+          "kind": "ci",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52695054304",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "release-gate",
+      "title": "Runtime OS release gate",
+      "status": "blocked",
+      "verified_scope": "Both runtime profile OS gate jobs recorded failure.",
+      "limitation": "Other passing CI jobs do not override this failed release gate. No exception or release approval is recorded.",
+      "next_step": "Review findings, remediate eligible images and rerun the established gate.",
+      "evidence": [
+        {
+          "label": "Recorded OS gates",
+          "kind": "ci",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52695054226",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "failed"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "title": "Assistant and AI-workload integration",
+      "status": "simulated",
+      "verified_scope": "Deterministic summaries and offline evaluation contracts.",
+      "limitation": "The SecureCloud assistant performs no live model inference; model quality is not measured by contract checks.",
+      "next_step": "Integrate the approved reference workload from its owning repository; keep infrastructure and model-quality gates separate.",
+      "evidence": [
+        {
+          "label": "Deterministic summary implementation",
+          "kind": "source",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/blob/dadb84c3a372e716aca06b92f1ae2d9c0ea403b1/securecloud/drafts.py",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "recorded"
+        }
+      ]
+    },
+    {
+      "id": "cloud-data",
+      "title": "Cloud inventory and cost planning",
+      "status": "simulated",
+      "verified_scope": "Generated inventory and fictional planning amounts.",
+      "limitation": "No live cloud inventory or billing connection is established by these fixtures.",
+      "next_step": "Authorize one Azure read-only source and verify freshness, cost scope and ownership.",
+      "evidence": [
+        {
+          "label": "Cloud fixture boundary",
+          "kind": "source",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/blob/dadb84c3a372e716aca06b92f1ae2d9c0ea403b1/securecloud/cloud_connectors.py",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "recorded"
+        },
+        {
+          "label": "Cost planning implementation",
+          "kind": "source",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/blob/dadb84c3a372e716aca06b92f1ae2d9c0ea403b1/securecloud/finops.py",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "recorded"
+        }
+      ]
+    },
+    {
+      "id": "observability",
+      "title": "Readiness and API observations",
+      "status": "implemented",
+      "verified_scope": "Local readiness and bounded app-instance telemetry are exercised by the test suite.",
+      "limitation": "Counters reset on restart. Durable cloud logging, alert delivery and operational dashboards remain unaccepted.",
+      "next_step": "Connect the selected target telemetry and exercise failure and recovery alerts.",
+      "evidence": [
+        {
+          "label": "Local API tests",
+          "kind": "ci",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52695054221",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "passed"
+        },
+        {
+          "label": "Metrics scope",
+          "kind": "source",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/blob/dadb84c3a372e716aca06b92f1ae2d9c0ea403b1/securecloud/operations.py",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "recorded"
+        }
+      ]
+    },
+    {
+      "id": "cloud-deployment",
+      "title": "Authorized reference deployment",
+      "status": "pending",
+      "verified_scope": "Configuration and local evidence only; cloud acceptance remains pending.",
+      "limitation": "No target ownership, actual provider capture, external TLS/DNS or deployed end-to-end journey is approved here.",
+      "next_step": "Review owner, cost and plan; authorize deployment, authenticate, trace a request, fail safely and recover.",
+      "evidence": [
+        {
+          "label": "Target and deployment boundaries",
+          "kind": "source",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/blob/dadb84c3a372e716aca06b92f1ae2d9c0ea403b1/infra/azure/workloads/nawa/README.md",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "recorded"
+        }
+      ]
+    },
+    {
+      "id": "manual-acceptance",
+      "title": "Manual and independent acceptance",
+      "status": "pending",
+      "verified_scope": "Sampled automated browser evidence; independent review remains open.",
+      "limitation": "Actual zoom, screen reader, physical-device and independent acceptance are not replaced by automated tests.",
+      "next_step": "Appoint a reviewer, perform the bounded walkthrough and record findings and acceptance.",
+      "evidence": [
+        {
+          "label": "Sampled browser checks",
+          "kind": "ci",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52695054220",
+          "revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+          "result": "passed"
+        },
+        {
+          "label": "Independent review issue",
+          "kind": "issue",
+          "url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/issues/1",
+          "result": "open"
+        }
+      ]
+    }
+  ]
+}
