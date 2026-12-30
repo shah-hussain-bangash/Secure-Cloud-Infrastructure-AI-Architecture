@@ -34,6 +34,20 @@ geometry check rejects photograph overlap with the text column. Controlled
 negative model checks remain active. This bounded check is not a complete
 accessibility audit or general photographic-background contrast scanner.
 
-The PR remains stacked on #45. Reviewable implementation and genuine hosted
-screenshots are published after browser verification; no merge or deployment
-is part of this design task.
+## Observed result
+
+Implementation `c6087598a9e9cf90f82229e5cef0705359a27541` passed 650 browser
+checks in [run 52692801719](https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52692801719),
+executed merge `df987ef6263b847882fb7079ff3123f2a667b1ec`. Hosted unit validation
+passed 392 tests. There were no page errors or owned-server cleanup failures.
+All normal layouts fit their document widths; all 20 sampled short-viewport
+focus targets were unobscured. The 48 hero text/control samples and photo bounds
+passed the bounded palette guard.
+
+[Desktop capture](../../evidence/reference-dashboard-20261230/desktop.png)
+(1920×934) and [mobile detail](../../evidence/reference-dashboard-20261230/mobile.png)
+(390×1300) are unedited original browser captures, visually inspected. Their
+source binding and hashes are in the [receipt](../../evidence/reference-dashboard-20261230.json).
+Mobile detail is a tall CSS viewport, not physical-device acceptance.
+
+The PR remains stacked on #45. No merge or deployment is part of this task.
