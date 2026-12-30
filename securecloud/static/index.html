@@ -4,7 +4,7 @@
 <div class="layout">
 <aside class="sidebar">
   <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span><span>SecureCloud <em>AI</em><small>Infrastructure &amp; governance</small></span></a>
-  <div class="workspace-label"><span class="workspace-dot"></span> <span>Campus demo A<small>Fictional reference environment</small></span></div>
+  <div class="workspace-label"><span class="workspace-emblem" aria-hidden="true">SC</span><span>Architecture workspace<small>Local synthetic environment</small></span><span class="workspace-dot"></span></div>
   <button id="navigation-toggle" class="navigation-toggle" type="button" aria-controls="workspace-navigation" aria-expanded="true" hidden>Hide navigation</button>
   <nav id="workspace-navigation" aria-label="Workspace">
     <div id="navigation-search-panel" class="navigation-search-panel" hidden>
@@ -19,17 +19,25 @@
   <div class="aside-note"><span class="workspace-dot"></span> Local synthetic workspace<br><small>No connected infrastructure</small></div>
 </aside>
 <main>
-<header class="topbar"><div class="workspace-position"><span class="breadcrumb">Workspace <span aria-hidden="true">/</span> <strong id="workspace-location">Architecture overview</strong></span><a id="workspace-return" class="workspace-return" href="#overview" hidden><span aria-hidden="true">&#8592;</span> Back to overview</a></div><div class="topbar-actions"><a class="signin-link" href="/signin.html">Demo sign-in</a><span id="health" class="status" role="status" data-state="loading">Loading local API</span><button id="refresh" type="button" class="secondary">Refresh data</button></div></header>
+<header class="topbar"><div class="workspace-position"><span class="breadcrumb">Workspace <span aria-hidden="true">/</span> Reference environment</span><strong id="workspace-location" class="workspace-title">Architecture overview</strong><a id="workspace-return" class="workspace-return" href="#overview" hidden><span aria-hidden="true">&#8592;</span> Back to overview</a></div><div class="topbar-actions"><div class="workspace-current"><span>Reference workspace</span><strong>Campus demo A <span class="fixture-label">Synthetic</span></strong></div><button id="refresh" type="button" class="secondary">Refresh data</button><a class="signin-link" href="/signin.html">Demo sign-in</a></div></header>
+<section id="overview" aria-label="Local dataset summary" tabindex="-1">
 <div class="page-lead">
-  <div class="hero-copy"><span class="hero-eyebrow"><span></span> THE ARCHITECTURE WORKSPACE</span><h1>Your architecture.<br><span>In clear view.</span></h1><p>Connect infrastructure, evidence and governance.<br class="hero-break"> Start with the bigger picture. Follow every decision.</p><div class="hero-actions"><a class="button-link" href="#architecture-map">Explore architecture <span aria-hidden="true">↗</span></a><a class="hero-secondary" href="#inventory">Review evidence <span aria-hidden="true">→</span></a></div></div>
-  <div class="hero-blueprint" aria-hidden="true"><div class="blueprint-grid"></div><svg viewBox="0 0 380 232" fill="none"><g stroke="#538a86" stroke-width="1"><path d="M190 62v30M190 150v28M109 121H60V60h82M271 121h49v65h-80"/><path d="M62 178h57v-29M271 92h47V48" stroke-dasharray="4 5"/></g><rect x="130" y="88" width="120" height="66" rx="14" fill="#153f40" stroke="#6ec9a5"/><path d="m190 104 13 5v9c0 9-13 17-13 17s-13-8-13-17v-9z" stroke="#abf3cf" stroke-width="2"/><path d="m184 118 4 4 8-9" stroke="#abf3cf" stroke-width="2"/><g fill="#143333" stroke="#48716c"><rect x="127" y="24" width="126" height="38" rx="8"/><rect x="4" y="103" width="105" height="36" rx="8"/><rect x="271" y="103" width="105" height="36" rx="8"/><rect x="128" y="178" width="124" height="36" rx="8"/></g><g fill="#c7e3d9" font-size="11" font-family="system-ui,sans-serif" text-anchor="middle"><text x="190" y="48">Infrastructure</text><text x="56" y="125">Evidence</text><text x="324" y="125">Governance</text><text x="190" y="201">Human review</text></g><g fill="#9cddbb"><circle cx="190" cy="78" r="3"/><circle cx="120" cy="121" r="3"/><circle cx="260" cy="121" r="3"/><circle cx="190" cy="166" r="3"/></g></svg><span class="blueprint-caption">CONCEPTUAL REFERENCE · NOT LIVE TOPOLOGY</span></div>
+  <img class="hero-skyline" src="/images/workspace-city.jpg" alt="" aria-hidden="true" width="1774" height="887">
+  <div class="hero-copy"><span class="hero-eyebrow"><span></span> INFRASTRUCTURE &amp; AI WORKSPACE</span><h1>Understand cloud.<br><span>Prioritize assurance.</span></h1><p>Explore infrastructure, inspect generated evidence and<br class="hero-break"> trace decisions across your reference workspace.</p><div class="hero-actions"><a class="button-link" href="#architecture-map">Explore architecture <span aria-hidden="true">&#8594;</span></a><a class="hero-secondary" href="#inventory">Review evidence</a></div></div>
+  <div id="hero-status" class="hero-status" role="region" aria-label="Synthetic workspace status" aria-busy="true" data-state="loading"><div class="hero-status-top"><span>Workspace status</span><span id="health" class="status" role="status" data-state="loading">Loading local API</span></div><h2>Campus demo A</h2><p>Local reference environment &middot; generated records</p><dl class="hero-status-metrics"><div><dt>Registered assets</dt><dd id="hero-assets">&mdash;</dd></div><div><dt>Observations</dt><dd id="hero-events">&mdash;</dd></div><div><dt>Open demo cases</dt><dd id="hero-cases">&mdash;</dd></div></dl><p class="hero-status-scope">No connected infrastructure. Not a readiness score.</p></div>
 </div>
+<ol class="portfolio-tour">
+  <li><a href="#architecture-map"><span class="shortcut-icon" aria-hidden="true">&#8862;</span><span><strong>Explore architecture</strong><small>Map the reference responsibilities</small></span><span class="shortcut-arrow" aria-hidden="true">&#8594;</span></a></li>
+  <li><a href="#inventory"><span class="shortcut-icon" aria-hidden="true">&#8646;</span><span><strong>Inspect evidence</strong><small>Review generated observations</small></span><span class="shortcut-arrow" aria-hidden="true">&#8594;</span></a></li>
+  <li><a href="#cases"><span class="shortcut-icon" aria-hidden="true">&#9636;</span><span><strong>Case workspace</strong><small>Record a fictional review</small></span><span class="shortcut-arrow" aria-hidden="true">&#8594;</span></a></li>
+  <li><a href="#assessment"><span class="shortcut-icon" aria-hidden="true">&#10022;</span><span><strong>Acceptance gates</strong><small>Inspect requirements and limitations</small></span><span class="shortcut-arrow" aria-hidden="true">&#8594;</span></a></li>
+</ol>
 
 <div class="banner"><strong>Local synthetic demonstration</strong><p id="runtime-scope">No authentication in fixture mode, actual operational approvals, live monitoring, trained model inference or external administration. Enter fictional notes only.</p></div>
 <p id="workspace-error" class="error" role="alert" hidden></p>
-<section id="overview" aria-label="Local dataset summary" tabindex="-1">
+
   <article class="panel portfolio-overview">
-    <div class="panel-head"><div><span class="section-kicker">WORKSPACE SNAPSHOT</span><h2>Architecture at a glance</h2><p>Live counts from the local fictional reports, not a production readiness score.</p></div><a class="text-link" href="#architecture">Review evidence status</a></div>
+    <div class="panel-head"><div><span class="section-kicker">WORKSPACE SNAPSHOT</span><h2>Architecture pulse</h2><p>Live counts from the local fictional reports, not a production readiness score.</p></div><a class="text-link" href="#architecture">Review evidence status</a></div>
     <p id="portfolio-status" role="status">Waiting for local report data.</p>
     <div id="portfolio-metrics" class="portfolio-metrics"></div>
     <div class="section-heading"><div><span class="section-kicker">YOUR NEXT STEP</span><h3>Explore the workspace</h3></div><span class="section-meta">Three connected disciplines</span></div>
@@ -38,13 +46,7 @@
       <article><span class="capability-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M9 5V3h6v2M8 10h8M8 14h5M8 18h3"/></svg></span><h4>Governance &amp; assurance</h4><p>Internal risk and evidence traceability.</p><div><a href="#grc">GRC</a><a href="#identity">Identity lab</a><a href="#data-governance">Data governance</a><a href="#architecture">Architecture requirements</a><a href="#assessment">Acceptance assessment</a><a href="#delivery-plan">Delivery management</a><a href="#business-value">Business value</a><a href="#executive-plan">Executive planning</a></div></article>
       <article><span class="capability-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m8 10-2 2 2 2m8-4 2 2-2 2m-5 2 2-8"/></svg></span><h4>AI &amp; evidence workflow</h4><p>Advisory-only drafts and recorded demonstration decisions.</p><div><a href="#inventory">Evidence inventory</a><a href="#cases">Case review</a><a href="#assistant">Evidence assistant</a><a href="#ai-governance">AI assurance</a><a href="#reports">Aggregate reports</a></div></article>
     </div>
-    <div class="section-heading"><div><span class="section-kicker">A GUIDED START</span><h3>Follow the evidence</h3></div><span class="section-meta">Four steps through the reference</span></div>
-    <ol class="portfolio-tour">
-      <li><a href="#architecture-map"><strong>Architecture scope</strong><small>Explain conceptual responsibilities and review evidence status.</small></a></li>
-      <li><a href="#inventory"><strong>Evidence workflow</strong><small>Inspect generated records and fictional review decisions.</small></a></li>
-      <li><a href="#grc"><strong>Governance boundaries</strong><small>Show internal control references and proposed requirements.</small></a></li>
-      <li><a href="#executive-plan"><strong>Delivery planning</strong><small>Explain proposed workstreams and pending acceptance gates.</small></a></li>
-    </ol>
+
   </article>
   <div class="metrics">
     <article><span>Assets in fixture</span><strong id="assets-count">—</strong><small>Generated infrastructure</small></article>

@@ -180,6 +180,10 @@ function renderCloud(data){
   fillRows("cloud-principles",data.principles,["topic","responsibility","status"]);
 }
 function renderOverview(inv, report){
+  el("hero-assets").textContent=String(inv.assets.length);
+  el("hero-events").textContent=String(inv.events.length);
+  el("hero-cases").textContent=String(report.case_counts.IN_REVIEW);
+  el("hero-status").setAttribute("aria-busy","false");el("hero-status").dataset.state="ready";
   const counts=inv.intake_counts;
   const segments=[["accepted","Accepted",counts.accepted],["duplicate","Duplicates",counts.duplicates],["rejected","Rejected",counts.rejected]];
   const total=segments.reduce((sum, item)=>sum+item[2],0);
@@ -435,6 +439,8 @@ function renderPortfolioOverview({architecture,architectureMap,grc,itsm,finops,d
   el("portfolio-status").textContent="Local fictional reports loaded. Production release has not been approved.";
 }
 function invalidatePortfolioOverview(){
+  for(const id of ["hero-assets","hero-events","hero-cases"])el(id).textContent="\u2014";
+  el("hero-status").setAttribute("aria-busy","false");el("hero-status").dataset.state="unavailable";
   el("portfolio-metrics").replaceChildren();
   el("portfolio-status").textContent="Current portfolio metrics unavailable. Refresh local reports to retry.";
 }
@@ -709,6 +715,7 @@ function refresh(){
 }
 async function loadWorkspace() {
   const readId=++reviewReadId;reviewDataReady=false;syncReviewEditors();
+  el("hero-status").setAttribute("aria-busy","true");el("hero-status").dataset.state="loading";
   evidenceState=currentEvents.length?"refreshing":"loading";renderEvents();renderEvidenceContext();
   el("refresh").disabled=true;el("health").dataset.state="loading";el("health").textContent="Refreshing local API";
   try {

@@ -88,6 +88,9 @@ def verify_evidence_review(page, expect, check, width, origin, output, screensho
     assert len(held)==1
     held[0].fulfill(status=503, content_type="application/json", body='{"detail":"Controlled fixture outage"}')
     expect(page.locator("#inventory")).to_have_attribute("data-state", "stale")
+    expect(page.locator("#hero-status")).to_have_attribute("data-state","unavailable")
+    expect(page.locator("#hero-assets")).to_have_text("—")
+    check(f"{width}_hero_status_clears_unavailable_counts",True)
     expect(page.locator("#evidence-state")).to_contain_text("last loaded")
     expect(page.locator("#case-create")).to_be_disabled()
     expect(page.locator("#note")).to_have_value(note)
@@ -505,7 +508,10 @@ def verify_hero_contrast(page, check, width, result):
       // Only this authored radial layer: opaque lighter color fading to
       // transparent over an opaque darker base. Each RGB channel is bounded.
       const opaque=stops.filter(c=>c&&c[3]===1);
-      const bounded=!!base&&base[3]===1&&style.backgroundImage.startsWith('radial-gradient(')&&
+      const copy=hero.querySelector('.hero-copy').getBoundingClientRect();
+      const photo=hero.querySelector('.hero-skyline'),photoRect=photo?.getBoundingClientRect();
+      const photoClear=!photoRect||!photo.getClientRects().length||photoRect.left>=copy.right-1;
+      const bounded=photoClear&&!!base&&base[3]===1&&style.backgroundImage.startsWith('radial-gradient(')&&
         !style.backgroundImage.includes('url(')&&opaque.length===1&&stops.length===2&&
         stops.every(c=>c&&(c[3]===0||c[3]===1))&&opaque[0].slice(0,3).every((c,i)=>c>=base[i])&&
         Number(style.opacity)===1&&style.filter==='none'&&style.backgroundBlendMode==='normal';
@@ -513,27 +519,29 @@ def verify_hero_contrast(page, check, width, result):
       const luminance=c=>c.slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;})
         .reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
       const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
-      const selectors=['h1','h1 > span','.hero-eyebrow','.hero-copy > p','.hero-secondary'];
+      const selectors=['h1','h1 > span','.hero-eyebrow','.hero-copy > p','.hero-secondary','.hero-actions .button-link'];
       const samples=selectors.map(selector=>{
         const node=hero.querySelector(selector);if(!node||!node.getClientRects().length)return null;
         const css=getComputedStyle(node),color=rgb(css.color),size=parseFloat(css.fontSize),weight=parseInt(css.fontWeight)||400;
         const required=size>=24||(size>=18.6667&&weight>=700)?3:4.5;
-        let supported=bounded&&!!color&&color[3]===1&&color.slice(0,3).every((c,i)=>c>=opaque[0][i]);
+        const own=rgb(css.backgroundColor),solid=own&&own[3]===1;
+        const candidates=solid?[own]:backgrounds;
+        let supported=bounded&&!!color&&color[3]===1&&(solid||color.slice(0,3).every((c,i)=>c>=opaque[0][i]));
         for(let p=node;p&&p!==hero;p=p.parentElement){
           const x=getComputedStyle(p),bg=rgb(x.backgroundColor);
-          if(Number(x.opacity)!==1||x.filter!=='none'||x.mixBlendMode!=='normal'||x.backgroundImage!=='none'||!bg||bg[3]!==0)supported=false;
+          if(Number(x.opacity)!==1||x.filter!=='none'||x.mixBlendMode!=='normal'||x.backgroundImage!=='none'||!bg||!(bg[3]===0||(p===node&&solid)))supported=false;
         }
-        const endpointRatios=bounded&&color&&color[3]===1?backgrounds.map(bg=>contrast(color,bg)):[];
+        const endpointRatios=bounded&&color&&color[3]===1?candidates.map(bg=>contrast(color,bg)):[];
         const minimum=supported?Math.min(...endpointRatios):null;
         return {selector,color:css.color,fontSize:size,fontWeight:weight,required,supported,endpointRatios,
           minimumRatio:minimum,passed:supported&&minimum>=required};
       }).filter(Boolean);
-      return {bounded,background:style.backgroundColor,gradient:style.backgroundImage,samples};
+      return {bounded,photoClear,background:style.backgroundColor,gradient:style.backgroundImage,samples};
     }"""
     measured=page.evaluate(script)
     result.setdefault("hero_contrast",[]).append({"width":width,**measured})
     check(f"{width}_authored_hero_palette_supported",measured["bounded"])
-    check(f"{width}_hero_text_contrast",len(measured["samples"])>=5 and all(s["passed"] for s in measured["samples"]))
+    check(f"{width}_hero_text_contrast",len(measured["samples"])==6 and all(s["passed"] for s in measured["samples"]))
 
     if width==1440:
         heading=page.locator(".page-lead h1")
@@ -606,6 +614,15 @@ def verify(browser_path, output):
                                 page.goto(origin + "/")
                                 expect(page.locator("#health")).to_have_attribute("data-state", "available")
                                 verify_hero_contrast(page,check,width,result)
+                                expect(page.locator(".hero-skyline")).to_have_js_property("complete",True)
+                                check(f"{width}_local_reference_photo_loaded",page.locator(".hero-skyline").evaluate("node=>node.naturalWidth>0"))
+                                expect(page.locator("#hero-assets")).to_have_text("3")
+                                expect(page.locator("#hero-events")).to_have_text("3")
+                                expected_open=page.request.get(origin+"/api/report").json()["case_counts"]["IN_REVIEW"]
+                                expect(page.locator("#hero-cases")).to_have_text(str(expected_open))
+                                expect(page.locator("#hero-status")).to_have_attribute("data-state","ready")
+                                expect(page.locator(".portfolio-tour li")).to_have_count(4)
+                                check(f"{width}_reference_status_card_uses_actual_fixture_counts",True)
                                 expect(page.locator(".portfolio-metric")).to_have_count(8)
                                 expect(page.locator("#workspace-error")).to_be_hidden()
                                 check(f"{width}_real_report_counts", page.locator("#assets-count").inner_text() == "3")
