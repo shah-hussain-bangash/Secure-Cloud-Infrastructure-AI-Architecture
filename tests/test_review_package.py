@@ -38,18 +38,13 @@ class PackageFiles(unittest.TestCase):
             expected=hashlib.sha256(json.dumps(records,sort_keys=True,separators=(',',':')).encode()).hexdigest()
             self.assertEqual(manifest['content_id'],expected);self.assertEqual(status['content_id'],expected)
 
-    def test_city_photo_is_in_exact_review_and_container_catalogs(self):
+    def test_city_photo_is_in_exact_review_catalog(self):
         from securecloud.review_package import snapshot
-        from scripts.container_context import expected_ignore
         root=Path(__file__).resolve().parents[1]
         asset="securecloud/static/images/workspace-city.jpg"
         files,_,_,_=snapshot(root)
         self.assertTrue(asset in files,"The dashboard city photo must be included in the selected source catalog")
         self.assertEqual(files[asset],(root/asset).read_bytes())
-        for profile in ("sqlite","postgresql"):
-            ignore=expected_ignore(root,profile)
-            self.assertIn("!"+asset+"\n",ignore)
-            self.assertNotIn("!securecloud/static/images/\n",ignore)
         for path in ("securecloud/static/images/unselected.jpg","securecloud/other.jpg"):
             with self.subTest(path=path):
                 candidate=self.root/path

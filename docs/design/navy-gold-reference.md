@@ -41,9 +41,9 @@ source catalog. A focused regression reproduced the omission. Add only
 `securecloud/static/images/workspace-city.jpg` to the supported exact asset set
 and catalog, then regenerate both SQLite and PostgreSQL Docker allowlists using
 `python -m scripts.container_context --write` (and `--profile postgresql`).
-No whole image directory or general JPEG suffix is admitted. The regression
-checks byte preservation, both exact context entries and rejection of other
-JPEG paths. Archive access roles, path/link/size protections and image pins stay
+No whole image directory or general JPEG suffix is admitted. The runtime regression checks byte preservation and rejection of other existing
+JPEG paths. Separate host-side context commands verify both generated allowlists;
+the host-only generator is intentionally excluded from runtime images. Archive access roles, path/link/size protections and image pins stay
 unchanged. Manifest validation is separate from actual cloud deployment.
 
 ## Observed result
