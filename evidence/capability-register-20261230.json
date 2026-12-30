@@ -1,0 +1,255 @@
+{
+  "classification": "recorded_capability_register_verification",
+  "recorded_on": "2026-12-30",
+  "local_implementation_revision": "316a25d4e42f3d878634b136a7bdacc1e774c46d",
+  "reviewed_head": "4566fab67a0c356c0dcd7700ad39b066419de9ea",
+  "reviewed_tree": "4d92323de8b88f696744f26ceb140867a5d67273",
+  "executed_pr_merge": "6062358113cd83a353acd0b7b5fd26918ee9365d",
+  "evidence_record_revision": "dadb84c3a372e716aca06b92f1ae2d9c0ea403b1",
+  "evidence_record_sha256": "7bf40fd7443ea5193ef6f0c5ca51591b5893cd609c0fdd214646e0335b67eb60",
+  "environment": {
+    "host": "GitHub Actions ubuntu-latest; disposable synthetic workspace",
+    "python": "3.12.16",
+    "browser": "159.0.8154.58",
+    "playwright": "1.62.0",
+    "hardware": "Runner hardware was not separately captured; these are functional checks, not capacity measurements."
+  },
+  "browser": {
+    "run": 52702974220,
+    "job": 163106588374,
+    "passed": true,
+    "checks": 686,
+    "new_checks": [
+      {
+        "name": "1440_capability_evidence_scoped_and_revision_bound",
+        "passed": true
+      },
+      {
+        "name": "1440_capability_filters_are_local_and_resettable",
+        "passed": true
+      },
+      {
+        "name": "1440_capability_table_overflow_contained",
+        "passed": true
+      },
+      {
+        "name": "1440_capability_failed_read_clears_stale_claims",
+        "passed": true
+      },
+      {
+        "name": "1440_capability_retry_restores_records",
+        "passed": true
+      },
+      {
+        "name": "1440_capability_older_failure_cannot_erase_newer_read",
+        "passed": true
+      },
+      {
+        "name": "1024_capability_evidence_scoped_and_revision_bound",
+        "passed": true
+      },
+      {
+        "name": "1024_capability_filters_are_local_and_resettable",
+        "passed": true
+      },
+      {
+        "name": "1024_capability_table_overflow_contained",
+        "passed": true
+      },
+      {
+        "name": "1024_capability_failed_read_clears_stale_claims",
+        "passed": true
+      },
+      {
+        "name": "1024_capability_retry_restores_records",
+        "passed": true
+      },
+      {
+        "name": "1024_capability_older_failure_cannot_erase_newer_read",
+        "passed": true
+      },
+      {
+        "name": "850_capability_evidence_scoped_and_revision_bound",
+        "passed": true
+      },
+      {
+        "name": "850_capability_filters_are_local_and_resettable",
+        "passed": true
+      },
+      {
+        "name": "850_capability_table_overflow_contained",
+        "passed": true
+      },
+      {
+        "name": "850_capability_failed_read_clears_stale_claims",
+        "passed": true
+      },
+      {
+        "name": "850_capability_retry_restores_records",
+        "passed": true
+      },
+      {
+        "name": "850_capability_older_failure_cannot_erase_newer_read",
+        "passed": true
+      },
+      {
+        "name": "768_capability_evidence_scoped_and_revision_bound",
+        "passed": true
+      },
+      {
+        "name": "768_capability_filters_are_local_and_resettable",
+        "passed": true
+      },
+      {
+        "name": "768_capability_table_overflow_contained",
+        "passed": true
+      },
+      {
+        "name": "768_capability_failed_read_clears_stale_claims",
+        "passed": true
+      },
+      {
+        "name": "768_capability_retry_restores_records",
+        "passed": true
+      },
+      {
+        "name": "768_capability_older_failure_cannot_erase_newer_read",
+        "passed": true
+      },
+      {
+        "name": "390_capability_evidence_scoped_and_revision_bound",
+        "passed": true
+      },
+      {
+        "name": "390_capability_filters_are_local_and_resettable",
+        "passed": true
+      },
+      {
+        "name": "390_capability_table_overflow_contained",
+        "passed": true
+      },
+      {
+        "name": "390_capability_failed_read_clears_stale_claims",
+        "passed": true
+      },
+      {
+        "name": "390_capability_retry_restores_records",
+        "passed": true
+      },
+      {
+        "name": "390_capability_older_failure_cannot_erase_newer_read",
+        "passed": true
+      },
+      {
+        "name": "320_capability_evidence_scoped_and_revision_bound",
+        "passed": true
+      },
+      {
+        "name": "320_capability_filters_are_local_and_resettable",
+        "passed": true
+      },
+      {
+        "name": "320_capability_table_overflow_contained",
+        "passed": true
+      },
+      {
+        "name": "320_capability_failed_read_clears_stale_claims",
+        "passed": true
+      },
+      {
+        "name": "320_capability_retry_restores_records",
+        "passed": true
+      },
+      {
+        "name": "320_capability_older_failure_cannot_erase_newer_read",
+        "passed": true
+      }
+    ],
+    "viewports": [
+      [
+        1440,
+        1100
+      ],
+      [
+        1024,
+        1100
+      ],
+      [
+        850,
+        844
+      ],
+      [
+        768,
+        844
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        844
+      ]
+    ],
+    "page_errors": [],
+    "owned_server_stopped": true,
+    "artifact": 18220723916,
+    "artifact_sha256": "eadfa54a36e97c82710bbc4b60c3f53ee3848cc92d9196b4a9e75fc80ca319d9"
+  },
+  "unit_tests": {
+    "run": 52702974208,
+    "job": 163106587872,
+    "tests": 401,
+    "passed": true,
+    "local_linux_tests": 401
+  },
+  "image_profile": {
+    "run": 52702974183,
+    "job": 163106587867,
+    "passed": true,
+    "networkless_tests": 401,
+    "skipped": 0,
+    "selected_source_files": 193,
+    "scope": "Isolated SQLite and authenticated PostgreSQL container labs; restart, dependency outage and fresh-container logical restore."
+  },
+  "os_release_gate": {
+    "run": 52702974179,
+    "passed": false,
+    "failed_jobs": [
+      163106588677,
+      163106588694
+    ],
+    "base_drift_job": 163106588342,
+    "base_drift_passed": true,
+    "scope": "Both fresh OS gates failed; findings were not suppressed or waived."
+  },
+  "screenshots": [
+    {
+      "path": "evidence/capability-register-20261230/desktop.png",
+      "sha256": "50daaa56e38e2869a505a53430b5fc8c2d2403b7e45295d734d33b37457ed518",
+      "bytes": 253014,
+      "viewport": [
+        1440,
+        1100
+      ]
+    },
+    {
+      "path": "evidence/capability-register-20261230/mobile.png",
+      "sha256": "11c39259f63fb399c936f885fda5f614c70998c7b4001ba29979b0f471e0d9bf",
+      "bytes": 68072,
+      "viewport": [
+        390,
+        844
+      ]
+    }
+  ],
+  "limitations": [
+    "Author-maintained historical evidence, not live CI/cloud monitoring or attestation.",
+    "New screenshots show the panel at its recorded source; later evidence/document-only changes do not modify that frontend.",
+    "Manual accessibility and independent acceptance remain pending.",
+    "No approved Azure target/owner or provider plan capture was established; no deployment occurred.",
+    "Nothing merged, no shared services modified, and no production or cloud acceptance granted."
+  ],
+  "production_approved": false,
+  "cloud_accepted": false
+}

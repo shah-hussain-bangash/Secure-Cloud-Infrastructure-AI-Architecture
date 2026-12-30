@@ -1,6 +1,6 @@
 # Secure Cloud Infrastructure & AI Architecture
 
-[Dashboard design & verification](docs/design/navy-gold-reference.md) | [Mobile preview](evidence/reference-dashboard-20261230/mobile.png)
+[Dashboard design & verification](docs/design/navy-gold-reference.md) | [Mobile preview](evidence/reference-dashboard-20261230/mobile.png) | [Capability evidence & remaining work](docs/design/capability-evidence.md)
 
 ![SecureCloud dashboard: actual local synthetic workspace, desktop Chrome](evidence/reference-dashboard-20261230/desktop.png)
 
