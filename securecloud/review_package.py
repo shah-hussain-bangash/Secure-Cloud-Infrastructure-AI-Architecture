@@ -12,6 +12,7 @@ MAX_SOURCE_BYTES = 8 * 1024 * 1024
 ROOT_FILES = {"requirements.txt", "requirements-postgres.txt"}
 ROOTS = {"securecloud", "scripts", "tests", "fixtures", "database", "docs", "evidence"}
 SUFFIXES = {".py", ".js", ".html", ".css", ".json", ".md", ".csv", ".sql", ".webp"}
+EXACT_ASSET_FILES = {"securecloud/static/images/workspace-city.jpg"}
 CATALOG = "fixtures/review-package-catalog.json"
 
 
@@ -30,7 +31,7 @@ def _safe_path(value):
     path = PurePosixPath(value)
     if path.is_absolute() or any(not p or p.startswith(".") for p in parts):
         raise PackageError("The review catalog contains an invalid path")
-    if value not in ROOT_FILES and (parts[0] not in ROOTS or path.suffix not in SUFFIXES or len(parts) < 2):
+    if value not in ROOT_FILES and value not in EXACT_ASSET_FILES and (parts[0] not in ROOTS or path.suffix not in SUFFIXES or len(parts) < 2):
         raise PackageError("The review catalog contains an unsupported file")
     return path
 

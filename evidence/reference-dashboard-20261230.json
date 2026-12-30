@@ -184,5 +184,16 @@
   "external_requests_allowed": false,
   "production_approved": false,
   "full_accessibility_audit": false,
-  "dependency": "PR #45 remains open; preserve stacked review order."
+  "dependency": "PR #45 remains open; preserve stacked review order.",
+  "packaging_followup": {
+    "observed": "The new city JPEG was omitted from the exact container/reviewer catalog. A focused local regression failed before correction.",
+    "correction": "Only securecloud/static/images/workspace-city.jpg added to the exact supported asset set and selected catalog; SQLite and PostgreSQL Docker allowlists regenerated.",
+    "regression": "Byte-identical review snapshot inclusion; both generated context entries; unknown JPEG paths remain rejected.",
+    "commands": [
+      "python -m scripts.container_context",
+      "python -m scripts.container_context --profile postgresql",
+      "python -m unittest tests.test_review_package -q"
+    ],
+    "evidence_boundary": "The capture and 392-test source binding above predates this packaging-only correction; frontend/image bytes are unchanged. Final PR-head checks report the additional regression and current 393-test suite."
+  }
 }

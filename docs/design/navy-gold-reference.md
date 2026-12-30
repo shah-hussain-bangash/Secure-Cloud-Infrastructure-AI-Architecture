@@ -34,6 +34,18 @@ geometry check rejects photograph overlap with the text column. Controlled
 negative model checks remain active. This bounded check is not a complete
 accessibility audit or general photographic-background contrast scanner.
 
+## Container and review-package asset selection
+
+A final packaging inspection found the new JPEG absent from the exact selected
+source catalog. A focused regression reproduced the omission. Add only
+`securecloud/static/images/workspace-city.jpg` to the supported exact asset set
+and catalog, then regenerate both SQLite and PostgreSQL Docker allowlists using
+`python -m scripts.container_context --write` (and `--profile postgresql`).
+No whole image directory or general JPEG suffix is admitted. The regression
+checks byte preservation, both exact context entries and rejection of other
+JPEG paths. Archive access roles, path/link/size protections and image pins stay
+unchanged. Manifest validation is separate from actual cloud deployment.
+
 ## Observed result
 
 Implementation `c6087598a9e9cf90f82229e5cef0705359a27541` passed 650 browser
