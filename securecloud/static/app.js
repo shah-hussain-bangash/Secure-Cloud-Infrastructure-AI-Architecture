@@ -634,7 +634,7 @@ function markNavigation(){
     }else link.removeAttribute("aria-current");
   });
   const target=el(active.slice(1));
-  if(!label&&target)label=target.querySelector("h2")?.textContent.trim();
+  if(!label&&target)label=target.querySelector("h2,h3")?.textContent.trim();
   label=label||"Architecture workspace";
   el("workspace-location").textContent=label;
   el("workspace-return").hidden=active==="#overview";
@@ -691,7 +691,7 @@ function navigateWorkspace(event,link){
   if(location.hash!==href)history.pushState(null,"",href);
   if(narrowViewport.matches)setNavigation(false);
   markNavigation();
-  const heading=target.id==="overview"?target:(target.querySelector("h2")||target);
+  const heading=target.id==="overview"?target:(target.querySelector("h2,h3")||target);
   heading.tabIndex=-1;
   heading.focus({preventScroll:true});
   target.scrollIntoView({block:"start"});

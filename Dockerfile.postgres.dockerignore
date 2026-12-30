@@ -45,6 +45,7 @@
 !fixtures/architecture-governance.json
 !fixtures/business-value-demo.json
 !fixtures/campus-demo.json
+!fixtures/capability-evidence.json
 !fixtures/cloud-connector-demo.json
 !fixtures/cloud-demo.json
 !fixtures/continuity-demo.json
@@ -111,6 +112,7 @@
 !securecloud/architecture_map.py
 !securecloud/assessment.py
 !securecloud/business_value.py
+!securecloud/capability_evidence.py
 !securecloud/case_retry.py
 !securecloud/cloud.py
 !securecloud/cloud_connectors.py
@@ -161,6 +163,7 @@
 !tests/test_architecture_map.py
 !tests/test_assessment.py
 !tests/test_business_value.py
+!tests/test_capability_evidence.py
 !tests/test_case_retry.py
 !tests/test_cloud_snapshots.py
 !tests/test_continuity.py
