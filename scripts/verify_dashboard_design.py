@@ -380,6 +380,70 @@ def verify_review_rationale_refresh(page, expect, check, width, origin, output, 
         check("closed_review_editor_focus_returns_to_visible_record",box["y"]>=bar["y"]+bar["height"]-1 and box["y"]+box["height"]<=844)
 
 
+def verify_review_keyboard_focus(page, expect, check, width, origin):
+    """Submit through native keys; keep focus at the result or the user's new task."""
+    def go(target):
+        if width<=850 and not page.locator("#workspace-navigation").is_visible():
+            page.locator("#navigation-toggle").click()
+        page.locator(f'nav a[href="#{target}"]').click()
+
+    def new_case(note):
+        response=page.request.post(origin+"/api/cases",data={"event_id":"EVT-DEMO-02","note":note})
+        assert response.status==201
+        return response.json()["id"]
+
+    case=new_case(f"Generated keyboard result focus at {width}px")
+    page.locator("#refresh").click();expect(page.locator("#refresh")).to_be_enabled();go("cases")
+    form=page.locator(f'.review-editor[data-review-key="case:{case}"]')
+    form.locator("input").fill(f"Generated keyboard case rationale {width}px")
+    form.locator("input").press("Tab")
+    expect(form.get_by_role("button",name="Approve demo",exact=True)).to_be_focused()
+    held=[]
+    def hold_case(route):held.append(route)
+    page.route(origin+f"/api/cases/{case}/demo-review",hold_case,times=1)
+    page.keyboard.press("Enter");expect(form).to_have_attribute("aria-busy","true")
+    expect(form.locator("input")).to_be_focused();expect(form.locator("input")).not_to_be_editable()
+    check(f"{width}_pending_keyboard_review_has_readonly_focus_anchor",True)
+    held[0].fulfill(response=held[0].fetch())
+    expect(form).to_have_count(0);expect(page.locator("#refresh")).to_be_enabled()
+    result=page.locator(f'[data-review-record="case:{case}"] strong')
+    expect(result).to_be_focused()
+    check(f"{width}_keyboard_case_decision_focuses_result",True)
+    page.unroute(origin+f"/api/cases/{case}/demo-review",hold_case)
+
+    draft=page.request.post(origin+f"/api/cases/{case}/drafts",data={})
+    assert draft.status==201
+    revision=draft.json()["revision"]
+    page.locator("#refresh").click();expect(page.locator("#refresh")).to_be_enabled();go("assistant")
+    key=f"draft:{case}:{revision}"
+    form=page.locator(f'.review-editor[data-review-key="{key}"]')
+    form.locator("input").fill(f"Generated keyboard draft rationale {width}px")
+    form.locator("input").press("Tab");page.keyboard.press("Tab")
+    expect(form.get_by_role("button",name="Return demo draft",exact=True)).to_be_focused()
+    page.keyboard.press("Space")
+    expect(form).to_have_count(0);expect(page.locator("#refresh")).to_be_enabled()
+    result=page.locator(f'[data-review-record="{key}"] strong')
+    expect(result).to_be_focused()
+    check(f"{width}_keyboard_draft_decision_focuses_result",True)
+    box=result.bounding_box();bar=page.locator(".topbar").bounding_box()
+    check(f"{width}_keyboard_result_focus_is_visible",box["y"]>=bar["y"]+bar["height"]-1 and box["y"]+box["height"]<=page.viewport_size["height"])
+
+    other=new_case(f"Generated moved-focus review at {width}px")
+    page.locator("#refresh").click();expect(page.locator("#refresh")).to_be_enabled();go("cases")
+    form=page.locator(f'.review-editor[data-review-key="case:{other}"]')
+    form.locator("input").fill("Generated rationale with another task in progress")
+    held=[]
+    page.route(origin+f"/api/cases/{other}/demo-review",hold_case,times=1)
+    form.locator("input").press("Tab");page.keyboard.press("Enter")
+    expect(form).to_have_attribute("aria-busy","true")
+    page.locator("#note").focus()
+    held[0].fulfill(response=held[0].fetch())
+    expect(form).to_have_count(0);expect(page.locator("#refresh")).to_be_enabled()
+    expect(page.locator("#note")).to_be_focused()
+    check(f"{width}_keyboard_review_completion_respects_moved_focus",True)
+    page.unroute(origin+f"/api/cases/{other}/demo-review",hold_case)
+
+
 def verify(browser_path, output):
     from playwright.sync_api import sync_playwright, expect
 
@@ -535,6 +599,7 @@ def verify(browser_path, output):
                                 verify_evidence_review(page, expect, check, width, origin, output, screenshots)
                                 verify_concurrent_case_draft(page, expect, check, width, origin, output, screenshots)
                                 verify_review_rationale_refresh(page, expect, check, width, origin, output, screenshots)
+                                verify_review_keyboard_focus(page, expect, check, width, origin)
                                 if width == 1440:
                                     page.emulate_media(forced_colors="active")
                                     check("forced_colors_current_destination_visible", nav.locator('a[aria-current="location"]').is_visible())

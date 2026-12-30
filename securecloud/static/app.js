@@ -121,6 +121,9 @@ function reviewControls({key,path,label,options,announce,recordedMessage}){
     button.addEventListener("click",async()=>{
       if(!reviewDataReady||state.pending||state.recorded||state.retryAfter>reviewRenderId)return;
       if(!state.value.trim()){state.message="Enter a fictional rationale before choosing a decision.";syncReviewEditors();input.reportValidity();input.focus();return;}
+      // Keep a stable, readable task anchor before disabling the focused action.
+      // Existing refresh focus restoration follows this field to the result.
+      if(document.activeElement===button)input.focus({preventScroll:true});
       const rationale=state.value;state.pending=true;state.message="Recording "+text+". Both decisions are paused.";syncReviewEditors();
       try{
         await api(path,{decision,rationale});state.recorded=true;state.message="Decision recorded by the local API; refreshing its state.";syncReviewEditors();
