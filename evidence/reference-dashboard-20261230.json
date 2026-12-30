@@ -1,0 +1,199 @@
+{
+  "classification": "synthetic_reference_dashboard_ui_verification",
+  "recorded_utc": "2026-12-30T06:13:21.069781+00:00",
+  "source_head": "c6087598a9e9cf90f82229e5cef0705359a27541",
+  "local_revision": "2ce2673592b8168c347ccbd8dcac87531192a395",
+  "source_tree": "9bc503fa4b9e8fac19e411390095f8036c21fd56",
+  "executed_merge_revision": "df987ef6263b847882fb7079ff3123f2a667b1ec",
+  "run_url": "https://github.com/shah-hussain-bangash/Secure-Cloud-Infrastructure-AI-Architecture/actions/runs/52692801719",
+  "job_id": 163073346245,
+  "artifact_id": 18216452463,
+  "artifact_zip_sha256": "2712ac4387649f3be12aa591831c51a098cfd7dbe7c8e8069d78ea5360233e43",
+  "passed": true,
+  "browser_check_count": 650,
+  "previous_checks": 626,
+  "added_assertions": 24,
+  "unique_check_names": 650,
+  "unit_validation": {
+    "run_id": 52692801849,
+    "job_id": 163073347069,
+    "hosted_tests_passed": 392,
+    "observed_seconds": 13.528,
+    "local_focused_tests_passed": 21,
+    "node_syntax_navigation_and_python_compile": "passed"
+  },
+  "user_reference": "Uploaded ZTIN growth-overview screenshot; visual language adapted to SecureCloud content and existing functionality. No pixel-perfect similarity score or live deployment claim.",
+  "asset_provenance": {
+    "repository": "shah-hussain-bangash/Zenith-Traffic-Intelligence-Nexus",
+    "source_revision": "96acd067914282c0e2090b38a0b1693d18a85b67",
+    "source_path": "ztin-mvp/ztin/static/hero-city.jpg",
+    "source_blob": "0f11539d690a1cf97f048daae1c7f1fd314bffa4",
+    "destination": "securecloud/static/images/workspace-city.jpg",
+    "bytes": 218477,
+    "dimensions": [
+      1774,
+      887
+    ],
+    "transformation": "Unchanged byte copy of the existing portfolio asset; decorative only."
+  },
+  "implemented": [
+    "Navy sidebar, blue current-location state and gold brand accents",
+    "Photo-backed two-column hero with gold headline/action and a data-bound workspace status card",
+    "Four real shortcut destinations and distinct metric identifiers",
+    "Existing 30 navigation destinations, review forms and scope disclosures preserved",
+    "Overview navigation returns to the hero, not a lower metrics subsection",
+    "Compact mobile header, stacked full-width actions, responsive status/cards and short-viewport fallback"
+  ],
+  "data_boundaries": {
+    "hero_assets": "inventory.assets.length",
+    "hero_observations": "inventory.events.length",
+    "hero_open_demo_cases": "report.case_counts.IN_REVIEW",
+    "failure_behavior": "Loading/unavailable state explicit; report failure clears status numbers to an em dash.",
+    "capture_values": {
+      "assets": 3,
+      "observations": 3,
+      "open_demo_cases": 0
+    },
+    "scope": "Actual counts of generated local records, not connected cloud resources or a production readiness score."
+  },
+  "viewports": [
+    [
+      1440,
+      1100
+    ],
+    [
+      1024,
+      1100
+    ],
+    [
+      850,
+      844
+    ],
+    [
+      768,
+      844
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      844
+    ]
+  ],
+  "short_viewports": [
+    [
+      320,
+      200
+    ],
+    [
+      640,
+      400
+    ],
+    [
+      844,
+      390
+    ],
+    [
+      1280,
+      400
+    ]
+  ],
+  "reference_capture_viewports": [
+    [
+      1920,
+      934
+    ],
+    [
+      390,
+      1300
+    ]
+  ],
+  "normal_geometry": [
+    {
+      "width": 1440,
+      "client": 1440,
+      "scroll": 1440,
+      "outside": []
+    },
+    {
+      "width": 1024,
+      "client": 1024,
+      "scroll": 1024,
+      "outside": []
+    },
+    {
+      "width": 850,
+      "client": 850,
+      "scroll": 850,
+      "outside": []
+    },
+    {
+      "width": 768,
+      "client": 768,
+      "scroll": 768,
+      "outside": []
+    },
+    {
+      "width": 390,
+      "client": 390,
+      "scroll": 390,
+      "outside": []
+    },
+    {
+      "width": 320,
+      "client": 320,
+      "scroll": 320,
+      "outside": []
+    }
+  ],
+  "short_focused_targets_checked": 20,
+  "all_short_focused_targets_unobscured": true,
+  "hero_palette_samples": 48,
+  "hero_palette_and_photo_nonoverlap_passed": true,
+  "contrast_scope": "Transparent copy over bounded navy gradient; opaque action backgrounds assessed directly. Decorative photo must stay outside copy. Not a general photographic contrast scanner.",
+  "browser_version": "159.0.8154.58",
+  "playwright_version": "1.62.0",
+  "page_errors": [],
+  "owned_server_stopped": true,
+  "reviewed_screenshots": [
+    {
+      "path": "reference-dashboard-20261230/desktop.png",
+      "width": 1920,
+      "height": 934,
+      "bytes": 284857,
+      "sha256": "3b943fbceb57aa34865c7da580a2f0b38ebd32f85623f0930dba4c76781b9b1f",
+      "method": "Unedited original hosted Chrome PNG; generated fixture data; initial page view."
+    },
+    {
+      "path": "reference-dashboard-20261230/mobile.png",
+      "width": 390,
+      "height": 1300,
+      "bytes": 113589,
+      "sha256": "4eba99651bb5946167a8ac68f48ac90270a0667f9a626f6526c7593dc48993bc",
+      "method": "Unedited original hosted Chrome PNG; generated fixture data; initial page view."
+    }
+  ],
+  "limitations": [
+    "Reference style adapted to infrastructure content; no traffic analytics capabilities introduced.",
+    "Generated temporary SQLite workspace and loopback-only requests, not cloud deployment evidence.",
+    "Actual browser zoom, assistive technology, physical devices and independent manual acceptance remain pending.",
+    "Existing OS release gate and external cloud ownership/provider blockers remain unchanged."
+  ],
+  "external_requests_allowed": false,
+  "production_approved": false,
+  "full_accessibility_audit": false,
+  "dependency": "PR #45 remains open; preserve stacked review order.",
+  "packaging_followup": {
+    "observed": "The new city JPEG was omitted from the exact container/reviewer catalog. A focused local regression failed before correction.",
+    "correction": "Only securecloud/static/images/workspace-city.jpg added to the exact supported asset set and selected catalog; SQLite and PostgreSQL Docker allowlists regenerated.",
+    "regression": "Byte-identical review snapshot inclusion; both generated context entries; unknown JPEG paths remain rejected.",
+    "commands": [
+      "python -m scripts.container_context",
+      "python -m scripts.container_context --profile postgresql",
+      "python -m unittest tests.test_review_package -q"
+    ],
+    "evidence_boundary": "The capture and 392-test source binding above predates this packaging-only correction; frontend/image bytes are unchanged. Final PR-head checks report the additional regression and current 393-test suite."
+  }
+}

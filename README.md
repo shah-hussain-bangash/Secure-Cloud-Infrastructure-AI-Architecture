@@ -1,8 +1,8 @@
 # Secure Cloud Infrastructure & AI Architecture
 
-[Dashboard design & verification](docs/design/dashboard-refresh.md) | [Mobile preview](evidence/dashboard-ui-20261229/mobile.png)
+[Dashboard design & verification](docs/design/navy-gold-reference.md) | [Mobile preview](evidence/reference-dashboard-20261230/mobile.png)
 
-![SecureCloud dashboard: actual local synthetic workspace, desktop Chrome](evidence/dashboard-ui-20261229/desktop.png)
+![SecureCloud dashboard: actual local synthetic workspace, desktop Chrome](evidence/reference-dashboard-20261230/desktop.png)
 
 > NAWA database TLS checkpoint (23 December 2026): [actual application connection on native PostgreSQL](docs/operations/nawa-native-database-tls.md) passes verify-full with an explicit lab CA, restricted runtime role and session lifecycle checks. Six identity cases and three restore stages also pass. Inbound/API TLS, real IdP, Azure endpoint and production PKI acceptance remain pending.
 
