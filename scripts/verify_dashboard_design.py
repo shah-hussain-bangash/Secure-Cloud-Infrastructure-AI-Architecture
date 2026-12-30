@@ -444,6 +444,52 @@ def verify_review_keyboard_focus(page, expect, check, width, origin):
     page.unroute(origin+f"/api/cases/{other}/demo-review",hold_case)
 
 
+def verify_short_viewports(browser, origin, expect, check, errors, result, output):
+    """CSS viewport equivalents, not browser zoom or physical-device acceptance."""
+    measurements=result.setdefault("short_viewport_geometry",[])
+    for width,height in ((320,200),(640,400),(844,390),(1280,400)):
+        context=browser.new_context(viewport={"width":width,"height":height},reduced_motion="reduce")
+        context.route("**/*",lambda route:route.continue_() if route.request.url.startswith(origin+"/") else route.abort())
+        page=context.new_page();page.on("pageerror",lambda error:errors.append(str(error)))
+        try:
+            page.goto(origin+"/");expect(page.locator("#health")).to_have_attribute("data-state","available")
+            def go(target):
+                if width<=850 and not page.locator("#workspace-navigation").is_visible():
+                    page.locator("#navigation-toggle").click()
+                page.locator(f'nav a[href="#{target}"]').press("Enter")
+            def visible_focus(locator,label):
+                expect(locator).to_be_focused()
+                measured=locator.evaluate("""node=>{
+                  const r=node.getBoundingClientRect(),bar=document.querySelector('.topbar'),b=bar.getBoundingClientRect();
+                  const sticky=getComputedStyle(bar).position==='sticky';
+                  const top=sticky?Math.max(0,b.bottom):0;
+                  const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+                  return {label:node.tagName,top:r.top,bottom:r.bottom,left:r.left,right:r.right,
+                    viewportWidth:innerWidth,viewportHeight:innerHeight,headerBottom:b.bottom,sticky,
+                    unobscured:r.top>=top-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&node.contains(hit)};
+                }""")
+                measurements.append({"width":width,"height":height,"target":label,**measured})
+                if not measured["unobscured"]:
+                    name=f"short-viewport-failure-{width}.png"
+                    page.screenshot(path=str(output/name),animations="disabled");result["screenshots"].append(name)
+                check(f"{width}x{height}_{label}_focus_unobscured",measured["unobscured"])
+            for target in ("technology-standards","service-performance","inventory"):
+                go(target);visible_focus(page.locator(f"#{target} h2").first,target)
+            page.keyboard.press("Tab");visible_focus(page.locator("#evidence-search"),"evidence_search")
+            page.locator("#evidence-search").fill("fixture-euc")
+            expect(page.locator("#event-count")).to_have_text("1 of 3 generated events")
+            page.locator("#evidence-reset").click();expect(page.locator("#evidence-search")).to_be_focused()
+            check(f"{width}x{height}_evidence_filter_and_reset",True)
+            go("cases");page.locator("#note").focus();visible_focus(page.locator("#note"),"case_note")
+            if width==320:
+                name="short-viewport-case-note-320.png"
+                page.screenshot(path=str(output/name),animations="disabled");result["screenshots"].append(name)
+            root=page.evaluate("({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})")
+            check(f"{width}x{height}_no_root_horizontal_overflow",root["scroll"]<=root["client"]+1)
+        finally:
+            context.close()
+
+
 def verify(browser_path, output):
     from playwright.sync_api import sync_playwright, expect
 
@@ -482,6 +528,7 @@ def verify(browser_path, output):
                                                  args=["--disable-background-networking"])
                     result["browser_version"] = browser.version
                     try:
+                        verify_short_viewports(browser,origin,expect,check,errors,result,output)
                         for width in WIDTHS:
                             height = 1100 if width > 850 else 844
                             context = browser.new_context(viewport={"width": width, "height": height},

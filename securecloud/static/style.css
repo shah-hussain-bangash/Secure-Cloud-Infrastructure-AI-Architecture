@@ -737,3 +737,14 @@ section[id]{scroll-margin-top:24px}
 .dashboard-page .review-editor input[readonly] { background: #f0f4ee; color: #4e6254; }
 .dashboard-page .review-editor .review-editor-status { font-size: 11px; color: #536a5a; font-weight: 400; margin: 12px 0 0; }
 .dashboard-page .review-editor[aria-busy="true"] { border-color: #8ba58e; }
+
+/* Short viewports need reading space more than a persistent header. */
+@media (max-height: 480px) {
+  .dashboard-page.context-navigation-ready .topbar {
+    position: static;
+    box-shadow: none;
+  }
+  .dashboard-page.context-navigation-ready section[id] {
+    scroll-margin-top: 16px;
+  }
+}
