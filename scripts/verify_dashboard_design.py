@@ -490,6 +490,72 @@ def verify_short_viewports(browser, origin, expect, check, errors, result, outpu
             context.close()
 
 
+def verify_hero_contrast(page, check, width, result):
+    """Bounded authored hero palette check, not general gradient contrast scanning."""
+    script=r"""()=>{
+      const hero=document.querySelector('.page-lead'),style=getComputedStyle(hero);
+      const rgb=value=>{
+        const match=value.match(/^rgba?\(([^)]+)\)$/);
+        if(!match)return null;
+        const parts=match[1].split(',').map(Number);
+        return parts.length>=3&&parts.every(Number.isFinite)?[...parts.slice(0,3),parts[3]??1]:null;
+      };
+      const base=rgb(style.backgroundColor);
+      const stops=[...style.backgroundImage.matchAll(/rgba?\([^)]+\)/g)].map(m=>rgb(m[0]));
+      // Only this authored radial layer: opaque lighter color fading to
+      // transparent over an opaque darker base. Each RGB channel is bounded.
+      const opaque=stops.filter(c=>c&&c[3]===1);
+      const bounded=!!base&&base[3]===1&&style.backgroundImage.startsWith('radial-gradient(')&&
+        !style.backgroundImage.includes('url(')&&opaque.length===1&&stops.length===2&&
+        stops.every(c=>c&&(c[3]===0||c[3]===1))&&opaque[0].slice(0,3).every((c,i)=>c>=base[i])&&
+        Number(style.opacity)===1&&style.filter==='none'&&style.backgroundBlendMode==='normal';
+      const backgrounds=bounded?[base,opaque[0]]:[];
+      const luminance=c=>c.slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;})
+        .reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
+      const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
+      const selectors=['h1','h1 > span','.hero-eyebrow','.hero-copy > p','.hero-secondary'];
+      const samples=selectors.map(selector=>{
+        const node=hero.querySelector(selector);if(!node||!node.getClientRects().length)return null;
+        const css=getComputedStyle(node),color=rgb(css.color),size=parseFloat(css.fontSize),weight=parseInt(css.fontWeight)||400;
+        const required=size>=24||(size>=18.6667&&weight>=700)?3:4.5;
+        let supported=bounded&&!!color&&color[3]===1&&color.slice(0,3).every((c,i)=>c>=opaque[0][i]);
+        for(let p=node;p&&p!==hero;p=p.parentElement){
+          const x=getComputedStyle(p),bg=rgb(x.backgroundColor);
+          if(Number(x.opacity)!==1||x.filter!=='none'||x.mixBlendMode!=='normal'||x.backgroundImage!=='none'||!bg||bg[3]!==0)supported=false;
+        }
+        const endpointRatios=bounded&&color&&color[3]===1?backgrounds.map(bg=>contrast(color,bg)):[];
+        const minimum=supported?Math.min(...endpointRatios):null;
+        return {selector,color:css.color,fontSize:size,fontWeight:weight,required,supported,endpointRatios,
+          minimumRatio:minimum,passed:supported&&minimum>=required};
+      }).filter(Boolean);
+      return {bounded,background:style.backgroundColor,gradient:style.backgroundImage,samples};
+    }"""
+    measured=page.evaluate(script)
+    result.setdefault("hero_contrast",[]).append({"width":width,**measured})
+    check(f"{width}_authored_hero_palette_supported",measured["bounded"])
+    check(f"{width}_hero_text_contrast",len(measured["samples"])>=5 and all(s["passed"] for s in measured["samples"]))
+
+    if width==1440:
+        heading=page.locator(".page-lead h1")
+        previous=heading.get_attribute("style")
+        try:
+            heading.evaluate("node=>node.style.color='rgb(19,47,48)'")
+            negative=page.evaluate(script)
+            check("hero_guard_rejects_controlled_dark_text",not next(x["passed"] for x in negative["samples"] if x["selector"]=="h1"))
+            heading.evaluate("node=>{node.style.color='white';node.style.opacity='.5';}")
+            negative=page.evaluate(script)
+            check("hero_guard_rejects_unsupported_text_opacity",not next(x["passed"] for x in negative["samples"] if x["selector"]=="h1"))
+        finally:
+            heading.evaluate("(node,old)=>old===null?node.removeAttribute('style'):node.setAttribute('style',old)",previous)
+        hero=page.locator(".page-lead");previous=hero.get_attribute("style")
+        try:
+            hero.evaluate("node=>node.style.backgroundImage='linear-gradient(white,black)'")
+            check("hero_guard_rejects_unmodelled_background",not page.evaluate(script)["bounded"])
+        finally:
+            hero.evaluate("(node,old)=>old===null?node.removeAttribute('style'):node.setAttribute('style',old)",previous)
+        check("hero_guard_restores_authored_palette",page.evaluate(script)==measured)
+
+
 def verify(browser_path, output):
     from playwright.sync_api import sync_playwright, expect
 
@@ -539,6 +605,7 @@ def verify(browser_path, output):
                             try:
                                 page.goto(origin + "/")
                                 expect(page.locator("#health")).to_have_attribute("data-state", "available")
+                                verify_hero_contrast(page,check,width,result)
                                 expect(page.locator(".portfolio-metric")).to_have_count(8)
                                 expect(page.locator("#workspace-error")).to_be_hidden()
                                 check(f"{width}_real_report_counts", page.locator("#assets-count").inner_text() == "3")
